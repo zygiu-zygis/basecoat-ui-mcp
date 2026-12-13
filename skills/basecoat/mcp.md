@@ -1,61 +1,71 @@
-# Basecoat UI MCP Tools & Resources Reference
+# Basecoat UI MCP Tools, Prompts & Resources Reference
 
-The `basecoat-ui-mcp` server provides 21 deterministic tools and resources to scaffold, enforce, design, audit, and validate Basecoat interfaces completely offline.
+The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP prompts, and 5 resource templates (plus static resources) to scaffold, enforce, design, audit, and validate Basecoat 1.4.5 interfaces completely offline.
 
 ## The 4-Stage Intent Workflow Tools
 
-1. **`basecoat_page_architect`**
+1. **`basecoat_page_architect`** (alias: `get_page_architect`)
    - **Intent**: Scaffolds complete page layouts (Workspace Dashboard, Auth Split-Screen, Data Table Detail, Workspace Settings, etc.).
    - **Input**: `intent`, `recipe`, `block`, `density`.
    - **Output**: Full HTML container scaffolds, grid declarations, and slotted child components.
 
-2. **`basecoat_rules_enforcer`**
+2. **`basecoat_rules_enforcer`** (alias: `enforce_rules`)
    - **Intent**: Retrieves technical rules covering Tailwind CSS v4, FSM state contracts, semantic tokens, and HTML landmarks.
    - **Input**: `category` (`all`, `tailwind-v4`, `fsm-contracts`, `tokens`, `semantic-html`, `dashboard-patterns`), `code`, `html`.
    - **Output**: Technical rule statements, forbidden syntax, and required idioms.
 
-3. **`basecoat_creative_director`**
-   - **Intent**: Surfaces visual design intelligence: typography ladders, optical spacing rhythm, whitespace density, style packs (Vega, Nova, Maia, Lyra, Mira).
+3. **`basecoat_creative_director`** (alias: `get_creative_direction`)
+   - **Intent**: Surfaces visual design intelligence: typography ladders, optical spacing rhythm, whitespace density, and style packs (`vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea`).
    - **Input**: `topic`, `visitorJob` (`operate`, `persuade`, `read`, `experience`), `stylePack`, `density`.
    - **Output**: Prescriptive design constraints, token maps, and layout ratios.
 
-4. **`basecoat_component_syntax`**
-   - **Intent**: Provides copy-pasteable component markup with pre-configured FSM state variants (`default`, `active`, `loading`, `disabled`, `open`, `closed`).
-   - **Input**: `component`, `state`, `variant`, `icon`, `environment`.
-   - **Output**: Validated Basecoat HTML markup and required CSS/JS controller dependencies.
+4. **`basecoat_component_syntax`** (alias: `get_component_syntax`)
+   - **Intent**: Provides copy-pasteable component markup across all 71 components with pre-configured FSM state variants (`default`, `active`, `loading`, `disabled`, `open`, `closed`, `invalid`).
+   - **Input**: `component` (or `id`/`componentId`/`name`), `state`, `variant`, `orientation`, `icon`, `environment` (`html`, `astro`, `react`, `vue`, `svelte`).
+   - **Output**: Validated Basecoat markup, CSS/JS controller dependencies, and `skillUri` (`basecoat://skills/components/<id>`) within 1999 UTF-8 bytes.
 
-5. **`basecoat_quality_inspector`**
-   - **Intent**: Automated audit returning a quality score (0-100), syntax violations, accessibility gaps, and auto-fix suggestions.
-   - **Input**: `code`, `html`, `semanticProfile`, `densityProfile`, `enforceFsm`.
-   - **Output**: `{ valid, score, diagnostics, autoFixes }`.
+5. **`basecoat_compose_stack`** (alias: `compose_stack`)
+   - **Intent**: Hydrates shell layout slots with modular dashboard/UI component stacks.
+
+6. **`basecoat_list_charts`** / **`basecoat_get_chart_blueprint`** (aliases: `list_charts`, `get_chart_blueprint`)
+   - **Intent**: Discovers and retrieves ApexCharts / SVG chart blueprints mapped to `--chart-1..5`.
+
+7. **`basecoat_setup_config`** (alias: `setup_config`)
+   - **Intent**: Generates framework CSS, dark-mode bootstrap, and JS setup snippets.
+
+8. **`basecoat_quality_inspector`** (alias: `inspect_quality`)
+   - **Intent**: Automated audit returning a quality score (0-100), syntax violations, accessibility/contrast gaps, and auto-fix suggestions.
 
 ---
 
 ## Component & Discovery Tools
 
-6. **`search_components`**: Search compact component summaries by intent or query (returns up to 8 matches).
-7. **`get_component_details`**: Get one minimal component template, dependencies, and composition tips for Astro or HTML.
-8. **`get_component_html`**: Fetch HTML markup template and dependencies for a Basecoat component.
-9. **`validate_composition`**: Statically check HTML/Astro source for migration errors, semantic rhythm, missing scripts, and nested cards.
+9. **`search_components`**: Search compact component summaries across all 71 curated components by intent or query (returns up to 8 matches).
+10. **`get_component_details`** (alias: `get_component_html`): Get one minimal component template, dependencies, and composition tips for `html`, `astro`, `react`, `vue`, or `svelte` (<= 1999 UTF-8 bytes).
+11. **`validate_composition`** (alias: `validate_markup`): Statically check HTML/Astro source for migration errors, unlayered resets, dark-mode `<select>` leaks, semantic rhythm, missing scripts, and nested cards.
 
 ---
 
 ## Macro Design & Session Tools
 
-10. **`search_macro_blocks`**: Search approved macro layout blocks by query, role, family, or tag.
-11. **`get_macro_block`**: Retrieve one section of a compiled macro block blueprint.
-12. **`begin_design`**: Create an idempotent, persistent design session under the host project root.
-13. **`get_design_context`**: Read a focused design session view (sessions, overview, decisions, graph).
-14. **`apply_design_patch`**: Apply an atomic list of design graph operations with expected revision verification.
-15. **`validate_design`**: Validate design session in draft or complete mode.
-16. **`get_rhythm_rules`**: Read the effective semantic rhythm profile by family and project overrides.
-17. **`get_fsm_recipe`**: Read finite FSM states, events, guards, actions, or transitions.
+12. **`search_macro_blocks`** (alias: `list_blocks`): Search approved macro layout blocks by query, role, family, or tag.
+13. **`get_macro_block`**: Retrieve one section of a compiled macro block blueprint.
+14. **`begin_design`**: Create an idempotent, persistent design session under the host project root.
+15. **`get_design_context`**: Read a focused design session view (sessions, overview, decisions, graph).
+16. **`apply_design_patch`**: Apply an atomic list of design graph operations with expected revision verification.
+17. **`validate_design`**: Validate design session in draft or complete mode.
+18. **`get_rhythm_rules`** (alias: `get_design_rules`): Read the effective semantic rhythm profile by family and project overrides.
+19. **`get_fsm_recipe`**: Read finite FSM states, events, guards, actions, or transitions.
 
 ---
 
-## Offline MCP Resources
+## MCP Prompts & Resource Templates
 
-18. **`basecoat://design/rhythm`**: Content hierarchy, spatial rhythm, density, typography, and composition constraints.
-19. **`basecoat://design/theming`**: Token contract, class-based dark mode, single theme resolver, and form control pitfalls.
-20. **`basecoat://integration/frameworks`**: Production framework integration (Astro, Next.js, Express/Node, Tailwind v4).
-21. **`basecoat://project/context`**: Reads `DESIGN.md` from the host project root for local project constraints.
+- **Prompts**: `build_page`, `audit_markup`, `build_agent_chat` (composes `message-scroller`, `message`, `bubble`, `trace`, `code-block`, `attachment`, `questionnaire`, `marker`).
+- **Resource Templates**:
+  - `basecoat://skills/components/{id}` - Per-component skill reference (all 71 components)
+  - `basecoat://skills/files/{path}` - Raw markdown files in the skills vault
+  - `basecoat://skills/{id}` - Top-level skill guides (`core`, `dashboard`, `charts`)
+  - `basecoat://design/{topic}` - `rhythm`, `theming`, `integration`, `context`
+  - `basecoat://catalog/{name}` - `components`, `stacks`, `charts`, `rules`
+- **Static Resources**: `basecoat://design/rhythm`, `basecoat://design/theming`, `basecoat://integration/frameworks`, `basecoat://project/context`.

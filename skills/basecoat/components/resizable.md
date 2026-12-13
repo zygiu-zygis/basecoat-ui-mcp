@@ -1,44 +1,29 @@
 ---
 name: resizable
-description: Basecoat UI Resizable component reference, DOM anatomy, FSM states, and anti-patterns.
+description: Basecoat UI Resizable component reference, DOM anatomy, JS lifecycle, and anti-patterns.
 ---
 
 # Resizable (`resizable`)
 
 ## Overview & Intent
-Multi-pane container with draggable divider separator handles.
+Two panels separated by a keyboard- and pointer-draggable separator handle (`basecoat-css/resizable`).
 
 ## Anatomy & DOM Structure
 ```html
-<div class="resizable flex h-80 w-full rounded-xl border border-border overflow-hidden">
-  <div class="panel flex-1 p-4">Panel 1</div>
-  <div class="resize-handle w-px bg-border hover:bg-primary cursor-col-resize" role="separator"></div>
-  <div class="panel flex-1 p-4">Panel 2</div>
+<div class="resizable h-48 rounded-lg border" style="--resizable-size: 40">
+  <div id="res-files"><div class="p-4 text-sm">Files</div></div>
+  <div role="separator" aria-label="Resize files" aria-controls="res-files" aria-orientation="vertical"></div>
+  <div><div class="p-4 text-sm">Preview</div></div>
 </div>
 ```
 
-## Variants & Modifiers
-Horizontal split, vertical split.
-
-## FSM `data-*` / `aria-*` State Matrix
-| State | Contract | Trigger |
-|---|---|---|
-| default | role="separator" | Split layout |
-
-## `data-icon` Placement
-Grip icon in handle.
-
-## Correct HTML Example
-```html
-<div class="resizable flex h-64 w-full border border-border rounded-lg">
-  <div class="panel flex-1 p-4">Tree</div>
-  <div class="resize-handle w-px bg-border" role="separator"></div>
-  <div class="panel flex-2 p-4">Editor</div>
-</div>
-```
+## Dependencies & Modifiers
+- JS: `basecoat-css/basecoat` + `basecoat-css/resizable` (exposes `group.setSize(percent)`).
+- Set `--resizable-size` (0-100) for initial primary panel percentage; set `aria-valuemin`/`aria-valuemax` to clamp bounds.
+- Use `aria-orientation="horizontal"` to stack panels vertically; supports nested `.resizable` groups and `dir="rtl"`.
 
 ## Incorrect Anti-Pattern HTML Example
 ```html
-<!-- Anti-Pattern: Fixed widths with overflow clipped without resize handles -->
+<!-- Anti-Pattern: Fixed widths without role="separator" aria-controls binding -->
 <div class="flex"><div class="w-64">Panel 1</div><div class="w-64">Panel 2</div></div>
 ```

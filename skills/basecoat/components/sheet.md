@@ -1,44 +1,41 @@
 ---
 name: sheet
-description: Basecoat UI Sheet component reference, DOM anatomy, FSM states, and anti-patterns.
+description: Basecoat UI Sheet component reference, DOM anatomy, data-side, JS lifecycle, and anti-patterns.
 ---
 
 # Sheet (`sheet`)
 
 ## Overview & Intent
-Slide-out overlay drawer anchored to the viewport edge for inspections and side forms.
+Modal panel anchored to a viewport edge using native `<dialog class="sheet">` for viewing or editing contextual details alongside the page.
 
 ## Anatomy & DOM Structure
 ```html
-<dialog class="sheet fixed inset-y-0 right-0 z-50 h-full w-96 bg-card p-6 text-card-foreground shadow-2xl border-l border-border" data-state="closed" data-side="right" aria-labelledby="sheet-title">
-  <header class="mb-4">
-    <h2 id="sheet-title" class="text-lg font-semibold">Sheet Title</h2>
-  </header>
-  <div class="text-sm">Sheet content</div>
+<button type="button" class="btn" data-variant="outline" onclick="document.getElementById('sheet-demo').showModal()">Open sheet</button>
+<dialog id="sheet-demo" class="sheet" data-side="right" aria-labelledby="sheet-title" aria-describedby="sheet-desc">
+  <div>
+    <header>
+      <h2 id="sheet-title">Edit profile</h2>
+      <p id="sheet-desc">Make changes to your profile here.</p>
+    </header>
+    <section class="px-4"><p class="text-sm text-muted-foreground">Panel content goes here.</p></section>
+    <footer>
+      <button type="button" class="btn" onclick="this.closest('dialog').close()">Save</button>
+      <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Close</button>
+    </footer>
+    <button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Close sheet" onclick="this.closest('dialog').close()">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
 </dialog>
 ```
 
 ## Variants & Modifiers
-data-side="right | left | bottom | top"
-
-## FSM `data-*` / `aria-*` State Matrix
-| State | Contract | Trigger |
-|---|---|---|
-| closed | data-state="closed" | Initial state |
-| open | data-state="open" | Open action |
-
-## `data-icon` Placement
-data-icon on close button.
-
-## Correct HTML Example
-```html
-<dialog class="sheet fixed inset-y-0 right-0 z-50 h-full w-96 bg-card p-6 text-card-foreground shadow-2xl border-l border-border" data-state="closed" data-side="right" aria-labelledby="sh-title">
-  <h2 id="sh-title" class="text-lg font-semibold">User Details</h2>
-</dialog>
-```
+- `data-side="top | right | bottom | left"` (`right` by default).
+- JS: `basecoat-css/basecoat` + `basecoat-css/drawer` (registers both `.drawer` and `.sheet` for backdrop click and animated closing).
+- CSS (selective): `basecoat-css/components/sheet.css`.
 
 ## Incorrect Anti-Pattern HTML Example
 ```html
-<!-- Anti-Pattern: Sheet missing close button or accessible heading binding -->
+<!-- Anti-Pattern: Fixed div overlay lacking native dialog focus trap or missing direct child div surface -->
 <div class="fixed right-0 top-0 h-full w-96 bg-white shadow-xl">Sheet</div>
 ```

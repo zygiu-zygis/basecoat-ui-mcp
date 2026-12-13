@@ -1,48 +1,34 @@
 ---
 name: select
-description: Basecoat UI Select component reference, DOM anatomy, FSM states, and anti-patterns.
+description: Basecoat UI Select component reference, DOM anatomy, JS lifecycle, and anti-patterns.
 ---
 
 # Select (`select`)
 
 ## Overview & Intent
-Form select dropdown utilizing native HTML <select> with dark mode tokens.
+Custom listbox of options triggered by a button with native hidden-input form submission (`basecoat-css/select`). For a zero-JS native `<select class="select">`, see `native-select`.
 
 ## Anatomy & DOM Structure
 ```html
-<div class="field flex flex-col gap-2">
-  <label for="role" class="label text-sm font-medium">Role</label>
-  <select id="role" class="select flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring">
-    <option value="admin">Administrator</option>
-    <option value="member">Team Member</option>
-  </select>
+<div id="s" class="select" data-placeholder="Choose">
+  <button type="button" id="s-t" aria-haspopup="listbox" aria-expanded="false" aria-controls="s-l"><span>Choose</span></button>
+  <div id="s-p" data-popover aria-hidden="true">
+    <div role="listbox" id="s-l" aria-orientation="vertical" aria-labelledby="s-t">
+      <div id="s-a" role="option" data-value="a">Alpha</div>
+      <div id="s-b" role="option" data-value="b" aria-disabled="true">Beta</div>
+    </div>
+  </div>
+  <input type="hidden" name="choice" value="" />
 </div>
 ```
 
-## Variants & Modifiers
-Standard native select, custom popover select.
-
-## FSM `data-*` / `aria-*` State Matrix
-| State | Contract | Trigger |
-|---|---|---|
-| default | class="select" | Default selection |
-| disabled | disabled opacity-50 | Disabled select |
-
-## `data-icon` Placement
-None.
-
-## Correct HTML Example
-```html
-<div class="field flex flex-col gap-2">
-  <label for="country" class="label text-sm font-medium">Country</label>
-  <select id="country" class="select flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm">
-    <option value="lt">Lithuania</option>
-  </select>
-</div>
-```
+## Dependencies & Modifiers
+- JS: `basecoat-css/basecoat` + `basecoat-css/select`.
+- Supports `data-size="sm"` on trigger, `aria-multiselectable="true"` on listbox, `data-close-on-select="true"`, `data-format="object"`, and `data-label` on options.
+- Supports `data-side` and `data-align` on `[data-popover]`.
 
 ## Incorrect Anti-Pattern HTML Example
 ```html
-<!-- Anti-Pattern: Missing dark mode CSS contract causing white-on-white text in dark mode -->
-<select class="border p-2 bg-white text-black"><option>Admin</option></select>
+<!-- Anti-Pattern: Omitting the direct-child hidden input or trigger span -->
+<div class="select"><button type="button">Choose</button></div>
 ```

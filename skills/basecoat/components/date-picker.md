@@ -1,50 +1,34 @@
 ---
 name: date-picker
-description: Basecoat UI Date Picker component reference, DOM anatomy, FSM states, and anti-patterns.
+description: Basecoat UI Date Picker component reference, DOM anatomy, Flatpickr setup, and anti-patterns.
 ---
 
 # Date Picker (`date-picker`)
 
 ## Overview & Intent
-Input popover trigger revealing an interactive calendar grid.
+Choose a single date or date range from a Flatpickr-powered `.calendar` inside a `.popover`.
 
 ## Anatomy & DOM Structure
 ```html
-<div class="date-picker relative inline-block" data-state="closed">
-  <button type="button" class="btn" data-variant="outline" aria-expanded="false">
-    <svg data-icon="inline-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-    <span>Pick a date</span>
-  </button>
-  <div class="popover absolute top-full mt-1 rounded-xl bg-card p-3 shadow-lg border border-border" hidden>
-    <!-- calendar -->
+<div class="date-picker field">
+  <label for="dp-trigger">Date</label>
+  <input type="date" name="date" hidden id="dp-value" />
+  <div class="popover">
+    <button type="button" class="btn w-full justify-between font-normal" id="dp-trigger" data-variant="outline" aria-haspopup="dialog" aria-controls="dp-popup" aria-expanded="false"><span>Pick a date</span></button>
+    <div id="dp-popup" data-popover role="dialog" aria-modal="true" aria-label="Pick a date" aria-hidden="true" class="w-max p-0">
+      <div class="calendar"><input aria-label="Calendar input" hidden /></div>
+    </div>
   </div>
 </div>
 ```
 
-## Variants & Modifiers
-Single date picker, range picker.
-
-## FSM `data-*` / `aria-*` State Matrix
-| State | Contract | Trigger |
-|---|---|---|
-| closed | aria-expanded="false" hidden | Initial state |
-| open | aria-expanded="true" visible | Button clicked |
-
-## `data-icon` Placement
-Calendar icon with data-icon="inline-start".
-
-## Correct HTML Example
-```html
-<div class="date-picker relative inline-block" data-state="closed">
-  <button type="button" class="btn" data-variant="outline">
-    <svg data-icon="inline-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-    <span>Select date</span>
-  </button>
-</div>
-```
+## Dependencies & Modifiers
+- External: Load `flatpickr` (`window.flatpickr`) before Basecoat scripts.
+- JS: `basecoat-css/basecoat` + `basecoat-css/popover` + `basecoat-css/date-picker` (not included in `basecoat-css/all`).
+- Add `data-stay-open` on `.date-picker` to keep the popover open after selection; use two `input[type="date"]` elements for ranges.
 
 ## Incorrect Anti-Pattern HTML Example
 ```html
-<!-- Anti-Pattern: Using raw unstyled text input without format hints or calendar fallback -->
+<!-- Anti-Pattern: Raw unstyled text input without calendar popover or accessible label -->
 <input type="text" placeholder="DD/MM/YYYY" />
 ```

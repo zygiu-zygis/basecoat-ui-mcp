@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "totalComponents": 62,
+  "totalComponents": 71,
   "components": [
     {
       "id": "accordion",
@@ -106,8 +106,8 @@
         ],
         "js": []
       },
-      "markup_template": "<button type=\"button\" class=\"btn\" data-variant=\"outline\" data-open-dialog=\"confirm\">Review action</button>\n<dialog id=\"confirm\" class=\"alert-dialog\" aria-labelledby=\"confirm-title\" aria-describedby=\"confirm-help\">\n  <div>\n    <header><h2 id=\"confirm-title\">Are you absolutely sure?</h2><p id=\"confirm-help\">This action cannot be undone.</p></header>\n    <footer><button type=\"button\" class=\"btn\" data-variant=\"outline\" value=\"cancel\" onclick=\"this.closest('dialog').close(this.value)\">Cancel</button><button type=\"button\" class=\"btn\" value=\"confirm\" onclick=\"this.closest('dialog').close(this.value)\">Continue</button></footer>\n  </div>\n</dialog>",
-      "composition_rules": "Native dialog with alert-dialog class; no Basecoat JS. Omit dismiss controls when the user must choose explicitly. Wire showModal() from a trigger; check returnValue on close. Wrong: use class=\"dialog\" alone or backdrop click to dismiss a destructive confirm."
+      "markup_template": "<button type=\"button\" class=\"btn\" data-variant=\"outline\" data-open-dialog=\"confirm\">Review action</button>\n<dialog id=\"confirm\" class=\"alert-dialog\" role=\"alertdialog\" aria-labelledby=\"confirm-title\" aria-describedby=\"confirm-help\">\n  <div>\n    <header><h2 id=\"confirm-title\">Are you absolutely sure?</h2><p id=\"confirm-help\">This action cannot be undone.</p></header>\n    <footer><button type=\"button\" class=\"btn\" data-variant=\"outline\" value=\"cancel\" onclick=\"this.closest('dialog').close(this.value)\">Cancel</button><button type=\"button\" class=\"btn\" value=\"confirm\" onclick=\"this.closest('dialog').close(this.value)\">Continue</button></footer>\n  </div>\n</dialog>",
+      "composition_rules": "Native <dialog class=\"alert-dialog\" role=\"alertdialog\">; no Basecoat JS. Supports data-size=\"sm\" and optional <figure> in <header>. Omit backdrop dismiss when explicit choice is required. Wire showModal() from trigger."
     },
     {
       "id": "aspect-ratio",
@@ -144,6 +144,49 @@
       },
       "markup_template": "<div class=\"aspect-video w-full overflow-hidden rounded-md bg-muted\">\n  <img src=\"/placeholder.svg\" alt=\"Preview\" class=\"h-full w-full object-cover\" />\n</div>",
       "composition_rules": "Constrain images, videos, and embedded frames to defined aspect ratios (e.g. aspect-video, aspect-square). Use standard Tailwind v4 aspect utilities."
+    },
+    {
+      "id": "attachment",
+      "name": "Attachment",
+      "intent": "Display files, image previews, upload states, and file actions",
+      "categories": [
+        "media",
+        "feedback"
+      ],
+      "keywords": [
+        "file",
+        "upload",
+        "preview",
+        "file-attachment",
+        "attachment-group",
+        "progress"
+      ],
+      "orientations": [
+        "horizontal",
+        "vertical"
+      ],
+      "defaultOrientation": "horizontal",
+      "errorState": {
+        "supported": true,
+        "containerAttr": "data-state=\"error\"",
+        "controlAttr": "data-state=\"error\""
+      },
+      "states": [
+        "default",
+        "idle",
+        "uploading",
+        "processing",
+        "error",
+        "done"
+      ],
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<div class=\"attachment\" data-state=\"done\">\n  <figure aria-hidden=\"true\">\n    <svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v6h6\"/></svg>\n  </figure>\n  <section>\n    <p dir=\"auto\">report.pdf</p>\n    <p>PDF - 2.4 MB</p>\n  </section>\n  <div>\n    <button type=\"button\" class=\"btn\" data-variant=\"ghost\" data-size=\"icon-xs\" aria-label=\"Remove report.pdf\">\n      <svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>\n    </button>\n  </div>\n</div>",
+      "composition_rules": "Use .attachment or li.attachment inside ul.attachment-group. First section child names the file (dir=auto); data-state=idle|uploading|processing|error|done; data-orientation=vertical for thumbnails. Keep actions in trailing div."
     },
     {
       "id": "avatar",
@@ -249,6 +292,42 @@
       "composition_rules": "nav.breadcrumb with aria-label=\"Breadcrumb\". Mark current page with aria-current=\"page\". Separators use li[aria-hidden=\"true\"]. Wrong: use a div instead of nav/ol or skip aria-current on the current item."
     },
     {
+      "id": "bubble",
+      "name": "Bubble",
+      "intent": "Display conversation message bubbles with alignment, variants, and reactions",
+      "categories": [
+        "chat",
+        "display"
+      ],
+      "keywords": [
+        "chat",
+        "chat-bubble",
+        "conversation",
+        "bubble-group",
+        "reaction",
+        "reply"
+      ],
+      "orientations": [
+        "horizontal"
+      ],
+      "defaultOrientation": "horizontal",
+      "errorState": {
+        "supported": false
+      },
+      "states": [
+        "default",
+        "active"
+      ],
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<div class=\"flex flex-col gap-4\">\n  <div class=\"bubble\" data-variant=\"muted\">\n    <p>I checked the registry output.</p>\n    <div role=\"img\" aria-label=\"Reaction: thumbs up\"><span>+1</span></div>\n  </div>\n  <div class=\"bubble\" data-align=\"end\">\n    <p>Thanks, looks clean.</p>\n  </div>\n</div>",
+      "composition_rules": "Place .bubble in a flex-col layout; first child holds content, optional second div holds reactions. Use data-align=end for outgoing bubbles and data-variant=secondary|muted|tinted|outline|ghost|destructive. Group with .bubble-group."
+    },
+    {
       "id": "button",
       "name": "Button",
       "intent": "Trigger an action or submit a form",
@@ -283,7 +362,7 @@
         "js": []
       },
       "markup_template": "<button type=\"button\" class=\"btn\">Save changes</button>",
-      "composition_rules": "One primary action per task group. Use data-variant=\"outline\" for Cancel; group actions with gap-2 and separate the group with gap-6."
+      "composition_rules": "Use class=\"btn\" on button or a; set data-variant=\"primary|secondary|outline|ghost|destructive|link\" and data-size=\"xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg\". Put data-icon=\"inline-start|inline-end\" on inline SVGs; icon-only buttons require aria-label."
     },
     {
       "id": "button-group",
@@ -421,10 +500,13 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/carousel"
+        ]
       },
-      "markup_template": "<div class=\"relative w-full max-w-md\" role=\"region\" aria-roledescription=\"carousel\" aria-label=\"Featured items\">\n  <div class=\"flex gap-4 overflow-x-auto snap-x snap-mandatory\">\n    <div class=\"shrink-0 w-full snap-center rounded-lg bg-card p-6 shadow-xs\">\n      <h3 class=\"text-sm font-semibold\">Slide 1</h3>\n      <p class=\"text-sm text-muted-foreground mt-2\">First featured item description.</p>\n    </div>\n    <div class=\"shrink-0 w-full snap-center rounded-lg bg-card p-6 shadow-xs\">\n      <h3 class=\"text-sm font-semibold\">Slide 2</h3>\n      <p class=\"text-sm text-muted-foreground mt-2\">Second featured item description.</p>\n    </div>\n  </div>\n  <div class=\"flex justify-end gap-2 mt-4\">\n    <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"icon\" aria-label=\"Previous slide\">\n      <svg class=\"size-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m15 18-6-6 6-6\"/></svg>\n    </button>\n    <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"icon\" aria-label=\"Next slide\">\n      <svg class=\"size-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m9 18 6-6-6-6\"/></svg>\n    </button>\n  </div>\n</div>",
-      "composition_rules": "CSS scroll snap provides native horizontal carousels without heavy JavaScript libraries. Provide aria-label on navigation controls."
+      "markup_template": "<div class=\"carousel w-full max-w-xs\" role=\"region\" aria-roledescription=\"carousel\" aria-label=\"Featured items\">\n  <ul role=\"list\" class=\"scrollbar gap-4\" tabindex=\"0\" aria-label=\"Slides\">\n    <li><div class=\"card p-6\"><span class=\"text-2xl font-semibold\">1</span></div></li>\n    <li><div class=\"card p-6\"><span class=\"text-2xl font-semibold\">2</span></div></li>\n  </ul>\n  <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"icon-sm\" aria-label=\"Previous slide\" hidden>&lt;</button>\n  <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"icon-sm\" aria-label=\"Next slide\" hidden>&gt;</button>\n</div>",
+      "composition_rules": "Use .carousel root with direct child ul.scrollbar[role=list][tabindex=0][aria-label] and optional Previous/Next buttons kept hidden until basecoat-css/carousel initializes. Use data-orientation=vertical for vertical carousels."
     },
     {
       "id": "chart",
@@ -500,6 +582,46 @@
       },
       "markup_template": "<div role=\"group\" class=\"field\" data-orientation=\"horizontal\">\n  <input type=\"checkbox\" id=\"terms\" name=\"terms\" class=\"input\" />\n  <label for=\"terms\">Accept terms and conditions</label>\n</div>",
       "composition_rules": "Checkbox uses class=\"input\" on input[type=\"checkbox\"]. Pair with field and label. data-disabled on field mirrors disabled input. Wrong: add role=\"checkbox\" on a div or omit the label association."
+    },
+    {
+      "id": "code-block",
+      "name": "Code Block",
+      "intent": "Display code and terminal output with optional header, line numbers, and copy action",
+      "categories": [
+        "display",
+        "code"
+      ],
+      "keywords": [
+        "code",
+        "pre",
+        "syntax",
+        "terminal",
+        "copy",
+        "snippet",
+        "line-numbers"
+      ],
+      "orientations": [
+        "vertical"
+      ],
+      "defaultOrientation": "vertical",
+      "errorState": {
+        "supported": false
+      },
+      "states": [
+        "default",
+        "loading"
+      ],
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/code-block"
+        ]
+      },
+      "markup_template": "<div class=\"code-block\">\n  <header>\n    <span>Terminal</span>\n    <div><button type=\"button\" class=\"btn\" data-variant=\"ghost\" data-size=\"xs\" data-copy>Copy</button></div>\n  </header>\n  <pre role=\"region\" class=\"scrollbar\" tabindex=\"0\" aria-label=\"Terminal output\"><code>npm run build</code></pre>\n</div>",
+      "composition_rules": "Wrap pre>code in .code-block with optional header/footer. Add tabindex=0, role=region, aria-label, and .scrollbar on pre; add data-copy on copy button with basecoat-css/code-block JS. Supports data-wrap and data-line-numbers."
     },
     {
       "id": "collapsible",
@@ -644,10 +766,13 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/context-menu"
+        ]
       },
-      "markup_template": "<div class=\"flex h-36 w-full max-w-md items-center justify-center rounded-md border border-dashed border-border text-sm text-muted-foreground\">\n  Right click here to open\n</div>\n<div role=\"menu\" class=\"hidden min-w-48 rounded-md border border-border bg-popover p-2 text-popover-foreground shadow-md\">\n  <div role=\"menuitem\" class=\"flex cursor-pointer items-center rounded-sm p-2 text-sm hover:bg-accent hover:text-accent-foreground\">\n    Back\n  </div>\n  <div role=\"menuitem\" class=\"flex cursor-pointer items-center rounded-sm p-2 text-sm hover:bg-accent hover:text-accent-foreground\">\n    Reload\n  </div>\n</div>",
-      "composition_rules": "Context menus trigger on secondary pointer click. Position dynamically using coordinates in host client scripts."
+      "markup_template": "<div class=\"context-menu w-full max-w-xs\">\n  <div id=\"ctx-target\" tabindex=\"0\" aria-controls=\"ctx-menu\" class=\"flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm\">Right click here</div>\n  <div id=\"ctx-menu\" role=\"menu\" aria-labelledby=\"ctx-target\" popover=\"manual\" hidden>\n    <div role=\"menuitem\">Back</div>\n    <div role=\"menuitem\" aria-disabled=\"true\">Forward</div>\n    <div role=\"menuitem\">Reload</div>\n  </div>\n</div>",
+      "composition_rules": "Wrap focusable target (tabindex=0, aria-controls) and sibling role=menu[popover=manual][hidden][aria-labelledby] in .context-menu. Load basecoat-css/context-menu; supports menuitemcheckbox, menuitemradio, kbd, and hr[role=separator]."
     },
     {
       "id": "data-table",
@@ -713,10 +838,14 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/popover",
+          "basecoat-css/date-picker"
+        ]
       },
-      "markup_template": "<div class=\"grid w-full max-w-sm gap-2\">\n  <label for=\"date-input\" class=\"text-sm font-medium leading-none\">Pick a date</label>\n  <input id=\"date-input\" type=\"date\" class=\"input w-full\" />\n</div>",
-      "composition_rules": "Pair date input with explicit label for accessibility. Keep input styling consistent with Basecoat input tokens."
+      "markup_template": "<div class=\"date-picker field\">\n  <label for=\"dp-trigger\">Date</label>\n  <input type=\"date\" name=\"date\" hidden id=\"dp-value\" />\n  <div class=\"popover\">\n    <button type=\"button\" class=\"btn w-full justify-between font-normal\" id=\"dp-trigger\" data-variant=\"outline\" aria-haspopup=\"dialog\" aria-controls=\"dp-popup\" aria-expanded=\"false\"><span>Pick a date</span></button>\n    <div id=\"dp-popup\" data-popover role=\"dialog\" aria-modal=\"true\" aria-label=\"Pick a date\" aria-hidden=\"true\" class=\"w-max p-0\">\n      <div class=\"calendar\"><input aria-label=\"Calendar input\" hidden /></div>\n    </div>\n  </div>\n</div>",
+      "composition_rules": "Requires Flatpickr loaded before basecoat-css/basecoat, basecoat-css/popover, and basecoat-css/date-picker. Wrap input[type=date] and .popover>.calendar in .date-picker; add data-stay-open to keep popover open after selection."
     },
     {
       "id": "dialog",
@@ -754,6 +883,42 @@
       },
       "markup_template": "<button type=\"button\" class=\"btn\" data-variant=\"outline\" data-open-dialog=\"confirm\">Review action</button>\n<dialog id=\"confirm\" class=\"dialog\" aria-labelledby=\"confirm-title\" aria-describedby=\"confirm-help\">\n  <div>\n    <header><h2 id=\"confirm-title\">Confirm action</h2><p id=\"confirm-help\">Review the consequences before continuing.</p></header>\n    <footer><form method=\"dialog\" class=\"flex gap-2\">\n      <button class=\"btn\" data-variant=\"outline\" value=\"cancel\" autofocus>Cancel</button>\n      <button class=\"btn\" data-variant=\"destructive\" value=\"confirm\">Confirm</button>\n    </form></footer>\n  </div>\n</dialog>",
       "composition_rules": "Native dialog: no Basecoat JS. Listen for close and check returnValue === 'confirm' before performing the action; this template only closes. Keep Cancel focused; no nested card."
+    },
+    {
+      "id": "direction",
+      "name": "Direction",
+      "intent": "Control LTR and RTL text direction using native dir attribute and logical utilities",
+      "categories": [
+        "layout",
+        "i18n"
+      ],
+      "keywords": [
+        "rtl",
+        "ltr",
+        "dir",
+        "bidi",
+        "arabic",
+        "hebrew",
+        "localization"
+      ],
+      "orientations": [
+        "horizontal"
+      ],
+      "defaultOrientation": "horizontal",
+      "errorState": {
+        "supported": false
+      },
+      "states": [
+        "default"
+      ],
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<section class=\"card p-6\" dir=\"rtl\" lang=\"ar\">\n  <header>\n    <h2 class=\"text-lg font-semibold\">Sign in</h2>\n    <p class=\"text-sm text-muted-foreground\">Enter your email below.</p>\n  </header>\n  <div class=\"mt-4 flex items-center justify-between gap-4\">\n    <span class=\"ps-2 text-start text-sm\">Remember me</span>\n    <button type=\"button\" class=\"btn ms-auto\">Continue</button>\n  </div>\n</section>",
+      "composition_rules": "Set native dir=rtl or dir=ltr on html or a container; use dir=auto on user-entered text. Pair with logical utilities (ps-*, pe-*, ms-auto, text-start, text-end) instead of physical left/right utilities."
     },
     {
       "id": "drawer",
@@ -906,8 +1071,8 @@
         ],
         "js": []
       },
-      "markup_template": "<div class=\"field grid gap-2\" data-orientation=\"vertical\">\n  <label class=\"label text-sm font-medium\" for=\"username\">Username</label>\n  <input class=\"input\" id=\"username\" type=\"text\" placeholder=\"Enter username\" aria-describedby=\"username-description\">\n  <p id=\"username-description\" class=\"field-description text-sm text-muted-foreground\">Your public display username.</p>\n</div>",
-      "composition_rules": "One control per field. data-orientation=\"vertical\"|\"horizontal\"|\"inline\". Label for matches control id. Control aria-describedby references field-description and field-error IDs. Wrap multiple related fields in field-group."
+      "markup_template": "<div role=\"group\" class=\"field grid gap-2\" data-orientation=\"vertical\">\n  <label class=\"label text-sm font-medium\" for=\"username\">Username</label>\n  <input class=\"input\" id=\"username\" type=\"text\" placeholder=\"Enter username\" aria-describedby=\"username-description\">\n  <p id=\"username-description\" class=\"text-sm text-muted-foreground\">Your public display username.</p>\n</div>",
+      "composition_rules": "One control per field inside .field[role=group]. Supports data-orientation=\"vertical|horizontal|responsive\", data-invalid=\"true\" paired with aria-invalid=\"true\", and .fieldset/.field-separator for grouping."
     },
     {
       "id": "field-group",
@@ -1137,10 +1302,13 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/input-otp"
+        ]
       },
-      "markup_template": "<div class=\"flex items-center gap-2\" role=\"group\" aria-label=\"One-time password\">\n  <input type=\"text\" maxlength=\"1\" class=\"input size-10 text-center font-semibold\" aria-label=\"Digit 1\" />\n  <input type=\"text\" maxlength=\"1\" class=\"input size-10 text-center font-semibold\" aria-label=\"Digit 2\" />\n  <input type=\"text\" maxlength=\"1\" class=\"input size-10 text-center font-semibold\" aria-label=\"Digit 3\" />\n  <input type=\"text\" maxlength=\"1\" class=\"input size-10 text-center font-semibold\" aria-label=\"Digit 4\" />\n  <input type=\"text\" maxlength=\"1\" class=\"input size-10 text-center font-semibold\" aria-label=\"Digit 5\" />\n  <input type=\"text\" maxlength=\"1\" class=\"input size-10 text-center font-semibold\" aria-label=\"Digit 6\" />\n</div>",
-      "composition_rules": "One-time passcode inputs require discrete character cells with individual aria-label attributes and role=\"group\"."
+      "markup_template": "<div class=\"input-otp\" id=\"otp-demo\">\n  <input class=\"input\" id=\"otp-code\" type=\"text\" name=\"code\" aria-label=\"Verification code\" inputmode=\"numeric\" autocomplete=\"one-time-code\" spellcheck=\"false\" maxlength=\"6\" value=\"\" dir=\"ltr\" />\n  <div aria-hidden=\"true\">\n    <div><span></span><span></span><span></span><span></span><span></span><span></span></div>\n  </div>\n</div>",
+      "composition_rules": "Keep one real input[type=text][maxlength][dir=ltr] inside .input-otp followed by a decorative aria-hidden=true container with matching span slots. Load basecoat-css/input-otp; add data-filter with pattern for paste filtering."
     },
     {
       "id": "item",
@@ -1245,6 +1413,42 @@
       "composition_rules": "Apply label class on native label. for must match control id. Can wrap checkbox/radio inside label. Wrong: replace label with a bare span for visible field names."
     },
     {
+      "id": "marker",
+      "name": "Marker",
+      "intent": "Display an inline status note, bordered row, shimmer label, or labeled separator",
+      "categories": [
+        "feedback",
+        "chat"
+      ],
+      "keywords": [
+        "status",
+        "divider",
+        "shimmer",
+        "separator",
+        "activity",
+        "typing"
+      ],
+      "orientations": [
+        "horizontal"
+      ],
+      "defaultOrientation": "horizontal",
+      "errorState": {
+        "supported": false
+      },
+      "states": [
+        "default",
+        "loading"
+      ],
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<div class=\"flex flex-col gap-4\">\n  <div class=\"marker\" role=\"status\">\n    <svg aria-hidden=\"true\" class=\"animate-spin motion-reduce:animate-none\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 12a9 9 0 1 1-6.219-8.56\"/></svg>\n    <span class=\"shimmer\">Thinking...</span>\n  </div>\n  <div class=\"marker\" data-variant=\"separator\">\n    <span>Conversation compacted</span>\n  </div>\n</div>",
+      "composition_rules": "Use .marker with optional decorative svg (aria-hidden=true) before span text. Add role=status for dynamic updates, .shimmer on span for animated highlight, and data-variant=separator|border for dividers or rows."
+    },
+    {
       "id": "menubar",
       "name": "Menubar",
       "intent": "Present horizontal top-level desktop application menu commands",
@@ -1273,10 +1477,85 @@
         "css": [
           "basecoat-css/base"
         ],
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/menubar"
+        ]
+      },
+      "markup_template": "<div class=\"menubar\" role=\"menubar\" aria-label=\"Editor\">\n  <div role=\"none\">\n    <button type=\"button\" role=\"menuitem\" id=\"mb-edit\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"mb-edit-menu\">Edit</button>\n    <div id=\"mb-edit-menu\" role=\"menu\" aria-labelledby=\"mb-edit\" data-popover aria-hidden=\"true\" inert>\n      <div role=\"menuitem\">Undo</div>\n      <div role=\"menuitem\">Redo</div>\n    </div>\n  </div>\n  <div role=\"none\">\n    <button type=\"button\" role=\"menuitem\" tabindex=\"-1\" id=\"mb-help\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"mb-help-menu\">Help</button>\n    <div id=\"mb-help-menu\" role=\"menu\" aria-labelledby=\"mb-help\" data-popover aria-hidden=\"true\" inert>\n      <a role=\"menuitem\" tabindex=\"-1\" href=\"#docs\">Docs</a>\n    </div>\n  </div>\n</div>",
+      "composition_rules": "Use .menubar[role=menubar][aria-label] with div[role=none] children pairing a menuitem trigger button and role=menu[data-popover][aria-hidden=true][inert] panel. Load basecoat-css/menubar."
+    },
+    {
+      "id": "message",
+      "name": "Message",
+      "intent": "Render a conversation turn with optional sender, avatar, bubbles, and actions",
+      "categories": [
+        "chat",
+        "display"
+      ],
+      "keywords": [
+        "chat-message",
+        "conversation",
+        "turn",
+        "avatar",
+        "bubble",
+        "message-group"
+      ],
+      "orientations": [
+        "vertical"
+      ],
+      "defaultOrientation": "vertical",
+      "errorState": {
+        "supported": false
+      },
+      "states": [
+        "default",
+        "active"
+      ],
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
         "js": []
       },
-      "markup_template": "<div class=\"flex items-center gap-2 rounded-md border border-border bg-background p-2\" role=\"menubar\" aria-label=\"Application menu\">\n  <button type=\"button\" class=\"btn\" data-variant=\"ghost\" role=\"menuitem\">File</button>\n  <button type=\"button\" class=\"btn\" data-variant=\"ghost\" role=\"menuitem\">Edit</button>\n  <button type=\"button\" class=\"btn\" data-variant=\"ghost\" role=\"menuitem\">View</button>\n</div>",
-      "composition_rules": "Declare role=\"menubar\" with menuitem children. Group application level commands horizontally."
+      "markup_template": "<ol role=\"list\" aria-label=\"Conversation\" class=\"flex flex-col gap-6\">\n  <li class=\"message\">\n    <span class=\"avatar\" aria-hidden=\"true\"><span>AI</span></span>\n    <div>\n      <header>Assistant</header>\n      <div class=\"bubble\" data-variant=\"muted\"><p>I checked the logs.</p></div>\n      <footer>Just now</footer>\n    </div>\n  </li>\n  <li class=\"message\" data-align=\"end\">\n    <div>\n      <span class=\"sr-only\">You</span>\n      <div class=\"bubble\"><p>Looks good.</p></div>\n    </div>\n  </li>\n</ol>",
+      "composition_rules": "Place li.message inside ol[role=list][aria-label]. Final child div wraps optional header, .bubble or .bubble-group, and optional footer; optional .avatar precedes it. Set data-align=end for outgoing turns; use .message-group on ol."
+    },
+    {
+      "id": "message-scroller",
+      "name": "Message Scroller",
+      "intent": "Keep a streaming or paginated conversation transcript scrollable and anchored",
+      "categories": [
+        "chat",
+        "layout"
+      ],
+      "keywords": [
+        "chat-scroller",
+        "scroll",
+        "streaming",
+        "log",
+        "transcript",
+        "scrollbar"
+      ],
+      "orientations": [
+        "vertical"
+      ],
+      "defaultOrientation": "vertical",
+      "errorState": {
+        "supported": false
+      },
+      "states": [
+        "default",
+        "loading"
+      ],
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<div class=\"scrollbar h-96 overflow-y-auto overscroll-contain flex flex-col gap-4 p-4\" tabindex=\"0\" role=\"log\" aria-label=\"Messages\">\n  <div class=\"bubble\" data-variant=\"muted\">\n    <p>Hello! How can I help today?</p>\n  </div>\n  <div class=\"bubble\" data-align=\"end\">\n    <p>Summarize the release changes.</p>\n  </div>\n</div>",
+      "composition_rules": "Use a height-constrained container with overflow-y-auto overscroll-contain .scrollbar, tabindex=0, role=log, and aria-label. When streaming tokens, check scrollHeight - clientHeight - scrollTop <= 2 before scrolling to bottom."
     },
     {
       "id": "native-select",
@@ -1342,10 +1621,13 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/navigation-menu"
+        ]
       },
-      "markup_template": "<nav class=\"flex items-center gap-2\" aria-label=\"Main navigation\">\n  <a href=\"#getting-started\" class=\"btn\" data-variant=\"ghost\">Getting Started</a>\n  <a href=\"#components\" class=\"btn\" data-variant=\"ghost\">Components</a>\n  <a href=\"#documentation\" class=\"btn\" data-variant=\"ghost\">Documentation</a>\n</nav>",
-      "composition_rules": "Navigation landmark must declare an aria-label to differentiate from sidebar or footer navigation links."
+      "markup_template": "<nav class=\"navigation-menu\" aria-label=\"Main navigation\">\n  <ul>\n    <li>\n      <button type=\"button\" aria-expanded=\"false\" aria-controls=\"nav-docs\">Docs</button>\n      <div id=\"nav-docs\" data-popover aria-hidden=\"true\" inert>\n        <ul><li><a href=\"#intro\">Introduction</a></li></ul>\n      </div>\n    </li>\n    <li><a href=\"#about\">About</a></li>\n  </ul>\n</nav>",
+      "composition_rules": "Use nav.navigation-menu[aria-label] with ul>li items. Place each dropdown trigger button beside its div[data-popover][aria-hidden=true][inert] inside the same li. Load basecoat-css/navigation-menu."
     },
     {
       "id": "pagination",
@@ -1455,6 +1737,46 @@
       "composition_rules": "One child span width matches aria-valuenow. Set aria-label or aria-labelledby. Wrong: use progress element without the progress class or omit aria-valuenow on a determinate bar."
     },
     {
+      "id": "questionnaire",
+      "name": "Questionnaire",
+      "intent": "Guide users through a focused single- or multi-step form one question at a time",
+      "categories": [
+        "form",
+        "navigation"
+      ],
+      "keywords": [
+        "survey",
+        "quiz",
+        "wizard",
+        "form",
+        "choices",
+        "fieldset",
+        "poll"
+      ],
+      "orientations": [
+        "vertical"
+      ],
+      "defaultOrientation": "vertical",
+      "errorState": {
+        "supported": true,
+        "containerAttr": "data-invalid=\"true\"",
+        "controlAttr": "aria-invalid=\"true\""
+      },
+      "states": [
+        "default",
+        "invalid",
+        "disabled"
+      ],
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<form class=\"questionnaire\" method=\"post\">\n  <fieldset>\n    <legend>What should we review?</legend>\n    <label><input class=\"input\" type=\"radio\" name=\"review\" value=\"code\" required /><span>Code</span><kbd class=\"kbd\">1</kbd></label>\n    <label><input class=\"input\" type=\"radio\" name=\"review\" value=\"docs\" /><span>Documentation</span><kbd class=\"kbd\">2</kbd></label>\n  </fieldset>\n  <footer><button class=\"btn ms-auto\" type=\"submit\">Submit</button></footer>\n</form>",
+      "composition_rules": "Use form.questionnaire with one fieldset+legend per question, choice labels wrapping input+span (plus optional kbd shortcut), and footer for navigation or submit buttons. Single-step questionnaires submit natively without JS."
+    },
+    {
       "id": "radio-group",
       "name": "Radio Group",
       "intent": "Choose one option from a small set",
@@ -1522,10 +1844,13 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/resizable"
+        ]
       },
-      "markup_template": "<div class=\"flex h-48 w-full max-w-md rounded-lg border border-border\">\n  <div class=\"flex flex-1 items-center justify-center p-6 text-sm text-muted-foreground\">\n    Panel One\n  </div>\n  <div class=\"w-px bg-border hover:bg-ring transition-colors\" role=\"separator\" aria-orientation=\"vertical\"></div>\n  <div class=\"flex flex-1 items-center justify-center p-6 text-sm text-muted-foreground\">\n    Panel Two\n  </div>\n</div>",
-      "composition_rules": "Use flex containers with divider separator handles. Handle dragging logic is implemented in client script."
+      "markup_template": "<div class=\"resizable h-48 rounded-lg border\" style=\"--resizable-size: 40\">\n  <div id=\"res-files\"><div class=\"p-4 text-sm\">Files</div></div>\n  <div role=\"separator\" aria-label=\"Resize files\" aria-controls=\"res-files\" aria-orientation=\"vertical\"></div>\n  <div><div class=\"p-4 text-sm\">Preview</div></div>\n</div>",
+      "composition_rules": "Use .resizable with 3 direct children: primary panel (with id), div[role=separator][aria-controls] handle, and secondary panel. Set --resizable-size (0-100) and aria-orientation=vertical|horizontal. Load basecoat-css/resizable."
     },
     {
       "id": "scroll-area",
@@ -1704,10 +2029,13 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/drawer"
+        ]
       },
-      "markup_template": "<button type=\"button\" class=\"btn\" data-variant=\"outline\" data-open-sheet=\"sheet-demo\">Open sheet</button>\n<dialog id=\"sheet-demo\" class=\"fixed inset-y-0 right-0 z-50 m-0 h-full w-80 bg-background p-6 shadow-xl\" aria-labelledby=\"sheet-title\">\n  <div class=\"flex flex-col gap-4\">\n    <header class=\"flex items-center justify-between\">\n      <h2 id=\"sheet-title\" class=\"text-lg font-semibold\">Sheet Panel</h2>\n      <form method=\"dialog\"><button class=\"btn\" data-variant=\"outline\" value=\"cancel\">Close</button></form>\n    </header>\n    <p class=\"text-sm text-muted-foreground\">Panel content goes here.</p>\n  </div>\n</dialog>",
-      "composition_rules": "Native dialog provides modal focus trap and escape handling for off-canvas side sheets. Use fixed edge anchoring."
+      "markup_template": "<button type=\"button\" class=\"btn\" data-variant=\"outline\" onclick=\"document.getElementById('sheet-demo').showModal()\">Open</button>\n<dialog id=\"sheet-demo\" class=\"sheet\" data-side=\"right\" aria-labelledby=\"sheet-title\" aria-describedby=\"sheet-desc\">\n  <div>\n    <header><h2 id=\"sheet-title\">Edit profile</h2><p id=\"sheet-desc\">Update your profile.</p></header>\n    <section class=\"px-4\"><p class=\"text-sm text-muted-foreground\">Panel content.</p></section>\n    <footer><button type=\"button\" class=\"btn\" onclick=\"this.closest('dialog').close()\">Save</button></footer>\n    <button type=\"button\" class=\"btn\" data-variant=\"ghost\" data-size=\"icon-sm\" aria-label=\"Close sheet\" onclick=\"this.closest('dialog').close()\">X</button>\n  </div>\n</dialog>",
+      "composition_rules": "Use native <dialog class=\"sheet\" data-side=\"top|right|bottom|left\"> with direct child <div> surface; load basecoat-css/drawer for backdrop click and animated close. Open with showModal()."
     },
     {
       "id": "sidebar",
@@ -2109,7 +2437,7 @@
           "basecoat-css/basecoat"
         ]
       },
-      "markup_template": "<button type=\"button\" aria-label=\"Toggle dark mode\" data-tooltip=\"Toggle dark mode\" data-side=\"bottom\" onclick=\"window.basecoat.theme.toggle()\" class=\"btn size-8\" data-variant=\"outline\" data-size=\"icon\">\n  <span class=\"hidden dark:block\" aria-hidden=\"true\"><svg class=\"lucide lucide-sun size-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2m0 16v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2m-2.93 7.07-1.41-1.41M6.34 6.34 4.93 4.93\"/></svg></span>\n  <span class=\"block dark:hidden\" aria-hidden=\"true\"><svg class=\"lucide lucide-moon size-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg></span>\n</button>",
+      "markup_template": "<button type=\"button\" aria-label=\"Toggle dark mode\" data-tooltip=\"Toggle dark mode\" data-side=\"bottom\" onclick=\"window.basecoat.theme.toggle()\" class=\"btn\" data-variant=\"outline\" data-size=\"icon-sm\">\n  <span class=\"sr-only dark:hidden\">Switch to dark mode</span>\n  <span class=\"sr-only hidden dark:inline\">Switch to light mode</span>\n  <span class=\"hidden dark:block\" aria-hidden=\"true\"><svg class=\"lucide lucide-sun\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2m0 16v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2m-2.93 7.07-1.41-1.41M6.34 6.34 4.93 4.93\"/></svg></span>\n  <span class=\"block dark:hidden\" aria-hidden=\"true\"><svg class=\"lucide lucide-moon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg></span>\n</button>",
       "composition_rules": "Requires basecoat runtime for window.basecoat.theme.toggle(). Pair sun/moon SVGs with dark:hidden/dark:block. Add inline pre-CSS themeMode script to avoid flash. Wrong: import basecoat-css/all or a nonexistent theme-switcher module."
     },
     {
@@ -2251,6 +2579,45 @@
       },
       "markup_template": "<button class=\"btn\" data-variant=\"outline\" data-tooltip=\"Tooltip text\" data-side=\"bottom\" data-align=\"center\">Hover</button>",
       "composition_rules": "CSS-only: data-tooltip text on the trigger. data-side top|bottom|left|right|inline-start|inline-end; data-align start|center|end. Text only, no portal markup. Wrong: nest a separate tooltip span or invent aria-describedby portals like shadcn Tooltip."
+    },
+    {
+      "id": "trace",
+      "name": "Trace",
+      "intent": "Display chronological agent steps with status, timing, and expandable output",
+      "categories": [
+        "chat",
+        "disclosure",
+        "feedback"
+      ],
+      "keywords": [
+        "agent-trace",
+        "activity-trace",
+        "steps",
+        "tool-calls",
+        "reasoning",
+        "timeline"
+      ],
+      "orientations": [
+        "vertical"
+      ],
+      "defaultOrientation": "vertical",
+      "errorState": {
+        "supported": false
+      },
+      "states": [
+        "default",
+        "open",
+        "closed",
+        "loading"
+      ],
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<ol class=\"trace\" role=\"list\" aria-label=\"Build activity\">\n  <li>\n    <p class=\"trace-line\">\n      <svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg>\n      <span>Ran tests</span>\n      <small>2s</small>\n    </p>\n  </li>\n  <li>\n    <details>\n      <summary class=\"trace-line\"><span>Ran build</span><small>1s</small></summary>\n      <div><code>Compiled successfully</code></div>\n    </details>\n  </li>\n</ol>",
+      "composition_rules": "Use ol.trace[role=list][aria-label] with li items containing p.trace-line, a.trace-line, or details>summary.trace-line. Place step title in span and optional metadata in small; nest ol.trace for substeps."
     }
   ]
 }

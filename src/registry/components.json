@@ -2,8 +2,8 @@
   "schema_version": 1,
   "upstream": {
     "repository": "https://github.com/hunvreus/basecoat",
-    "version": "1.0.2",
-    "revision": "6953a4adbe63cb5ba25e2bda30d7b76202d4f2b4",
+    "version": "1.4.5",
+    "revision": "21df3387d96586bbc63d4329f619ad44ce6f3489",
     "license": "MIT",
     "components": [
       {
@@ -23,7 +23,7 @@
           "rounded-md",
           "w-full"
         ],
-        "source_sha256": "91405809cc5a1ab545f4a4348af00700655e25403efecda14793ed54f9ec8ab5"
+        "source_sha256": "58907edd7be4317cd18e7af2904742e44887024e15f365b369bde5e867d3e009"
       },
       {
         "id": "alert-dialog",
@@ -42,7 +42,7 @@
           "lucide-trash-2",
           "lucide-users"
         ],
-        "source_sha256": "87f878c7aba126766b5c1b50c4692a752693fb6eabca85ef75bcfda8c6b819da"
+        "source_sha256": "f516ba2933bb460031acce7315f543535ccc6b977ce98c688aaf0cd2d43de730"
       },
       {
         "id": "alert",
@@ -73,7 +73,63 @@
           "text-amber-900",
           "w-full"
         ],
-        "source_sha256": "e0a40e58b864efe8a3787129b76fb86f9d5097814a9231ebb2c33006a652328a"
+        "source_sha256": "cf581de200ac7034231bae9913de8688914c914014a8353a7eac98cd34e030ec"
+      },
+      {
+        "id": "aspect-ratio",
+        "name": "Aspect Ratio",
+        "variants": [],
+        "classes": [
+          "aspect-[9/16]",
+          "aspect-square",
+          "aspect-video",
+          "bg-muted",
+          "dark:brightness-20",
+          "flex",
+          "grayscale",
+          "h-full",
+          "justify-center",
+          "max-w-[10rem]",
+          "max-w-[12rem]",
+          "max-w-sm",
+          "mt-2",
+          "object-cover",
+          "overflow-hidden",
+          "rounded-lg",
+          "text-center",
+          "text-muted-foreground",
+          "text-sm",
+          "w-full"
+        ],
+        "source_sha256": "e870729660a659ed71c8515a8842ab0df5c3799c6fb277258bd4d9b8a15cc8a6"
+      },
+      {
+        "id": "attachment",
+        "name": "Attachment",
+        "variants": [
+          "ghost",
+          "secondary"
+        ],
+        "classes": [
+          "animate-spin",
+          "attachment",
+          "attachment-group",
+          "badge",
+          "btn",
+          "dialog",
+          "flex",
+          "flex-col",
+          "gap-2",
+          "gap-3",
+          "max-w-sm",
+          "motion-reduce:animate-none",
+          "mx-auto",
+          "py-12",
+          "sm:max-w-md",
+          "w-64",
+          "w-full"
+        ],
+        "source_sha256": "18b0794e2eefbbe1fc7ee94a1465af09f904c12f3b11c5b55e8560138f1bc3e2"
       },
       {
         "id": "avatar",
@@ -104,9 +160,10 @@
           "lucide-plus",
           "rounded-full",
           "rounded-lg",
+          "sr-only",
           "w-32"
         ],
-        "source_sha256": "e38d18c619b76fae7c02786eed47ad8582bb3454adbd1e75a28a084529c090fb"
+        "source_sha256": "06aae8e4fdebe622adac4cbfdef398cfe37e5367da02e009c80eb621a60ca4d3"
       },
       {
         "id": "badge",
@@ -114,6 +171,7 @@
         "variants": [
           "destructive",
           "ghost",
+          "link",
           "outline",
           "secondary"
         ],
@@ -149,15 +207,17 @@
           "text-red-700",
           "text-sky-700"
         ],
-        "source_sha256": "b18706bc10366aa8f0a0ada7b6eee986883fefa6fc34dda5fdb495ccc5c5edaf"
+        "source_sha256": "382e00b9084aa1c3fe6ae3b49bd6c900c0a8c234220bcc27b4d4a23db02a295e"
       },
       {
         "id": "breadcrumb",
         "name": "Breadcrumb",
         "variants": [
-          "ghost"
+          "ghost",
+          "secondary"
         ],
         "classes": [
+          "badge",
           "breadcrumb",
           "btn",
           "dropdown-menu",
@@ -167,33 +227,96 @@
           "lucide-ellipsis",
           "sr-only"
         ],
-        "source_sha256": "71f72ad52377d2eccebd56255a59a2c74c7392a077b015987b49aea88709e4a0"
+        "source_sha256": "0c1e7b1b10d09cdc0c64745a06819f0614223501c7c9a79fe3c06e67b91f0749"
+      },
+      {
+        "id": "bubble",
+        "name": "Bubble",
+        "variants": [
+          "destructive",
+          "ghost",
+          "link",
+          "muted",
+          "outline",
+          "secondary",
+          "tinted"
+        ],
+        "classes": [
+          "[&::details-content]:order-first",
+          "[--color-primary-foreground:var(--primary-foreground)]",
+          "[--color-primary:var(--primary)]",
+          "[--color-secondary-foreground:var(--secondary-foreground)]",
+          "[--color-secondary:var(--secondary)]",
+          "[--primary-foreground:oklch(0.97_0.014_254.604)]",
+          "[--primary:oklch(0.488_0.243_264.376)]",
+          "[--secondary-foreground:oklch(0.21_0.006_285.885)]",
+          "[--secondary:oklch(0.967_0.001_286.375)]",
+          "aria-expanded:text-destructive",
+          "badge",
+          "btn",
+          "bubble",
+          "bubble-group",
+          "dark:[--primary:oklch(0.424_0.199_265.638)]",
+          "dark:[--secondary-foreground:oklch(0.985_0_0)]",
+          "dark:[--secondary:oklch(0.274_0.006_286.033)]",
+          "flex",
+          "flex-col",
+          "gap-1",
+          "gap-12",
+          "gap-2",
+          "gap-4",
+          "gap-6",
+          "gap-8",
+          "group",
+          "group-has-[details[open]]/message:hidden",
+          "group-open:hidden",
+          "group-open:inline",
+          "group-open:rotate-180",
+          "group/message",
+          "hidden",
+          "max-sm:w-44",
+          "max-w-sm",
+          "min-w-0",
+          "mt-6",
+          "mx-auto",
+          "p-0",
+          "popover",
+          "py-12",
+          "py-6",
+          "self-end",
+          "self-start",
+          "space-y-4",
+          "space-y-[1.5em]",
+          "sr-only",
+          "text-muted-foreground",
+          "text-sm",
+          "text-xs",
+          "toaster",
+          "w-72",
+          "w-full",
+          "whitespace-pre-line"
+        ],
+        "source_sha256": "964bf36cca6ba77f08439f36417cb95b57ff14780c5b8eed1381edc6c06ab045"
       },
       {
         "id": "button-group",
         "name": "Button Group",
         "variants": [
+          "destructive",
           "ghost",
           "outline",
           "secondary"
         ],
         "classes": [
-          "[&_svg]:!text-destructive",
-          "[&amp;_[data-name]]:hidden",
           "btn",
           "button-group",
-          "dark:focus:bg-destructive/20",
-          "dark:hover:bg-destructive/20",
           "dropdown-menu",
           "flex",
           "flex-col",
-          "focus:bg-destructive/10",
-          "focus:text-destructive",
           "font-medium",
           "gap-2",
           "gap-8",
           "h-fit",
-          "hover:bg-destructive/10",
           "input",
           "input-group",
           "items-start",
@@ -207,7 +330,6 @@
           "lucide-calendar",
           "lucide-check",
           "lucide-chevron-down",
-          "lucide-chevron-down-icon",
           "lucide-clock",
           "lucide-copy",
           "lucide-ellipsis",
@@ -222,23 +344,19 @@
           "lucide-user-round-x",
           "lucide-volume-off",
           "min-h-16",
-          "opacity-50",
           "popover",
           "resize-none",
           "rtl:rotate-180",
           "select",
-          "shrink-0",
-          "text-destructive",
           "text-muted-foreground",
           "text-sm",
           "text-xs",
           "textarea",
-          "truncate",
           "w-72",
           "w-fit",
           "w-full"
         ],
-        "source_sha256": "e81d474a144138a6f86ac4ea813e5a52a8f1e314e902cdd6ab54843b8ef2ce4e"
+        "source_sha256": "4400201c3bb07434f1e8b3f6bf158a779af6e20ece88217edde8c42cdfbf7314"
       },
       {
         "id": "button",
@@ -252,20 +370,14 @@
           "secondary"
         ],
         "classes": [
-          "[&_svg]:!text-destructive",
           "animate-spin",
           "badge",
           "btn",
           "button-group",
-          "dark:focus:bg-destructive/20",
-          "dark:hover:bg-destructive/20",
           "dropdown-menu",
           "flex",
           "flex-wrap",
-          "focus:bg-destructive/10",
-          "focus:text-destructive",
           "gap-2",
-          "hover:bg-destructive/10",
           "items-center",
           "items-stretch",
           "lucide",
@@ -287,10 +399,54 @@
           "lucide-trash-2",
           "rounded-full",
           "rtl:rotate-180",
-          "text-destructive",
           "w-fit"
         ],
-        "source_sha256": "e4edf8ad16a2dd1003ee294fad216690da37c1a8ad943a005821c26885b0e202"
+        "source_sha256": "31342d832a057aa4b92852b534042054c4cca5515959f6de6ac028dc0bacc4c5"
+      },
+      {
+        "id": "calendar",
+        "name": "Calendar",
+        "variants": [
+          "outline"
+        ],
+        "classes": [
+          "[&::-webkit-calendar-picker-indicator]:hidden",
+          "[&_small]:opacity-75",
+          "[&_small]:text-xs",
+          "[--cell-size:2.25rem]",
+          "[--cell-size:2.375rem]",
+          "[--cell-size:2.5rem]",
+          "bg-card",
+          "border",
+          "border-t",
+          "btn",
+          "calendar",
+          "card",
+          "field",
+          "flex",
+          "flex-1",
+          "flex-wrap",
+          "gap-2",
+          "gap-3",
+          "grid",
+          "grid-cols-[minmax(0,1fr)]",
+          "input-group",
+          "max-w-[min(100%,300px)]",
+          "max-w-full",
+          "md:[--cell-size:3rem]",
+          "md:min-h-[334px]",
+          "min-h-[334px]",
+          "min-h-[510px]",
+          "min-h-[526px]",
+          "min-h-[550px]",
+          "min-h-[600px]",
+          "p-0",
+          "place-items-center",
+          "rounded-lg",
+          "w-fit",
+          "w-full"
+        ],
+        "source_sha256": "ad3a60fde4c6312e5ab1d34f1d8e70ccbd61bc190045b797d41a8d5116ef3b66"
       },
       {
         "id": "card",
@@ -323,16 +479,65 @@
           "underline-offset-4",
           "w-full"
         ],
-        "source_sha256": "a8589ff4046975c384d3d00662c3791b38d5f370da02f224476f444410ac9382"
+        "source_sha256": "ed7e8fd847af603eed548f394055f42d23b6d2ab34311d245cdfab1eb432fa61"
+      },
+      {
+        "id": "carousel",
+        "name": "Carousel",
+        "variants": [
+          "outline",
+          "secondary"
+        ],
+        "classes": [
+          "-bottom-12",
+          "-end-12",
+          "-start-12",
+          "-top-12",
+          "absolute",
+          "aspect-square",
+          "badge",
+          "basis-[calc((100%_-_0.25rem)/2)]",
+          "basis-[calc((100%_-_1rem)/2)]",
+          "btn",
+          "card",
+          "carousel",
+          "flex",
+          "font-semibold",
+          "gap-1",
+          "gap-4",
+          "h-[270px]",
+          "h-full",
+          "inset-x-0",
+          "inset-y-0",
+          "items-center",
+          "justify-center",
+          "lg:basis-[calc((100%_-_0.5rem)/3)]",
+          "lg:basis-[calc((100%_-_2rem)/3)]",
+          "max-w-[12rem]",
+          "max-w-xs",
+          "md:max-w-sm",
+          "mx-auto",
+          "my-auto",
+          "p-6",
+          "px-12",
+          "py-0",
+          "py-16",
+          "rtl:rotate-180",
+          "scrollbar",
+          "sm:max-w-xs",
+          "text-2xl",
+          "text-3xl",
+          "text-4xl",
+          "w-full"
+        ],
+        "source_sha256": "cb02122704db88ec86f6f4d8820aa46739870f26e207076e56621cf35a2a440b"
       },
       {
         "id": "chart",
         "name": "Chart",
         "variants": [],
-        "classes": [
-          "w-full"
-        ],
-        "source_sha256": "fda82761ed2cb1ae9f4b1295f0a6f36d5e97ae783452b959bc98d82f0e5bf895"
+        "classes": [],
+        "source_sha256": "a4259e63b9f96c31be9a5aa389a3c9b7c3692b3e7eab82b1382ca69d27f9ce61"
       },
       {
         "id": "checkbox",
@@ -351,7 +556,94 @@
           "w-8",
           "w-full"
         ],
-        "source_sha256": "3edb36f5b85bd94fbb2521c26b5706974e00fe442c97a4ca2e841a1edcaf7c75"
+        "source_sha256": "63b43c73e955948f6f04781b15839aa82e2e90b8ff5e5aeb79f88a0f11d27c11"
+      },
+      {
+        "id": "code-block",
+        "name": "Code Block",
+        "variants": [
+          "ghost",
+          "secondary"
+        ],
+        "classes": [
+          "badge",
+          "btn",
+          "code-block",
+          "max-w-lg",
+          "scrollbar"
+        ],
+        "source_sha256": "d19c24266fdd78b43813ffd420364404f7255595ae168597bdb85a2d10aa88c2"
+      },
+      {
+        "id": "collapsible",
+        "name": "Collapsible",
+        "variants": [
+          "ghost",
+          "link",
+          "outline"
+        ],
+        "classes": [
+          "[&::details-content]:col-span-2",
+          "[&::details-content]:grid",
+          "[&::details-content]:grid-cols-subgrid",
+          "absolute",
+          "border",
+          "btn",
+          "card",
+          "col-span-2",
+          "col-start-1",
+          "col-start-2",
+          "end-4",
+          "flex",
+          "font-medium",
+          "font-semibold",
+          "gap-1",
+          "gap-2",
+          "gap-x-2",
+          "grid",
+          "grid-cols-2",
+          "grid-cols-[minmax(0,1fr)_auto]",
+          "grid-cols-subgrid",
+          "group",
+          "group-open:block",
+          "group-open:hidden",
+          "group-open:rotate-180",
+          "h-8",
+          "hidden",
+          "input",
+          "items-center",
+          "justify-between",
+          "justify-items-start",
+          "justify-start",
+          "max-w-[16rem]",
+          "max-w-[350px]",
+          "max-w-sm",
+          "max-w-xs",
+          "ms-5",
+          "mt-1",
+          "mt-2",
+          "open:[&>summary>svg:first-child]:rotate-90",
+          "open:bg-muted",
+          "p-2.5",
+          "pointer-events-auto",
+          "pointer-events-none",
+          "pt-0",
+          "px-3",
+          "px-4",
+          "py-2",
+          "relative",
+          "rounded-md",
+          "row-start-1",
+          "size-4",
+          "sr-only",
+          "tabs",
+          "text-foreground",
+          "text-muted-foreground",
+          "text-sm",
+          "top-0",
+          "w-full"
+        ],
+        "source_sha256": "f8ab87101017b074e0a39899bbd5df0727fe651e2b4fc98b6ef6c35617f26b64"
       },
       {
         "id": "combobox",
@@ -373,8 +665,8 @@
           "input-group",
           "justify-between",
           "max-w-xs",
-          "scrollbar-sm",
-          "size-4",
+          "scrollbar",
+          "scrollbar-thin",
           "text-muted-foreground",
           "text-xs",
           "w-60",
@@ -382,7 +674,7 @@
           "w-[240px]",
           "w-full"
         ],
-        "source_sha256": "a550d0419a739c2654b614c6227af10ac0f3a59a030063b69174f23971babfaa"
+        "source_sha256": "7f81960bb852a80464ebd7dad9757a2fbf8653387fb64397d65ab7bae6347c88"
       },
       {
         "id": "command",
@@ -427,7 +719,87 @@
           "max-w-sm",
           "w-full"
         ],
-        "source_sha256": "527ce8795fa667879cb0b45d3f57fb4bb087e65d70ac9d21d341c0bdb2759148"
+        "source_sha256": "3a6a4e93d201ae05d895a917a6aa3b9f8ed4ec8ec2b460cd846c155b90117f87"
+      },
+      {
+        "id": "context-menu",
+        "name": "Context Menu",
+        "variants": [
+          "destructive",
+          "secondary"
+        ],
+        "classes": [
+          "aspect-video",
+          "badge",
+          "border",
+          "border-dashed",
+          "context-menu",
+          "flex",
+          "items-center",
+          "justify-center",
+          "max-w-xs",
+          "rounded-xl",
+          "text-sm",
+          "w-48",
+          "w-full"
+        ],
+        "source_sha256": "fbadf9e8bb3ff122898846d165eaf559f45bed269f3afa5f40169acb33f56966"
+      },
+      {
+        "id": "data-table",
+        "name": "Data Table",
+        "variants": [],
+        "classes": [],
+        "source_sha256": "2a0e4c365679ae6b06a056317453d7b9b5f3a74b94f556d4bdcf202a75972154"
+      },
+      {
+        "id": "date-picker",
+        "name": "Date Picker",
+        "variants": [
+          "ghost",
+          "outline",
+          "secondary"
+        ],
+        "classes": [
+          "[&::-webkit-calendar-picker-indicator]:hidden",
+          "badge",
+          "btn",
+          "calendar",
+          "data-empty:text-muted-foreground",
+          "date-picker",
+          "field",
+          "flex",
+          "flex-wrap",
+          "font-normal",
+          "gap-5",
+          "grid",
+          "grow",
+          "input",
+          "input-group",
+          "items-center",
+          "justify-between",
+          "justify-start",
+          "max-w-32",
+          "max-w-44",
+          "max-w-48",
+          "max-w-60",
+          "max-w-[212px]",
+          "max-w-[min(90vw,40rem)]",
+          "max-w-full",
+          "max-w-xs",
+          "min-h-[238px]",
+          "min-w-32",
+          "p-0",
+          "popover",
+          "size-4",
+          "truncate",
+          "w-28",
+          "w-[212px]",
+          "w-fit",
+          "w-full",
+          "w-max"
+        ],
+        "source_sha256": "8ff7d6e738042f9f76523839a6cefbfdd099da9cf2dce1e9eabc711cecf8e9f6"
       },
       {
         "id": "dialog",
@@ -465,7 +837,37 @@
           "sm:max-w-sm",
           "sr-only"
         ],
-        "source_sha256": "f298ee86576c797cbf00600b1627d19c0f6b37cfb4d2f606e2fa8be43ed8af3f"
+        "source_sha256": "ded7f48e884cce4123126c223657fd34cccc65efe58d485493bdf3bf5998289a"
+      },
+      {
+        "id": "direction",
+        "name": "Direction",
+        "variants": [
+          "link",
+          "outline"
+        ],
+        "classes": [
+          "btn",
+          "card",
+          "card-action",
+          "flex",
+          "flex-col",
+          "gap-2",
+          "gap-6",
+          "grid",
+          "hover:underline",
+          "inline-block",
+          "input",
+          "items-center",
+          "justify-center",
+          "label",
+          "max-w-sm",
+          "ms-auto",
+          "text-sm",
+          "underline-offset-4",
+          "w-full"
+        ],
+        "source_sha256": "26e6a3ec0224f02c23b5270992d3eb777230ef6130bba1577d56082df206bb2f"
       },
       {
         "id": "drawer",
@@ -499,7 +901,7 @@
           "uppercase",
           "w-full"
         ],
-        "source_sha256": "e9832279a64e9768515358d64e3fbb8e48e2c17fcb59b81aa354fd1515b01273"
+        "source_sha256": "577c58938a953702a1589213f7b96681d8e9a40d5de8bcbfe799899bb11a4fea"
       },
       {
         "id": "dropdown-menu",
@@ -538,7 +940,7 @@
           "w-40",
           "w-48"
         ],
-        "source_sha256": "bf03115f3b68d408505697ea93e7a66c0ffc3daa5df64df23640fb60a7cf74d7"
+        "source_sha256": "f2df3fb104ec87078e134a71152a73112afc157f5638cbd0e5054ab1715e3d3e"
       },
       {
         "id": "empty",
@@ -586,16 +988,18 @@
           "text-pretty",
           "w-full"
         ],
-        "source_sha256": "52517a2f76007dade8f3033a2b1883518905bb34fcae2628777521b3f332a76c"
+        "source_sha256": "489106e74d847fd7e136da370364c25e838edeead4b68e88859352ad89a7109a"
       },
       {
         "id": "field",
         "name": "Field",
         "variants": [
           "label",
-          "outline"
+          "outline",
+          "secondary"
         ],
         "classes": [
+          "badge",
           "btn",
           "field",
           "field-separator",
@@ -616,7 +1020,33 @@
           "sm:min-w-[300px]",
           "w-full"
         ],
-        "source_sha256": "f8a9eec76681a286a41797d3fb6fbb92435213ee234e1214c073c053a95c2903"
+        "source_sha256": "8cc238907f843588cb155cea3640b56b8c50e798d1f0e994c6b68579e982cd9d"
+      },
+      {
+        "id": "hover-card",
+        "name": "Hover Card",
+        "variants": [
+          "link",
+          "outline"
+        ],
+        "classes": [
+          "btn",
+          "flex",
+          "flex-col",
+          "flex-wrap",
+          "font-medium",
+          "font-semibold",
+          "gap-0.5",
+          "gap-2",
+          "hover-card",
+          "justify-center",
+          "mt-1",
+          "text-muted-foreground",
+          "text-xs",
+          "w-64",
+          "w-fit"
+        ],
+        "source_sha256": "3926a512ddf0f74e8039139514d7ffc77e0fb64e19214fc4a00d7ca9027ee184"
       },
       {
         "id": "input-group",
@@ -666,18 +1096,36 @@
           "min-h-16",
           "min-h-[200px]",
           "min-w-32",
-          "ml-auto",
           "ms-auto",
-          "pr-1.5!",
+          "pe-1.5",
           "resize-none",
           "size-3",
-          "size-6",
           "text-muted-foreground",
           "text-sm",
           "text-xs",
           "w-full"
         ],
-        "source_sha256": "868d50a3ba07b5d8d9bba9d783abcf891cce3b6cceacba951a5b6216bdc4c5c2"
+        "source_sha256": "add71cbd50232c042cd8db6c6d40340c6ddc505ebd8748b254201fcea4b43017"
+      },
+      {
+        "id": "input-otp",
+        "name": "Input OTP",
+        "variants": [],
+        "classes": [
+          "field",
+          "gap-2",
+          "gap-3",
+          "grid",
+          "input",
+          "input-otp",
+          "justify-items-center",
+          "label",
+          "text-center",
+          "text-destructive",
+          "text-sm",
+          "w-fit"
+        ],
+        "source_sha256": "a3846e78a5ab3a37426f5bb757a6695d4b12b9168b0be10a3ba0b669144bd563"
       },
       {
         "id": "input",
@@ -687,9 +1135,6 @@
           "secondary"
         ],
         "classes": [
-          "-translate-y-1/2",
-          "[&>svg]:size-4",
-          "absolute",
           "badge",
           "btn",
           "button-group",
@@ -699,6 +1144,7 @@
           "gap-4",
           "grid",
           "input",
+          "input-group",
           "items-center",
           "lucide",
           "lucide-search",
@@ -706,18 +1152,12 @@
           "max-w-xs",
           "md:col-span-2",
           "md:grid-cols-2",
-          "ml-auto",
-          "pointer-events-none",
-          "ps-9",
-          "relative",
+          "ms-auto",
           "space-y-6",
-          "start-3",
           "text-destructive",
-          "text-muted-foreground",
-          "top-1/2",
           "w-full"
         ],
-        "source_sha256": "10889ae1ced19cedb48b70e88032fd5b3766199306dbdbc6960563cf4cba0391"
+        "source_sha256": "d0bfa59b08d617b8879a250c4bb9db745a886e384d9a33ce1bac5a3896d249b4"
       },
       {
         "id": "item",
@@ -738,7 +1178,7 @@
           "dropdown-menu",
           "flex",
           "flex-col",
-          "gap-0",
+          "font-medium",
           "gap-4",
           "gap-6",
           "grayscale",
@@ -749,7 +1189,6 @@
           "item-group",
           "items-center",
           "justify-center",
-          "leading-none",
           "lucide",
           "lucide-badge-check",
           "lucide-chevron-down",
@@ -773,11 +1212,12 @@
           "sm:flex",
           "sm:grid-cols-3",
           "text-muted-foreground",
+          "text-start",
           "w-48",
           "w-fit",
           "w-full"
         ],
-        "source_sha256": "430ea56d880d8f98b2e2e9f26f2182c651bdb1e05b1f1bb619dc45e05fb302d2"
+        "source_sha256": "57b51cc7c10a23ea61d3691ac27a93a4db5a7698371afd096a8fb091106a74f1"
       },
       {
         "id": "kbd",
@@ -798,12 +1238,12 @@
           "lucide",
           "lucide-search",
           "max-w-xs",
+          "ms-0.5",
           "text-muted-foreground",
           "text-sm",
-          "translate-x-0.5",
           "w-full"
         ],
-        "source_sha256": "b7e5da36b9b87123ea0ee5c82f72f3060d327967f4c5d2786eae36cf3b94d1da"
+        "source_sha256": "82ca465050a2eac69ab84c68a730e7b62f7b866d9ef67fc75dce2c4284c6e95d"
       },
       {
         "id": "label",
@@ -816,7 +1256,106 @@
           "input",
           "label"
         ],
-        "source_sha256": "7a6b263cd920f74c041648b7b47add35d3b1cbb40238bbac7dd1e65e7afad5ed"
+        "source_sha256": "c29183be14d865f0b7b3b61f35f660df57e839553f3ba4b9732e5695ddf5649d"
+      },
+      {
+        "id": "marker",
+        "name": "Marker",
+        "variants": [
+          "border",
+          "separator"
+        ],
+        "classes": [
+          "animate-spin",
+          "flex",
+          "flex-col",
+          "gap-12",
+          "gap-3",
+          "gap-8",
+          "marker",
+          "max-w-sm",
+          "motion-reduce:animate-none",
+          "mx-auto",
+          "py-12",
+          "shimmer",
+          "toaster",
+          "w-full"
+        ],
+        "source_sha256": "8c6f88405c2ceedf8d2bbca663cc53cea6bdb364a2c95ee0f2d416312a91e54e"
+      },
+      {
+        "id": "menubar",
+        "name": "Menubar",
+        "variants": [
+          "destructive",
+          "secondary"
+        ],
+        "classes": [
+          "badge",
+          "menubar",
+          "w-44",
+          "w-64",
+          "w-72"
+        ],
+        "source_sha256": "3f339e2efae0d1b631fbb53125eb925bf68d7f4a8b59b03feff5fe0c94eb7018"
+      },
+      {
+        "id": "message-scroller",
+        "name": "Message Scroller",
+        "variants": [],
+        "classes": [
+          "h-96",
+          "overflow-y-auto",
+          "overscroll-contain"
+        ],
+        "source_sha256": "4349abe8b82d5cb884ef41afc1e486414249d032f10d4d4c91a1c9d9dca45106"
+      },
+      {
+        "id": "message",
+        "name": "Message",
+        "variants": [
+          "ghost",
+          "muted",
+          "secondary"
+        ],
+        "classes": [
+          "[--color-primary-foreground:var(--primary-foreground)]",
+          "[--color-primary:var(--primary)]",
+          "[--color-secondary-foreground:var(--secondary-foreground)]",
+          "[--color-secondary:var(--secondary)]",
+          "[--primary-foreground:oklch(0.97_0.014_254.604)]",
+          "[--primary:oklch(0.488_0.243_264.376)]",
+          "[--secondary-foreground:oklch(0.21_0.006_285.885)]",
+          "[--secondary:oklch(0.967_0.001_286.375)]",
+          "attachment",
+          "avatar",
+          "badge",
+          "btn",
+          "bubble",
+          "bubble-group",
+          "dark:[--primary:oklch(0.424_0.199_265.638)]",
+          "dark:[--secondary-foreground:oklch(0.985_0_0)]",
+          "dark:[--secondary:oklch(0.274_0.006_286.033)]",
+          "flex",
+          "flex-col",
+          "gap-2",
+          "gap-6",
+          "grid",
+          "invisible",
+          "marker",
+          "max-w-sm",
+          "message",
+          "message-group",
+          "mx-auto",
+          "pb-12",
+          "pt-12",
+          "py-12",
+          "shimmer",
+          "sr-only",
+          "text-destructive",
+          "w-full"
+        ],
+        "source_sha256": "64e3ae365e0b237adecc77ab26009cbf477778bf46d5456fb90370ac02a09ff5"
       },
       {
         "id": "native-select",
@@ -832,7 +1371,51 @@
           "w-42",
           "w-full"
         ],
-        "source_sha256": "7a57f66da839ef9726e6f96ec4633343d46ca845b95d8bd47982c23d64f578de"
+        "source_sha256": "aa14692ab559dd809ae9414d50285317150757cd5aeef412be733a3be1589885"
+      },
+      {
+        "id": "navigation-menu",
+        "name": "Navigation Menu",
+        "variants": [],
+        "classes": [
+          "bg-linear-to-b",
+          "flex",
+          "flex-col",
+          "font-medium",
+          "from-muted/50",
+          "gap-1",
+          "gap-2",
+          "grid",
+          "h-full",
+          "hidden",
+          "items-start",
+          "justify-end",
+          "leading-none",
+          "leading-snug",
+          "leading-tight",
+          "lg:grid-cols-[.75fr_1fr]",
+          "lg:w-[500px]",
+          "lg:w-[600px]",
+          "line-clamp-2",
+          "mb-2",
+          "md:flex",
+          "md:grid-cols-2",
+          "md:w-[400px]",
+          "md:w-[500px]",
+          "navigation-menu",
+          "no-underline",
+          "p-4",
+          "row-span-3",
+          "text-lg",
+          "text-muted-foreground",
+          "text-sm",
+          "to-muted",
+          "w-56",
+          "w-[200px]",
+          "w-[400px]",
+          "w-full"
+        ],
+        "source_sha256": "cfa6fe6c3a3e6bc74aa151b9cc9c63a3eea098a8a7e957db77de0976b4acba57"
       },
       {
         "id": "pagination",
@@ -859,15 +1442,17 @@
           "size-9",
           "w-full"
         ],
-        "source_sha256": "6d8a69e3e55eefdd9ce38cc6415b2e3b72f8204dec0c9896f3a4900324a8cc32"
+        "source_sha256": "4d221de4dab3ef150a255fb9803c8685da93c2ac800e7152a3aaa4e07686c9a5"
       },
       {
         "id": "popover",
         "name": "Popover",
         "variants": [
-          "outline"
+          "outline",
+          "secondary"
         ],
         "classes": [
+          "badge",
           "btn",
           "col-span-2",
           "flex",
@@ -877,15 +1462,22 @@
           "gap-4",
           "grid",
           "grid-cols-3",
+          "grid-cols-[auto_auto]",
           "h-8",
           "input",
           "items-center",
+          "justify-center",
+          "justify-items-center",
+          "label",
+          "max-w-72",
           "popover",
-          "w-40",
+          "sm:w-40",
+          "w-32",
           "w-56",
-          "w-72"
+          "w-72",
+          "w-full"
         ],
-        "source_sha256": "c7a2bf52b488ca03890b1809642f2a3b4b0fde85f574e2bbe379a0fb660528bf"
+        "source_sha256": "3d539b1b74bced6494c1262c75200f7d9f1066afd283c5a010b111eaf868a482"
       },
       {
         "id": "progress",
@@ -894,8 +1486,10 @@
         "classes": [
           "field",
           "flex",
+          "font-medium",
           "gap-3",
           "items-center",
+          "leading-none",
           "max-w-sm",
           "ms-auto",
           "progress",
@@ -903,7 +1497,30 @@
           "text-sm",
           "w-full"
         ],
-        "source_sha256": "d3914a69b2ad20928476d6bb36a5efbd790ec5f5651072a860155b6f23bfd201"
+        "source_sha256": "36da0a167dc6c6a41a9ac342a9de819d6e36da42884d1ce3a54b6ecded4a6869"
+      },
+      {
+        "id": "questionnaire",
+        "name": "Questionnaire",
+        "variants": [],
+        "classes": [
+          "btn",
+          "content-center",
+          "grid",
+          "input",
+          "max-w-md",
+          "min-h-[270px]",
+          "min-h-[370px]",
+          "min-h-[430px]",
+          "min-h-[470px]",
+          "min-h-[510px]",
+          "ms-auto",
+          "place-items-center",
+          "questionnaire",
+          "toaster",
+          "w-full"
+        ],
+        "source_sha256": "305581e106b4f7ec69274fd3e3651743921d068d7181885ffe39a2c5ccc2014d"
       },
       {
         "id": "radio-group",
@@ -919,59 +1536,75 @@
           "gap-3",
           "input",
           "items-center",
+          "label",
           "max-w-md",
           "max-w-sm",
           "w-fit",
           "w-full"
         ],
-        "source_sha256": "2ea809157bb012be22175717824dd56ea10072160e60a47d4096fbf6c8b4ff36"
+        "source_sha256": "c0e061cdecfdd45aee2d0c28226f5dd5338a6b7126cd72049c44df528b254473"
+      },
+      {
+        "id": "resizable",
+        "name": "Resizable",
+        "variants": [],
+        "classes": [
+          "after:hidden",
+          "border",
+          "flex",
+          "font-semibold",
+          "h-full",
+          "items-center",
+          "justify-center",
+          "max-w-sm",
+          "p-6",
+          "resizable",
+          "rounded-lg",
+          "w-full"
+        ],
+        "source_sha256": "9dd87a550be4fdea53b27486f0504ee6c32d789edb617d0ae8a16521197c04e6"
       },
       {
         "id": "scroll-area",
         "name": "Scroll Area",
         "variants": [],
         "classes": [
+          "[&>li]:border-b",
+          "[&>li]:pb-2",
           "aspect-[3/4]",
-          "bg-muted",
           "border",
-          "border-b",
-          "card",
           "flex",
           "font-medium",
+          "font-semibold",
           "gap-4",
           "h-72",
-          "h-full",
-          "hover:bg-accent",
-          "items-center",
-          "justify-between",
+          "h-[200px]",
           "leading-none",
-          "max-h-48",
-          "max-w-42",
-          "max-w-64",
-          "max-w-sm",
+          "max-w-full",
+          "mb-4",
+          "mx-auto",
+          "object-cover",
+          "overflow-auto",
           "overflow-x-auto",
           "overflow-y-auto",
-          "p-0",
-          "p-1",
           "p-4",
+          "pb-2",
           "pt-2",
-          "px-2",
-          "py-1.5",
-          "py-2",
           "rounded-md",
-          "rounded-sm",
           "scrollbar",
-          "scrollbar-sm",
           "shrink-0",
-          "space-y-4",
+          "space-y-2",
+          "text-foreground",
           "text-muted-foreground",
           "text-sm",
           "text-xs",
-          "w-40",
+          "w-48",
+          "w-96",
+          "w-[350px]",
           "w-full",
           "w-max"
         ],
-        "source_sha256": "965da90c430196e5c3ec04607a369f742d6a157c0a26145105e0c2e94f83b360"
+        "source_sha256": "fd4a114b8b56b90bc815dd6966a14f0ffa4f528d3c4d6b3f5f204e5a1a26aa04"
       },
       {
         "id": "select",
@@ -982,20 +1615,72 @@
         "classes": [
           "badge",
           "field",
-          "lucide",
-          "lucide-chevron-down",
           "max-h-70",
-          "opacity-50",
           "overflow-y-auto",
-          "scrollbar-sm",
+          "scrollbar",
+          "scrollbar-thin",
           "select",
-          "shrink-0",
-          "text-muted-foreground",
-          "truncate",
           "w-[180px]",
           "w-[280px]"
         ],
-        "source_sha256": "652e94d0614c12435cafc982248a174e317d07908827a3be0106e92daedbdd56"
+        "source_sha256": "8fc868327d2fe6a5be77b31787687950671bb548aca7bdfd06e610c06c7d11d8"
+      },
+      {
+        "id": "separator",
+        "name": "Separator",
+        "variants": [],
+        "classes": [
+          "flex",
+          "flex-col",
+          "font-medium",
+          "gap-1",
+          "gap-1.5",
+          "gap-2",
+          "gap-4",
+          "h-5",
+          "hidden",
+          "items-center",
+          "justify-between",
+          "leading-none",
+          "max-w-sm",
+          "md:block",
+          "md:flex",
+          "md:gap-4",
+          "text-muted-foreground",
+          "text-sm",
+          "text-xs",
+          "w-full"
+        ],
+        "source_sha256": "999101a7e73e86fb28ce1d755a51541ca9ea7e5ecb9764919227a6ffefeee81b"
+      },
+      {
+        "id": "sheet",
+        "name": "Sheet",
+        "variants": [
+          "ghost",
+          "outline",
+          "secondary"
+        ],
+        "classes": [
+          "badge",
+          "btn",
+          "flex",
+          "flex-wrap",
+          "gap-2",
+          "gap-3",
+          "gap-6",
+          "grid",
+          "input",
+          "label",
+          "leading-relaxed",
+          "max-h-[50vh]",
+          "mb-2",
+          "px-4",
+          "scrollbar",
+          "sheet",
+          "size-4"
+        ],
+        "source_sha256": "1cb1a992b4f79ce37086d2b51c317cbc3bd980bd09abd6cfefa6985edd59f557"
       },
       {
         "id": "sidebar",
@@ -1005,14 +1690,18 @@
           "outline"
         ],
         "classes": [
+          "badge",
           "lucide",
           "lucide-bot",
           "lucide-settings",
           "lucide-square-terminal",
-          "scrollbar-sm",
-          "sidebar"
+          "ms-auto",
+          "scrollbar",
+          "scrollbar-thin",
+          "sidebar",
+          "truncate"
         ],
-        "source_sha256": "12035c05f428040c850a14d6330f4fdfd587f91f9895141bf9a5d04e95f6818a"
+        "source_sha256": "cc72814551f0f26a8d74aa7816d9d65694d55a04221328a64f1c1ee29132d89d"
       },
       {
         "id": "skeleton",
@@ -1050,7 +1739,7 @@
           "w-[250px]",
           "w-full"
         ],
-        "source_sha256": "5bccb4bfef3656898139e2153a8784d72174977107cbdf1cf8a55909ffcd7834"
+        "source_sha256": "1af8f4b5daab5674bd86a28b1fd3e5b42e94ac1b31e1bf7c68a208a7be267f9a"
       },
       {
         "id": "slider",
@@ -1070,7 +1759,7 @@
           "text-sm",
           "w-full"
         ],
-        "source_sha256": "1b9c87f0fd37ec13f01d26e2c469fef1f52be0cd3c0b2bd750403ac630293cb3"
+        "source_sha256": "b286ad5726bcec46fa0d374b5b29dd43afd4f6df7215fb127d40f0df9e417b88"
       },
       {
         "id": "spinner",
@@ -1108,7 +1797,7 @@
           "text-sm",
           "w-full"
         ],
-        "source_sha256": "470dcf50d7746ebe527fb163521f220dc020cecf41cb004c7c23e2db77ebd5a4"
+        "source_sha256": "bc7295d895dd861207b2a5b25b39425d91e5c747b2538cedd0a8672da5cf318f"
       },
       {
         "id": "switch",
@@ -1127,7 +1816,7 @@
           "max-w-sm",
           "w-full"
         ],
-        "source_sha256": "37f654d9bd8949f81f021e719e966a9669cac2aad93025235cf8adec453005ec"
+        "source_sha256": "2d92c5fd10a4953249272b8087320824aba0ef710f5c40fb1af7e662151c5223"
       },
       {
         "id": "table",
@@ -1147,7 +1836,7 @@
           "w-[100px]",
           "w-full"
         ],
-        "source_sha256": "0d85b4c0899337e6b6d119799714b53cba5d0fe4cba2bd1b72dc59765aba70a5"
+        "source_sha256": "8f6c706539edfdbb92a6ef87794d1515b09b2ce47d84c6b8330f07e3673a9d76"
       },
       {
         "id": "tabs",
@@ -1171,7 +1860,7 @@
           "text-sm",
           "w-full"
         ],
-        "source_sha256": "4278a7e4b4a91c401c45f078e114fb8c9b8b10ffd4a52aebc530a9cc13388702"
+        "source_sha256": "dd967fd7f8cd0ada7866ea22ae3cb3365b133e87715cd5cd020c84b1b90e2667"
       },
       {
         "id": "textarea",
@@ -1188,7 +1877,7 @@
           "textarea",
           "w-full"
         ],
-        "source_sha256": "86135460cb9709fea0c952618d1f072d1704b91141e91c11841088a00b1b09ac"
+        "source_sha256": "73a5119015c33ece2c233101d46cd023b00e203c43c8e7ef54e60f9d7ba7bf11"
       },
       {
         "id": "theme-switcher",
@@ -1201,30 +1890,82 @@
           "btn",
           "dark:block",
           "dark:hidden",
+          "dark:inline",
           "hidden",
           "lucide",
           "lucide-moon",
           "lucide-sun",
-          "size-8"
+          "sr-only"
         ],
-        "source_sha256": "ba5fcae8c2a36afd0b6e01018237a1b9e1c5aa368a68261e79ee09b2d092c902"
+        "source_sha256": "8daae287348fc5f979027bf9cf215e413afaa992db068440829b68a507323264"
       },
       {
         "id": "toast",
         "name": "Toast",
         "variants": [
+          "ghost",
           "outline",
           "secondary"
         ],
         "classes": [
           "badge",
           "btn",
-          "max-w-md",
+          "flex",
+          "flex-wrap",
+          "gap-2",
           "toast",
           "toast-content",
           "toaster"
         ],
-        "source_sha256": "9d883eb787cb9b401c73c2d19a57f2e1b1e6897cb8571d9abdbe096c50dab52a"
+        "source_sha256": "6b3282842bc4495d54266db4ed954f25541383aeb5f59722dc8d75ab1e0fbbe8"
+      },
+      {
+        "id": "toggle-group",
+        "name": "Toggle Group",
+        "variants": [
+          "ghost",
+          "outline"
+        ],
+        "classes": [
+          "btn",
+          "flex",
+          "flex-col",
+          "font-bold",
+          "font-light",
+          "font-medium",
+          "font-normal",
+          "gap-1",
+          "gap-2",
+          "gap-4",
+          "label",
+          "leading-none",
+          "mb-3",
+          "normal-case",
+          "px-0",
+          "rounded-xl",
+          "size-16",
+          "sr-only",
+          "text-2xl",
+          "text-muted-foreground",
+          "text-xs"
+        ],
+        "source_sha256": "be7acda0192dbbc482d4e72bd5e7a7a0d901640e1aa2ace2e4771eb0df34cda4"
+      },
+      {
+        "id": "toggle",
+        "name": "Toggle",
+        "variants": [
+          "ghost",
+          "outline"
+        ],
+        "classes": [
+          "btn",
+          "flex",
+          "flex-wrap",
+          "gap-2",
+          "has-checked:[&_svg]:fill-current"
+        ],
+        "source_sha256": "0c942ad14a35f8d377a1c076ca210f99c3db952c52c7bf3efa0a3019166b4f7e"
       },
       {
         "id": "tooltip",
@@ -1246,7 +1987,43 @@
           "text-sm",
           "underline-offset-4"
         ],
-        "source_sha256": "40425348b568f77f4e6e4e41adc9a0e8099c25c5e6271307eb3f3841b5201b84"
+        "source_sha256": "8c23e730433e58b7d4c9fb9441c324403ac6bd13940bc84b9923c4a31545c683"
+      },
+      {
+        "id": "trace",
+        "name": "Trace",
+        "variants": [
+          "muted",
+          "outline",
+          "secondary"
+        ],
+        "classes": [
+          "badge",
+          "btn",
+          "bubble",
+          "code-block",
+          "dialog",
+          "gap-4",
+          "grid",
+          "hover:text-destructive",
+          "max-w-sm",
+          "message",
+          "motion-safe:animate-spin",
+          "mx-auto",
+          "opacity-60",
+          "px-4",
+          "py-6",
+          "scrollbar",
+          "sheet",
+          "shimmer",
+          "sr-only",
+          "text-destructive",
+          "text-sm",
+          "trace",
+          "trace-line",
+          "w-full"
+        ],
+        "source_sha256": "ba91de7fe7d7a13b65923363f9575d71d723f676f6ecd4f2419f9abb97654331"
       }
     ],
     "css_classes": [
@@ -1254,6 +2031,8 @@
       "active",
       "alert",
       "alert-dialog",
+      "attachment",
+      "attachment-group",
       "avatar",
       "avatar-badge",
       "avatar-group",
@@ -1262,11 +2041,15 @@
       "border-t",
       "breadcrumb",
       "btn",
+      "bubble",
+      "bubble-group",
       "button-group",
+      "calendar",
       "card",
       "card-action",
       "card-description",
       "card-title",
+      "carousel",
       "chart",
       "chart-legend",
       "chart-legend-indicator",
@@ -1278,6 +2061,7 @@
       "chart-tooltip-label",
       "chart-tooltip-title",
       "chart-tooltip-value",
+      "code-block",
       "combobox",
       "combobox-chip",
       "combobox-chip-remove",
@@ -1285,31 +2069,55 @@
       "combobox-trigger-icon",
       "command",
       "command-dialog",
+      "context-menu",
       "css",
+      "cur-year",
       "dark",
+      "date-picker",
       "dialog",
       "drawer",
       "dropdown-menu",
       "empty",
       "field",
-      "field-description",
-      "field-error",
-      "field-group",
-      "field-label",
-      "field-legend",
       "field-separator",
       "fieldset",
+      "flatpickr-",
+      "flatpickr-calendar",
+      "flatpickr-current-month",
+      "flatpickr-day",
+      "flatpickr-days",
+      "flatpickr-disabled",
+      "flatpickr-month",
+      "flatpickr-months",
+      "flatpickr-next-month",
+      "flatpickr-prev-month",
+      "flatpickr-weekday",
+      "flatpickr-weekdaycontainer",
+      "flatpickr-weekdays",
+      "flatpickr-weekwrapper",
+      "hidden",
+      "hover-card",
+      "inline",
       "input",
       "input-group",
+      "input-otp",
       "item",
       "item-group",
       "kbd",
       "label",
+      "marker",
+      "menubar",
+      "message",
+      "message-group",
+      "navigation-menu",
       "popover",
       "progress",
-      "scrollbar",
-      "scrollbar-sm",
+      "questionnaire",
+      "resizable",
+      "scrollbar-thin",
       "select",
+      "selected",
+      "sheet",
       "sidebar",
       "skeleton",
       "sr-only",
@@ -1319,7 +2127,9 @@
       "textarea",
       "toast",
       "toast-content",
-      "toaster"
+      "toaster",
+      "trace",
+      "trace-line"
     ]
   },
   "index": [
@@ -1379,6 +2189,23 @@
       ]
     },
     {
+      "id": "attachment",
+      "name": "Attachment",
+      "intent": "Display files, image previews, upload states, and file actions",
+      "categories": [
+        "media",
+        "feedback"
+      ],
+      "keywords": [
+        "file",
+        "upload",
+        "preview",
+        "file-attachment",
+        "attachment-group",
+        "progress"
+      ]
+    },
+    {
       "id": "avatar",
       "name": "Avatar",
       "intent": "Display a portrait or initials fallback",
@@ -1416,6 +2243,23 @@
         "trail",
         "hierarchy",
         "path"
+      ]
+    },
+    {
+      "id": "bubble",
+      "name": "Bubble",
+      "intent": "Display conversation message bubbles with alignment, variants, and reactions",
+      "categories": [
+        "chat",
+        "display"
+      ],
+      "keywords": [
+        "chat",
+        "chat-bubble",
+        "conversation",
+        "bubble-group",
+        "reaction",
+        "reply"
       ]
     },
     {
@@ -1517,6 +2361,24 @@
       ]
     },
     {
+      "id": "code-block",
+      "name": "Code Block",
+      "intent": "Display code and terminal output with optional header, line numbers, and copy action",
+      "categories": [
+        "display",
+        "code"
+      ],
+      "keywords": [
+        "code",
+        "pre",
+        "syntax",
+        "terminal",
+        "copy",
+        "snippet",
+        "line-numbers"
+      ]
+    },
+    {
       "id": "collapsible",
       "name": "Collapsible",
       "intent": "Expand or collapse content sections with an interactive trigger",
@@ -1609,6 +2471,24 @@
         "confirm",
         "delete",
         "interrupt"
+      ]
+    },
+    {
+      "id": "direction",
+      "name": "Direction",
+      "intent": "Control LTR and RTL text direction using native dir attribute and logical utilities",
+      "categories": [
+        "layout",
+        "i18n"
+      ],
+      "keywords": [
+        "rtl",
+        "ltr",
+        "dir",
+        "bidi",
+        "arabic",
+        "hebrew",
+        "localization"
       ]
     },
     {
@@ -1792,6 +2672,23 @@
       ]
     },
     {
+      "id": "marker",
+      "name": "Marker",
+      "intent": "Display an inline status note, bordered row, shimmer label, or labeled separator",
+      "categories": [
+        "feedback",
+        "chat"
+      ],
+      "keywords": [
+        "status",
+        "divider",
+        "shimmer",
+        "separator",
+        "activity",
+        "typing"
+      ]
+    },
+    {
       "id": "menubar",
       "name": "Menubar",
       "intent": "Present horizontal top-level desktop application menu commands",
@@ -1802,6 +2699,40 @@
         "top-menu",
         "command-bar",
         "app-menu"
+      ]
+    },
+    {
+      "id": "message",
+      "name": "Message",
+      "intent": "Render a conversation turn with optional sender, avatar, bubbles, and actions",
+      "categories": [
+        "chat",
+        "display"
+      ],
+      "keywords": [
+        "chat-message",
+        "conversation",
+        "turn",
+        "avatar",
+        "bubble",
+        "message-group"
+      ]
+    },
+    {
+      "id": "message-scroller",
+      "name": "Message Scroller",
+      "intent": "Keep a streaming or paginated conversation transcript scrollable and anchored",
+      "categories": [
+        "chat",
+        "layout"
+      ],
+      "keywords": [
+        "chat-scroller",
+        "scroll",
+        "streaming",
+        "log",
+        "transcript",
+        "scrollbar"
       ]
     },
     {
@@ -1868,6 +2799,24 @@
         "loading",
         "bar",
         "percent"
+      ]
+    },
+    {
+      "id": "questionnaire",
+      "name": "Questionnaire",
+      "intent": "Guide users through a focused single- or multi-step form one question at a time",
+      "categories": [
+        "form",
+        "navigation"
+      ],
+      "keywords": [
+        "survey",
+        "quiz",
+        "wizard",
+        "form",
+        "choices",
+        "fieldset",
+        "poll"
       ]
     },
     {
@@ -2163,6 +3112,24 @@
         "hover",
         "help"
       ]
+    },
+    {
+      "id": "trace",
+      "name": "Trace",
+      "intent": "Display chronological agent steps with status, timing, and expandable output",
+      "categories": [
+        "chat",
+        "disclosure",
+        "feedback"
+      ],
+      "keywords": [
+        "agent-trace",
+        "activity-trace",
+        "steps",
+        "tool-calls",
+        "reasoning",
+        "timeline"
+      ]
     }
   ],
   "details": {
@@ -2196,8 +3163,8 @@
         ],
         "js": []
       },
-      "markup_template": "<button type=\"button\" class=\"btn\" data-variant=\"outline\" data-open-dialog=\"confirm\">Review action</button>\n<dialog id=\"confirm\" class=\"alert-dialog\" aria-labelledby=\"confirm-title\" aria-describedby=\"confirm-help\">\n  <div>\n    <header><h2 id=\"confirm-title\">Are you absolutely sure?</h2><p id=\"confirm-help\">This action cannot be undone.</p></header>\n    <footer><button type=\"button\" class=\"btn\" data-variant=\"outline\" value=\"cancel\" onclick=\"this.closest('dialog').close(this.value)\">Cancel</button><button type=\"button\" class=\"btn\" value=\"confirm\" onclick=\"this.closest('dialog').close(this.value)\">Continue</button></footer>\n  </div>\n</dialog>",
-      "composition_rules": "Native dialog with alert-dialog class; no Basecoat JS. Omit dismiss controls when the user must choose explicitly. Wire showModal() from a trigger; check returnValue on close. Wrong: use class=\"dialog\" alone or backdrop click to dismiss a destructive confirm.",
+      "markup_template": "<button type=\"button\" class=\"btn\" data-variant=\"outline\" data-open-dialog=\"confirm\">Review action</button>\n<dialog id=\"confirm\" class=\"alert-dialog\" role=\"alertdialog\" aria-labelledby=\"confirm-title\" aria-describedby=\"confirm-help\">\n  <div>\n    <header><h2 id=\"confirm-title\">Are you absolutely sure?</h2><p id=\"confirm-help\">This action cannot be undone.</p></header>\n    <footer><button type=\"button\" class=\"btn\" data-variant=\"outline\" value=\"cancel\" onclick=\"this.closest('dialog').close(this.value)\">Cancel</button><button type=\"button\" class=\"btn\" value=\"confirm\" onclick=\"this.closest('dialog').close(this.value)\">Continue</button></footer>\n  </div>\n</dialog>",
+      "composition_rules": "Native <dialog class=\"alert-dialog\" role=\"alertdialog\">; no Basecoat JS. Supports data-size=\"sm\" and optional <figure> in <header>. Omit backdrop dismiss when explicit choice is required. Wire showModal() from trigger.",
       "native_script": "document.addEventListener('click', (e) => {\n  if (!(e.target instanceof Element)) return;\n  const id = e.target.closest('[data-open-dialog]')?.getAttribute('data-open-dialog');\n  const dialog = id && document.getElementById(id);\n  if (dialog instanceof HTMLDialogElement) dialog.showModal();\n});"
     },
     "aspect-ratio": {
@@ -2248,7 +3215,7 @@
         "js": []
       },
       "markup_template": "<button type=\"button\" class=\"btn\">Save changes</button>",
-      "composition_rules": "One primary action per task group. Use data-variant=\"outline\" for Cancel; group actions with gap-2 and separate the group with gap-6."
+      "composition_rules": "Use class=\"btn\" on button or a; set data-variant=\"primary|secondary|outline|ghost|destructive|link\" and data-size=\"xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg\". Put data-icon=\"inline-start|inline-end\" on inline SVGs; icon-only buttons require aria-label."
     },
     "button-group": {
       "dependencies": {
@@ -2285,10 +3252,13 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/carousel"
+        ]
       },
-      "markup_template": "<div class=\"relative w-full max-w-md\" role=\"region\" aria-roledescription=\"carousel\" aria-label=\"Featured items\">\n  <div class=\"flex gap-4 overflow-x-auto snap-x snap-mandatory\">\n    <div class=\"shrink-0 w-full snap-center rounded-lg bg-card p-6 shadow-xs\">\n      <h3 class=\"text-sm font-semibold\">Slide 1</h3>\n      <p class=\"text-sm text-muted-foreground mt-2\">First featured item description.</p>\n    </div>\n    <div class=\"shrink-0 w-full snap-center rounded-lg bg-card p-6 shadow-xs\">\n      <h3 class=\"text-sm font-semibold\">Slide 2</h3>\n      <p class=\"text-sm text-muted-foreground mt-2\">Second featured item description.</p>\n    </div>\n  </div>\n  <div class=\"flex justify-end gap-2 mt-4\">\n    <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"icon\" aria-label=\"Previous slide\">\n      <svg class=\"size-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m15 18-6-6 6-6\"/></svg>\n    </button>\n    <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"icon\" aria-label=\"Next slide\">\n      <svg class=\"size-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"m9 18 6-6-6-6\"/></svg>\n    </button>\n  </div>\n</div>",
-      "composition_rules": "CSS scroll snap provides native horizontal carousels without heavy JavaScript libraries. Provide aria-label on navigation controls."
+      "markup_template": "<div class=\"carousel w-full max-w-xs\" role=\"region\" aria-roledescription=\"carousel\" aria-label=\"Featured items\">\n  <ul role=\"list\" class=\"scrollbar gap-4\" tabindex=\"0\" aria-label=\"Slides\">\n    <li><div class=\"card p-6\"><span class=\"text-2xl font-semibold\">1</span></div></li>\n    <li><div class=\"card p-6\"><span class=\"text-2xl font-semibold\">2</span></div></li>\n  </ul>\n  <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"icon-sm\" aria-label=\"Previous slide\" hidden>&lt;</button>\n  <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"icon-sm\" aria-label=\"Next slide\" hidden>&gt;</button>\n</div>",
+      "composition_rules": "Use .carousel root with direct child ul.scrollbar[role=list][tabindex=0][aria-label] and optional Previous/Next buttons kept hidden until basecoat-css/carousel initializes. Use data-orientation=vertical for vertical carousels."
     },
     "chart": {
       "dependencies": {
@@ -2355,10 +3325,13 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/context-menu"
+        ]
       },
-      "markup_template": "<div class=\"flex h-36 w-full max-w-md items-center justify-center rounded-md border border-dashed border-border text-sm text-muted-foreground\">\n  Right click here to open\n</div>\n<div role=\"menu\" class=\"hidden min-w-48 rounded-md border border-border bg-popover p-2 text-popover-foreground shadow-md\">\n  <div role=\"menuitem\" class=\"flex cursor-pointer items-center rounded-sm p-2 text-sm hover:bg-accent hover:text-accent-foreground\">\n    Back\n  </div>\n  <div role=\"menuitem\" class=\"flex cursor-pointer items-center rounded-sm p-2 text-sm hover:bg-accent hover:text-accent-foreground\">\n    Reload\n  </div>\n</div>",
-      "composition_rules": "Context menus trigger on secondary pointer click. Position dynamically using coordinates in host client scripts."
+      "markup_template": "<div class=\"context-menu w-full max-w-xs\">\n  <div id=\"ctx-target\" tabindex=\"0\" aria-controls=\"ctx-menu\" class=\"flex aspect-video w-full items-center justify-center rounded-xl border border-dashed text-sm\">Right click here</div>\n  <div id=\"ctx-menu\" role=\"menu\" aria-labelledby=\"ctx-target\" popover=\"manual\" hidden>\n    <div role=\"menuitem\">Back</div>\n    <div role=\"menuitem\" aria-disabled=\"true\">Forward</div>\n    <div role=\"menuitem\">Reload</div>\n  </div>\n</div>",
+      "composition_rules": "Wrap focusable target (tabindex=0, aria-controls) and sibling role=menu[popover=manual][hidden][aria-labelledby] in .context-menu. Load basecoat-css/context-menu; supports menuitemcheckbox, menuitemradio, kbd, and hr[role=separator]."
     },
     "data-table": {
       "dependencies": {
@@ -2375,10 +3348,14 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/popover",
+          "basecoat-css/date-picker"
+        ]
       },
-      "markup_template": "<div class=\"grid w-full max-w-sm gap-2\">\n  <label for=\"date-input\" class=\"text-sm font-medium leading-none\">Pick a date</label>\n  <input id=\"date-input\" type=\"date\" class=\"input w-full\" />\n</div>",
-      "composition_rules": "Pair date input with explicit label for accessibility. Keep input styling consistent with Basecoat input tokens."
+      "markup_template": "<div class=\"date-picker field\">\n  <label for=\"dp-trigger\">Date</label>\n  <input type=\"date\" name=\"date\" hidden id=\"dp-value\" />\n  <div class=\"popover\">\n    <button type=\"button\" class=\"btn w-full justify-between font-normal\" id=\"dp-trigger\" data-variant=\"outline\" aria-haspopup=\"dialog\" aria-controls=\"dp-popup\" aria-expanded=\"false\"><span>Pick a date</span></button>\n    <div id=\"dp-popup\" data-popover role=\"dialog\" aria-modal=\"true\" aria-label=\"Pick a date\" aria-hidden=\"true\" class=\"w-max p-0\">\n      <div class=\"calendar\"><input aria-label=\"Calendar input\" hidden /></div>\n    </div>\n  </div>\n</div>",
+      "composition_rules": "Requires Flatpickr loaded before basecoat-css/basecoat, basecoat-css/popover, and basecoat-css/date-picker. Wrap input[type=date] and .popover>.calendar in .date-picker; add data-stay-open to keep popover open after selection."
     },
     "dialog": {
       "dependencies": {
@@ -2434,8 +3411,8 @@
         ],
         "js": []
       },
-      "markup_template": "<div class=\"field grid gap-2\" data-orientation=\"vertical\">\n  <label class=\"label text-sm font-medium\" for=\"username\">Username</label>\n  <input class=\"input\" id=\"username\" type=\"text\" placeholder=\"Enter username\" aria-describedby=\"username-description\">\n  <p id=\"username-description\" class=\"field-description text-sm text-muted-foreground\">Your public display username.</p>\n</div>",
-      "composition_rules": "One control per field. data-orientation=\"vertical\"|\"horizontal\"|\"inline\". Label for matches control id. Control aria-describedby references field-description and field-error IDs. Wrap multiple related fields in field-group."
+      "markup_template": "<div role=\"group\" class=\"field grid gap-2\" data-orientation=\"vertical\">\n  <label class=\"label text-sm font-medium\" for=\"username\">Username</label>\n  <input class=\"input\" id=\"username\" type=\"text\" placeholder=\"Enter username\" aria-describedby=\"username-description\">\n  <p id=\"username-description\" class=\"text-sm text-muted-foreground\">Your public display username.</p>\n</div>",
+      "composition_rules": "One control per field inside .field[role=group]. Supports data-orientation=\"vertical|horizontal|responsive\", data-invalid=\"true\" paired with aria-invalid=\"true\", and .fieldset/.field-separator for grouping."
     },
     "field-group": {
       "dependencies": {
@@ -2492,10 +3469,13 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/input-otp"
+        ]
       },
-      "markup_template": "<div class=\"flex items-center gap-2\" role=\"group\" aria-label=\"One-time password\">\n  <input type=\"text\" maxlength=\"1\" class=\"input size-10 text-center font-semibold\" aria-label=\"Digit 1\" />\n  <input type=\"text\" maxlength=\"1\" class=\"input size-10 text-center font-semibold\" aria-label=\"Digit 2\" />\n  <input type=\"text\" maxlength=\"1\" class=\"input size-10 text-center font-semibold\" aria-label=\"Digit 3\" />\n  <input type=\"text\" maxlength=\"1\" class=\"input size-10 text-center font-semibold\" aria-label=\"Digit 4\" />\n  <input type=\"text\" maxlength=\"1\" class=\"input size-10 text-center font-semibold\" aria-label=\"Digit 5\" />\n  <input type=\"text\" maxlength=\"1\" class=\"input size-10 text-center font-semibold\" aria-label=\"Digit 6\" />\n</div>",
-      "composition_rules": "One-time passcode inputs require discrete character cells with individual aria-label attributes and role=\"group\"."
+      "markup_template": "<div class=\"input-otp\" id=\"otp-demo\">\n  <input class=\"input\" id=\"otp-code\" type=\"text\" name=\"code\" aria-label=\"Verification code\" inputmode=\"numeric\" autocomplete=\"one-time-code\" spellcheck=\"false\" maxlength=\"6\" value=\"\" dir=\"ltr\" />\n  <div aria-hidden=\"true\">\n    <div><span></span><span></span><span></span><span></span><span></span><span></span></div>\n  </div>\n</div>",
+      "composition_rules": "Keep one real input[type=text][maxlength][dir=ltr] inside .input-otp followed by a decorative aria-hidden=true container with matching span slots. Load basecoat-css/input-otp; add data-filter with pattern for paste filtering."
     },
     "item": {
       "dependencies": {
@@ -2532,10 +3512,13 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/menubar"
+        ]
       },
-      "markup_template": "<div class=\"flex items-center gap-2 rounded-md border border-border bg-background p-2\" role=\"menubar\" aria-label=\"Application menu\">\n  <button type=\"button\" class=\"btn\" data-variant=\"ghost\" role=\"menuitem\">File</button>\n  <button type=\"button\" class=\"btn\" data-variant=\"ghost\" role=\"menuitem\">Edit</button>\n  <button type=\"button\" class=\"btn\" data-variant=\"ghost\" role=\"menuitem\">View</button>\n</div>",
-      "composition_rules": "Declare role=\"menubar\" with menuitem children. Group application level commands horizontally."
+      "markup_template": "<div class=\"menubar\" role=\"menubar\" aria-label=\"Editor\">\n  <div role=\"none\">\n    <button type=\"button\" role=\"menuitem\" id=\"mb-edit\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"mb-edit-menu\">Edit</button>\n    <div id=\"mb-edit-menu\" role=\"menu\" aria-labelledby=\"mb-edit\" data-popover aria-hidden=\"true\" inert>\n      <div role=\"menuitem\">Undo</div>\n      <div role=\"menuitem\">Redo</div>\n    </div>\n  </div>\n  <div role=\"none\">\n    <button type=\"button\" role=\"menuitem\" tabindex=\"-1\" id=\"mb-help\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"mb-help-menu\">Help</button>\n    <div id=\"mb-help-menu\" role=\"menu\" aria-labelledby=\"mb-help\" data-popover aria-hidden=\"true\" inert>\n      <a role=\"menuitem\" tabindex=\"-1\" href=\"#docs\">Docs</a>\n    </div>\n  </div>\n</div>",
+      "composition_rules": "Use .menubar[role=menubar][aria-label] with div[role=none] children pairing a menuitem trigger button and role=menu[data-popover][aria-hidden=true][inert] panel. Load basecoat-css/menubar."
     },
     "native-select": {
       "dependencies": {
@@ -2552,10 +3535,13 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/navigation-menu"
+        ]
       },
-      "markup_template": "<nav class=\"flex items-center gap-2\" aria-label=\"Main navigation\">\n  <a href=\"#getting-started\" class=\"btn\" data-variant=\"ghost\">Getting Started</a>\n  <a href=\"#components\" class=\"btn\" data-variant=\"ghost\">Components</a>\n  <a href=\"#documentation\" class=\"btn\" data-variant=\"ghost\">Documentation</a>\n</nav>",
-      "composition_rules": "Navigation landmark must declare an aria-label to differentiate from sidebar or footer navigation links."
+      "markup_template": "<nav class=\"navigation-menu\" aria-label=\"Main navigation\">\n  <ul>\n    <li>\n      <button type=\"button\" aria-expanded=\"false\" aria-controls=\"nav-docs\">Docs</button>\n      <div id=\"nav-docs\" data-popover aria-hidden=\"true\" inert>\n        <ul><li><a href=\"#intro\">Introduction</a></li></ul>\n      </div>\n    </li>\n    <li><a href=\"#about\">About</a></li>\n  </ul>\n</nav>",
+      "composition_rules": "Use nav.navigation-menu[aria-label] with ul>li items. Place each dropdown trigger button beside its div[data-popover][aria-hidden=true][inert] inside the same li. Load basecoat-css/navigation-menu."
     },
     "pagination": {
       "dependencies": {
@@ -2605,10 +3591,13 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/resizable"
+        ]
       },
-      "markup_template": "<div class=\"flex h-48 w-full max-w-md rounded-lg border border-border\">\n  <div class=\"flex flex-1 items-center justify-center p-6 text-sm text-muted-foreground\">\n    Panel One\n  </div>\n  <div class=\"w-px bg-border hover:bg-ring transition-colors\" role=\"separator\" aria-orientation=\"vertical\"></div>\n  <div class=\"flex flex-1 items-center justify-center p-6 text-sm text-muted-foreground\">\n    Panel Two\n  </div>\n</div>",
-      "composition_rules": "Use flex containers with divider separator handles. Handle dragging logic is implemented in client script."
+      "markup_template": "<div class=\"resizable h-48 rounded-lg border\" style=\"--resizable-size: 40\">\n  <div id=\"res-files\"><div class=\"p-4 text-sm\">Files</div></div>\n  <div role=\"separator\" aria-label=\"Resize files\" aria-controls=\"res-files\" aria-orientation=\"vertical\"></div>\n  <div><div class=\"p-4 text-sm\">Preview</div></div>\n</div>",
+      "composition_rules": "Use .resizable with 3 direct children: primary panel (with id), div[role=separator][aria-controls] handle, and secondary panel. Set --resizable-size (0-100) and aria-orientation=vertical|horizontal. Load basecoat-css/resizable."
     },
     "scroll-area": {
       "dependencies": {
@@ -2658,11 +3647,13 @@
         "css": [
           "basecoat-css/base"
         ],
-        "js": []
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/drawer"
+        ]
       },
-      "markup_template": "<button type=\"button\" class=\"btn\" data-variant=\"outline\" data-open-sheet=\"sheet-demo\">Open sheet</button>\n<dialog id=\"sheet-demo\" class=\"fixed inset-y-0 right-0 z-50 m-0 h-full w-80 bg-background p-6 shadow-xl\" aria-labelledby=\"sheet-title\">\n  <div class=\"flex flex-col gap-4\">\n    <header class=\"flex items-center justify-between\">\n      <h2 id=\"sheet-title\" class=\"text-lg font-semibold\">Sheet Panel</h2>\n      <form method=\"dialog\"><button class=\"btn\" data-variant=\"outline\" value=\"cancel\">Close</button></form>\n    </header>\n    <p class=\"text-sm text-muted-foreground\">Panel content goes here.</p>\n  </div>\n</dialog>",
-      "composition_rules": "Native dialog provides modal focus trap and escape handling for off-canvas side sheets. Use fixed edge anchoring.",
-      "native_script": "document.addEventListener('click', (e) => {\n  if (!(e.target instanceof Element)) return;\n  const id = e.target.closest('[data-open-sheet]')?.getAttribute('data-open-sheet');\n  const d = id && document.getElementById(id);\n  if (d instanceof HTMLDialogElement) d.showModal();\n});"
+      "markup_template": "<button type=\"button\" class=\"btn\" data-variant=\"outline\" onclick=\"document.getElementById('sheet-demo').showModal()\">Open</button>\n<dialog id=\"sheet-demo\" class=\"sheet\" data-side=\"right\" aria-labelledby=\"sheet-title\" aria-describedby=\"sheet-desc\">\n  <div>\n    <header><h2 id=\"sheet-title\">Edit profile</h2><p id=\"sheet-desc\">Update your profile.</p></header>\n    <section class=\"px-4\"><p class=\"text-sm text-muted-foreground\">Panel content.</p></section>\n    <footer><button type=\"button\" class=\"btn\" onclick=\"this.closest('dialog').close()\">Save</button></footer>\n    <button type=\"button\" class=\"btn\" data-variant=\"ghost\" data-size=\"icon-sm\" aria-label=\"Close sheet\" onclick=\"this.closest('dialog').close()\">X</button>\n  </div>\n</dialog>",
+      "composition_rules": "Use native <dialog class=\"sheet\" data-side=\"top|right|bottom|left\"> with direct child <div> surface; load basecoat-css/drawer for backdrop click and animated close. Open with showModal()."
     },
     "sidebar": {
       "dependencies": {
@@ -2782,7 +3773,7 @@
           "basecoat-css/basecoat"
         ]
       },
-      "markup_template": "<button type=\"button\" aria-label=\"Toggle dark mode\" data-tooltip=\"Toggle dark mode\" data-side=\"bottom\" onclick=\"window.basecoat.theme.toggle()\" class=\"btn size-8\" data-variant=\"outline\" data-size=\"icon\">\n  <span class=\"hidden dark:block\" aria-hidden=\"true\"><svg class=\"lucide lucide-sun size-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2m0 16v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2m-2.93 7.07-1.41-1.41M6.34 6.34 4.93 4.93\"/></svg></span>\n  <span class=\"block dark:hidden\" aria-hidden=\"true\"><svg class=\"lucide lucide-moon size-4\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg></span>\n</button>",
+      "markup_template": "<button type=\"button\" aria-label=\"Toggle dark mode\" data-tooltip=\"Toggle dark mode\" data-side=\"bottom\" onclick=\"window.basecoat.theme.toggle()\" class=\"btn\" data-variant=\"outline\" data-size=\"icon-sm\">\n  <span class=\"sr-only dark:hidden\">Switch to dark mode</span>\n  <span class=\"sr-only hidden dark:inline\">Switch to light mode</span>\n  <span class=\"hidden dark:block\" aria-hidden=\"true\"><svg class=\"lucide lucide-sun\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2m0 16v2m-7.07-2.93 1.41-1.41m11.32-11.32 1.41-1.41M2 12h2m16 0h2m-2.93 7.07-1.41-1.41M6.34 6.34 4.93 4.93\"/></svg></span>\n  <span class=\"block dark:hidden\" aria-hidden=\"true\"><svg class=\"lucide lucide-moon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/></svg></span>\n</button>",
       "composition_rules": "Requires basecoat runtime for window.basecoat.theme.toggle(). Pair sun/moon SVGs with dark:hidden/dark:block. Add inline pre-CSS themeMode script to avoid flash. Wrong: import basecoat-css/all or a nonexistent theme-switcher module."
     },
     "toast": {
@@ -2829,6 +3820,99 @@
       },
       "markup_template": "<button class=\"btn\" data-variant=\"outline\" data-tooltip=\"Tooltip text\" data-side=\"bottom\" data-align=\"center\">Hover</button>",
       "composition_rules": "CSS-only: data-tooltip text on the trigger. data-side top|bottom|left|right|inline-start|inline-end; data-align start|center|end. Text only, no portal markup. Wrong: nest a separate tooltip span or invent aria-describedby portals like shadcn Tooltip."
+    },
+    "attachment": {
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<div class=\"attachment\" data-state=\"done\">\n  <figure aria-hidden=\"true\">\n    <svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8l6 6v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v6h6\"/></svg>\n  </figure>\n  <section>\n    <p dir=\"auto\">report.pdf</p>\n    <p>PDF - 2.4 MB</p>\n  </section>\n  <div>\n    <button type=\"button\" class=\"btn\" data-variant=\"ghost\" data-size=\"icon-xs\" aria-label=\"Remove report.pdf\">\n      <svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>\n    </button>\n  </div>\n</div>",
+      "composition_rules": "Use .attachment or li.attachment inside ul.attachment-group. First section child names the file (dir=auto); data-state=idle|uploading|processing|error|done; data-orientation=vertical for thumbnails. Keep actions in trailing div."
+    },
+    "bubble": {
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<div class=\"flex flex-col gap-4\">\n  <div class=\"bubble\" data-variant=\"muted\">\n    <p>I checked the registry output.</p>\n    <div role=\"img\" aria-label=\"Reaction: thumbs up\"><span>+1</span></div>\n  </div>\n  <div class=\"bubble\" data-align=\"end\">\n    <p>Thanks, looks clean.</p>\n  </div>\n</div>",
+      "composition_rules": "Place .bubble in a flex-col layout; first child holds content, optional second div holds reactions. Use data-align=end for outgoing bubbles and data-variant=secondary|muted|tinted|outline|ghost|destructive. Group with .bubble-group."
+    },
+    "code-block": {
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": [
+          "basecoat-css/basecoat",
+          "basecoat-css/code-block"
+        ]
+      },
+      "markup_template": "<div class=\"code-block\">\n  <header>\n    <span>Terminal</span>\n    <div><button type=\"button\" class=\"btn\" data-variant=\"ghost\" data-size=\"xs\" data-copy>Copy</button></div>\n  </header>\n  <pre role=\"region\" class=\"scrollbar\" tabindex=\"0\" aria-label=\"Terminal output\"><code>npm run build</code></pre>\n</div>",
+      "composition_rules": "Wrap pre>code in .code-block with optional header/footer. Add tabindex=0, role=region, aria-label, and .scrollbar on pre; add data-copy on copy button with basecoat-css/code-block JS. Supports data-wrap and data-line-numbers."
+    },
+    "direction": {
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<section class=\"card p-6\" dir=\"rtl\" lang=\"ar\">\n  <header>\n    <h2 class=\"text-lg font-semibold\">Sign in</h2>\n    <p class=\"text-sm text-muted-foreground\">Enter your email below.</p>\n  </header>\n  <div class=\"mt-4 flex items-center justify-between gap-4\">\n    <span class=\"ps-2 text-start text-sm\">Remember me</span>\n    <button type=\"button\" class=\"btn ms-auto\">Continue</button>\n  </div>\n</section>",
+      "composition_rules": "Set native dir=rtl or dir=ltr on html or a container; use dir=auto on user-entered text. Pair with logical utilities (ps-*, pe-*, ms-auto, text-start, text-end) instead of physical left/right utilities."
+    },
+    "marker": {
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<div class=\"flex flex-col gap-4\">\n  <div class=\"marker\" role=\"status\">\n    <svg aria-hidden=\"true\" class=\"animate-spin motion-reduce:animate-none\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M21 12a9 9 0 1 1-6.219-8.56\"/></svg>\n    <span class=\"shimmer\">Thinking...</span>\n  </div>\n  <div class=\"marker\" data-variant=\"separator\">\n    <span>Conversation compacted</span>\n  </div>\n</div>",
+      "composition_rules": "Use .marker with optional decorative svg (aria-hidden=true) before span text. Add role=status for dynamic updates, .shimmer on span for animated highlight, and data-variant=separator|border for dividers or rows."
+    },
+    "message": {
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<ol role=\"list\" aria-label=\"Conversation\" class=\"flex flex-col gap-6\">\n  <li class=\"message\">\n    <span class=\"avatar\" aria-hidden=\"true\"><span>AI</span></span>\n    <div>\n      <header>Assistant</header>\n      <div class=\"bubble\" data-variant=\"muted\"><p>I checked the logs.</p></div>\n      <footer>Just now</footer>\n    </div>\n  </li>\n  <li class=\"message\" data-align=\"end\">\n    <div>\n      <span class=\"sr-only\">You</span>\n      <div class=\"bubble\"><p>Looks good.</p></div>\n    </div>\n  </li>\n</ol>",
+      "composition_rules": "Place li.message inside ol[role=list][aria-label]. Final child div wraps optional header, .bubble or .bubble-group, and optional footer; optional .avatar precedes it. Set data-align=end for outgoing turns; use .message-group on ol."
+    },
+    "message-scroller": {
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<div class=\"scrollbar h-96 overflow-y-auto overscroll-contain flex flex-col gap-4 p-4\" tabindex=\"0\" role=\"log\" aria-label=\"Messages\">\n  <div class=\"bubble\" data-variant=\"muted\">\n    <p>Hello! How can I help today?</p>\n  </div>\n  <div class=\"bubble\" data-align=\"end\">\n    <p>Summarize the release changes.</p>\n  </div>\n</div>",
+      "composition_rules": "Use a height-constrained container with overflow-y-auto overscroll-contain .scrollbar, tabindex=0, role=log, and aria-label. When streaming tokens, check scrollHeight - clientHeight - scrollTop <= 2 before scrolling to bottom."
+    },
+    "questionnaire": {
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<form class=\"questionnaire\" method=\"post\">\n  <fieldset>\n    <legend>What should we review?</legend>\n    <label><input class=\"input\" type=\"radio\" name=\"review\" value=\"code\" required /><span>Code</span><kbd class=\"kbd\">1</kbd></label>\n    <label><input class=\"input\" type=\"radio\" name=\"review\" value=\"docs\" /><span>Documentation</span><kbd class=\"kbd\">2</kbd></label>\n  </fieldset>\n  <footer><button class=\"btn ms-auto\" type=\"submit\">Submit</button></footer>\n</form>",
+      "composition_rules": "Use form.questionnaire with one fieldset+legend per question, choice labels wrapping input+span (plus optional kbd shortcut), and footer for navigation or submit buttons. Single-step questionnaires submit natively without JS."
+    },
+    "trace": {
+      "dependencies": {
+        "css": [
+          "basecoat-css/base"
+        ],
+        "js": []
+      },
+      "markup_template": "<ol class=\"trace\" role=\"list\" aria-label=\"Build activity\">\n  <li>\n    <p class=\"trace-line\">\n      <svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg>\n      <span>Ran tests</span>\n      <small>2s</small>\n    </p>\n  </li>\n  <li>\n    <details>\n      <summary class=\"trace-line\"><span>Ran build</span><small>1s</small></summary>\n      <div><code>Compiled successfully</code></div>\n    </details>\n  </li>\n</ol>",
+      "composition_rules": "Use ol.trace[role=list][aria-label] with li items containing p.trace-line, a.trace-line, or details>summary.trace-line. Place step title in span and optional metadata in small; nest ol.trace for substeps."
     }
   }
 }

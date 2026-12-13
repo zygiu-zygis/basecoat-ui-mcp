@@ -2,16 +2,25 @@ import { metadata } from '../registry/index.js';
 
 const ID_ALIASES: Record<string, string> = Object.assign(Object.create(null), {
   'theme-toggle': 'theme-switcher',
-  'toggle': 'theme-switcher',
   'dropdown': 'dropdown-menu',
   'menu': 'dropdown-menu',
   'modal': 'dialog',
-  'sheet': 'drawer',
   'nav': 'sidebar',
   'navigation': 'sidebar',
   'range': 'slider',
   'check': 'checkbox',
   'radio': 'radio-group',
+  'chat-bubble': 'bubble',
+  'chat-message': 'message',
+  'agent-trace': 'trace',
+  'activity-trace': 'trace',
+  'code': 'code-block',
+  'pre': 'code-block',
+  'file-attachment': 'attachment',
+  'survey': 'questionnaire',
+  'quiz': 'questionnaire',
+  'rtl': 'direction',
+  'chat-scroller': 'message-scroller',
 });
 
 const INDEX_IDS = metadata.map(component => component.id);
@@ -37,7 +46,8 @@ function editDistance(a: string, b: string): number {
 
 export function resolveComponentId(id: string): string {
   if (typeof id !== 'string') return String(id);
-  return Object.hasOwn(ID_ALIASES, id) ? ID_ALIASES[id]! : id;
+  const key = id.trim().toLowerCase();
+  return Object.hasOwn(ID_ALIASES, key) ? ID_ALIASES[key]! : id;
 }
 
 export function suggestComponentId(id: string): string | undefined {

@@ -1,46 +1,28 @@
 ---
 name: button-group
-description: Basecoat UI Button Group component reference, DOM anatomy, FSM states, and anti-patterns.
+description: Basecoat UI Button Group component reference, DOM anatomy, separators, and anti-patterns.
 ---
 
 # Button Group (`button-group`)
 
 ## Overview & Intent
-Cohesive cluster of related action buttons joined with unified borders.
+Groups related buttons, inputs, or menus with shared borders and spacing using `.button-group`.
 
 ## Anatomy & DOM Structure
 ```html
-<div class="button-group flex items-center -space-x-px" role="group" aria-label="View mode">
-  <button type="button" class="btn rounded-r-none" data-variant="outline">Day</button>
-  <button type="button" class="btn rounded-none" data-variant="outline">Week</button>
-  <button type="button" class="btn rounded-l-none" data-variant="outline">Month</button>
+<div role="group" aria-label="Message actions" class="button-group">
+  <button type="button" class="btn" data-variant="outline">Archive</button>
+  <button type="button" class="btn" data-variant="outline">Report</button>
 </div>
 ```
 
 ## Variants & Modifiers
-Horizontal group, segmented outline buttons.
-
-## FSM `data-*` / `aria-*` State Matrix
-| State | Contract | Trigger |
-|---|---|---|
-| default | role="group" | Static button cluster |
-
-## `data-icon` Placement
-data-icon on individual buttons.
-
-## Correct HTML Example
-```html
-<div class="button-group flex items-center -space-x-px" role="group" aria-label="Zoom controls">
-  <button type="button" class="btn rounded-r-none" data-variant="outline" aria-label="Zoom out">-</button>
-  <button type="button" class="btn rounded-l-none" data-variant="outline" aria-label="Zoom in">+</button>
-</div>
-```
+- `data-orientation="vertical"` stacks controls vertically.
+- Place `<hr role="separator" />` between items for a visible split divider.
+- Direct child `<span>`, `<label>`, or `<output>` renders non-interactive text segments; `.btn` labels work for grouped toggles.
 
 ## Incorrect Anti-Pattern HTML Example
 ```html
-<!-- Anti-Pattern: Spaced buttons with gap-2 instead of connected borders -->
-<div class="flex gap-2">
-  <button class="border p-2">Day</button>
-  <button class="border p-2">Week</button>
-</div>
+<!-- Anti-Pattern: Manual -space-x-px and rounded-r-none/rounded-l-none border hacks -->
+<div class="flex -space-x-px"><button class="btn rounded-r-none">A</button><button class="btn rounded-l-none">B</button></div>
 ```

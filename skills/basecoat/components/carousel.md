@@ -1,49 +1,32 @@
 ---
 name: carousel
-description: Basecoat UI Carousel component reference, DOM anatomy, FSM states, and anti-patterns.
+description: Basecoat UI Carousel component reference, DOM anatomy, ul.scrollbar, JS lifecycle, and anti-patterns.
 ---
 
 # Carousel (`carousel`)
 
 ## Overview & Intent
-Horizontal slideshow container for cycling through sequential cards or media.
+Scrollable list with snap-aligned slides and optional previous/next controls enhanced by `basecoat-css/carousel`.
 
 ## Anatomy & DOM Structure
 ```html
-<div class="carousel relative w-full overflow-hidden" role="region" aria-roledescription="carousel" aria-label="Highlights">
-  <div class="carousel-items flex -ml-4">
-    <div class="carousel-item min-w-0 shrink-0 grow-0 pl-4 basis-full md:basis-1/2">Slide 1</div>
-  </div>
-  <button type="button" class="btn size-8 rounded-full absolute left-2 top-1/2 -translate-y-1/2" aria-label="Previous slide">‹</button>
-  <button type="button" class="btn size-8 rounded-full absolute right-2 top-1/2 -translate-y-1/2" aria-label="Next slide">›</button>
+<div class="carousel w-full max-w-xs" role="region" aria-roledescription="carousel" aria-label="Featured items">
+  <ul role="list" class="scrollbar gap-4" tabindex="0" aria-label="Slides">
+    <li><div class="card p-6"><span class="text-2xl font-semibold">1</span></div></li>
+    <li><div class="card p-6"><span class="text-2xl font-semibold">2</span></div></li>
+  </ul>
+  <button type="button" class="btn" data-variant="outline" data-size="icon-sm" aria-label="Previous slide" hidden>&lt;</button>
+  <button type="button" class="btn" data-variant="outline" data-size="icon-sm" aria-label="Next slide" hidden>&gt;</button>
 </div>
 ```
 
 ## Variants & Modifiers
-Single slide, multi-item responsive carousel.
-
-## FSM `data-*` / `aria-*` State Matrix
-| State | Contract | Trigger |
-|---|---|---|
-| active | carousel-item visible | Slide index match |
-| inactive | carousel-item hidden/scrolled | Non-active slide |
-
-## `data-icon` Placement
-Arrow icons inside navigation buttons.
-
-## Correct HTML Example
-```html
-<div class="carousel relative w-full overflow-hidden" role="region" aria-roledescription="carousel" aria-label="Product Showcase">
-  <div class="carousel-items flex -ml-4">
-    <div class="carousel-item min-w-0 shrink-0 grow-0 pl-4 basis-full">Slide 1</div>
-  </div>
-</div>
-```
+- `data-orientation="vertical"` on `.carousel` for vertical slide scrolling.
+- JS: `basecoat-css/basecoat` + `basecoat-css/carousel` (reveals `hidden` previous/next buttons and handles keyboard/end-state focus).
+- Native touch/trackpad scroll and snap work even without JavaScript.
 
 ## Incorrect Anti-Pattern HTML Example
 ```html
-<!-- Anti-Pattern: Carousel without role="region" or aria-roledescription="carousel" -->
-<div class="overflow-x-scroll flex">
-  <div>Slide 1</div>
-</div>
+<!-- Anti-Pattern: Carousel without role="region", aria-roledescription="carousel", or ul.scrollbar -->
+<div class="overflow-x-scroll flex"><div>Slide 1</div></div>
 ```

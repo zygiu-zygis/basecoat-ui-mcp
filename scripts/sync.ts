@@ -12,26 +12,11 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const REPO = 'https://api.github.com/repos/hunvreus/basecoat';
 /** Curated MCP-authored leaves that are not present in Basecoat upstream docs. */
 export const MCP_ONLY_LEAVES = new Set([
-  'aspect-ratio',
-  'calendar',
-  'carousel',
-  'collapsible',
-  'context-menu',
-  'data-table',
-  'date-picker',
+  'field-group',
   'form',
-  'hover-card',
-  'input-otp',
-  'menubar',
-  'navigation-menu',
-  'resizable',
   'segmented-toggle',
-  'separator',
-  'sheet',
   'sonner',
   'svg-area-chart',
-  'toggle',
-  'toggle-group',
 ]);
 const treeSchema = z.object({ sha: z.string().regex(/^[a-f0-9]{40}$/), truncated: z.boolean(),
   tree: z.array(z.object({ path: z.string(), type: z.string() })) });

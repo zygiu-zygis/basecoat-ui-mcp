@@ -1,22 +1,70 @@
-# Basecoat UI Installation & Framework Integration
+# Basecoat UI Installation & Framework Integration (v1.4.5)
 
-Basecoat UI is framework-agnostic. It compiles to zero runtime overhead for plain HTML, Astro, Next.js, SvelteKit, Vite, and HTMX.
+Basecoat UI is framework-agnostic. It compiles to zero runtime overhead for plain HTML, Astro, Next.js, SvelteKit, Vite, Nunjucks/Jinja, and HTMX.
 
 ## Core Packages
 
 ```bash
-npm install basecoat-css@1.0.2 tailwindcss@4 @tailwindcss/vite@4
+npm install basecoat-css@1.4.5 tailwindcss@4 @tailwindcss/vite@4
 ```
 
 ## Global Stylesheet Setup
 
-In `src/styles/global.css` (or `src/app/globals.css`):
+Import Tailwind CSS v4 first, then one Basecoat style bundle (`vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, or `rhea`). Load optional `typeset.css` (semantic prose/Markdown) or `compat` (pre-1.0 class migration only) after Basecoat.
+
 ```css
+/* src/styles/global.css */
 @import "tailwindcss";
 @import "basecoat-css/vega";
+/* Optional: rendered Markdown & prose typography */
+/* @import "basecoat-css/typeset.css"; */
+/* Optional: pre-1.0 legacy class migration only */
+/* @import "basecoat-css/compat"; */
 
 /* Custom project theme overrides (optional) */
 @import "./theme.css";
+```
+
+Do not load another full Tailwind build after Basecoat, and do not import two style bundles on top of each other. For custom style packs, import `basecoat-css/base` instead of a named style bundle.
+
+---
+
+## JavaScript Modules & Lifecycle (Basecoat 1.4.5)
+
+Most components are CSS-only. For interactive controllers, import the runtime (`basecoat-css/basecoat`) once before individual component modules:
+
+- `basecoat-css/accordion`, `basecoat-css/carousel`, `basecoat-css/chart` (requires Chart.js), `basecoat-css/code-block`
+- `basecoat-css/combobox`, `basecoat-css/command`, `basecoat-css/context-menu`, `basecoat-css/date-picker` (requires Flatpickr + `popover`)
+- `basecoat-css/drawer` (registers both `.drawer` and `.sheet`), `basecoat-css/dropdown-menu`, `basecoat-css/input-otp`
+- `basecoat-css/menubar`, `basecoat-css/navigation-menu`, `basecoat-css/popover`, `basecoat-css/range`, `basecoat-css/resizable`
+- `basecoat-css/select`, `basecoat-css/sidebar`, `basecoat-css/tabs`, `basecoat-css/toast`
+
+### Runtime Lifecycle API
+
+- `window.basecoat.initAll()`: initializes newly inserted Basecoat components that are not already live.
+- `window.basecoat.initAll({ force: true })`: destroys existing component instances before reinitializing them (use after HTMX history restore or cached DOM swaps; resets transient state like open menus).
+- `window.basecoat.refresh(element)`: updates an initialized instance after programmatic DOM or value changes (for example `input-otp` or `context-menu`).
+- `window.basecoat.deferMutations()`: returns a `release()` lease function so Basecoat holds mutation initialization/cleanup until multi-step DOM swaps settle:
+
+```js
+const release = window.basecoat.deferMutations();
+try {
+  await updateDOMAndSettle();
+} finally {
+  release();
+}
+```
+
+---
+
+## Templates (Jinja & Nunjucks) - `basecoat-cli` Deprecated
+
+`basecoat-cli` is deprecated. Official Jinja and Nunjucks macro templates ship directly inside `basecoat-css`:
+
+```bash
+cp -R node_modules/basecoat-css/templates/nunjucks ./templates/basecoat
+# or for Python / Jinja:
+cp -R node_modules/basecoat-css/templates/jinja ./templates/basecoat
 ```
 
 ---
@@ -48,12 +96,15 @@ import '../styles/global.css';
     <script is:inline>
       try {
         var m = localStorage.getItem('themeMode');
-        document.documentElement.classList.toggle('dark', m === 'dark');
+        document.documentElement.classList.toggle('dark', m === 'dark' || (!m && matchMedia('(prefers-color-scheme: dark)').matches));
       } catch (e) {}
     </script>
   </head>
   <body class="bg-background text-foreground antialiased min-h-screen">
     <slot />
+    <script>
+      import 'basecoat-css/basecoat';
+    </script>
   </body>
 </html>
 ```
@@ -110,11 +161,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var m=localStorage.getItem('themeMode');document.documentElement.classList.toggle('dark',m==='dark');}catch(e){}`,
+            __html: `try{var m=localStorage.getItem('themeMode');document.documentElement.classList.toggle('dark',m==='dark'||(!m&&matchMedia('(prefers-color-scheme: dark)').matches));}catch(e){}`,
           }}
         />
       </head>
-      <body class="bg-background text-foreground min-h-screen antialiased">
+      <body className="bg-background text-foreground min-h-screen antialiased">
         {children}
       </body>
     </html>
@@ -141,4 +192,4 @@ export default defineConfig({
 
 ## 5. HTMX / Go / Python / Rails Integration
 
-Link compiled CSS from your static assets directory. Include the `<head>` dark mode bootstrap script, and return standard Basecoat semantic HTML fragments from your server endpoints.
+Serve compiled `.cdn.min.css` and `dist/js/{basecoat,component}.min.js` from `node_modules/basecoat-css/dist` (or copy templates from `node_modules/basecoat-css/templates/{nunjucks,jinja}`). Wrap multi-step HTMX swaps with `window.basecoat.deferMutations()` and call `window.basecoat.initAll({ force: true })` on history cache restores.

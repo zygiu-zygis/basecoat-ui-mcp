@@ -1,47 +1,30 @@
 ---
 name: button
-description: Basecoat UI Button component reference, DOM anatomy, FSM states, and anti-patterns.
+description: Basecoat UI Button component reference, data-variant, data-size, data-icon, and anti-patterns.
 ---
 
 # Button (`button`)
 
 ## Overview & Intent
-Interactive button triggering actions, submissions, or modal dialogs.
+Interactive `<button>` or navigation `<a>` styled with `class="btn"` plus `data-variant` and `data-size` attributes.
 
 ## Anatomy & DOM Structure
 ```html
-<button type="button" class="btn" data-variant="default" data-size="default" data-state="default">
-  Click me
+<button type="button" class="btn">Primary</button>
+<button type="button" class="btn" data-variant="outline" data-size="sm">Outline</button>
+<button type="button" class="btn" data-variant="ghost" data-size="icon-sm" aria-label="Settings">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>
 </button>
 ```
 
 ## Variants & Modifiers
-data-variant="default | secondary | outline | ghost | destructive | link", data-size="default | sm | lg | icon"
-
-## FSM `data-*` / `aria-*` State Matrix
-| State | Contract | Trigger |
-|---|---|---|
-| default | data-state="default" | Initial interactive state |
-| active | data-state="active" | Pointer down / pressed |
-| loading | data-state="loading" disabled | Async action in flight |
-| disabled | data-state="disabled" disabled aria-disabled="true" | Disabled condition |
-
-## `data-icon` Placement
-data-icon="inline-start" or data-icon="inline-end". Never put size-4 on data-icon SVG.
-
-## Correct HTML Example
-```html
-<button type="submit" class="btn" data-variant="default" data-state="default">
-  <svg data-icon="inline-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-  Continue
-</button>
-```
+- `data-variant="primary | secondary | outline | ghost | link | destructive"` (omit for primary).
+- `data-size="xs | sm | default | lg | icon | icon-xs | icon-sm | icon-lg"`.
+- `data-icon="inline-start | inline-end"` on inline SVGs when paired with text (never put `size-*` on `data-icon` SVG).
+- Never use pre-1.0 classes like `btn-primary`, `btn-sm`, or `btn-ghost` unless `basecoat-css/compat` is loaded for migration.
 
 ## Incorrect Anti-Pattern HTML Example
 ```html
-<!-- Anti-Pattern: Hardcoded sizing w-4 h-4 mr-2 on icon instead of data-icon -->
-<button class="bg-blue-600 text-white px-4 py-2 rounded">
-  <svg class="w-4 h-4 mr-2" viewBox="0 0 24 24">...</svg>
-  Submit
-</button>
+<!-- Anti-Pattern: Pre-1.0 btn-primary class or missing aria-label on icon-only button -->
+<button class="btn btn-primary btn-xs" data-size="icon"><svg class="w-4 h-4"></svg></button>
 ```

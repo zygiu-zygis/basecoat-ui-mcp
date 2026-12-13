@@ -69,8 +69,6 @@ const SYNTAX_ALIASES: Record<string, string> = {
   dropdown: 'dropdown-menu',
   modal: 'dialog',
   nav: 'sidebar',
-  toggle: 'theme-switcher',
-  sheet: 'drawer',
   range: 'slider',
   'metric-card': 'metric-card',
   'metrics-card': 'metric-card',
@@ -86,6 +84,7 @@ const COMPONENT_TO_FSM_RECIPE: Record<string, string> = {
   dialog: 'dialog',
   'alert-dialog': 'dialog',
   drawer: 'dialog',
+  sheet: 'dialog',
   command: 'dialog',
   accordion: 'collapsible-navigation',
   'dropdown-menu': 'collapsible-navigation',
@@ -152,12 +151,12 @@ const COMPOSITE_PATTERNS: Record<string, CompositePatternDetail> = {
   <nav class="flex h-full flex-col justify-between p-2" aria-label="Main">
     <div class="flex flex-col gap-2">
       <div class="flex items-center gap-2 p-2 text-sm font-semibold">Workspace</div>
-      <a class="btn btn-ghost btn-sm w-full justify-start" href="#dashboard">Dashboard</a>
-      <a class="btn btn-ghost btn-sm w-full justify-start" href="#analytics">Analytics</a>
-      <a class="btn btn-ghost btn-sm w-full justify-start" href="#settings">Settings</a>
+      <a class="btn w-full justify-start" data-variant="ghost" data-size="sm" href="#dashboard">Dashboard</a>
+      <a class="btn w-full justify-start" data-variant="ghost" data-size="sm" href="#analytics">Analytics</a>
+      <a class="btn w-full justify-start" data-variant="ghost" data-size="sm" href="#settings">Settings</a>
     </div>
     <div class="mt-auto flex flex-col gap-2 border-t border-border pt-2">
-      <a class="btn btn-ghost btn-sm w-full justify-start" href="#profile">Profile</a>
+      <a class="btn w-full justify-start" data-variant="ghost" data-size="sm" href="#profile">Profile</a>
     </div>
   </nav>
 </aside>`,
@@ -462,6 +461,7 @@ export interface ComponentSyntaxOutput {
   fsm?: { recipe: string; state?: string };
   icon?: string;
   iconSvg?: string;
+  skillUri: string;
   nextStep?: string;
 }
 
@@ -589,6 +589,8 @@ export function runComponentSyntax(
 
   const iconSvg = input.icon ? VERIFIED_ACTION_ICONS[input.icon] : undefined;
 
+  const skillUri = `basecoat://skills/components/${id}`;
+
   const fullResult = {
     stage: '3-component-syntax',
     id,
@@ -610,6 +612,7 @@ export function runComponentSyntax(
     markup,
     dependencies: entry.dependencies,
     composition_rules: entry.composition_rules,
+    skillUri,
     nextStep: 'Audit assembled page/component markup with basecoat_quality_inspector.',
   };
 
@@ -628,6 +631,7 @@ export function runComponentSyntax(
     markup,
     dependencies: entry.dependencies,
     composition_rules: entry.composition_rules,
+    skillUri,
   };
   while (responseBytes(compactResult) > MAX_DETAIL_BYTES && compactResult.composition_rules.length > 20) {
     compactResult.composition_rules = compactResult.composition_rules.slice(0, Math.max(0, compactResult.composition_rules.length - 24)).trimEnd();
