@@ -2,7 +2,11 @@
   "name": "@intellmedia/basecoat-ui-mcp",
   "version": "1.9.0",
   "description": "Offline MCP server for Basecoat UI 1.4.5 (shadcn/ui look without React): 71 components, 84 macro blocks, 45 stacks, 56 SVG/ApexCharts, 20+ FSM recipes, MCP prompts, and WCAG/APCA audit (stdio, no runtime network)",
-  "author": "Žygimantas Jasiulionis / Intellmedia",
+  "author": {
+    "name": "Žygimantas Jasiulionis",
+    "email": "zygimantas@intellmedia.lt",
+    "url": "https://zygimantas.jasiulionis.eu/"
+  },
   "maintainers": [
     "Žygimantas Jasiulionis / Intellmedia"
   ],
@@ -12,7 +16,7 @@
     "type": "git",
     "url": "git+https://github.com/zygiu-zygis/basecoat-ui-mcp.git"
   },
-  "homepage": "https://github.com/zygiu-zygis/basecoat-ui-mcp",
+  "homepage": "https://zygimantas.jasiulionis.eu/en/work/basecoat-ui-mcp/",
   "bugs": {
     "url": "https://github.com/zygiu-zygis/basecoat-ui-mcp/issues"
   },

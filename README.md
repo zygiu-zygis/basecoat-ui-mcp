@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Network-0KB_Offline-09090b?style=flat&logo=shield&logoColor=emerald" alt="Offline Safe" />
 </p>
 
-The server exposes a deterministic, offline registry for AI coding agents instead of requiring clients to scrape documentation. It runs over local stdio with **zero runtime network requests**, bounded JSON responses (**<= 1,999 UTF-8 bytes** for component/macro/semantic lookups; structure-preserving **<= 24,000 UTF-8 bytes** for Stage 1-4 synthesis tools), strict Did-You-Mean parameter validation, and bounded lexical/heuristic static source validation. The host application remains responsible for rendering, data access, authentication, sessions, credentials, OAuth, captcha, and other runtime behavior.
+The canonical scoped npm package is `@intellmedia/basecoat-ui-mcp` (MCP Registry ID `io.github.zygiu-zygis/basecoat-ui-mcp`). The server exposes a deterministic, offline registry for AI coding agents instead of requiring clients to scrape documentation. It runs over local stdio with **zero runtime network requests**, bounded JSON responses (**<= 1,999 UTF-8 bytes** for component/macro/semantic lookups; structure-preserving **<= 24,000 UTF-8 bytes** for Stage 1-4 synthesis tools), strict Did-You-Mean parameter validation, and bounded lexical/heuristic static source validation. The host application remains responsible for rendering, data access, authentication, sessions, credentials, OAuth, captcha, and other runtime behavior.
 
 ## Install
 
@@ -263,8 +263,12 @@ mcp-publisher validate
 
 Maintainer operational procedures live in [docs/RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) and [docs/runbooks/release-process.md](docs/runbooks/release-process.md). See [ARCHITECTURE.md](ARCHITECTURE.md) for runtime boundaries, persistence, packet limits, and sync policy. Report reproducible defects in the [issue tracker](https://github.com/zygiu-zygis/basecoat-ui-mcp/issues).
 
-## Author, license, and upstream attribution
+## License and upstream attribution
 
-Created and maintained by [Žygimantas Jasiulionis](https://zygimantas.jasiulionis.eu/) / Intellmedia under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE).
 
 Basecoat UI is an independent MIT-licensed project by Ronan Berder. Adapted templates and metadata retain the complete Basecoat notice in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Basecoat adapts design patterns from [shadcn/ui](https://ui.shadcn.com); the notice preserves that attribution. No Basecoat CSS or shadcn source is vendored here.
+
+## Author
+
+Created and maintained by [Žygimantas Jasiulionis](https://zygimantas.jasiulionis.eu/) / Intellmedia. See the [Basecoat UI MCP project page](https://zygimantas.jasiulionis.eu/en/work/basecoat-ui-mcp/) for overview and documentation.
