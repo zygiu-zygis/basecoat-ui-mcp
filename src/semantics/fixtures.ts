@@ -723,15 +723,486 @@ export const TABS_FSM_RECIPE: AuthoringFsmRecipe = {
   ],
 };
 
+/** Alert dialog FSM recipe for explicit destructive or confirmation prompts. */
+export const ALERT_DIALOG_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'alert-dialog',
+  description: 'Alert dialog FSM requiring explicit confirm or cancel action.',
+  states: [
+    { id: 'closed', description: 'Alert dialog is closed', initial: true },
+    { id: 'open', description: 'Alert dialog is open awaiting explicit action' },
+    { id: 'confirming', description: 'Async destructive or primary action in flight' },
+  ],
+  events: [
+    { id: 'open-alert', description: 'Trigger opens alert dialog via showModal()' },
+    { id: 'confirm', description: 'User confirms action' },
+    { id: 'cancel', description: 'User cancels or dismisses alert' },
+    { id: 'complete', description: 'Confirmed action finished' },
+  ],
+  guards: [{ id: 'backdrop-locked', description: 'Backdrop click does not dismiss alert-dialog' }],
+  actions: [
+    { id: 'focus-cancel', description: 'Focus safe cancel button on open', metadata: { focusTarget: 'cancel-btn', trapFocus: true } },
+    { id: 'restore-focus', description: 'Restore focus to trigger', metadata: { restoreTarget: 'trigger-element' } },
+  ],
+  transitions: [
+    { id: 'alert-open', from: 'closed', to: 'open', event: 'open-alert', action: 'focus-cancel' },
+    { id: 'alert-confirm', from: 'open', to: 'confirming', event: 'confirm' },
+    { id: 'alert-cancel', from: 'open', to: 'closed', event: 'cancel', action: 'restore-focus' },
+    { id: 'alert-finish', from: 'confirming', to: 'closed', event: 'complete', action: 'restore-focus' },
+  ],
+};
+
+/** Drawer FSM recipe for bottom or side slide-over panels. */
+export const DRAWER_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'drawer',
+  description: 'Drawer FSM recipe for swipeable or slide-over panel surfaces.',
+  states: [
+    { id: 'closed', description: 'Drawer is closed and inert', initial: true },
+    { id: 'open', description: 'Drawer is open and interactive' },
+    { id: 'dragging', description: 'Drawer is being dragged toward dismiss threshold' },
+  ],
+  events: [
+    { id: 'open-drawer', description: 'Open drawer panel' },
+    { id: 'drag-start', description: 'Pointer drag started on handle' },
+    { id: 'drag-cancel', description: 'Pointer released above snap threshold' },
+    { id: 'close-drawer', description: 'Dismiss drawer via backdrop, Escape, or drag' },
+  ],
+  guards: [{ id: 'past-dismiss-threshold', description: 'Drag distance exceeds dismiss threshold' }],
+  actions: [
+    { id: 'sync-aria-hidden', description: 'Toggle aria-hidden and inert on drawer', metadata: { attribute: 'aria-hidden' } },
+  ],
+  transitions: [
+    { id: 'drawer-open', from: 'closed', to: 'open', event: 'open-drawer', action: 'sync-aria-hidden' },
+    { id: 'drawer-drag', from: 'open', to: 'dragging', event: 'drag-start' },
+    { id: 'drawer-snap-back', from: 'dragging', to: 'open', event: 'drag-cancel' },
+    { id: 'drawer-drag-close', from: 'dragging', to: 'closed', event: 'close-drawer', guard: 'past-dismiss-threshold', action: 'sync-aria-hidden' },
+    { id: 'drawer-close', from: 'open', to: 'closed', event: 'close-drawer', action: 'sync-aria-hidden' },
+  ],
+};
+
+/** Sheet FSM recipe for Basecoat 1.4.5 edge-anchored dialog panels. */
+export const SHEET_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'sheet',
+  description: 'Sheet FSM recipe for side-anchored dialog.sheet panels (top, right, bottom, left).',
+  states: [
+    { id: 'closed', description: 'Sheet dialog is closed', initial: true },
+    { id: 'open', description: 'Sheet dialog is open via showModal()' },
+  ],
+  events: [
+    { id: 'open-sheet', description: 'Invoke dialog.showModal() on .sheet' },
+    { id: 'close-sheet', description: 'Close sheet via button, backdrop, or Escape' },
+  ],
+  guards: [{ id: 'has-valid-side', description: 'Check data-side is top, right, bottom, or left' }],
+  actions: [
+    { id: 'sync-sheet-state', description: 'Update data-state and return focus to trigger', metadata: { attribute: 'data-state', controller: 'basecoat-css/drawer' } },
+  ],
+  transitions: [
+    { id: 'sheet-open', from: 'closed', to: 'open', event: 'open-sheet', guard: 'has-valid-side', action: 'sync-sheet-state' },
+    { id: 'sheet-close', from: 'open', to: 'closed', event: 'close-sheet', action: 'sync-sheet-state' },
+  ],
+};
+
+/** Dropdown menu FSM recipe for button-triggered action menus. */
+export const DROPDOWN_MENU_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'dropdown-menu',
+  description: 'Dropdown menu FSM for trigger aria-expanded and roving menuitem focus.',
+  states: [
+    { id: 'closed', description: 'Menu popover is hidden (aria-expanded=false)', initial: true },
+    { id: 'open', description: 'Menu popover is visible with active item tracking' },
+  ],
+  events: [
+    { id: 'toggle', description: 'Click trigger to toggle menu' },
+    { id: 'arrow-open', description: 'ArrowDown or Enter opens menu and focuses first item' },
+    { id: 'select-item', description: 'Activate menuitem and close menu' },
+    { id: 'dismiss', description: 'Escape or outside click closes menu' },
+  ],
+  guards: [{ id: 'item-not-disabled', description: 'Menuitem is not aria-disabled=true' }],
+  actions: [
+    { id: 'sync-menu-aria', description: 'Sync aria-expanded and aria-hidden on popover', metadata: { attribute: 'aria-expanded', controller: 'basecoat-css/dropdown-menu' } },
+  ],
+  transitions: [
+    { id: 'menu-toggle-open', from: 'closed', to: 'open', event: 'toggle', action: 'sync-menu-aria' },
+    { id: 'menu-arrow-open', from: 'closed', to: 'open', event: 'arrow-open', action: 'sync-menu-aria' },
+    { id: 'menu-toggle-close', from: 'open', to: 'closed', event: 'toggle', action: 'sync-menu-aria' },
+    { id: 'menu-select', from: 'open', to: 'closed', event: 'select-item', guard: 'item-not-disabled', action: 'sync-menu-aria' },
+    { id: 'menu-dismiss', from: 'open', to: 'closed', event: 'dismiss', action: 'sync-menu-aria' },
+  ],
+};
+
+/** Popover FSM recipe for floating anchored content surfaces. */
+export const POPOVER_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'popover',
+  description: 'Popover FSM recipe for trigger-anchored floating surfaces.',
+  states: [
+    { id: 'closed', description: 'Popover is hidden (aria-hidden=true)', initial: true },
+    { id: 'open', description: 'Popover is open and positioned via data-side/data-align' },
+  ],
+  events: [
+    { id: 'toggle', description: 'Toggle popover visibility' },
+    { id: 'dismiss', description: 'Close on Escape, outside click, or basecoat:popover event' },
+  ],
+  guards: [],
+  actions: [
+    { id: 'sync-popover', description: 'Update aria-expanded and aria-hidden', metadata: { attribute: 'aria-expanded', controller: 'basecoat-css/popover' } },
+  ],
+  transitions: [
+    { id: 'popover-open', from: 'closed', to: 'open', event: 'toggle', action: 'sync-popover' },
+    { id: 'popover-close', from: 'open', to: 'closed', event: 'toggle', action: 'sync-popover' },
+    { id: 'popover-dismiss', from: 'open', to: 'closed', event: 'dismiss', action: 'sync-popover' },
+  ],
+};
+
+/** Select FSM recipe for custom single-value listbox selection. */
+export const SELECT_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'select',
+  description: 'Select FSM recipe for custom listbox option selection and hidden input sync.',
+  states: [
+    { id: 'closed', description: 'Listbox popup is closed', initial: true },
+    { id: 'open', description: 'Listbox popup is open for keyboard/pointer selection' },
+  ],
+  events: [
+    { id: 'toggle', description: 'Open or close listbox popup' },
+    { id: 'select-option', description: 'Commit option value and close popup' },
+    { id: 'dismiss', description: 'Escape or outside click cancels selection' },
+  ],
+  guards: [{ id: 'option-enabled', description: 'Option does not have aria-disabled=true' }],
+  actions: [
+    { id: 'commit-value', description: 'Update hidden input value and emit change event', metadata: { controller: 'basecoat-css/select' } },
+  ],
+  transitions: [
+    { id: 'select-open', from: 'closed', to: 'open', event: 'toggle' },
+    { id: 'select-close', from: 'open', to: 'closed', event: 'toggle' },
+    { id: 'select-commit', from: 'open', to: 'closed', event: 'select-option', guard: 'option-enabled', action: 'commit-value' },
+    { id: 'select-dismiss', from: 'open', to: 'closed', event: 'dismiss' },
+  ],
+};
+
+/** Combobox FSM recipe for searchable filterable option selection. */
+export const COMBOBOX_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'combobox',
+  description: 'Combobox FSM recipe for filterable search input and option selection.',
+  states: [
+    { id: 'closed', description: 'Combobox popover is closed', initial: true },
+    { id: 'filtering', description: 'Combobox popover is open with live query filtering' },
+    { id: 'empty', description: 'No options match current filter query' },
+  ],
+  events: [
+    { id: 'open', description: 'Open combobox and focus search input' },
+    { id: 'filter-match', description: 'Filter query matches at least one option' },
+    { id: 'filter-empty', description: 'Filter query matches zero options' },
+    { id: 'select-option', description: 'Select matched option and close' },
+    { id: 'dismiss', description: 'Close combobox without changing value' },
+  ],
+  guards: [],
+  actions: [
+    { id: 'sync-combobox', description: 'Filter listbox options and sync hidden input', metadata: { controller: 'basecoat-css/combobox' } },
+  ],
+  transitions: [
+    { id: 'combobox-open', from: 'closed', to: 'filtering', event: 'open', action: 'sync-combobox' },
+    { id: 'combobox-no-results', from: 'filtering', to: 'empty', event: 'filter-empty', action: 'sync-combobox' },
+    { id: 'combobox-has-results', from: 'empty', to: 'filtering', event: 'filter-match', action: 'sync-combobox' },
+    { id: 'combobox-select', from: 'filtering', to: 'closed', event: 'select-option', action: 'sync-combobox' },
+    { id: 'combobox-dismiss-filtering', from: 'filtering', to: 'closed', event: 'dismiss' },
+    { id: 'combobox-dismiss-empty', from: 'empty', to: 'closed', event: 'dismiss' },
+  ],
+};
+
+/** Command palette FSM recipe for keyboard-driven command menus. */
+export const COMMAND_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'command',
+  description: 'Command palette FSM recipe for Ctrl/Cmd+K shortcut and filtered execution.',
+  states: [
+    { id: 'closed', description: 'Command dialog is closed', initial: true },
+    { id: 'open', description: 'Command palette is open and filtering commands' },
+    { id: 'executing', description: 'Selected command action is executing' },
+  ],
+  events: [
+    { id: 'shortcut-open', description: 'User presses Ctrl/Cmd+K or clicks trigger' },
+    { id: 'run-command', description: 'User activates a command item' },
+    { id: 'complete', description: 'Command execution finished' },
+    { id: 'dismiss', description: 'User presses Escape or clicks backdrop' },
+  ],
+  guards: [{ id: 'item-enabled', description: 'Command item is enabled and visible' }],
+  actions: [
+    { id: 'focus-search', description: 'Focus command search input and highlight first result', metadata: { controller: 'basecoat-css/command' } },
+  ],
+  transitions: [
+    { id: 'command-open', from: 'closed', to: 'open', event: 'shortcut-open', action: 'focus-search' },
+    { id: 'command-run', from: 'open', to: 'executing', event: 'run-command', guard: 'item-enabled' },
+    { id: 'command-done', from: 'executing', to: 'closed', event: 'complete' },
+    { id: 'command-dismiss', from: 'open', to: 'closed', event: 'dismiss' },
+  ],
+};
+
+/** Toast notification FSM recipe for transient status queues. */
+export const TOAST_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'toast',
+  description: 'Toast notification FSM recipe for basecoat:toast events and auto-dismiss.',
+  states: [
+    { id: 'idle', description: 'Toaster queue has no visible toast', initial: true },
+    { id: 'visible', description: 'Toast is displayed with active dismiss timer' },
+    { id: 'paused', description: 'Toast timer paused on pointer hover or focus' },
+  ],
+  events: [
+    { id: 'enqueue', description: 'basecoat:toast custom event dispatched' },
+    { id: 'pause', description: 'Pointer enters or focuses toast' },
+    { id: 'resume', description: 'Pointer leaves or blurs toast' },
+    { id: 'dismiss', description: 'Timer expires or user clicks close/cancel' },
+  ],
+  guards: [],
+  actions: [
+    { id: 'announce-toast', description: 'Render toast inside aria-live region', metadata: { controller: 'basecoat-css/toast', liveRegion: 'polite' } },
+  ],
+  transitions: [
+    { id: 'toast-show', from: 'idle', to: 'visible', event: 'enqueue', action: 'announce-toast' },
+    { id: 'toast-pause', from: 'visible', to: 'paused', event: 'pause' },
+    { id: 'toast-resume', from: 'paused', to: 'visible', event: 'resume' },
+    { id: 'toast-dismiss', from: 'visible', to: 'idle', event: 'dismiss' },
+    { id: 'toast-dismiss-paused', from: 'paused', to: 'idle', event: 'dismiss' },
+  ],
+};
+
+/** Accordion FSM recipe for single- or multi-item disclosure groups. */
+export const ACCORDION_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'accordion',
+  description: 'Accordion FSM recipe for native details/summary disclosure groups.',
+  states: [
+    { id: 'collapsed', description: 'Accordion item is closed', initial: true },
+    { id: 'expanded', description: 'Accordion item details[open] is expanded' },
+  ],
+  events: [
+    { id: 'expand', description: 'Summary clicked to open item' },
+    { id: 'collapse', description: 'Summary clicked or sibling opened to close item' },
+  ],
+  guards: [{ id: 'single-open-mode', description: 'Close sibling details in single-open accordion' }],
+  actions: [
+    { id: 'sync-details', description: 'Synchronize details[open] attribute', metadata: { controller: 'basecoat-css/accordion' } },
+  ],
+  transitions: [
+    { id: 'accordion-expand', from: 'collapsed', to: 'expanded', event: 'expand', guard: 'single-open-mode', action: 'sync-details' },
+    { id: 'accordion-collapse', from: 'expanded', to: 'collapsed', event: 'collapse', action: 'sync-details' },
+  ],
+};
+
+/** Slider / range FSM recipe for continuous numeric input tracking. */
+export const SLIDER_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'slider',
+  description: 'Slider FSM recipe for range input CSS --slider-value tracking.',
+  states: [
+    { id: 'idle', description: 'Range input at rest with synced --slider-value', initial: true },
+    { id: 'scrubbing', description: 'User dragging thumb or stepping via keyboard' },
+    { id: 'disabled', description: 'Range input disabled and non-interactive' },
+  ],
+  events: [
+    { id: 'input-start', description: 'Pointer or keyboard interaction begins' },
+    { id: 'input-commit', description: 'Value committed on pointerup/change' },
+    { id: 'disable', description: 'Disable range control' },
+    { id: 'enable', description: 'Re-enable range control' },
+  ],
+  guards: [],
+  actions: [
+    { id: 'update-slider-var', description: 'Update --slider-value CSS custom property', metadata: { controller: 'basecoat-css/range', cssVar: '--slider-value' } },
+  ],
+  transitions: [
+    { id: 'slider-scrub', from: 'idle', to: 'scrubbing', event: 'input-start', action: 'update-slider-var' },
+    { id: 'slider-commit', from: 'scrubbing', to: 'idle', event: 'input-commit', action: 'update-slider-var' },
+    { id: 'slider-disable', from: 'idle', to: 'disabled', event: 'disable' },
+    { id: 'slider-enable', from: 'disabled', to: 'idle', event: 'enable' },
+  ],
+};
+
+/** Carousel FSM recipe for Basecoat 1.4.5 scroll-snap track and buttons. */
+export const CAROUSEL_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'carousel',
+  description: 'Carousel FSM recipe for scroll-snap ul.scrollbar and prev/next controls.',
+  states: [
+    { id: 'at-start', description: 'At first slide; previous button disabled', initial: true },
+    { id: 'scrolling', description: 'Between first and last slides; both controls enabled' },
+    { id: 'at-end', description: 'At last slide; next button disabled' },
+  ],
+  events: [
+    { id: 'next', description: 'Advance to next slide' },
+    { id: 'prev', description: 'Return to previous slide' },
+    { id: 'reach-end', description: 'Scroll reaches end boundary' },
+    { id: 'reach-start', description: 'Scroll returns to start boundary' },
+  ],
+  guards: [{ id: 'not-at-boundary', description: 'Track has remaining scroll offset in direction' }],
+  actions: [
+    { id: 'sync-nav-buttons', description: 'Update prev/next disabled state and keyboard bounds', metadata: { controller: 'basecoat-css/carousel' } },
+  ],
+  transitions: [
+    { id: 'carousel-next-from-start', from: 'at-start', to: 'scrolling', event: 'next', guard: 'not-at-boundary', action: 'sync-nav-buttons' },
+    { id: 'carousel-to-end', from: 'scrolling', to: 'at-end', event: 'reach-end', action: 'sync-nav-buttons' },
+    { id: 'carousel-prev-from-end', from: 'at-end', to: 'scrolling', event: 'prev', guard: 'not-at-boundary', action: 'sync-nav-buttons' },
+    { id: 'carousel-to-start', from: 'scrolling', to: 'at-start', event: 'reach-start', action: 'sync-nav-buttons' },
+  ],
+};
+
+/** Context menu FSM recipe for right-click pointer-anchored menus. */
+export const CONTEXT_MENU_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'context-menu',
+  description: 'Context menu FSM recipe for pointer-positioned right-click menus.',
+  states: [
+    { id: 'closed', description: 'Context menu is hidden', initial: true },
+    { id: 'open', description: 'Context menu is open at pointer coordinates' },
+  ],
+  events: [
+    { id: 'contextmenu', description: 'User triggers contextmenu on target region' },
+    { id: 'select-item', description: 'User activates a menuitem' },
+    { id: 'dismiss', description: 'Escape or outside click closes menu' },
+  ],
+  guards: [{ id: 'within-viewport', description: 'Clamp menu coordinates to viewport bounds' }],
+  actions: [
+    { id: 'position-at-pointer', description: 'Position menu at pointer x/y and focus menu', metadata: { controller: 'basecoat-css/dropdown-menu' } },
+  ],
+  transitions: [
+    { id: 'ctx-open', from: 'closed', to: 'open', event: 'contextmenu', guard: 'within-viewport', action: 'position-at-pointer' },
+    { id: 'ctx-select', from: 'open', to: 'closed', event: 'select-item' },
+    { id: 'ctx-dismiss', from: 'open', to: 'closed', event: 'dismiss' },
+  ],
+};
+
+/** Menubar FSM recipe for horizontal desktop application menus. */
+export const MENUBAR_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'menubar',
+  description: 'Menubar FSM recipe for horizontal top-level menus with arrow switching.',
+  states: [
+    { id: 'idle', description: 'No menubar menu is open', initial: true },
+    { id: 'open', description: 'Active top-level menu is open with roving arrow nav' },
+  ],
+  events: [
+    { id: 'open-menu', description: 'Open clicked or focused menubar item' },
+    { id: 'switch-menu', description: 'ArrowLeft/Right or hover switches active menu' },
+    { id: 'dismiss', description: 'Escape, outside click, or item activation closes' },
+  ],
+  guards: [],
+  actions: [
+    { id: 'sync-menubar-focus', description: 'Update roving tabindex and aria-expanded', metadata: { role: 'menubar' } },
+  ],
+  transitions: [
+    { id: 'menubar-open', from: 'idle', to: 'open', event: 'open-menu', action: 'sync-menubar-focus' },
+    { id: 'menubar-switch', from: 'open', to: 'open', event: 'switch-menu', action: 'sync-menubar-focus' },
+    { id: 'menubar-close', from: 'open', to: 'idle', event: 'dismiss', action: 'sync-menubar-focus' },
+  ],
+};
+
+/** Navigation menu FSM recipe for top-bar mega-menu disclosures. */
+export const NAVIGATION_MENU_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'navigation-menu',
+  description: 'Navigation menu FSM recipe for top-level site links and dropdown panels.',
+  states: [
+    { id: 'idle', description: 'All navigation panels closed', initial: true },
+    { id: 'panel-open', description: 'One navigation viewport panel is open' },
+  ],
+  events: [
+    { id: 'activate-trigger', description: 'Hover or click opens navigation panel' },
+    { id: 'switch-trigger', description: 'Move between peer navigation triggers' },
+    { id: 'close', description: 'Leave nav area or press Escape' },
+  ],
+  guards: [],
+  actions: [
+    { id: 'sync-nav-panel', description: 'Toggle panel visibility and aria-expanded', metadata: { attribute: 'aria-expanded' } },
+  ],
+  transitions: [
+    { id: 'navmenu-open', from: 'idle', to: 'panel-open', event: 'activate-trigger', action: 'sync-nav-panel' },
+    { id: 'navmenu-switch', from: 'panel-open', to: 'panel-open', event: 'switch-trigger', action: 'sync-nav-panel' },
+    { id: 'navmenu-close', from: 'panel-open', to: 'idle', event: 'close', action: 'sync-nav-panel' },
+  ],
+};
+
+/** Resizable FSM recipe for split-pane handle drag and keyboard resize. */
+export const RESIZABLE_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'resizable',
+  description: 'Resizable split-pane FSM for pointer drag and arrow-key ratio adjustment.',
+  states: [
+    { id: 'idle', description: 'Panels settled at current split percentage', initial: true },
+    { id: 'resizing', description: 'Handle actively dragged or stepped via keyboard' },
+  ],
+  events: [
+    { id: 'drag-start', description: 'Pointer down or focus + arrow key on handle' },
+    { id: 'drag-end', description: 'Pointer released or resize step completed' },
+  ],
+  guards: [{ id: 'within-min-max', description: 'Pane percentage stays within min/max bounds' }],
+  actions: [
+    { id: 'update-aria-valuenow', description: 'Update pane flex-basis and separator aria-valuenow', metadata: { attribute: 'aria-valuenow' } },
+  ],
+  transitions: [
+    { id: 'resize-start', from: 'idle', to: 'resizing', event: 'drag-start', guard: 'within-min-max', action: 'update-aria-valuenow' },
+    { id: 'resize-end', from: 'resizing', to: 'idle', event: 'drag-end', action: 'update-aria-valuenow' },
+  ],
+};
+
+/** Input OTP FSM recipe for segmented one-time verification code slots. */
+export const INPUT_OTP_FSM_RECIPE: AuthoringFsmRecipe = {
+  schemaVersion: 1,
+  id: 'input-otp',
+  description: 'Input OTP FSM recipe for auto-advance, paste fill, and backspace navigation.',
+  states: [
+    { id: 'empty', description: 'All OTP slots empty; first slot ready', initial: true },
+    { id: 'entering', description: 'Partial digits entered with active slot focus' },
+    { id: 'complete', description: 'All OTP slots filled and ready for verification' },
+  ],
+  events: [
+    { id: 'digit-enter', description: 'Digit entered; advance focus to next slot' },
+    { id: 'paste-code', description: 'Full verification code pasted across slots' },
+    { id: 'backspace', description: 'Clear current slot or step back to previous slot' },
+    { id: 'reset', description: 'Clear all OTP slots' },
+  ],
+  guards: [{ id: 'is-valid-char', description: 'Input matches allowed digit or alphanumeric pattern' }],
+  actions: [
+    { id: 'advance-otp-focus', description: 'Move focus to next/previous slot and sync hidden value', metadata: { inputMode: 'numeric' } },
+  ],
+  transitions: [
+    { id: 'otp-start', from: 'empty', to: 'entering', event: 'digit-enter', guard: 'is-valid-char', action: 'advance-otp-focus' },
+    { id: 'otp-paste-empty', from: 'empty', to: 'complete', event: 'paste-code', guard: 'is-valid-char', action: 'advance-otp-focus' },
+    { id: 'otp-paste-entering', from: 'entering', to: 'complete', event: 'paste-code', guard: 'is-valid-char', action: 'advance-otp-focus' },
+    { id: 'otp-back-to-empty', from: 'entering', to: 'empty', event: 'reset', action: 'advance-otp-focus' },
+    { id: 'otp-edit-complete', from: 'complete', to: 'entering', event: 'backspace', action: 'advance-otp-focus' },
+    { id: 'otp-clear-complete', from: 'complete', to: 'empty', event: 'reset', action: 'advance-otp-focus' },
+  ],
+};
+
 /** Complete authored semantics input with default fixtures. */
 export const DEFAULT_SEMANTICS_INPUT: AuthoringSemanticsInput = {
   schemaVersion: 1,
   rhythmProfiles: [DEFAULT_RHYTHM_PROFILE],
   fsmRecipes: [
     DIALOG_FSM_RECIPE,
+    ALERT_DIALOG_FSM_RECIPE,
+    DRAWER_FSM_RECIPE,
+    SHEET_FSM_RECIPE,
     COLLAPSIBLE_NAVIGATION_FSM_RECIPE,
     NAVIGATION_FSM_RECIPE,
     AUTH_FLOW_FSM_RECIPE,
     TABS_FSM_RECIPE,
+    DROPDOWN_MENU_FSM_RECIPE,
+    POPOVER_FSM_RECIPE,
+    SELECT_FSM_RECIPE,
+    COMBOBOX_FSM_RECIPE,
+    COMMAND_FSM_RECIPE,
+    TOAST_FSM_RECIPE,
+    ACCORDION_FSM_RECIPE,
+    SLIDER_FSM_RECIPE,
+    CAROUSEL_FSM_RECIPE,
+    CONTEXT_MENU_FSM_RECIPE,
+    MENUBAR_FSM_RECIPE,
+    NAVIGATION_MENU_FSM_RECIPE,
+    RESIZABLE_FSM_RECIPE,
+    INPUT_OTP_FSM_RECIPE,
   ],
 };

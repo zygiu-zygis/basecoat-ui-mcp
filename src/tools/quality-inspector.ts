@@ -73,6 +73,12 @@ function defaultRepairForIssue(issue: CompositionIssue): string {
       return 'Remove external CDN <script>/<link> and bundle local Basecoat/Tailwind assets.';
     case 'invalid-basecoat-class':
       return 'Use canonical Basecoat classes (.btn, .card, .input, .field, .tabs, .dialog) and data-variant/data-size.';
+    case 'legacy-compat-class':
+      return 'Migrate legacy class to modern Basecoat 1.4.5 .btn/.badge/.alert with data-variant/data-size.';
+    case 'surface-double-framing':
+      return 'Remove redundant outer border/ring framing or .card inside overlay surfaces.';
+    case 'unlayered-css-reset':
+      return 'Wrap element CSS resets inside @layer base { ... }.';
     case 'arbitrary-dimension':
       return 'Replace arbitrary bracket dimensions (e.g. w-[327px]) with 4px/8px Tailwind scale utilities (e.g. w-80, max-w-md, h-12).';
     case 'color-contrast-wcag':

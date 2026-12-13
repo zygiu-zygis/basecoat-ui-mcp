@@ -17,6 +17,8 @@ import {
   canonicalJson,
   contentRef,
 } from '../src/semantics/index.js';
+import { handleGetFsmRecipe } from '../src/semantics/tools.js';
+import { MAX_DETAIL_BYTES } from '../src/tools/budget.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -32,8 +34,8 @@ test('semantic registry compilation produces stable content-addressable results'
 
   // Should have expected structure
   assert.strictEqual(Object.keys(registry1.rhythmProfiles).length, 1);
-  assert.strictEqual(Object.keys(registry1.fsmRecipes).length, 5);
-  assert.strictEqual(Object.keys(registry1.aliases).length, 6); // default, dialog, collapsible-navigation, navigation, auth-flow, tabs
+  assert.strictEqual(Object.keys(registry1.fsmRecipes).length, 22);
+  assert.strictEqual(Object.keys(registry1.aliases).length, 23); // default + 22 FSM recipes
 
   // Rhythm profile should generate text
   const rhythmProfileRef = registry1.aliases['default'];
@@ -194,7 +196,7 @@ test('semantics store provides effective rhythm profiles with project overrides'
     // Registry should be accessible
     const registry = store.getRegistry();
     assert(registry.revision);
-    assert.strictEqual(Object.keys(registry.aliases).length, 6);
+    assert.strictEqual(Object.keys(registry.aliases).length, 23);
 
   } finally {
     // Cleanup
@@ -419,4 +421,33 @@ test('semantic rhythm text generation preserves core guidance', () => {
   // Should be reasonable length (not too short or too long)
   assert(profile.rhythmText.length > 2000);
   assert(profile.rhythmText.length < 10000);
+});
+
+test('all 22 Basecoat 1.4.5 FSM recipes paginate within 1999 UTF-8 bytes', async () => {
+  const expectedRecipes = [
+    'dialog', 'alert-dialog', 'drawer', 'sheet', 'navigation', 'collapsible-navigation',
+    'auth-flow', 'tabs', 'dropdown-menu', 'popover', 'select', 'combobox', 'command',
+    'toast', 'accordion', 'slider', 'carousel', 'context-menu', 'menubar',
+    'navigation-menu', 'resizable', 'input-otp',
+  ];
+
+  for (const recipe of expectedRecipes) {
+    let cursor: string | undefined;
+    let totalItems = 0;
+    do {
+      const result = await handleGetFsmRecipe({ recipe, cursor });
+      assert.notEqual(result.isError, true, `FSM recipe ${recipe} failed`);
+      const bytes = Buffer.byteLength(JSON.stringify(result), 'utf8');
+      assert(bytes <= MAX_DETAIL_BYTES, `${recipe} page exceeded ${MAX_DETAIL_BYTES} bytes (${bytes})`);
+      const packet = JSON.parse((result.content[0] as { text: string }).text) as {
+        items: Array<{ recipeId: string }>;
+        next: string | null;
+      };
+      assert(packet.items.length > 0, `${recipe} returned empty page`);
+      assert(packet.items.every(item => item.recipeId === recipe), `${recipe} returned wrong recipeId`);
+      totalItems += packet.items.length;
+      cursor = packet.next ?? undefined;
+    } while (cursor);
+    assert(totalItems >= 3, `${recipe} expected at least 3 FSM items, got ${totalItems}`);
+  }
 });

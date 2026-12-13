@@ -33,7 +33,7 @@ export const getRhythmRulesInputShape = {
 };
 
 export const getFsmRecipeInputShape = {
-  recipe: idSchema.optional().describe('FSM recipe identifier or alias to retrieve (e.g. "dialog", "tabs", "navigation", "collapsible-navigation", "sidebar").'),
+  recipe: idSchema.optional().describe('FSM recipe identifier or alias (e.g. "dialog", "alert-dialog", "drawer", "sheet", "tabs", "navigation", "collapsible-navigation", "dropdown-menu", "popover", "select", "combobox", "command", "toast", "accordion", "slider", "carousel", "context-menu", "menubar", "navigation-menu", "resizable", "input-otp", "auth-flow").'),
   id: idSchema.optional().describe('Alternative recipe identifier alias.'),
   componentId: idSchema.optional().describe('Alternative recipe identifier alias.'),
   name: idSchema.optional().describe('Alternative recipe identifier alias.'),
@@ -235,18 +235,19 @@ export async function handleGetRhythmRules(
 const FSM_RECIPE_ALIASES: Record<string, string> = {
   sidebar: 'navigation',
   modal: 'dialog',
-  'alert-dialog': 'dialog',
-  drawer: 'dialog',
-  sheet: 'dialog',
-  dropdown: 'collapsible-navigation',
-  'dropdown-menu': 'collapsible-navigation',
-  accordion: 'collapsible-navigation',
-  popover: 'collapsible-navigation',
-  select: 'collapsible-navigation',
-  combobox: 'collapsible-navigation',
+  dropdown: 'dropdown-menu',
   disclosure: 'collapsible-navigation',
   auth: 'auth-flow',
   login: 'auth-flow',
+  range: 'slider',
+  otp: 'input-otp',
+  context: 'context-menu',
+  'nav-menu': 'navigation-menu',
+  cmd: 'command',
+  'command-palette': 'command',
+  'split-pane': 'resizable',
+  toaster: 'toast',
+  sonner: 'toast',
 };
 
 export async function handleGetFsmRecipe(

@@ -36,7 +36,7 @@ function loadStacksCatalog(): ComponentStacksCatalog {
   return JSON.parse(readFileSync(urlPath, 'utf-8'));
 }
 
-const stacksCatalog: ComponentStacksCatalog = loadStacksCatalog();
+export const stacksCatalog: ComponentStacksCatalog = loadStacksCatalog();
 
 export const composeStackInputShape = {
   shellId: z

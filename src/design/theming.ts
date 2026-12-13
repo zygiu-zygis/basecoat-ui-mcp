@@ -1,22 +1,35 @@
 // Author and maintainer: Žygimantas Jasiulionis / Intellmedia.
-export const THEMING = `# Basecoat 1.0.2 theming contract (light/dark, tokens, controls)
+export const THEMING = `# Basecoat 1.4.5 theming contract (light/dark, tokens, controls, layers)
 
 Use this before restyling, auditing, or "making it look like shadcn". Do not
 grep minified basecoat CSS in node_modules; the facts below are the contract.
 
-## Tokens
-- basecoat-css ships the shadcn/ui neutral oklch palette on :root and .dark:
+## Tokens & Typeset
+- basecoat-css 1.4.5 ships the shadcn/ui neutral oklch palette on :root and .dark:
   --background --foreground --card --popover --primary --secondary --muted
   --accent --destructive --border --input --ring --chart-1..5 --sidebar-*,
   plus --radius. .dark also sets color-scheme: dark.
-- The default color palette used is "neutral" (zinc/neutral). However, there must be a possibility to work with other shadcn/ui color palettes (e.g., slate, stone, gray, red, blue, etc.). By default, neutral should be chosen.
-- Override tokens in theme.css AFTER basecoat, for BOTH :root and .dark, when applying a non-neutral shadcn/ui palette or customizing.
+- Optional prose/chat typography stylesheet: @import "basecoat-css/typeset";
+  exposes --typeset-size, --typeset-leading, and --typeset-flow for rendered
+  Markdown, articles, and streaming AI chat/trace panels.
+- The default color palette used is "neutral" (zinc/neutral). Override tokens in
+  theme.css AFTER basecoat, for BOTH :root and .dark, when applying another
+  shadcn/ui palette (slate, stone, gray, red, blue, etc.).
   Never invent a parallel palette (--bg-canvas, --border-strong) that bypasses
   these tokens; components will not follow it and light/dark drift apart.
 - Keep semantic status colors (success/warning/danger) as extra tokens defined
   in both scopes.
 
+## CSS Cascade Layers (Unlayered Reset Pitfall)
+- Tailwind v4 + Basecoat 1.4.5 place utilities in @layer utilities and components
+  in @layer components.
+- NEVER write unlayered element resets such as \`a { color: inherit; }\`,
+  \`button { background: transparent; }\`, or \`svg { display: block; }\` outside
+  \`@layer base { ... }\`. Unlayered rules beat @layer utilities and break
+  \`<a class="btn text-primary-foreground">\` and \`<svg class="hidden dark:block">\`.
+
 ## Dark mode: one strategy, one resolver
+- Basecoat 1.4.5 base.css uses \`@custom-variant dark (&:is(html.dark *));\`.
 - Strategy is class-based: html.dark. Do not also ship
   @media (prefers-color-scheme: dark) token blocks; mixing both leaks dark
   values into light mode for users with a dark OS.
@@ -48,10 +61,11 @@ Basecoat ships 8 distinct style packs matching shadcn/ui design families:
 ### CSS Selection (Static)
 Load one style pack directly in your application CSS after Tailwind:
     @import "tailwindcss";
-    @import "basecoat-css/vega"; /* or basecoat-css/nova, basecoat-css/maia, basecoat-css/lyra, basecoat-css/mira, basecoat-css/luma, basecoat-css/sera, basecoat-css/rhea */
+    @import "basecoat-css/vega"; /* or nova, maia, lyra, mira, luma, sera, rhea */
+    @import "basecoat-css/typeset"; /* optional prose/chat typography */
 
 ### Header Control Cluster (Style Preset Select + Theme Toggle)
-Standard header action cluster (as seen on basecoatui.com):
+Standard header action cluster:
     <div class="flex items-center gap-2">
       <select id="style-variant-select" class="select h-8 w-28 text-sm leading-none" aria-label="Style pack">
         <option value="vega">Vega</option>
@@ -101,12 +115,12 @@ Standard header action cluster (as seen on basecoatui.com):
 - Surface elevation hierarchy: bg-background (ground) -> bg-card (surface) -> bg-popover with shadow-md (floating).
 
 ## Realistic Content Strategy
-- Real domain identifiers: Use genuine invoice numbers (INV-2024-001), real user names, and dates.
+- Real domain identifiers: Use genuine invoice numbers (INV-2026-001), real user names, and dates.
 - Clear action verbs: "Export CSV", "Create Invoice", "Save Changes" instead of ambiguous labels.
 - Zero Lorem Ipsum: Completely avoid placeholder Latin or placeholder strings in all UI components.
 
 ## Verify
-- validate_composition flags mixed media+class strategies and custom theme
-  storage keys in the source you pass. Then screenshot light AND dark, with an
-  OS dark preference and an empty localStorage, before deploying.
+- validate_composition flags mixed media+class strategies, unlayered CSS resets,
+  and custom theme storage keys in the source you pass. Then screenshot light AND
+  dark, with an OS dark preference and an empty localStorage, before deploying.
 `;

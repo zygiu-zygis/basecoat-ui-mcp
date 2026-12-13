@@ -25,6 +25,7 @@ export const creativeDirectorInputShape = {
   id: z.string().max(80).optional().describe('Principle ID or component ID alias.'),
   componentId: z.string().max(80).optional().describe('Component ID alias.'),
   name: z.string().max(80).optional().describe('Component name or principle name alias.'),
+  query: z.string().max(120).optional().describe('Search keyword alias to filter principles or topics.'),
   environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment (defaults to "html").'),
 };
 
@@ -119,7 +120,12 @@ const VISITOR_JOBS: Record<string, { density: 'compact' | 'comfortable'; guidanc
 };
 
 export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRoot?: string) {
-  const topic = input.topic ?? 'all';
+  const KNOWN_TOPICS = ['typography', 'whitespace', 'hierarchy', 'elevation', 'style-packs', 'content-strategy', 'density'] as const;
+  const queryNorm = (input.query ?? '').trim().toLowerCase();
+  const matchedTopic = !input.topic && queryNorm
+    ? KNOWN_TOPICS.find(t => t === queryNorm || t.includes(queryNorm) || queryNorm.includes(t))
+    : undefined;
+  const topic = input.topic ?? matchedTopic ?? 'all';
   const jobKey = input.visitorJob ?? 'operate';
   const packKey = input.stylePack ?? 'vega';
   const profile = defaultSemanticsStore.getEffectiveRhythmProfile('default', projectRoot);

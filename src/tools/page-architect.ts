@@ -10,6 +10,11 @@ export const pageArchitectInputShape = {
     .max(200)
     .optional()
     .describe('User or business intent for page scaffolding (e.g. "workspace-dashboard", "executive-dashboard", "sidebar-07", "data-table-detail", "auth-split-flow").'),
+  query: z
+    .string()
+    .max(200)
+    .optional()
+    .describe('Search keyword alias for intent or block lookup.'),
   recipe: z
     .string()
     .max(80)
@@ -400,6 +405,7 @@ function buildBlockResult(
 export function runPageArchitect(input: PageArchitectInput = {}) {
   const registry = getCompiledRegistry();
   const requestedDensity = input.density ?? 'comfortable';
+  const effectiveIntent = input.intent ?? input.query;
   const identifier = input.id ?? input.componentId ?? input.name;
   const targetBlock = input.block ?? (!input.recipe ? identifier : undefined);
   const targetRecipe = input.recipe ?? (input.block ? undefined : identifier);
@@ -411,10 +417,10 @@ export function runPageArchitect(input: PageArchitectInput = {}) {
     }
   }
 
-  const matched = resolveRecipe(registry, targetRecipe, input.intent);
+  const matched = resolveRecipe(registry, targetRecipe, effectiveIntent);
 
   if (!matched) {
-    const fallbackBlockQuery = targetRecipe ?? input.intent ?? identifier;
+    const fallbackBlockQuery = targetRecipe ?? effectiveIntent ?? identifier;
     if (fallbackBlockQuery && fallbackBlockQuery.trim().length > 0) {
       const block = resolveBlockByQuery(registry, fallbackBlockQuery);
       if (block) {

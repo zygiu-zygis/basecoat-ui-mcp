@@ -99,6 +99,30 @@ test('MCP resources protocol: lists and reads skills vault resources and baselin
     const rhythm = await client.readResource({ uri: 'basecoat://design/rhythm' });
     assert.equal(rhythm.contents.length, 1);
     assert((rhythm.contents[0] as { text: string }).text.includes('gap-'));
+
+    // 5. Test resource templates and catalog shards
+    const { resourceTemplates } = await client.listResourceTemplates();
+    const templateUris = new Set(resourceTemplates.map(t => t.uriTemplate));
+    for (const requiredTemplate of [
+      'basecoat://skills/components/{id}',
+      'basecoat://skills/files/{path}',
+      'basecoat://skills/{id}',
+      'basecoat://design/{topic}',
+      'basecoat://catalog/{name}',
+    ]) {
+      assert(templateUris.has(requiredTemplate), `missing template: ${requiredTemplate}`);
+    }
+
+    const buttonSkill = await client.readResource({ uri: 'basecoat://skills/components/button' });
+    assert((buttonSkill.contents[0] as { text: string }).text.length > 100);
+
+    const catalogComponents = await client.readResource({ uri: 'basecoat://catalog/components' });
+    assert((catalogComponents.contents[0] as { text: string }).text.includes('button'));
+
+    await assert.rejects(
+      () => client.readResource({ uri: 'basecoat://skills/components/buton' }),
+      /Did you mean/i,
+    );
   } finally {
     await client.close();
   }

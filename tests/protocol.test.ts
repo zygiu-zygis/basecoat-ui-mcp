@@ -209,11 +209,18 @@ test('offline stdio initializes and serves the bounded, project-scoped MCP surfa
 
     for (const args of [
       { id: 'does-not-exist', environment: 'astro' },
-      { id: 'button', environment: 'react' },
+      { id: 'button', environment: 'angular' },
     ]) {
       const result = await client.callTool({ name: 'get_component_details', arguments: args });
       assert.equal(result.isError, true, 'invalid IDs/environments return tool errors');
     }
+
+    const typoResult = await client.callTool({
+      name: 'get_component_details',
+      arguments: { compnentId: 'button' },
+    });
+    assert.equal(typoResult.isError, true, 'unknown parameter typo returns tool error');
+    assert.match(resultText(typoResult), /Unknown parameter "compnentId".*Did you mean "componentId"/);
 
     const validated = await client.callTool({ name: 'validate_composition', arguments: {
       code: '<div class="card"><div class="card"></div></div>',
@@ -286,13 +293,19 @@ test('raw stdio tolerates omitted optional arguments and rejects omitted require
     assert.equal(optional.error, undefined);
     assert.equal((optional.result as { isError?: boolean }).isError, undefined);
 
-    send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'get_component_details' } });
+    send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'validate_composition', arguments: {} } });
     const required = await readResponse(lines, 3);
     assert.equal(required.error, undefined);
     assert.equal((required.result as { isError?: boolean }).isError, true);
 
-    send({ jsonrpc: '2.0', id: 4, method: 'tools/list', params: {} });
-    const stillOpen = await readResponse(lines, 4);
+    send({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'get_component_details', arguments: { idd: 'button' } } });
+    const unknownKey = await readResponse(lines, 4);
+    assert.equal(unknownKey.error, undefined);
+    assert.equal((unknownKey.result as { isError?: boolean }).isError, true);
+    assert.match(resultText(unknownKey.result), /Did you mean "id"/);
+
+    send({ jsonrpc: '2.0', id: 5, method: 'tools/list', params: {} });
+    const stillOpen = await readResponse(lines, 5);
     assert.equal(stillOpen.error, undefined);
   } finally {
     lines.close();

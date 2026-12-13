@@ -27,6 +27,10 @@ export const setupConfigInputShape = {
     .describe(
       'Whether to include the synchronous inline <head> dark mode bootstrap script to prevent theme flashing. Defaults to true.',
     ),
+  includeTypeset: z
+    .boolean()
+    .optional()
+    .describe('Whether to include @import "basecoat-css/typeset" for Markdown/chat prose typography. Defaults to false.'),
 };
 
 export type SetupConfigInput = z.infer<z.ZodObject<typeof setupConfigInputShape>>;
@@ -39,6 +43,7 @@ export interface SetupConfigOutput {
   oklchVariables: string;
   themeBootstrapScript: string;
   frameworkSetup: string;
+  templatesPath: string;
   nextStep: string;
 }
 
@@ -372,15 +377,17 @@ export default defineConfig({
 \`\`\``;
 
     case 'htmx':
-      return `### HTMX Server-Rendered Setup
+      return `### HTMX Server-Rendered Setup (Basecoat 1.4.5)
 
 1. **Static Stylesheet Compilation**:
 Compile Tailwind CSS v4 and Basecoat into your server's static assets directory:
 \`\`\`bash
 npx @tailwindcss/cli -i src/input.css -o public/assets/basecoat.css --minify
+# Server templates (replacing deprecated basecoat-cli):
+# node_modules/basecoat-css/templates/nunjucks | node_modules/basecoat-css/templates/jinja
 \`\`\`
 
-2. **Include in Base HTML Layout Template**:
+2. **Include in Base HTML Layout Template (Offline-Safe Local Assets)**:
 \`\`\`html
 <!DOCTYPE html>
 <html lang="en">
@@ -394,26 +401,29 @@ npx @tailwindcss/cli -i src/input.css -o public/assets/basecoat.css --minify
         document.documentElement.classList.toggle('dark', m === 'dark' || (!m && window.matchMedia('(prefers-color-scheme: dark)').matches));
       } catch (e) {}
     </script>
-    <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+    <script src="/assets/htmx.min.js" defer></script>
+    <script src="/assets/basecoat.min.js" defer></script>
   </head>
   <body class="bg-background text-foreground min-h-screen antialiased">
-    <!-- Server endpoints return pure Basecoat HTML fragments -->
+    <!-- Server endpoints return pure Basecoat HTML fragments; use window.basecoat.deferMutations() during multi-step morphs -->
   </body>
 </html>
 \`\`\``;
 
     case 'vanilla':
     default:
-      return `### Vanilla HTML Setup
+      return `### Vanilla HTML Setup (Basecoat 1.4.5)
 
-1. **Option A: Pinned CDN (Fast Prototyping)**:
+1. **Option A: Local Standalone Bundle (Copy from node_modules/basecoat-css/dist/)**:
 \`\`\`html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.0.2/dist/basecoat.cdn.min.css">
+<link rel="stylesheet" href="/assets/basecoat.cdn.min.css">
+<script src="/assets/basecoat.min.js" defer></script>
+<!-- Server templates: node_modules/basecoat-css/templates/{nunjucks,jinja} -->
 \`\`\`
 
 2. **Option B: Production Vite Build**:
 \`\`\`bash
-npm install basecoat-css tailwindcss@4 @tailwindcss/vite@4
+npm install basecoat-css@1.4.5 tailwindcss@4 @tailwindcss/vite@4
 \`\`\`
 
 3. **Theme Bootstrap in <head>**:
@@ -452,8 +462,9 @@ export function runSetupConfig(input: SetupConfigInput = {}): SetupConfigOutput 
   }
 
   const includeDarkThemeScript = input.includeDarkThemeScript ?? true;
+  const typesetImport = input.includeTypeset ? `\n@import "basecoat-css/typeset";` : '';
 
-  const cssImports = `@import "tailwindcss";\n@import "basecoat-css";\n@import "basecoat-css/${stylePack}";`;
+  const cssImports = `@import "tailwindcss";\n@import "basecoat-css";\n@import "basecoat-css/${stylePack}";${typesetImport}`;
   const frameworkSetup = getFrameworkSetup(framework, stylePack);
   const themeBootstrapScript = includeDarkThemeScript ? THEME_BOOTSTRAP_SCRIPT : '';
 
@@ -465,6 +476,7 @@ export function runSetupConfig(input: SetupConfigInput = {}): SetupConfigOutput 
     oklchVariables: OKLCH_VARIABLES_BLOCK,
     themeBootstrapScript,
     frameworkSetup,
+    templatesPath: 'node_modules/basecoat-css/templates/{nunjucks,jinja}',
     nextStep:
       "Call 'basecoat_compose_stack' to hydrate a full shell architecture (e.g. sidebar-07) with pre-built component stacks, or 'basecoat_page_architect' to plan custom layout scaffolds.",
   };

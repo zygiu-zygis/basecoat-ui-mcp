@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createServer } from '../src/server/index.js';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { CANONICAL_TOOLS, TOOL_ALIASES, createServer } from '../src/server/index.js';
 import { getComponentDetails } from '../src/tools/details.js';
 import { runComponentSyntax } from '../src/tools/component-syntax.js';
 import { runListCharts } from '../src/tools/list-charts.js';
@@ -119,25 +121,61 @@ test('Poka-Yoke: get_macro_block defaults section to "all" returning manifest an
   assert.ok(packet.next, 'Pagination cursor exists to fetch subsequent structure fragments');
 });
 
-test('Poka-Yoke: Dual Tool Aliases are registered and resolvable on McpServer', () => {
+test('Poka-Yoke: ListTools exposes exact 22 canonical tools and CallTool executes all aliases + strict validation', async () => {
   const server = createServer();
-  const registered = (server as any)._registeredTools;
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'antigravity-poka-yoke-verifier', version: '1.0.0' });
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
 
-  const expectedDualPairs: [string, string][] = [
-    ['list_charts', 'basecoat_list_charts'],
-    ['get_chart_blueprint', 'basecoat_get_chart_blueprint'],
-    ['get_page_architect', 'basecoat_page_architect'],
-    ['enforce_rules', 'basecoat_rules_enforcer'],
-    ['get_creative_direction', 'basecoat_creative_director'],
-    ['get_component_syntax', 'basecoat_component_syntax'],
-    ['inspect_quality', 'basecoat_quality_inspector'],
-    ['compose_stack', 'basecoat_compose_stack'],
-    ['setup_config', 'basecoat_setup_config'],
-  ];
+  try {
+    const { tools } = await client.listTools();
+    assert.equal(tools.length, 22);
+    assert.deepEqual(tools.map(t => t.name).sort(), [...CANONICAL_TOOLS].sort());
 
-  for (const [canon, prefixed] of expectedDualPairs) {
-    const canonExists = Boolean(registered[canon]);
-    const prefixedExists = Boolean(registered[prefixed]);
-    assert.ok(canonExists || prefixedExists, `At least one of ${canon} or ${prefixed} must be registered directly`);
+    const aliasCalls: Array<[string, Record<string, unknown>]> = [
+      ['list_charts', {}],
+      ['get_chart_blueprint', { chartId: 'area-default' }],
+      ['get_page_architect', { query: 'dashboard' }],
+      ['enforce_rules', { query: 'button' }],
+      ['get_creative_direction', { query: 'kanso' }],
+      ['get_component_syntax', { component: 'button' }],
+      ['inspect_quality', { code: '<button class="btn">Save</button>' }],
+      ['compose_stack', { shellId: 'sidebar-01' }],
+      ['setup_config', { framework: 'astro' }],
+      ['list_blocks', { query: 'sidebar' }],
+      ['get_design_rules', {}],
+      ['basecoat_search_components', { query: 'button' }],
+      ['basecoat_get_component_details', { id: 'button' }],
+      ['basecoat_get_component_html', { id: 'card' }],
+      ['basecoat_validate_composition', { code: '<button class="btn">Ok</button>' }],
+      ['basecoat_validate_markup', { html: '<button class="btn">Ok</button>' }],
+      ['basecoat_search_macro_blocks', {}],
+      ['basecoat_get_design_context', {}],
+      ['basecoat_get_rhythm_rules', {}],
+      ['basecoat_get_fsm_recipe', { recipe: 'dialog' }],
+    ];
+
+    for (const [alias, args] of aliasCalls) {
+      assert.ok(alias in TOOL_ALIASES, `Missing ${alias} in TOOL_ALIASES`);
+      const res = await client.callTool({ name: alias, arguments: args });
+      assert.notEqual(res.isError, true, `Alias ${alias} failed`);
+    }
+
+    // Strict unrecognized-key Did-You-Mean error
+    const typo = await client.callTool({
+      name: 'basecoat_quality_inspector',
+      arguments: { makrup: '<button class="btn">Ok</button>' },
+    });
+    assert.equal(typo.isError, true);
+    const typoText = ((typo.content as Array<{ text: string }>)[0]!).text;
+    assert.match(typoText, /Unknown parameter "makrup".*Did you mean "markup"/);
+
+    // Missing required source on inspect_quality returns isError: true
+    const missingQuality = await client.callTool({ name: 'inspect_quality', arguments: {} });
+    assert.equal(missingQuality.isError, true);
+  } finally {
+    await client.close();
+    await server.close();
   }
 });

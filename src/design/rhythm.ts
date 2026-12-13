@@ -22,8 +22,10 @@ To achieve the precise, premium feel of shadcn/ui without React, you must act wi
 - **Card Border-Contrast Ratios:**
   - Satisfy WCAG 2.1 AA (4.5:1 text contrast) and APCA Lc 60 surface contrast.
   - Never pair \`bg-primary\` with \`text-primary\`; use \`bg-primary text-primary-foreground\`.
+- **Touch Targets (Mobile):** Interactive buttons and dismiss controls on touch viewports should preserve at least \`min-h-11\` (44px) hit areas (or \`min-h-11 min-w-11\` on mobile icon buttons).
+- **Streaming & Agent Chat:** Use \`basecoat-css/typeset\` inside \`.message\` / \`.bubble\` / \`.trace\` prose regions so streamed Markdown never triggers layout shifts.
 - **Realistic Content Strategy:**
-  - Real Domain Identifiers: Use actual invoice IDs (\`INV-2024-001\`), customer names, dates, amounts.
+  - Real Domain Identifiers: Use actual invoice IDs (\`INV-2026-001\`), customer names, dates, amounts.
   - Actionable Verbs: \`Export CSV\`, \`Create Invoice\`, \`Save Changes\` instead of generic labels.
   - Zero Lorem Ipsum: Completely eliminate placeholder Latin or placeholder strings.`;
 

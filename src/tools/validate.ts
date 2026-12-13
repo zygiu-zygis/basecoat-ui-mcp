@@ -34,10 +34,23 @@ export const TW3_DEPRECATED_UTILITY =
 
 export const INTERACTIVE_PRIMITIVES = new Map<string, { defaultState: string; recipe: string }>([
   ['dialog', { defaultState: 'closed', recipe: 'dialog' }],
-  ['dropdown-menu', { defaultState: 'closed', recipe: 'collapsible-navigation' }],
-  ['accordion', { defaultState: 'closed', recipe: 'collapsible-navigation' }],
+  ['alert-dialog', { defaultState: 'closed', recipe: 'alert-dialog' }],
+  ['drawer', { defaultState: 'closed', recipe: 'drawer' }],
+  ['sheet', { defaultState: 'closed', recipe: 'sheet' }],
+  ['dropdown-menu', { defaultState: 'closed', recipe: 'dropdown-menu' }],
+  ['popover', { defaultState: 'closed', recipe: 'popover' }],
+  ['select', { defaultState: 'closed', recipe: 'select' }],
+  ['combobox', { defaultState: 'closed', recipe: 'combobox' }],
+  ['command', { defaultState: 'closed', recipe: 'command' }],
+  ['accordion', { defaultState: 'closed', recipe: 'accordion' }],
   ['tabs', { defaultState: 'active', recipe: 'tabs' }],
   ['sidebar', { defaultState: 'expanded', recipe: 'navigation' }],
+  ['carousel', { defaultState: 'at-start', recipe: 'carousel' }],
+  ['context-menu', { defaultState: 'closed', recipe: 'context-menu' }],
+  ['menubar', { defaultState: 'idle', recipe: 'menubar' }],
+  ['navigation-menu', { defaultState: 'idle', recipe: 'navigation-menu' }],
+  ['resizable', { defaultState: 'idle', recipe: 'resizable' }],
+  ['input-otp', { defaultState: 'empty', recipe: 'input-otp' }],
 ]);
 
 export function tw3AutoFix(util: string): string {
@@ -83,15 +96,42 @@ const ITEM_ANATOMY_CLASSES = new Set([
   'item-title', 'item-description', 'item-media', 'item-content', 'item-actions', 'item-header',
   'card-compact', 'subcard',
 ]);
+// Basecoat 1.4.5 component and anatomy classes recognized offline regardless of registry sync timing.
+const BASECOAT_145_CLASSES = new Set([
+  'attachment', 'attachment-icon', 'attachment-meta', 'attachment-name', 'attachment-size',
+  'bubble', 'carousel', 'carousel-track', 'carousel-item', 'carousel-prev', 'carousel-next',
+  'code-block', 'code-block-header', 'code-block-copy', 'context-menu', 'data-table', 'date-picker',
+  'direction', 'hover-card', 'input-otp', 'input-otp-group', 'input-otp-slot', 'input-otp-separator',
+  'marker', 'menubar', 'message', 'message-scroller', 'navigation-menu', 'questionnaire',
+  'resizable', 'resizable-panel', 'resizable-handle', 'scrollbar', 'sheet', 'sheet-header',
+  'sheet-footer', 'toggle', 'toggle-group', 'trace', 'trace-step', 'typeset',
+  'field-group', 'field-description', 'field-error',
+]);
+// Pre-1.0 compatibility classes (moved to basecoat-css/compat in Basecoat 1.x).
+const LEGACY_COMPAT_CLASSES = new Set([
+  'btn-primary', 'btn-secondary', 'btn-outline', 'btn-ghost', 'btn-destructive', 'btn-link',
+  'btn-sm', 'btn-lg', 'btn-xs', 'btn-icon', 'btn-icon-sm', 'btn-icon-lg', 'btn-icon-xs',
+  'btn-icon-outline', 'btn-icon-ghost', 'btn-icon-secondary', 'btn-icon-destructive',
+  'badge-primary', 'badge-secondary', 'badge-outline', 'badge-destructive',
+  'alert-destructive', 'ui-card',
+]);
 // Curated local anatomy used by the offline dashboard fixture. These are
 // deliberately metadata-backed project classes, not additions to Basecoat CSS.
-const CURATED_COMPOSITION_CLASSES = new Set(['sidebar-backdrop', 'sidebar-icon']);
+const CURATED_COMPOSITION_CLASSES = new Set([
+  'sidebar-backdrop',
+  'sidebar-icon',
+  'field-group',
+  'field-legend',
+  'field-description',
+  'field-error',
+  'field-label',
+]);
 const ISSUE_CAP = 24;
 const SIZES = new Set(['xs', 'default', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg']);
-const BASECOAT_CLASSES = new Set(registry.upstream.css_classes);
+const BASECOAT_CLASSES = new Set([...registry.upstream.css_classes, ...BASECOAT_145_CLASSES]);
 const TAILWIND_OVERLAP = /^(?:table-(?:auto|fixed|caption|cell|column|column-group|footer-group|header-group|row|row-group)|select-(?:auto|all|none|text)|field-sizing-(?:content|fixed))$/;
 // Reserve Basecoat component namespaces; unrelated project and Tailwind classes are allowed.
-const COMPONENT_FAMILY = /^(?:ui-(?:card|button|input|dialog|tabs|table|select|textarea|badge|alert)(?:-[\w-]+)?|(?:btn|card|dialog|tabs|alert|alert-dialog|avatar|badge|breadcrumb|button-group|chart|combobox|command|drawer|dropdown-menu|empty|field|input|item|kbd|popover|progress|select|sidebar|skeleton|table|textarea|toast|toaster)-[\w-]+)$/;
+const COMPONENT_FAMILY = /^(?:ui-(?:card|button|input|dialog|tabs|table|select|textarea|badge|alert)(?:-[\w-]+)?|(?:btn|card|dialog|tabs|alert|alert-dialog|attachment|avatar|badge|breadcrumb|bubble|button-group|calendar|carousel|chart|code-block|collapsible|combobox|command|context-menu|data-table|date-picker|direction|drawer|dropdown-menu|empty|field|hover-card|input|input-group|input-otp|item|kbd|label|marker|menubar|message|message-scroller|navigation-menu|popover|progress|questionnaire|resizable|scroll-area|scrollbar|select|separator|sheet|sidebar|skeleton|slider|sonner|spinner|switch|table|textarea|toast|toaster|toggle|toggle-group|trace|typeset)-[\w-]+)$/;
 const SEMANTIC_TOKEN = /^(?:p-density-|gap-rhythm-|text-(?:heading-|body$|muted$)|bg-surface-|border-subtle$)/;
 const SAFE_ANCHOR = /^[a-z][a-z0-9-]*$/;
 const TYPOGRAPHY_UTILITY = /^text-(?:xs|sm|base|lg|xl|[2-9]xl)$/;
@@ -399,6 +439,23 @@ export function validateComposition(code: string, options: ValidationOptions = {
   if (darkMedia && (darkScript || /\.dark(?![\w-])/.test(darkMedia.content ?? ''))) {
     report('theme-strategy-mixed', 'warning', 'Both @media (prefers-color-scheme: dark) and a .dark class strategy are present; dark tokens leak into light mode on dark-OS clients.', darkMedia.line, 'Keep class-based html.dark only. See basecoat://design/theming.');
   }
+  const hasCompatImport = nodes.some(
+    node => node.tag === 'style' && /@import\s+['"]basecoat-css\/compat(?:\.css)?['"]/.test(node.content ?? ''),
+  );
+  for (const styleNode of nodes) {
+    if (styleNode.tag !== 'style') continue;
+    const css = styleNode.content ?? '';
+    const strippedCss = css.replace(/@layer\s+[^{]+\{[\s\S]*?\}\s*\}/g, '');
+    if (/(?:^|[}\s;])(?:a|button|svg|input|select|textarea)\s*\{/i.test(strippedCss) && !/@layer\s+base\b/.test(css)) {
+      report(
+        'unlayered-css-reset',
+        'warning',
+        'Unlayered element reset in <style> overrides Tailwind v4 @layer utilities and Basecoat components.',
+        styleNode.line,
+        'Wrap element resets inside @layer base { ... }.',
+      );
+    }
+  }
   for (const script of scripts) {
     const content = script.content ?? '';
     if (!DARK_CLASS_JS.test(content)) continue;
@@ -471,11 +528,14 @@ export function validateComposition(code: string, options: ValidationOptions = {
 
     if (options.checkLegacySyntax || options.enforceFsm) {
       for (const [primitive, contract] of INTERACTIVE_PRIMITIVES) {
-        if (classes.includes(primitive)) {
+        if (
+          classes.includes(primitive) &&
+          !(primitive === 'select' && node.tag === 'select') &&
+          !(primitive === 'accordion' && node.tag === 'section')
+        ) {
           const hasState =
             node.attrs['data-state'] !== undefined ||
-            node.attrs['data-fsm-state'] !== undefined ||
-            (primitive === 'accordion' && node.tag === 'section');
+            node.attrs['data-fsm-state'] !== undefined;
           if (!hasState) {
             report(
               'fsm-data-state-missing',
@@ -500,11 +560,12 @@ export function validateComposition(code: string, options: ValidationOptions = {
         let parent = node.parent;
         while (parent !== null) {
           const ancestor = nodes[parent]!;
+          const ancestorClasses = ancestor.classes.map(utility);
           const isCanvas =
             ancestor.attrs['data-role'] === 'canvas' || ancestor.attrs['data-macro'] === 'canvas';
           if (
             !isCanvas &&
-            ancestor.classes.some(value => ['card', 'ui-card'].includes(utility(value)))
+            ancestorClasses.some(value => value === 'card' || value === 'ui-card')
           ) {
             report(
               'nested-cards',
@@ -515,7 +576,49 @@ export function validateComposition(code: string, options: ValidationOptions = {
             );
             break;
           }
+          if (ancestorClasses.some(value => ['dialog', 'alert-dialog', 'sheet', 'drawer', 'popover'].includes(value))) {
+            report(
+              'surface-double-framing',
+              'warning',
+              'Avoid placing .card inside an already-framed overlay surface (.dialog, .sheet, .drawer, .popover).',
+              node.line,
+              'Use flat sections or dividers inside overlay surfaces.',
+            );
+            break;
+          }
           parent = ancestor.parent;
+        }
+
+        if (node.parent !== null) {
+          const parentNode = nodes[node.parent]!;
+          const siblings = nodes.filter(n => n.parent === node.parent);
+          const parentClasses = parentNode.classes.map(utility);
+          if (
+            siblings.length === 1 &&
+            (parentNode.tag === 'div' || parentNode.tag === 'section') &&
+            parentClasses.some(c => c === 'border' || c === 'border-border' || c === 'ring-1' || c === 'ring-2')
+          ) {
+            report(
+              'surface-double-framing',
+              'warning',
+              'Single-child wrapper around .card adds duplicate border/ring surface framing.',
+              node.line,
+              'Remove outer border/ring classes from the wrapper around .card.',
+            );
+          }
+        }
+
+        const hasRingUtility = classes.some(
+          c => c === 'ring' || c === 'ring-1' || c === 'ring-2' || c === 'ring-border',
+        );
+        if (hasRingUtility) {
+          report(
+            'surface-double-framing',
+            'warning',
+            'The .card component already provides a 1px ring shadow; extra ring-* utilities double-frame the surface.',
+            node.line,
+            'Remove extra ring-* utilities from .card.',
+          );
         }
 
         const hasBorderUtility = classes.some(
@@ -598,12 +701,22 @@ export function validateComposition(code: string, options: ValidationOptions = {
       }
     }
     for (const token of classes) {
+      if (LEGACY_COMPAT_CLASSES.has(token)) {
+        report(
+          'legacy-compat-class',
+          'warning',
+          `Pre-1.0 legacy class '${token}' belongs to basecoat-css/compat; migrate to Basecoat 1.4.5 data-variant/data-size attributes.`,
+          node.line,
+          'Replace legacy modifier classes with .btn/.badge/.alert and data-variant/data-size.',
+        );
+      }
       if (
         COMPONENT_FAMILY.test(token) &&
         !BASECOAT_CLASSES.has(token) &&
         !TAILWIND_OVERLAP.test(token) &&
         !ITEM_ANATOMY_CLASSES.has(token) &&
-        !CURATED_COMPOSITION_CLASSES.has(token)
+        !CURATED_COMPOSITION_CLASSES.has(token) &&
+        !(hasCompatImport && LEGACY_COMPAT_CLASSES.has(token))
       ) report('invalid-basecoat-class', 'error', `Unknown Basecoat class ${token}; use the current component anatomy and data-variant/data-size attributes. Custom project classes should use a separate namespace.`, node.line);
       const spacing = /^(-?)(gap(?:-[xy])?|space-[xy]|[mp][trblxyse]?)-(.+)$/.exec(token);
       if (spacing) {
@@ -774,10 +887,43 @@ export function validateComposition(code: string, options: ValidationOptions = {
       const group = primaryByParent.get(node.parent) ?? [];
       group.push(node); primaryByParent.set(node.parent, group);
     }
-    // These components have dedicated Basecoat behavior; native dialog uses application JS.
-    for (const component of ['tabs', 'accordion', 'select', 'combobox', 'dropdown-menu', 'popover', 'sidebar', 'drawer', 'command', 'toast', 'range']) {
+    // These components have dedicated Basecoat 1.4.5 JS controllers; native dialog/alert-dialog use application JS.
+    for (const component of [
+      'tabs', 'accordion', 'select', 'combobox', 'dropdown-menu', 'popover', 'sidebar',
+      'drawer', 'command', 'toast', 'range', 'input-otp', 'menubar', 'navigation-menu',
+      'context-menu', 'resizable', 'date-picker',
+    ]) {
       const isRangeInput = component === 'range' && node.tag === 'input' && node.attrs.type?.toLowerCase() === 'range';
       if ((classes.includes(component) || (component === 'range' && classes.includes('slider')) || isRangeInput) && !(component === 'select' && node.tag === 'select') && !required.has(component)) required.set(component, node.line);
+    }
+    // Basecoat 1.4.5 .sheet uses the drawer controller (basecoat-css/drawer).
+    if (classes.includes('sheet') && !required.has('drawer')) {
+      required.set('drawer', node.line);
+    }
+    // Carousel and code-block only require JS when interactive button controls are inside them.
+    if (classes.includes('carousel') && !required.has('carousel')) {
+      const hasCarouselButtons = nodes.some(n => {
+        if (n.tag !== 'button') return false;
+        let ptr = n.parent;
+        while (ptr !== null) {
+          if (nodes[ptr] === node) return true;
+          ptr = nodes[ptr]!.parent;
+        }
+        return false;
+      });
+      if (hasCarouselButtons) required.set('carousel', node.line);
+    }
+    if (classes.includes('code-block') && !required.has('code-block')) {
+      const hasCopyButton = nodes.some(n => {
+        if (n.tag !== 'button') return false;
+        let ptr = n.parent;
+        while (ptr !== null) {
+          if (nodes[ptr] === node) return true;
+          ptr = nodes[ptr]!.parent;
+        }
+        return false;
+      });
+      if (hasCopyButton) required.set('code-block', node.line);
     }
 
     // --- Accessibility (a11y) structural heuristics for generated macros ---

@@ -28,6 +28,8 @@ export const rulesEnforcerInputShape = {
   id: z.string().max(80).optional().describe('Rule ID or component ID to inspect.'),
   componentId: z.string().max(80).optional().describe('Component ID alias to filter relevant rules.'),
   name: z.string().max(80).optional().describe('Rule or component name alias.'),
+  profile: z.string().max(64).optional().describe('Rhythm profile alias filter.'),
+  family: z.string().max(64).optional().describe('Rhythm family alias filter.'),
   environment: z
     .enum(['html', 'astro', 'react', 'vue', 'svelte'])
     .optional()
@@ -115,11 +117,14 @@ function checkCodeViolations(code: string): Array<{ rule: string; message: strin
 
     if (!fsmFound) {
       for (const [primitive] of INTERACTIVE_PRIMITIVES) {
-        if (baseClasses.includes(primitive) || (primitive === 'dialog' && node.tag === 'dialog')) {
+        if (
+          (baseClasses.includes(primitive) || (primitive === 'dialog' && node.tag === 'dialog')) &&
+          !(primitive === 'select' && node.tag === 'select') &&
+          !(primitive === 'accordion' && node.tag === 'section')
+        ) {
           const hasState =
             node.attrs['data-state'] !== undefined ||
-            node.attrs['data-fsm-state'] !== undefined ||
-            (primitive === 'accordion' && node.tag === 'section');
+            node.attrs['data-fsm-state'] !== undefined;
           if (!hasState) {
             fsmFound = true;
             violations.push({
@@ -343,7 +348,17 @@ export function auditMarkup(source: string): Array<{ rule: string; message: stri
 
 export function runRulesEnforcer(input: RulesEnforcerInput = {}) {
   const category = input.category ?? 'all';
-  const query = (input.query ?? input.id ?? input.componentId ?? input.name ?? '').trim().toLowerCase();
+  const query = (
+    input.query ??
+    input.id ??
+    input.componentId ??
+    input.name ??
+    input.profile ??
+    input.family ??
+    ''
+  )
+    .trim()
+    .toLowerCase();
   const semantics = defaultSemanticsStore.getRegistry();
   const fsmRecipes = Object.values(semantics.fsmRecipes).map(r => ({
     recipe: r.id,
@@ -382,6 +397,14 @@ export function runRulesEnforcer(input: RulesEnforcerInput = {}) {
 
   if (responseBytes(fullResult) <= MAX_DETAIL_BYTES) {
     return fullResult;
+  }
+
+  const compactFsmResult = {
+    ...fullResult,
+    fsmContracts: fsmRecipes.map(f => f.recipe),
+  };
+  if (responseBytes(compactFsmResult) <= MAX_DETAIL_BYTES) {
+    return compactFsmResult;
   }
 
   for (const sliceCount of [5, 4, 3, 2, 1]) {

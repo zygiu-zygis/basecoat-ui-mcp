@@ -582,3 +582,51 @@ describe('dashboard audit rules and modern design tokens', () => {
     assert(!auditRules(goodContrast).includes('color-contrast-wcag'));
   });
 });
+
+describe('Basecoat 1.4.5 validation rules', () => {
+  const rules = (code: string) => validateComposition(code).issues.map(i => i.rule);
+
+  it('warns on legacy compat classes while preserving compat import suppression', () => {
+    const legacy = rules('<button class="btn-outline">Save</button>');
+    assert(legacy.includes('legacy-compat-class'));
+    assert(legacy.includes('invalid-basecoat-class'));
+
+    const withCompat = rules('<style>@import "basecoat-css/compat";</style><button class="btn-outline">Save</button>');
+    assert(withCompat.includes('legacy-compat-class'));
+    assert(!withCompat.includes('invalid-basecoat-class'));
+  });
+
+  it('detects surface-double-framing on .card ring wrappers and overlay-nested cards', () => {
+    assert(rules('<div class="card ring-1"></div>').includes('surface-double-framing'));
+    assert(rules('<div class="border"><div class="card"></div></div>').includes('surface-double-framing'));
+    assert(rules('<dialog class="dialog"><div class="card"></div></dialog>').includes('surface-double-framing'));
+  });
+
+  it('warns on unlayered element resets outside @layer base', () => {
+    assert(rules('<style>button { background: transparent; }</style>').includes('unlayered-css-reset'));
+    assert(!rules('<style>@layer base { button { background: transparent; } }</style>').includes('unlayered-css-reset'));
+  });
+
+  it('recognizes Basecoat 1.4.5 classes and JS controller requirements', () => {
+    assert.deepEqual(
+      rules('<div class="message-scroller typeset"><article class="message"><div class="bubble">Hi</div><div class="trace">Step 1</div></article></div>'),
+      [],
+    );
+    const sheetMissing = rules('<dialog class="sheet" data-side="right"></dialog>');
+    assert(sheetMissing.includes('missing-js-module'));
+    assert.deepEqual(
+      rules('<dialog class="sheet" data-side="right"></dialog><script>import "basecoat-css/basecoat"; import "basecoat-css/drawer";</script>'),
+      [],
+    );
+    assert(rules('<div class="carousel"><button type="button">Next</button></div>').includes('missing-js-module'));
+    assert.deepEqual(
+      rules('<div class="carousel"><button type="button">Next</button></div><script>import "basecoat-css/basecoat"; import "basecoat-css/carousel";</script>'),
+      [],
+    );
+    assert(rules('<div class="code-block"><button type="button">Copy</button></div>').includes('missing-js-module'));
+    assert.deepEqual(
+      rules('<div class="code-block"><button type="button">Copy</button></div><script>import "basecoat-css/basecoat"; import "basecoat-css/code-block";</script>'),
+      [],
+    );
+  });
+});
