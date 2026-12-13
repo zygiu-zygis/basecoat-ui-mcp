@@ -121,11 +121,12 @@ Before any external write:
   `tests/`, TypeScript project files, secrets,
   credentials, `tmp/`, local probes, workflow files, or unrelated files ship.
   `.gitignore` does not replace the npm `files` allowlist.
-- Run `npm run release:audit`. Its JSON comes from stdout; npm configuration
-  warnings belong to stderr and are not release evidence.
+- Run `npm audit fix && npm run release:audit`. Its JSON comes from stdout; npm configuration
+  warnings belong to stderr and are not release evidence. Require zero vulnerabilities (`metadata.vulnerabilities.total === 0`).
+- Run `npm run probe` (11-gate blind stdio consumer check) and `npm run sync:skills:check`.
 - Run `node --import tsx scripts/release-check.ts --phase=pre-release` and
   require `parity: "pass"` before publication.
-- Verify the GitHub repository URL, npm identifier, `mcpName`, install examples,
+- Verify the GitHub repository URL, npm identifier, `mcpName`, `server.json` `description` (`<= 100` chars), install examples,
   and release notes all describe the same package.
 - Re-run discovery and attach the clean pre-release evidence to the approval.
 
@@ -136,15 +137,14 @@ are:
 git tag -a vX.Y.Z -m "vX.Y.Z"
 git push origin main vX.Y.Z
 gh release create vX.Y.Z --title "vX.Y.Z - <headline>" --notes-file <notes.md> --verify-tag
-npm publish --access public --otp=<6-digit>
+npm publish --access public
 mcp-publisher validate
-mcp-publisher publish
+mcp-publisher login github && mcp-publisher publish
 ```
 
-The OTP is entered interactively and must never be recorded. `mcp-publisher
-validate` is a pre-publication check; `mcp-publisher publish` is an external
-write and requires its own approval. Publish npm before the MCP Registry so the
-registry can validate the package and its `mcpName`.
+Notes on npm and Official MCP Registry gates:
+- `npm publish` may stage the tarball asynchronously (3-5 min before `npm view` flips `latest`; re-running `npm publish` during staging returns `409 Cannot publish over previously staged version` - poll `npm view` until `X.Y.Z` is live).
+- `mcp-publisher validate` is a pre-publication check; `mcp-publisher publish` is an external write and requires npm `X.Y.Z` to be live first. `mcp-publisher` rejects `gho_*` OAuth keyring tokens (`401`), so refresh via interactive `mcp-publisher login github` (device flow) or a `ghp_*` / `github_pat_*` token when its Registry JWT expires.
 
 ## 4. Post-release verification
 

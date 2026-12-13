@@ -18,14 +18,18 @@ npm run check
 5. `npm test` (builds `dist/`, applies `0o755` to `dist/server/stdio.js`, runs `node --import tsx --test tests/*.test.ts` including `no-network.test.ts` and `package-contract.test.ts`)
 6. `git diff --check origin/main`
 
-Verify package contents and dependency advisories:
+Verify package contents, stdio consumer surface, local skills, and dependency advisories:
 
 ```sh
+npm run probe
+npm run sync:skills:check
 npm pack --dry-run --json --ignore-scripts
 npm run release:audit
 node --import tsx scripts/release-check.ts --phase=pre-release
 mcp-publisher validate
 ```
+
+Refresh local Antigravity/Claude/Cursor mirrors from the repo skill vault with `npm run sync:skills`.
 
 ## 2. Snapshot Compilation (Authoring Only)
 

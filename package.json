@@ -89,6 +89,9 @@
     "compile:semantics": "node --import tsx scripts/compile-semantics.ts",
     "compile:semantics:check": "node --import tsx scripts/compile-semantics.ts --check",
     "import:blocks": "node --import tsx scripts/import-blocks.ts",
+    "probe": "node scripts/probe-stdio.mjs",
+    "sync:skills": "node scripts/sync-local-skills.mjs",
+    "sync:skills:check": "node scripts/sync-local-skills.mjs --check",
     "release:check": "node --import tsx scripts/release-check.ts",
     "release:audit": "npm audit --omit=dev --json"
   },
