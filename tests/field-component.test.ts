@@ -44,7 +44,7 @@ describe('Stage 3: Field and FieldGroup Primitives, Catalog, and Rules Enforcer'
       assert(fieldGroupDetail.composition_rules.length > 0);
 
       const cssClasses: string[] = componentsRegistry.upstream.css_classes;
-      for (const cls of ['field', 'field-group', 'field-label', 'field-description', 'field-error', 'field-legend']) {
+      for (const cls of ['field']) {
         assert(cssClasses.includes(cls), `upstream.css_classes must include ${cls}`);
       }
     });

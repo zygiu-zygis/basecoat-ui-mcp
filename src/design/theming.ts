@@ -61,7 +61,9 @@ Basecoat ships 8 distinct style packs matching shadcn/ui design families:
 ### CSS Selection (Static)
 Load one style pack directly in your application CSS after Tailwind:
     @import "tailwindcss";
-    @import "basecoat-css/vega"; /* or nova, maia, lyra, mira, luma, sera, rhea */
+    @import "basecoat-css/vega";
+    /* Style pack alternatives: basecoat-css/nova, basecoat-css/maia, basecoat-css/lyra,
+       basecoat-css/mira, basecoat-css/luma, basecoat-css/sera, basecoat-css/rhea */
     @import "basecoat-css/typeset"; /* optional prose/chat typography */
 
 ### Header Control Cluster (Style Preset Select + Theme Toggle)

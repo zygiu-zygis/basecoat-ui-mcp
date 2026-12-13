@@ -33,8 +33,7 @@ describe('Theme Switcher Component Quality and Accessibility', () => {
       assert(detail.markup.includes('lucide-moon'), 'markup should include lucide-moon SVG');
       assert(detail.markup.includes('aria-label="Toggle dark mode"'), 'must have accessible aria-label');
       assert(detail.markup.includes('data-tooltip="Toggle dark mode"'), 'must have data-tooltip attribute');
-      assert(detail.markup.includes('size-8'), 'must have size-8 class for standard 32x32px icon button');
-      assert(detail.markup.includes('data-size="icon"'), 'must have data-size="icon"');
+      assert(detail.markup.includes('data-size="icon-sm"'), 'must have data-size="icon-sm" for 32x32px icon button');
       assert(detail.markup.includes('data-variant="outline"'), 'must have data-variant="outline"');
       assert(detail.markup.includes('hidden dark:block'), 'sun icon must be hidden in light mode and shown in dark mode');
       assert(detail.markup.includes('block dark:hidden'), 'moon icon must be shown in light mode and hidden in dark mode');

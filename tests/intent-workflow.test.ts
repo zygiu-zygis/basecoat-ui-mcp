@@ -276,7 +276,7 @@ test('Phase 2 improvements: oversized-header, ID aliases, sidebar FSM recipe, ac
   assert(!cardReport.issues.some(i => i.rule === 'oversized-header'), 'did not expect oversized-header on <div class="card h-16">');
 
   // card-double-border: subcard with border-0 should not trigger error
-  assert.equal(resolveComponentId('sheet'), 'drawer');
+  assert.equal(resolveComponentId('sheet'), 'sheet');
   assert.equal(resolveComponentId('modal'), 'dialog');
   assert.equal(resolveComponentId('dropdown'), 'dropdown-menu');
   assert.equal(resolveComponentId('range'), 'slider');
@@ -284,7 +284,7 @@ test('Phase 2 improvements: oversized-header, ID aliases, sidebar FSM recipe, ac
 
   // 2. ID_ALIASES in runComponentSyntax
   const sheetSyntax = runComponentSyntax({ component: 'sheet' });
-  assert.equal(sheetSyntax.id, 'drawer');
+  assert.equal(sheetSyntax.id, 'sheet');
   const modalSyntax = runComponentSyntax({ component: 'modal' });
   assert.equal(modalSyntax.id, 'dialog');
   const dropdownSyntax = runComponentSyntax({ component: 'dropdown' });

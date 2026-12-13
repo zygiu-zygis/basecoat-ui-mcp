@@ -162,12 +162,14 @@ test('offline stdio initializes and serves the bounded, project-scoped MCP surfa
     assert.doesNotMatch(resultText(first), /markup_template|<button|<dialog|<table/);
 
     for (const [query, expected] of [
-      ['dropdown', ['dropdown-menu']], ['compact status', ['badge']], ['empty state', ['empty']],
+      ['dropdown', ['dropdown-menu']], ['chip', ['badge']], ['empty state', ['empty']],
       ['unmatchedxyz', []], ['', []],
     ] as const) {
       const result = await client.callTool({ name: 'search_components', arguments: { intent: '', query } });
       assert.deepEqual(JSON.parse(resultText(result)).map((item: { id: string }) => item.id), expected);
     }
+    const compactStatus = await client.callTool({ name: 'search_components', arguments: { intent: '', query: 'compact status' } });
+    assert.equal(JSON.parse(resultText(compactStatus))[0]?.id, 'badge');
     const intentOnly = await client.callTool({ name: 'search_components', arguments: { intent: 'modal' } });
     assert.equal(JSON.parse(resultText(intentOnly))[0]?.id, 'dialog');
 

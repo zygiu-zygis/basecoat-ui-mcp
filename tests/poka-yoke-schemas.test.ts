@@ -15,9 +15,9 @@ test('Poka-Yoke: empty {} calls return catalog summaries or sensible defaults wi
   // get_component_details({})
   const detailsResult = getComponentDetails();
   assert.equal(typeof detailsResult, 'object');
-  assert.equal(detailsResult.total, 62);
+  assert.equal(detailsResult.total, 71);
   assert.equal(detailsResult.environment, 'html');
-  assert.ok(Array.isArray(detailsResult.components) && detailsResult.components.length === 62);
+  assert.ok(Array.isArray(detailsResult.components) && detailsResult.components.length === 71);
 
   // list_charts({})
   const chartsResult = runListCharts({});
