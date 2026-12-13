@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { SERVER_VERSION } from '../src/server/version.js';
 import { execFile } from 'node:child_process';
-import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -71,20 +71,36 @@ async function copyProductionDependencies(packageRoot: string): Promise<void> {
   }
 }
 
+type PackReport = {
+  filename: string;
+  files: Array<{ path: string; mode?: number }>;
+};
+
+function normalizePackReports(stdout: string): PackReport[] {
+  const parsed = JSON.parse(stdout) as PackReport[] | Record<string, PackReport>;
+  return Array.isArray(parsed) ? parsed : Object.values(parsed);
+}
+
 test('npm package contains runtime, snapshots, source contracts, and no workflow files', { timeout: 30_000 }, async () => {
   const { stdout } = await execFileAsync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
     cwd: process.cwd(),
     maxBuffer: 4 * 1024 * 1024,
   });
-  const reports = JSON.parse(stdout) as Array<{ files: Array<{ path: string }> }>;
+  const reports = normalizePackReports(stdout);
   assert.equal(reports.length, 1);
   const paths = new Set(reports[0]!.files.map(file => file.path));
+  const stdioEntry = reports[0]!.files.find(file => file.path === 'dist/server/stdio.js');
+  assert(stdioEntry, 'package is missing dist/server/stdio.js');
+  assert(stdioEntry.mode !== undefined && (stdioEntry.mode & 0o111) !== 0, 'dist/server/stdio.js must have executable mode');
   for (const required of [
     'dist/server/stdio.js',
     'src/registry/components.json',
     'src/macros/registry.snapshot.json',
     'src/semantics/semantics.snapshot.json',
     'templates/cursor/basecoat-designer.mdc',
+    '.claude/rules/basecoat.md',
+    '.claude-plugin/plugin.json',
+    '.cursor-plugin/plugin.json',
     'skills/basecoat/SKILL.md',
     'README.md',
     'ARCHITECTURE.md',
@@ -117,9 +133,11 @@ test('packed MCP bin starts offline from a read-only installed package tree', { 
       ['pack', '--json', '--ignore-scripts', '--pack-destination', temp],
       { cwd: process.cwd(), maxBuffer: 4 * 1024 * 1024 },
     );
-    const reports = JSON.parse(stdout) as Array<{ filename: string }>;
+    const reports = normalizePackReports(stdout);
     assert.equal(reports.length, 1);
     await execFileAsync('tar', ['-xzf', join(temp, reports[0]!.filename), '-C', temp]);
+    const extractedStdio = await stat(join(packageRoot, 'dist', 'server', 'stdio.js'));
+    assert((extractedStdio.mode & 0o111) !== 0, 'extracted dist/server/stdio.js must preserve executable mode');
     await copyProductionDependencies(packageRoot);
     await mkdir(hostRoot);
     await makeReadOnly(packageRoot);
@@ -187,7 +205,7 @@ test('packed MCP bin starts offline from a read-only installed package tree', { 
     ]) {
       assert(resourceUris.has(required), `packed resource missing: ${required}`);
     }
-    assert(resources.length >= 95, `expected at least 95 packed resources, got ${resources.length}`);
+    assert(resources.length >= 104, `expected at least 104 packed resources, got ${resources.length}`);
 
     const rhythm = await client.callTool({
       name: 'get_rhythm_rules',
