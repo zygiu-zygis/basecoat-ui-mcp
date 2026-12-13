@@ -16,10 +16,12 @@ values, and links for each check.
 Start with the repository and current metadata:
 
 - `git status --short --branch`, the current commit, and existing tags.
-- `package.json`: `name`, `version`, `repository`, `homepage`, `mcpName`,
+- `package.json`: `name`, `version`, `exports`, `repository`, `homepage`, `mcpName`,
   `bin`, `files`, and package keywords.
-- `server.json`: `name`, `version`, `packages[0].identifier`, and
+- `server.json`: `name`, `version`, `description` (<= 100 chars), `packages[0].identifier`, and
   `packages[0].version`.
+- `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`: `version`, rule paths,
+  and skill paths (must exist on disk and be covered by `package.json` `files`).
 - `CHANGELOG.md`, `README.md`, package scripts, and the current release notes.
 - Existing public links, badges, install commands, and directory references.
 
@@ -87,8 +89,9 @@ Use this correction order:
 7. Re-run the full discovery and record the final evidence.
 
 Stop and resolve any identity or version mismatch before publication. In
-particular, `package.json` is the local version source; `server.json.version`
-and `server.json.packages[0].version` must match it, and the MCP name and npm
+particular, `package.json` is the local version source; `server.json.version`,
+`server.json.packages[0].version`, `.claude-plugin/plugin.json.version`, and
+`.cursor-plugin/plugin.json.version` must match it, and the MCP name and npm
 identifier must match the intended public entry.
 
 Manual corrections are not implied by a release. For every stale or missing
@@ -109,9 +112,10 @@ Before any external write:
 - Keep unrelated operator changes intact and confirm the working tree contains
   only intended release changes.
 - Update `package.json` and lock metadata with the chosen version, then set the
-  same version in both `server.json` locations.
+  same version in both `server.json` locations and both plugin manifests
+  (`.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`).
 - Move the changelog entry to `## X.Y.Z - YYYY-MM-DD` and prepare release notes.
-- Run `npm run check`.
+- Run `npm run check` (including `verify-catalog-counts.mjs` and `no-network.test.ts`).
 - Run `npm pack --dry-run --json --ignore-scripts` and inspect the file list. The
   package must contain the runtime snapshots and must not contain `scripts/`,
   `tests/`, TypeScript project files, secrets,

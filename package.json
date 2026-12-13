@@ -1,7 +1,7 @@
 {
   "name": "@intellmedia/basecoat-ui-mcp",
-  "version": "1.8.0",
-  "description": "Offline MCP server for Basecoat UI (shadcn/ui look without React): curated templates, macro layouts, theming/dark-mode guidance, and static validation (stdio, no runtime network)",
+  "version": "1.9.0",
+  "description": "Offline MCP server for Basecoat UI 1.4.5 (shadcn/ui look without React): 71 components, 84 macro blocks, 45 stacks, 56 SVG/ApexCharts, 20+ FSM recipes, MCP prompts, and WCAG/APCA audit (stdio, no runtime network)",
   "author": "Žygimantas Jasiulionis / Intellmedia",
   "maintainers": [
     "Žygimantas Jasiulionis / Intellmedia"
@@ -20,6 +20,10 @@
     "basecoat-ui-mcp": "dist/server/stdio.js"
   },
   "main": "dist/server/index.js",
+  "exports": {
+    ".": "./dist/server/index.js",
+    "./package.json": "./package.json"
+  },
   "types": "dist/server/index.d.ts",
   "keywords": [
     "basecoat-ui",
@@ -27,6 +31,7 @@
     "model-context-protocol",
     "mcp",
     "mcp-server",
+    "antigravity",
     "cursor",
     "claude",
     "claude-code",
@@ -40,6 +45,11 @@
     "tailwind-css-4",
     "dark-mode",
     "design-system",
+    "kanso",
+    "ui-engine",
+    "svg-charts",
+    "wcag",
+    "apca",
     "nextjs",
     "express",
     "ai-coding-tools",
@@ -55,6 +65,7 @@
     "skills",
     "assets/logo.svg",
     "templates",
+    ".claude/rules/basecoat.md",
     ".cursor-plugin",
     ".claude-plugin",
     "README.md",
@@ -66,7 +77,7 @@
   ],
   "scripts": {
     "prepack": "npm run build",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node -e \"import('node:fs').then(f=>f.chmodSync('dist/server/stdio.js',0o755))\"",
     "check": "npm run typecheck && npm run compile:semantics:check && npm run compile:blocks:check && npm run test:integrity && npm test && git diff --check origin/main",
     "start": "node dist/server/stdio.js",
     "test": "npm run build && node --import tsx --test tests/*.test.ts",
@@ -82,8 +93,8 @@
     "release:audit": "npm audit --omit=dev --json"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.1",
-    "zod": "4.3.6"
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.19.0",

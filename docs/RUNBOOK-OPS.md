@@ -1,0 +1,55 @@
+# Basecoat UI MCP Operations Runbook
+
+Maintainer operational procedures for `@intellmedia/basecoat-ui-mcp`. All runtime operations are offline; only explicit maintainer sync and publication commands touch the network.
+
+## 1. Local Verification Gate
+
+Run the full verification suite before any merge or release:
+
+```sh
+npm run check
+```
+
+`npm run check` executes in order:
+1. `npm run typecheck` (`tsc -p tsconfig.check.json`)
+2. `npm run compile:semantics:check` (verifies `src/semantics/semantics.snapshot.json`)
+3. `npm run compile:blocks:check` (verifies `src/macros/registry.snapshot.json`)
+4. `npm run test:integrity` (`node scripts/verify-catalog-counts.mjs`)
+5. `npm test` (builds `dist/`, applies `0o755` to `dist/server/stdio.js`, runs `node --import tsx --test tests/*.test.ts` including `no-network.test.ts` and `package-contract.test.ts`)
+6. `git diff --check origin/main`
+
+Verify package contents and dependency advisories:
+
+```sh
+npm pack --dry-run --json --ignore-scripts
+npm run release:audit
+node --import tsx scripts/release-check.ts --phase=pre-release
+mcp-publisher validate
+```
+
+## 2. Snapshot Compilation (Authoring Only)
+
+- **Semantics & FSMs**: Edit `src/semantics/fixtures.ts`, run `npm run compile:semantics`, then verify with `npm run compile:semantics:check`.
+- **Macro Blocks & Recipes**: Edit `src/macros/authoring/`, run `npm run compile:blocks`, then verify with `npm run compile:blocks:check`.
+- **Local shadcn Import**: Run `npm run import:blocks -- --item=<path> --mapping=<path> --lock=<path> --dry-run`. Never supply URLs; unknown/unsupported runtime dependencies emit diagnostics instead of guesses.
+
+## 3. Pinned Upstream Basecoat Refresh
+
+The only network-enabled authoring command is `sync`:
+
+```sh
+node --import tsx scripts/sync.ts --ref <40-character-commit-sha>
+```
+
+Check against the existing snapshot without writing using `--check`. Sync validates schema, exports, `THIRD_PARTY_NOTICES.md` license parity, UTF-8 byte budgets across all 71 curated components, and refuses version downgrades.
+
+## 4. Runtime & Host Project Troubleshooting
+
+- **Project root precedence**: `--project-root` CLI flag > `BASECOAT_PROJECT_ROOT` env var > process launch directory (`process.cwd()`).
+- **Host files**: Only `DESIGN.md` (read-only, max 6,000 UTF-8 bytes) and optional `.basecoat/rhythm.json` (read-only, max 65,536 UTF-8 bytes) are read from the exact project root; symlinks and parent traversal are refused.
+- **Session store**: Macro sessions persist exclusively under `<project-root>/.basecoat/designer/`.
+- **Binary permissions**: `npm run build` enforces `chmod 0o755` on `dist/server/stdio.js` so `npx` and global bin invocations execute directly.
+
+## 5. Publication Gates
+
+Each external write (`git push` / tag / GitHub Release, `npm publish`, `mcp-publisher publish`, directory PRs) requires explicit operator approval. Follow the full checklist and evidence procedure in [docs/runbooks/release-process.md](runbooks/release-process.md).

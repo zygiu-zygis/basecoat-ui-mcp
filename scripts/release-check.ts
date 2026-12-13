@@ -1,3 +1,4 @@
+import { existsSync, statSync } from 'node:fs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -61,6 +62,7 @@ interface PackageManifest {
   homepage?: string;
   repository?: { url?: string };
   mcpName?: string;
+  exports?: Record<string, string>;
   bin?: Record<string, string>;
   files?: string[];
   keywords?: string[];
@@ -79,6 +81,7 @@ interface LockfileManifest {
 interface ServerManifest {
   name: string;
   version: string;
+  description?: string;
   websiteUrl?: string;
   packages?: Array<{
     identifier: string;
@@ -87,26 +90,47 @@ interface ServerManifest {
   }>;
 }
 
+interface PluginManifest {
+  name?: string;
+  version?: string;
+  rules?: string[];
+  skills?: string[];
+}
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const requiredKeywords = ['mcp', 'mcp-server', 'basecoat-ui', 'shadcn-ui', 'ai-agents'];
 const requiredCapabilities = [
-  'search_components',
-  'get_component_details',
-  'validate_composition',
-  'search_macro_blocks',
-  'get_macro_block',
-  'begin_design',
-  'get_design_context',
   'apply_design_patch',
-  'validate_design',
-  'get_rhythm_rules',
-  'get_fsm_recipe',
-  'basecoat_page_architect',
-  'basecoat_rules_enforcer',
-  'basecoat_creative_director',
   'basecoat_component_syntax',
+  'basecoat_compose_stack',
+  'basecoat_creative_director',
+  'basecoat_get_chart_blueprint',
+  'basecoat_list_charts',
+  'basecoat_page_architect',
   'basecoat_quality_inspector',
+  'basecoat_rules_enforcer',
+  'basecoat_setup_config',
+  'begin_design',
+  'get_component_details',
+  'get_component_html',
+  'get_design_context',
+  'get_fsm_recipe',
+  'get_macro_block',
+  'get_rhythm_rules',
+  'search_components',
+  'search_macro_blocks',
+  'validate_composition',
+  'validate_design',
+  'validate_markup',
 ];
+
+function isCoveredByPackageFiles(relPath: string, packageFiles: string[]): boolean {
+  const normalized = relPath.replace(/^\.\//, '');
+  return packageFiles.some((entry) => {
+    const cleanEntry = entry.replace(/^\.\//, '').replace(/\/+$/, '');
+    return normalized === cleanEntry || normalized.startsWith(`${cleanEntry}/`);
+  });
+}
 
 function record(
   surface: string,
@@ -185,21 +209,34 @@ export async function buildReleaseEvidence(
   phase: ReleasePhase = 'pre-release',
   repositoryRoot = root,
 ): Promise<ReleaseEvidence> {
-  const [packageText, lockfileText, serverText, readme] = await Promise.all([
+  const [
+    packageText,
+    lockfileText,
+    serverText,
+    claudePluginText,
+    cursorPluginText,
+    readme,
+  ] = await Promise.all([
     readFile(resolve(repositoryRoot, 'package.json'), 'utf8'),
     readFile(resolve(repositoryRoot, 'package-lock.json'), 'utf8'),
     readFile(resolve(repositoryRoot, 'server.json'), 'utf8'),
+    readFile(resolve(repositoryRoot, '.claude-plugin/plugin.json'), 'utf8'),
+    readFile(resolve(repositoryRoot, '.cursor-plugin/plugin.json'), 'utf8'),
     readFile(resolve(repositoryRoot, 'README.md'), 'utf8'),
   ]);
   const packageJson = JSON.parse(packageText) as PackageManifest;
   const lockfileJson = JSON.parse(lockfileText) as LockfileManifest;
   const serverJson = JSON.parse(serverText) as ServerManifest;
+  const claudePluginJson = JSON.parse(claudePluginText) as PluginManifest;
+  const cursorPluginJson = JSON.parse(cursorPluginText) as PluginManifest;
   const serverPackage = serverJson.packages?.[0];
   const packageName = packageJson.name;
   const version = packageJson.version;
   const mcpName = packageJson.mcpName ?? '';
   const checkedAt = new Date().toISOString();
   const packageFiles = packageJson.files ?? [];
+  const serverDescriptionLen = serverJson.description?.length ?? 0;
+
   const records: ReleaseRecord[] = [
     parityRecord('server.json version', 'package.json.version', serverJson.version, version, 'JSON parity check'),
     parityRecord(
@@ -230,7 +267,89 @@ export async function buildReleaseEvidence(
       'stdio',
       'Manifest transport check',
     ),
+    record(
+      'server.json description length',
+      'MCP Registry 100-character limit',
+      `${serverDescriptionLen} chars`,
+      '1..100 chars',
+      serverDescriptionLen > 0 && serverDescriptionLen <= 100
+        ? 'No correction required.'
+        : 'Shorten server.json description to 100 characters or fewer.',
+      serverDescriptionLen > 0 && serverDescriptionLen <= 100 ? 'match' : 'stale',
+      'server.json description length check',
+      {
+        evidence: [`server.json description length=${serverDescriptionLen}`],
+      },
+      checkedAt,
+    ),
+    parityRecord(
+      '.claude-plugin/plugin.json version',
+      'package.json.version',
+      claudePluginJson.version ?? '(missing)',
+      version,
+      'Plugin manifest version parity check',
+    ),
+    parityRecord(
+      '.cursor-plugin/plugin.json version',
+      'package.json.version',
+      cursorPluginJson.version ?? '(missing)',
+      version,
+      'Plugin manifest version parity check',
+    ),
   ];
+
+  const pluginAssetEntries = [
+    ...(claudePluginJson.rules ?? []).map(path => ({ manifest: '.claude-plugin/plugin.json', path })),
+    ...(claudePluginJson.skills ?? []).map(path => ({ manifest: '.claude-plugin/plugin.json', path })),
+    ...(cursorPluginJson.rules ?? []).map(path => ({ manifest: '.cursor-plugin/plugin.json', path })),
+    ...(cursorPluginJson.skills ?? []).map(path => ({ manifest: '.cursor-plugin/plugin.json', path })),
+  ];
+  const missingPluginAssets = pluginAssetEntries.filter(
+    ({ path }) => !existsSync(resolve(repositoryRoot, path)),
+  );
+  const unpackagedPluginAssets = pluginAssetEntries.filter(
+    ({ path }) => !isCoveredByPackageFiles(path, packageFiles),
+  );
+
+  records.push(
+    record(
+      'plugin manifest assets existence',
+      '.claude-plugin/plugin.json and .cursor-plugin/plugin.json',
+      missingPluginAssets.length === 0
+        ? `${pluginAssetEntries.length} referenced rule/skill paths present`
+        : `missing: ${missingPluginAssets.map(entry => `${entry.manifest}:${entry.path}`).join(', ')}`,
+      'all plugin rule and skill paths exist on disk',
+      missingPluginAssets.length === 0
+        ? 'No correction required.'
+        : 'Fix or restore missing rule/skill files referenced by plugin manifests.',
+      missingPluginAssets.length === 0 ? 'match' : 'missing',
+      'filesystem existence check for plugin rules and skills',
+      {
+        platform: 'plugin manifests',
+        evidence: pluginAssetEntries.map(entry => `${entry.manifest} -> ${entry.path}`),
+      },
+      checkedAt,
+    ),
+    record(
+      'plugin manifest package files inclusion',
+      'package.json.files',
+      unpackagedPluginAssets.length === 0
+        ? `all ${pluginAssetEntries.length} plugin rule/skill paths covered by package.json files`
+        : `excluded: ${unpackagedPluginAssets.map(entry => `${entry.manifest}:${entry.path}`).join(', ')}`,
+      'all plugin rule and skill paths included in package.json files allowlist',
+      unpackagedPluginAssets.length === 0
+        ? 'No correction required.'
+        : 'Add missing rule or skill paths to package.json files allowlist.',
+      unpackagedPluginAssets.length === 0 ? 'match' : 'stale',
+      'package.json files allowlist coverage check',
+      {
+        platform: 'npm package metadata',
+        evidence: packageFiles,
+      },
+      checkedAt,
+    ),
+  );
+
   const lockfileRoot = lockfileJson.packages?.[''];
   records.push(
     parityRecord(
@@ -264,17 +383,29 @@ export async function buildReleaseEvidence(
   );
 
   const bin = packageJson.bin?.['basecoat-ui-mcp'];
+  const stdioPath = resolve(repositoryRoot, 'dist/server/stdio.js');
+  const stdioExists = existsSync(stdioPath);
+  const stdioExecutable = stdioExists ? (statSync(stdioPath).mode & 0o111) !== 0 : true;
+  const exportsValid =
+    packageJson.exports?.['.'] === './dist/server/index.js' &&
+    packageJson.exports?.['./package.json'] === './package.json';
+  const filesValid =
+    packageFiles.includes('dist') &&
+    packageFiles.includes('server.json') &&
+    packageFiles.includes('.claude/rules/basecoat.md') &&
+    packageFiles.includes('.claude-plugin') &&
+    packageFiles.includes('.cursor-plugin');
+  const installContractOk = bin === 'dist/server/stdio.js' && exportsValid && filesValid && stdioExecutable;
+
   records.push(record(
     'package install contract',
     'package.json',
-    `${bin ?? '(missing)'}; files=${packageFiles.join(', ') || '(missing)'}`,
-    'bin points to dist/server/stdio.js and files allowlist includes runtime/docs/server.json',
-    bin === 'dist/server/stdio.js' && packageFiles.includes('dist') && packageFiles.includes('server.json')
+    `${bin ?? '(missing)'}; stdioExec=${stdioExists ? String(stdioExecutable) : 'unbuilt'}; exports=${JSON.stringify(packageJson.exports ?? {})}; files=${packageFiles.join(', ') || '(missing)'}`,
+    'bin points to dist/server/stdio.js (0o755 when built), exports defines "." and "./package.json", and files allowlist includes runtime/plugins/rules/server.json',
+    installContractOk
       ? 'No correction required.'
-      : 'Correct package.json bin/files before publication.',
-    bin === 'dist/server/stdio.js' && packageFiles.includes('dist') && packageFiles.includes('server.json')
-      ? 'match'
-      : 'stale',
+      : 'Correct package.json bin/exports/files or rebuild dist/server/stdio.js with 0o755 before publication.',
+    installContractOk ? 'match' : 'stale',
     'package.json contract check',
     {
       platform: 'npm package metadata',
@@ -283,10 +414,10 @@ export async function buildReleaseEvidence(
       expectedIdentity: { packageName, version, mcpName },
       claims: {
         capabilities: requiredCapabilities,
-        install: 'bin basecoat-ui-mcp -> dist/server/stdio.js; dist and server.json packaged',
+        install: 'bin basecoat-ui-mcp -> dist/server/stdio.js; dist, rules, plugins, and server.json packaged',
         transport: 'stdio',
       },
-      evidence: ['package.json bin and files allowlist'],
+      evidence: ['package.json bin, exports, and files allowlist'],
     },
     checkedAt,
   ));
@@ -329,7 +460,7 @@ export async function buildReleaseEvidence(
         install: 'compiled package entry is tested separately',
         transport: 'stdio',
       },
-      evidence: ['src/server/index.ts capability registration'],
+      evidence: ['src/server/index.ts capability registration (22 canonical tools)'],
       nextAction: missingCapabilities.length === 0
         ? 'Exercise capabilities with the focused runtime test.'
         : 'Restore missing capability registration and tests.',

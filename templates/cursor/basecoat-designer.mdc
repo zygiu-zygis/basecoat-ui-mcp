@@ -1,10 +1,10 @@
 ---
-description: Basecoat design, audit, and theming workflow for agents using basecoat-ui-mcp (any project depending on basecoat-css or targeting a shadcn/ui look)
+description: Basecoat 1.4.5 design, audit, and theming workflow for agents using basecoat-ui-mcp (any project depending on basecoat-css or targeting a shadcn/ui look across 71 components)
 globs: "**/*.{html,astro,jsx,tsx,vue,svelte,php}"
 alwaysApply: false
 ---
 
-# Basecoat Designer Workflow
+# Basecoat Designer Workflow (Basecoat 1.4.5)
 
 Use this workflow when creating or modifying a Basecoat page with `basecoat-ui-mcp`. Call the MCP tools before grepping `node_modules/basecoat-css` CSS or hand-writing tokens.
 
@@ -12,14 +12,24 @@ Use this workflow when creating or modifying a Basecoat page with `basecoat-ui-m
 
 When generating or upgrading a page, follow this 4-step tool chaining sequence:
 
-1. **Step 1 — Layout Scaffold (`basecoat_page_architect`)**:
-   Query an approved layout scaffold (`workspace-dashboard`, `auth-split-flow`, `workspace-detail`, `workspace-settings`, `data-records`, `auth-flow`, `marketing-pricing`) or macro block to obtain slot markers, grid structures, responsive containers, semantic HTML skeleton, and required leaf component IDs.
-2. **Step 2 — Technical & Aesthetic Rules (`basecoat_rules_enforcer` & `basecoat_creative_director`)**:
-   Verify strict Tailwind CSS v4 syntax (no `bg-opacity-*`, `flex-shrink-*`, or arbitrary dimensions like `w-[327px]`), FSM `data-state` contracts, semantic CSS variables (`--color-primary` / `--primary`, `--color-surface` / `--background`), Kanso 4px/8px optical rhythm & typography ladders, and subtle elevation rules (never add `border` to `.card`).
-3. **Step 3 — FSM-Bound Component Markup (`basecoat_component_syntax`)**:
-   Fetch copy-pasteable HTML/Astro markup with pre-configured state variants (`default`, `active`, `loading`, `disabled`, `open`, `closed`, `open/closed`) and required module imports.
-4. **Step 4 — Quality Audit (`basecoat_quality_inspector`)**:
-   Audit the assembled HTML/Astro source for a `0–100` quality score, WCAG 2.1 / APCA contrast pairings, keyboard focus traps, `aria-expanded`/`aria-controls` bindings, syntax violations, ARIA omissions (`ariaOmissions`), and auto-fix repairs. Iterate until `score >= 90` (`valid: true`).
+1. **Step 1 - Setup & Layout Scaffold (`basecoat_setup_config`, `basecoat_page_architect`)**:
+   Generate framework setup (`astro`, `vanilla`, `nextjs`, `sveltekit`, `vite`, `htmx`) and query an approved layout scaffold (`workspace-dashboard`, `auth-split-flow`, `workspace-detail`, `workspace-settings`, `data-records`, `auth-flow`, `marketing-pricing`) or macro block to obtain slot markers, grid structures, responsive containers, semantic HTML skeleton, and required leaf component IDs.
+2. **Step 2 - Technical & Aesthetic Rules (`basecoat_rules_enforcer` & `basecoat_creative_director`)**:
+   Verify strict Tailwind CSS v4 syntax (no `bg-opacity-*`, `flex-shrink-*`, or arbitrary dimensions like `w-[327px]`), Basecoat 1.4.5 attribute contracts (`class="btn" data-variant="default"` instead of legacy `btn-primary`), FSM `data-state` contracts, semantic CSS variables (`--color-primary` / `--primary`, `--color-surface` / `--background`), Kanso 4px/8px optical rhythm & typography ladders, and subtle elevation rules (never add `border` to `.card`).
+3. **Step 3 - FSM-Bound Component Markup & Stacks (`basecoat_compose_stack`, `basecoat_component_syntax`, `basecoat_list_charts`, `basecoat_get_chart_blueprint`)**:
+   Fetch copy-pasteable HTML/Astro markup across all 71 Basecoat 1.4.5 components (including AI/agent chat & trace primitives `attachment`, `bubble`, `code-block`, `direction`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`) with pre-configured state variants (`default`, `active`, `loading`, `disabled`, `open`, `closed`, `open/closed`) and required granular module imports (`basecoat-css/drawer` for `sheet`, `basecoat-css/code-block`, `basecoat-css/carousel`, etc.).
+4. **Step 4 - Quality Audit (`basecoat_quality_inspector`)**:
+   Audit the assembled HTML/Astro source for a `0-100` quality score, WCAG 2.1 / APCA contrast pairings, keyboard focus traps, `aria-expanded`/`aria-controls` bindings, syntax violations, ARIA omissions (`ariaOmissions`), and auto-fix repairs. Iterate until `score >= 90` (`valid: true`).
+
+---
+
+## Basecoat 1.4.5 Updates & Runtime Contracts
+
+- **71 Curated Components**: Includes the 9 Basecoat 1.4.5 primitives (`attachment`, `bubble`, `code-block`, `direction`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`) alongside all 57 shadcn/ui primitives and Basecoat extensions.
+- **Button Variants**: Always use `class="btn"` with `data-variant="default|secondary|destructive|outline|ghost|link"` and `data-size="default|sm|lg|icon"`. Never use legacy pre-1.0 `btn-primary` or `btn-xs`.
+- **Native Dialog Overlays**: Use `<dialog class="dialog">`, `<dialog class="alert-dialog">`, and `<dialog class="sheet">` (`basecoat-css/drawer`).
+- **Controller Lifecycle**: Import only the needed granular JS modules (never `basecoat-css/all`). Use `window.basecoat.deferMutations()` around batched DOM swaps and `window.basecoat.initAll({ force: true })` after navigation/hydration.
+- **MCP Prompts & Templates**: Use `build_page`, `audit_markup`, and `build_agent_chat` prompts, and read `basecoat://skills/components/{id}` or `basecoat://catalog/{name}` when exploring components or catalogs.
 
 ---
 
@@ -39,7 +49,7 @@ When generating or upgrading a page, follow this 4-step tool chaining sequence:
 - **Deterministic Alignment**: Numeric/currency columns MUST align right (`text-right tabular-nums`). Text columns align left (`text-left`).
 - **Interactive Toolbars & Actions**: Precede tables with an integrated filter toolbar (search input, filter dropdowns, export action). Equip selectable tables with a bulk action bar.
 - **Row Action Dropdowns**: Dropdown menus declare FSM `data-state="closed"` with trigger `aria-expanded="false"` and `aria-controls`.
-- **Pagination**: Position standard-sized button controls beneath the table displaying current slice (e.g., "Showing 1 to 10 of 124 entries"). Never use `btn-xs`.
+- **Pagination**: Position standard-sized button controls beneath the table displaying current slice (e.g., "Showing 1 to 10 of 124 entries"). Use `data-size="sm"`, never `btn-xs`.
 
 ### 3. Responsive Container Wrapping & App Shell
 - **Root Shell**: `h-screen w-full overflow-hidden flex bg-background text-foreground`.
@@ -50,10 +60,11 @@ When generating or upgrading a page, follow this 4-step tool chaining sequence:
 
 ### 4. Mandatory FSM `data-state` Contracts
 - `dialog`: `<dialog class="dialog" data-state="closed" data-fsm-recipe="dialog" data-fsm-state="closed">`
+- `sheet`: `<dialog class="sheet" data-state="closed" data-fsm-recipe="sheet" data-fsm-state="closed">`
 - `dropdown-menu`: `<div class="dropdown-menu" data-state="closed">` with trigger `aria-expanded="false"` and `aria-controls`
 - `tabs`: `<div class="tabs" data-state="active" data-fsm-recipe="tabs" role="tablist">`
 - `accordion`: `<section class="accordion" data-state="closed">` using `<details>` and `<summary>`
-- `button` (submit): `<button type="submit" class="btn btn-primary" data-state="default">` transitioning to `data-state="loading"` with disabled attribute and SVG spinner
+- `button` (submit): `<button type="submit" class="btn" data-variant="default" data-state="default">` transitioning to `data-state="loading"` with `disabled` attribute and inline SVG spinner
 - `sidebar`: `<aside class="sidebar" data-component="sidebar" data-state="expanded|collapsed">`
 
 ---
@@ -64,7 +75,7 @@ When generating or upgrading a page, follow this 4-step tool chaining sequence:
 2. **No Redundant Explanatory Text**: Emit clean, executable markup and minimal structural summaries without conversational filler, restating instructions, or redundant prose around code blocks.
 3. **No Duplicate Wrapper Containers**: Never wrap semantic landmarks (`<header>`, `<main>`, `<nav>`, `<aside>`, `<section>`, `<footer>`) or `.card` elements in superfluous `<div class="wrapper">` or unstyled `<div>` shells. Apply flex/grid/spacing utilities directly to the semantic element.
 4. **Deterministic Class Ordering**: Order all Tailwind CSS v4 utility classes deterministically on every element:
-   `Basecoat Component (.card/.btn/.input)` → `Layout (block/flex/grid/hidden)` → `Positioning (relative/sticky/fixed)` → `Flex/Grid Alignment (items-center/justify-between/col-span)` → `Sizing (w/h/size/max-w)` → `Spacing (p/m/gap)` → `Typography (text/font/tracking/leading/tabular-nums)` → `Surface/Background (bg-*)` → `Borders/Rings (border-*/ring-*)` → `Effects (shadow/opacity/transition)` → `Interactive Variants (hover:/focus-visible:/dark:)`.
+   `Basecoat Component (.card/.btn/.input)` -> `Layout (block/flex/grid/hidden)` -> `Positioning (relative/sticky/fixed)` -> `Flex/Grid Alignment (items-center/justify-between/col-span)` -> `Sizing (w/h/size/max-w)` -> `Spacing (p/m/gap)` -> `Typography (text/font/tracking/leading/tabular-nums)` -> `Surface/Background (bg-*)` -> `Borders/Rings (border-*/ring-*)` -> `Effects (shadow/opacity/transition)` -> `Interactive Variants (hover:/focus-visible:/dark:)`.
 
 ### Tool Chaining Example
 ```json
@@ -93,9 +104,9 @@ Keep one dark-mode strategy (`html.dark`) and one resolver (`window.basecoat.the
 4. Select or resume an approved page or flow recipe such as `workspace-dashboard`, `workspace-settings`, `workspace-detail`, `auth-flow`, `auth-split-flow`, `marketing-pricing`, or `data-records`. Create the session with `begin_design`; change shared decisions with `apply_design_patch` using a `set_decision` operation.
 5. Make structural changes through `apply_design_patch`, always using the current `expectedRevision` and a unique `operationId`. A successful commit acknowledges with revision and `operationId`; if the packet includes `truncated: true`, reread validation or context for omitted detail.
 6. Before implementing a region, read its focused context, applicable `rules`, and referenced blueprint sections with `get_macro_block`. Follow `next` cursors until the required section is complete.
-7. For semantic consistency, use `get_rhythm_rules` to access approved spacing, typography, and layout patterns. Filter by profile and family as needed. Keep each returned semantic token ID in design metadata and use its separate approved utility in application `class` attributes. A token ID is not itself a Tailwind class. Optional host overrides live at `.basecoat/rhythm.json` inside the project root only. Use `get_fsm_recipe` for structural states, transitions, guards, and metadata-only actions (available recipes: `dialog`, `collapsible-navigation`, `navigation`, `auth-flow`, `tabs`). Follow every `next` cursor from either tool. Bind source explicitly with matching `data-fsm-recipe` and `data-fsm-state` attributes.
+7. For semantic consistency, use `get_rhythm_rules` to access approved spacing, typography, and layout patterns. Filter by profile and family as needed. Keep each returned semantic token ID in design metadata and use its separate approved utility in application `class` attributes. A token ID is not itself a Tailwind class. Optional host overrides live at `.basecoat/rhythm.json` inside the project root only. Use `get_fsm_recipe` for structural states, transitions, guards, and metadata-only actions (20+ recipes including `dialog`, `alert-dialog`, `drawer`, `sheet`, `collapsible-navigation`, `navigation`, `auth-flow`, `tabs`, `dropdown-menu`, `popover`, `select`, `combobox`, `command`, `toast`, `accordion`, `slider`, `carousel`, `context-menu`, `menubar`, `navigation-menu`, `resizable`, `input-otp`). Follow every `next` cursor from either tool. Bind source explicitly with matching `data-fsm-recipe` and `data-fsm-state` attributes.
 8. Expand the approved static fragments in the host application. Preserve named slots, instance boundaries, ordering, and declared connections. The server does not write application source files. When writing HTML or framework template source, output literal line breaks rather than escaped `\n` strings. Prevent syntax bugs such as emitting raw `\n` characters in `<head>`.
-9. Use `search_components` and `get_component_details` only for selected component leaves. Keep OAuth, captcha, session, credential, data, and other runtime behavior in the host application. Strictly enforce a neutral (zinc/slate) palette; forbid aggressive colors except for semantic (success/danger) indicators. Completely forbid emojis. Use inline SVG (e.g., Phosphor Icons) and avoid external CDN dependencies.
+9. Use `search_components` and `get_component_details` only for selected component leaves (71 curated components). Keep OAuth, captcha, session, credential, data, and other runtime behavior in the host application. Strictly enforce a neutral (zinc/slate) palette; forbid aggressive colors except for semantic (success/danger) indicators. Completely forbid emojis. Use inline SVG (e.g., Phosphor/Lucide Icons) and avoid external CDN dependencies.
 10. Record completed regions as client-reported checkpoints with `apply_design_patch` and a `record_written` operation tied to the current plan digest.
 11. After a conflict or restart, reread context. Do not continue from an assumed stale layout. A changed registry or design revision invalidates old cursors.
 12. Validate the complete graph with `validate_design` in `complete` mode. Compare generated source with that graph, then run `validate_composition` on the generated application source with the selected `semanticProfile` and `densityProfile` (e.g., `compact` for dense dashboards). Resolve parser diagnostics, invalid mappings, arbitrary colors, duplicate page landmarks, macro anchors, structural order, and FSM bindings.

@@ -2,6 +2,28 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 1.9.0 - 2026-12-13
+
+- **Basecoat UI 1.4.5 Catalog Expansion (62 -> 71 Curated Components)**:
+  - Synced upstream registry against Basecoat 1.4.5 (`21df3387d96586bbc63d4329f619ad44ce6f3489`) and updated `MCP_ONLY_LEAVES` to only true MCP-authored leaves (`field-group`, `form`, `segmented-toggle`, `sonner`, `svg-area-chart`).
+  - Curated 9 new official Basecoat 1.4.5 AI/agent chat and trace primitives: `attachment`, `bubble`, `code-block`, `direction`, `marker`, `message`, `message-scroller`, `questionnaire`, and `trace` across `components.json`, `components-catalog.json`, and `skills/basecoat/components/*.md` (105+ skill markdown files).
+  - Updated existing components (`sheet`, `carousel`, `context-menu`, `date-picker`, `input-otp`, `menubar`, `navigation-menu`, `resizable`, `button`, `button-group`, `select`, `theme-switcher`, `field`, `alert-dialog`) to Basecoat 1.4.5 (`class="btn"` + `data-variant`/`data-size`, native `<dialog class="sheet">` via `basecoat-css/drawer`, `<dialog class="alert-dialog">`, `deferMutations()`, `initAll({ force: true })`, `typeset.css`, and `node_modules/basecoat-css/templates/{nunjucks,jinja}`).
+  - Fixed `sheet` component ID resolution so `sheet` resolves directly to `sheet` instead of `drawer`, and expanded search synonyms and aliases (`chat-bubble`, `chat-message`, `agent-trace`, `code`, `file-attachment`, `survey`, `rtl`, `chat-scroller`).
+  - Added `skillUri` (`basecoat://skills/components/<id>`) to `basecoat_component_syntax` responses while keeping `get_component_details` at or below 1,999 UTF-8 bytes across all 71 components and 5 environments.
+- **Clean 22-Tool MCP Surface, Prompts & Resource Templates**:
+  - Exposed only the 22 canonical tools in `ListTools` (removing client-name test overrides and private SDK handler hacks) while dispatching all symmetrical `CallTool` aliases (`setup_config`, `get_page_architect`, `enforce_rules`, `get_creative_direction`, `compose_stack`, `get_component_syntax`, `list_charts`, `get_chart_blueprint`, `inspect_quality`, `get_design_rules`, `list_blocks`, and `basecoat_*` prefixes).
+  - Added 3 MCP Prompts (`ListPrompts` / `GetPrompt`): `build_page`, `audit_markup`, and `build_agent_chat`.
+  - Added 5 MCP Resource Templates (`ListResourceTemplates`): `basecoat://skills/components/{id}`, `basecoat://skills/files/{path}`, `basecoat://skills/{id}`, `basecoat://design/{topic}`, and `basecoat://catalog/{name}` (`components`, `stacks`, `charts`, `rules`), plus fuzzy `suggestResourceUris` hints on unknown `basecoat://` URIs.
+  - Preserved `MAX_DETAIL_BYTES = 1999` for `get_component_details`, macro, and semantic packets while introducing `DEFAULT_STAGE_MAX_BYTES = 24000` with structure-preserving JSON compaction (`toMCPJsonText`) for Stage 1-4 synthesis tools.
+- **Strict Poka-Yoke Input Validation & Validator Rules**:
+  - Enforced strict unrecognized-key rejection on `CallTool` inputs returning `isError: true` with `Unknown parameter "X" for <tool>. Did you mean "Y"? Valid parameters: ...`, while preserving documented parameter aliases and empty `{}` summary calls.
+  - Added `legacy-compat-class` and `surface-double-framing` diagnostics plus Basecoat 1.4.5 JS module recognition and `deferMutations()` / `initAll({ force: true })` guidance in design and validator layers.
+- **20+ Deterministic FSM Recipes**:
+  - Expanded `src/semantics/fixtures.ts` and `src/semantics/semantics.snapshot.json` to 20+ FSM recipes covering `dialog`, `alert-dialog`, `drawer`, `sheet`, `navigation`, `collapsible-navigation`, `auth-flow`, `tabs`, `dropdown-menu`, `popover`, `select`, `combobox`, `command`, `toast`, `accordion`, `slider`, `carousel`, `context-menu`, `menubar`, `navigation-menu`, `resizable`, and `input-otp`.
+- **Packaging, Dependencies, Rules & Release Integrity**:
+  - Upgraded `@modelcontextprotocol/sdk` to `1.32.2` and `zod` to `4.6.7`, added `package.json` `exports`, enforced `chmod 0o755` on `dist/server/stdio.js` during `npm run build`, and included `.claude/rules/basecoat.md` in `package.json` `files`.
+  - Fixed `.claude/rules/basecoat.md` YAML frontmatter globs and Basecoat 1.4.5 `data-variant` examples, aligned `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json` to valid rule/skill paths, added `tests/no-network.test.ts` and `docs/RUNBOOK-OPS.md`, and upgraded `scripts/release-check.ts` and `scripts/verify-catalog-counts.mjs` for v1.9.0 parity.
+
 ## 1.8.0 - 2026-10-14
 
 - **Poka-Yoke Schema Hardening & Dual Tool Aliasing**:

@@ -1,15 +1,16 @@
 #!/usr/bin/env node
 
 /**
- * Offline catalog and skills vault integrity gate (fs only; no network).
+ * Offline catalog, semantics, and skills vault integrity gate (fs only; no network).
  *
  * Deterministically loads and asserts exact counts and integrity of all offline
- * catalogs and skill files in Basecoat UI MCP:
- * 1. src/registry/components.json (index length >= 57, 57 primitives, details match)
+ * catalogs, semantic snapshots, and skill files in Basecoat UI MCP:
+ * 1. src/registry/components.json (index length >= 71, 57 primitives + 9 Basecoat 1.4.5 components, details match)
  * 2. src/macros/registry.snapshot.json & authoring blocks/recipes (>= 49 blocks, >= 11 recipes)
  * 3. src/data/catalog/component-stacks.json (totalStacks >= 28, 7 categories, shell stacks)
  * 4. src/data/catalog/charts-catalog.json (totalCharts >= 50, 7 categories, cssTokens, 5 framework mounts)
- * 5. skills/ Vault (daisyui-dashboard-skill absent, all basecoat skills present, >= 90 md files)
+ * 5. skills/ Vault (daisyui-dashboard-skill absent, all basecoat skills present, >= 104 md files)
+ * 6. src/semantics/semantics.snapshot.json (fsmRecipes >= 18) & Stage 6 catalogs/principles
  *
  * Exit 0 on match; non-zero on mismatch or missing required entries.
  *
@@ -69,16 +70,39 @@ console.log("==> Verifying Basecoat UI MCP catalog integrity...");
 // ---------------------------------------------------------------------------
 // 1. src/registry/components.json
 // ---------------------------------------------------------------------------
+const REQUIRED_57_PRIMITIVES = [
+  "accordion", "alert", "alert-dialog", "aspect-ratio", "avatar", "badge", "breadcrumb",
+  "button", "button-group", "calendar", "card", "carousel", "chart", "checkbox", "collapsible",
+  "combobox", "command", "context-menu", "data-table", "date-picker", "dialog", "drawer",
+  "dropdown-menu", "empty", "field", "form", "hover-card", "input", "input-group", "input-otp",
+  "item", "kbd", "label", "menubar", "navigation-menu", "pagination", "popover", "progress",
+  "radio-group", "resizable", "scroll-area", "select", "separator", "sheet", "sidebar",
+  "skeleton", "slider", "sonner", "spinner", "switch", "table", "tabs", "textarea", "toast",
+  "toggle", "toggle-group", "tooltip",
+];
+
+const REQUIRED_BASECOAT_145_NEW = [
+  "attachment",
+  "bubble",
+  "code-block",
+  "direction",
+  "marker",
+  "message",
+  "message-scroller",
+  "questionnaire",
+  "trace",
+];
+
 const components = loadJson("src/registry/components.json");
 if (components) {
   const index = Array.isArray(components.index) ? components.index : [];
   const details = components.details || {};
   const detailsKeys = Object.keys(details);
 
-  if (index.length < 57) {
-    fail(`components.json: expected index.length >= 57, got ${index.length}`);
+  if (index.length < 71) {
+    fail(`components.json: expected index.length >= 71, got ${index.length}`);
   } else {
-    ok(`components.json index.length=${index.length} (>= 57)`);
+    ok(`components.json index.length=${index.length} (>= 71)`);
   }
 
   if (detailsKeys.length !== index.length) {
@@ -88,22 +112,12 @@ if (components) {
   }
 
   const indexIds = new Set(index.map((item) => (typeof item === "string" ? item : item.id)));
-  const REQUIRED_57_PRIMITIVES = [
-    "accordion", "alert", "alert-dialog", "aspect-ratio", "avatar", "badge", "breadcrumb",
-    "button", "button-group", "calendar", "card", "carousel", "chart", "checkbox", "collapsible",
-    "combobox", "command", "context-menu", "data-table", "date-picker", "dialog", "drawer",
-    "dropdown-menu", "empty", "field", "form", "hover-card", "input", "input-group", "input-otp",
-    "item", "kbd", "label", "menubar", "navigation-menu", "pagination", "popover", "progress",
-    "radio-group", "resizable", "scroll-area", "select", "separator", "sheet", "sidebar",
-    "skeleton", "slider", "sonner", "spinner", "switch", "table", "tabs", "textarea", "toast",
-    "toggle", "toggle-group", "tooltip",
-  ];
-
-  const missingPrimitives = REQUIRED_57_PRIMITIVES.filter((id) => !indexIds.has(id));
+  const requiredAll = [...REQUIRED_57_PRIMITIVES, ...REQUIRED_BASECOAT_145_NEW];
+  const missingPrimitives = requiredAll.filter((id) => !indexIds.has(id));
   if (missingPrimitives.length > 0) {
-    fail(`components.json index missing required primitives: ${missingPrimitives.join(", ")}`);
+    fail(`components.json index missing required components: ${missingPrimitives.join(", ")}`);
   } else {
-    ok(`components.json contains all 57 required primitives`);
+    ok(`components.json contains all 57 primitives plus 9 Basecoat 1.4.5 components`);
   }
 }
 
@@ -351,19 +365,14 @@ for (const rel of REQUIRED_BASECOAT_FILES) {
 }
 ok(`skills/basecoat core documentation and rules exist (${REQUIRED_BASECOAT_FILES.length} files)`);
 
-const REQUIRED_57_COMPONENTS = [
-  "accordion", "alert", "alert-dialog", "aspect-ratio", "avatar", "badge", "breadcrumb",
-  "button", "button-group", "calendar", "card", "carousel", "chart", "checkbox", "collapsible",
-  "combobox", "command", "context-menu", "data-table", "date-picker", "dialog", "drawer",
-  "dropdown-menu", "empty", "field", "form", "hover-card", "input", "input-group", "input-otp",
-  "item", "kbd", "label", "menubar", "navigation-menu", "pagination", "popover", "progress",
-  "radio-group", "resizable", "scroll-area", "select", "separator", "sheet", "sidebar",
-  "skeleton", "slider", "sonner", "spinner", "switch", "table", "tabs", "textarea", "toast",
-  "toggle", "toggle-group", "tooltip",
+const REQUIRED_COMPONENT_DOCS = [
+  ...REQUIRED_57_PRIMITIVES,
+  "field-group",
+  ...REQUIRED_BASECOAT_145_NEW,
 ];
 
 let missingComponentDocs = 0;
-for (const comp of REQUIRED_57_COMPONENTS) {
+for (const comp of REQUIRED_COMPONENT_DOCS) {
   const rel = `skills/basecoat/components/${comp}.md`;
   if (!existsSync(join(ROOT_DIR, rel))) {
     fail(`Missing component skill doc: ${rel}`);
@@ -371,7 +380,7 @@ for (const comp of REQUIRED_57_COMPONENTS) {
   }
 }
 if (missingComponentDocs === 0) {
-  ok(`skills/basecoat all 57 component docs exist in skills/basecoat/components/*.md`);
+  ok(`skills/basecoat all ${REQUIRED_COMPONENT_DOCS.length} required component docs exist in skills/basecoat/components/*.md`);
 }
 
 const REQUIRED_DASHBOARD_FILES = [
@@ -431,22 +440,32 @@ if (missingChartsFiles === 0) {
 }
 
 const skillMarkdownFiles = collectMarkdownFiles(join(ROOT_DIR, "skills"));
-if (skillMarkdownFiles.length < 90) {
-  fail(`Total skill markdown files: expected >= 90, got ${skillMarkdownFiles.length}`);
+if (skillMarkdownFiles.length < 104) {
+  fail(`Total skill markdown files: expected >= 104, got ${skillMarkdownFiles.length}`);
 } else {
-  ok(`skills vault total markdown files=${skillMarkdownFiles.length} (>= 90)`);
+  ok(`skills vault total markdown files=${skillMarkdownFiles.length} (>= 104)`);
 }
 
 // ---------------------------------------------------------------------------
-// 6. Stage 6 Catalogs & Principles Assertions
+// 6. Semantics Snapshot, Stage 6 Catalogs & Principles Assertions
 // ---------------------------------------------------------------------------
+const semanticsSnapshot = loadJson("src/semantics/semantics.snapshot.json");
+if (semanticsSnapshot) {
+  const fsmCount = Object.keys(semanticsSnapshot.fsmRecipes || {}).length;
+  if (fsmCount < 18) {
+    fail(`semantics.snapshot.json: expected fsmRecipes >= 18, got ${fsmCount}`);
+  } else {
+    ok(`semantics.snapshot.json fsmRecipes=${fsmCount} (>= 18)`);
+  }
+}
+
 const componentsCatalog = loadJson("src/data/catalog/components-catalog.json");
 if (componentsCatalog) {
   const total = componentsCatalog.totalComponents ?? (Array.isArray(componentsCatalog.components) ? componentsCatalog.components.length : 0);
-  if (total < 54) {
-    fail(`components-catalog.json: expected totalComponents >= 54, got ${total}`);
+  if (total < 71) {
+    fail(`components-catalog.json: expected totalComponents >= 71, got ${total}`);
   } else {
-    ok(`components-catalog.json totalComponents=${total} (>= 54)`);
+    ok(`components-catalog.json totalComponents=${total} (>= 71)`);
   }
 }
 
@@ -471,12 +490,6 @@ if (principlesMatch) {
   }
 } else {
   fail("Could not find CREATIVE_PRINCIPLES export in src/tools/creative-director.ts");
-}
-
-if (!existsSync(join(ROOT_DIR, "skills/basecoat/components/field-group.md"))) {
-  fail("Missing skills/basecoat/components/field-group.md");
-} else {
-  ok("skills/basecoat/components/field-group.md exists");
 }
 
 // ---------------------------------------------------------------------------

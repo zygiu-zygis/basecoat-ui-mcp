@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -11,19 +11,27 @@ async function makeReleaseFixture(): Promise<string> {
   await cp('package.json', join(fixture, 'package.json'));
   await cp('package-lock.json', join(fixture, 'package-lock.json'));
   await cp('server.json', join(fixture, 'server.json'));
+  await cp('.claude-plugin', join(fixture, '.claude-plugin'), { recursive: true });
+  await cp('.cursor-plugin', join(fixture, '.cursor-plugin'), { recursive: true });
+  await mkdir(join(fixture, '.claude', 'rules'), { recursive: true });
+  await cp('.claude/rules/basecoat.md', join(fixture, '.claude', 'rules', 'basecoat.md'));
+  await mkdir(join(fixture, 'templates', 'cursor'), { recursive: true });
+  await cp('templates/cursor/basecoat-designer.mdc', join(fixture, 'templates', 'cursor', 'basecoat-designer.mdc'));
+  await cp('skills', join(fixture, 'skills'), { recursive: true });
   await cp('README.md', join(fixture, 'README.md'));
   await cp('src/server', join(fixture, 'src/server'), { recursive: true });
   return fixture;
 }
 
-async function updateFixtureLockfile(
+async function updateJsonFixture(
   fixture: string,
-  update: (lockfile: Record<string, unknown>) => void,
+  relPath: string,
+  update: (data: Record<string, unknown>) => void,
 ): Promise<void> {
-  const path = join(fixture, 'package-lock.json');
-  const lockfile = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown>;
-  update(lockfile);
-  await writeFile(path, `${JSON.stringify(lockfile, null, 2)}\n`);
+  const path = join(fixture, relPath);
+  const parsed = JSON.parse(await readFile(path, 'utf8')) as Record<string, unknown>;
+  update(parsed);
+  await writeFile(path, `${JSON.stringify(parsed, null, 2)}\n`);
 }
 
 test('release evidence enforces local parity without probing external surfaces', async () => {
@@ -35,7 +43,16 @@ test('release evidence enforces local parity without probing external surfaces',
   assert(evidence.records.some(record =>
     record.surface === 'server.json version' && record.status === 'match'));
   assert(evidence.records.some(record =>
-    record.surface === 'MCP capabilities' && record.status === 'match'));
+    record.surface === '.claude-plugin/plugin.json version' && record.status === 'match'));
+  assert(evidence.records.some(record =>
+    record.surface === '.cursor-plugin/plugin.json version' && record.status === 'match'));
+  assert(evidence.records.some(record =>
+    record.surface === 'plugin manifest assets existence' && record.status === 'match'));
+  assert(evidence.records.some(record =>
+    record.surface === 'plugin manifest package files inclusion' && record.status === 'match'));
+  const capabilitiesRecord = evidence.records.find(record => record.surface === 'MCP capabilities');
+  assert.equal(capabilitiesRecord?.status, 'match');
+  assert.equal(capabilitiesRecord?.claims.capabilities.length, 22);
   assert(evidence.records.some(record =>
     record.surface === 'npm package page' && record.status === 'inaccessible'));
   const packageContract = evidence.records.find(record =>
@@ -98,7 +115,7 @@ test('release evidence fails when authoritative lockfile identity drifts', async
     await t.test(label, async () => {
       const fixture = await makeReleaseFixture();
       try {
-        await updateFixtureLockfile(fixture, update);
+        await updateJsonFixture(fixture, 'package-lock.json', update);
         const evidence = await buildReleaseEvidence('pre-release', fixture);
         assert.equal(evidence.parity, 'fail');
         assert(evidence.records.some(record =>
@@ -108,4 +125,38 @@ test('release evidence fails when authoritative lockfile identity drifts', async
       }
     });
   }
+});
+
+test('release evidence fails when plugin manifest versions or rule/skill references drift', async (t) => {
+  await t.test('stale claude plugin version', async () => {
+    const fixture = await makeReleaseFixture();
+    try {
+      await updateJsonFixture(fixture, '.claude-plugin/plugin.json', (manifest) => {
+        manifest.version = '0.0.0';
+      });
+      const evidence = await buildReleaseEvidence('pre-release', fixture);
+      assert.equal(evidence.parity, 'fail');
+      assert(evidence.records.some(record =>
+        record.surface === '.claude-plugin/plugin.json version' && record.status === 'stale'));
+    } finally {
+      await rm(fixture, { recursive: true, force: true });
+    }
+  });
+
+  await t.test('missing plugin rule asset', async () => {
+    const fixture = await makeReleaseFixture();
+    try {
+      await updateJsonFixture(fixture, '.cursor-plugin/plugin.json', (manifest) => {
+        manifest.rules = ['.cursor/rules/does-not-exist.mdc'];
+      });
+      const evidence = await buildReleaseEvidence('pre-release', fixture);
+      assert.equal(evidence.parity, 'fail');
+      assert(evidence.records.some(record =>
+        record.surface === 'plugin manifest assets existence' && record.status === 'missing'));
+      assert(evidence.records.some(record =>
+        record.surface === 'plugin manifest package files inclusion' && record.status === 'stale'));
+    } finally {
+      await rm(fixture, { recursive: true, force: true });
+    }
+  });
 });
