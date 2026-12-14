@@ -22,10 +22,11 @@ Always execute the 4-stage MCP toolchain before hand-writing Basecoat markup or 
 
 ## Basecoat 1.4.5 Contract & Runtime Lifecycle
 
-- **Buttons & Variants**: Always use `class="btn"` with `data-variant="default|secondary|destructive|outline|ghost|link"` and `data-size="default|sm|lg|icon"`. Legacy pre-1.0 classes such as `btn-primary` or `btn-xs` are forbidden.
+- **Buttons, Variants & Control Heights**: Always use `class="btn"` with `data-variant="default|secondary|destructive|outline|ghost|link"` and `data-size="xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg"`. Note Mira `.btn` heights (`xs=20px`, `sm=24px`, `default=28px`, `lg=36px`; use `h-8` for `32px` filter chips) vs Vega (`sm=32px`, `default=36px`, `lg=40px`) and match sibling `<input>`/`<select>` heights in flex/grid bars. Legacy pre-1.0 classes such as `btn-primary` or `btn-xs` are forbidden.
 - **Overlays & Drawers**: Use native `<dialog class="dialog">`, `<dialog class="alert-dialog">`, and `<dialog class="sheet">` (imported from `basecoat-css/drawer`).
-- **Mutation Observer Lifecycle**: Import granular modules only (never `basecoat-css/all`); use `window.basecoat.deferMutations()` during batched DOM updates and `window.basecoat.initAll({ force: true })` after dynamic hydration or View Transitions.
-- **Prompts & Resource Templates**: MCP clients can invoke `build_page`, `audit_markup`, and `build_agent_chat` prompts, and read `basecoat://skills/components/{id}` or `basecoat://catalog/{name}`.
+- **Controller Lifecycle & Granular CSS**: Import only needed granular CSS/JS modules (`basecoat_setup_config` with `components: [...]` keeps Astro inline CSS `< 85 KB`; never combine `@import "basecoat-css"` with `@import "basecoat-css/<pack>"` or import `basecoat-css/all`). Use `window.basecoat.deferMutations()` during batched DOM updates and `window.basecoat.initAll({ force: true })` after dynamic hydration or View Transitions.
+- **Public & Editorial Portals + JS Binder Parity**: Keep open hairline rows (`border-t border-border`, single separator) for dense editorial lists and reserve `.card` for single objects/calendar summaries; never pair `.card` with `max-w-prose`, `.fieldset` with `items-center` without `flex-row`, `.field > [role="group"].flex-wrap` without `flex-row`, or equal `--secondary` and `--card` tokens; add `min-w-0` on grid `<li>` items and `-webkit-appearance: none` on custom `<select>`; when an Astro component shares classes with a client `.js`/`.ts` binder or `ui-classes.ts`, update both consistently. `-m*-px` 1px border overlaps (`-mb-px`, `-mt-px`) are allowed.
+- **Prompts & Resource Templates**: MCP clients can invoke `build_page`, `audit_markup`, and `build_agent_chat` prompts, and read `basecoat://skills/components/{id}` or `basecoat://catalog/{components,stacks,charts,rules,pages,principles}`.
 
 ---
 

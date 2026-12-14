@@ -34,8 +34,8 @@ Trigger this skill whenever designing, scaffolding, or generating UI code for:
    - Use semantic CSS tokens exclusively: `var(--primary)`, `var(--secondary)`, `var(--background)`, `var(--foreground)`, `var(--card)`, `var(--card-foreground)`, `var(--muted)`, `var(--muted-foreground)`, `var(--border)`, `var(--destructive)`.
    - Hardcoded hex codes (`#09090b`, `#ffffff`) or low-contrast pairings are FORBIDDEN.
    - Theme resolver: Single dark mode strategy using `html.dark` class and `localStorage` key `"themeMode"` via `window.basecoat.theme`.
-5. **Card 1px Ring Contract**:
-   - The Basecoat `.card` component includes its own subtle 1px ring and shadow. Adding `border` or `border-border` to `.card` is strictly FORBIDDEN.
+5. **Card 1px Ring & Open-Row Contract**:
+   - The Basecoat `.card` component includes its own subtle 1px ring and shadow. Adding `border`, `border-border`, or `max-w-prose` directly to `.card` is strictly FORBIDDEN. Reserve `.card` for single objects/KPIs and use open hairline rows (`border-t border-border`) for dense lists. Keep inline button heights aligned to sibling `<input>`/`<select>` (`Mira`: `20/24/28/36px`, `h-8=32px` chip; `Vega`: `32/36/40px`).
 6. **Deterministic Class Ordering**:
    Order all utility classes deterministically on every element:
    `Basecoat Class (.card/.btn/.input)` -> `Layout (block/flex/grid/hidden)` -> `Positioning (relative/sticky/fixed)` -> `Alignment (items-center/justify-between/col-span)` -> `Sizing (w/h/size/max-w)` -> `Spacing (p/m/gap)` -> `Typography (text/font/tracking/leading/tabular-nums)` -> `Surface/Background (bg-*)` -> `Borders/Rings (border-*/ring-*)` -> `Effects (shadow/opacity/transition)` -> `Interactive Variants (hover:/focus-visible:/dark:)`.

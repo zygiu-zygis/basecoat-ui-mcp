@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
 import {
+  discoverProjectStringConsts,
   validateComposition,
   VALIDATE_COMPOSITION_MAX_BYTES,
   type CompositionIssue,
@@ -182,7 +183,7 @@ export function runQualityInspector(
   });
   const allIssues: CompositionIssue[] = [...base.issues];
 
-  const parsed = parseHtmlWithDiagnostics(code);
+  const parsed = parseHtmlWithDiagnostics(code, discoverProjectStringConsts(options.projectRoot));
   const seenRulesOnNodes = new Set<string>();
 
   for (let idx = 0; idx < parsed.nodes.length; idx++) {

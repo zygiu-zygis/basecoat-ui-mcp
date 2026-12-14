@@ -1,12 +1,18 @@
 // Copyright Žygimantas Jasiulionis / Intellmedia.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { parseHtmlWithDiagnostics, scriptImports, type HtmlNode } from './html.js';
+import { basename, join, resolve } from 'node:path';
+import { extractTopLevelStringConsts, parseHtmlWithDiagnostics, scriptImports, type HtmlNode } from './html.js';
 import { registry } from '../registry/index.js';
 import { defaultSemanticsStore } from '../semantics/index.js';
 import type { Id } from '../semantics/types.js';
 
-const PROJECT_CSS_CACHE = new Map<string, { expiresAt: number; classes: Set<string> }>();
+interface ProjectDiscoveryCacheEntry {
+  expiresAt: number;
+  classes: Set<string>;
+  stringConsts: Map<string, string>;
+}
+
+const PROJECT_CSS_CACHE = new Map<string, ProjectDiscoveryCacheEntry>();
 const PROJECT_CSS_CACHE_TTL_MS = 5000;
 const PROJECT_CSS_SKIP_DIRS = new Set(['node_modules', 'dist', '.astro', '.git']);
 
@@ -51,14 +57,13 @@ function addDomHookClasses(source: string, classes: Set<string>): void {
   }
 }
 
-/** Auto-discover custom project CSS classes, layout <style> rules, and TS/JS DOM selector hooks under projectRoot (cached 5s). */
-export function discoverProjectCssClasses(projectRoot?: string): Set<string> {
-  if (!projectRoot) return new Set();
+function buildProjectCache(projectRoot?: string): ProjectDiscoveryCacheEntry | null {
+  if (!projectRoot) return null;
   const rootAbs = resolve(projectRoot);
   const now = Date.now();
   const cached = PROJECT_CSS_CACHE.get(rootAbs);
   if (cached && cached.expiresAt > now) {
-    return cached.classes;
+    return cached;
   }
   const cssFiles: string[] = [];
   for (const relDir of ['src/styles', 'apps/web/src/styles', 'styles', 'app', 'src']) {
@@ -66,6 +71,7 @@ export function discoverProjectCssClasses(projectRoot?: string): Set<string> {
     collectFilesByExtension(join(rootAbs, relDir), 0, 1, ['.css'], 12, cssFiles);
   }
   const classes = new Set<string>();
+  const stringConsts = new Map<string, string>();
   for (const file of cssFiles) {
     try {
       const st = statSync(file);
@@ -116,14 +122,31 @@ export function discoverProjectCssClasses(projectRoot?: string): Set<string> {
     try {
       const st = statSync(file);
       if (st.size > 131_072) continue;
-      addDomHookClasses(readFileSync(file, 'utf8'), classes);
+      const src = readFileSync(file, 'utf8');
+      addDomHookClasses(src, classes);
+      if (/(?:class|style|ui)/i.test(basename(file))) {
+        for (const [k, v] of extractTopLevelStringConsts(src, stringConsts, true)) {
+          stringConsts.set(k, v);
+        }
+      }
     } catch {
       // Ignore unreadable files
     }
   }
 
-  PROJECT_CSS_CACHE.set(rootAbs, { expiresAt: now + PROJECT_CSS_CACHE_TTL_MS, classes });
-  return classes;
+  const entry: ProjectDiscoveryCacheEntry = { expiresAt: now + PROJECT_CSS_CACHE_TTL_MS, classes, stringConsts };
+  PROJECT_CSS_CACHE.set(rootAbs, entry);
+  return entry;
+}
+
+/** Auto-discover custom project CSS classes, layout <style> rules, and TS/JS DOM selector hooks under projectRoot (cached 5s). */
+export function discoverProjectCssClasses(projectRoot?: string): Set<string> {
+  return buildProjectCache(projectRoot)?.classes ?? new Set();
+}
+
+/** Auto-discover exported shared class-string constants from helper modules (e.g. ui-classes.ts) under projectRoot. */
+export function discoverProjectStringConsts(projectRoot?: string): ReadonlyMap<string, string> {
+  return buildProjectCache(projectRoot)?.stringConsts ?? new Map();
 }
 
 export interface CompositionIssue {
@@ -584,7 +607,8 @@ export function validateComposition(code: string, options: ValidationOptions = {
       'Use Tailwind v4 CSS-first imports: @import "tailwindcss"; @import "basecoat-css/vega";',
     );
   }
-  const parsedHtml = parseHtmlWithDiagnostics(code);
+  const projectConsts = discoverProjectStringConsts(options.projectRoot);
+  const parsedHtml = parseHtmlWithDiagnostics(code, projectConsts);
   const nodes = parsedHtml.nodes;
   for (const node of nodes) {
     if (node.tag === 'script' && /^https?:\/\//i.test(node.attrs.src ?? '')) {

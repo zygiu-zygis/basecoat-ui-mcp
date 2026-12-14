@@ -18,9 +18,9 @@ Basecoat UI is a lightweight, headless component library built on pure Basecoat 
 
 1. **Zero DaisyUI Classes**: DaisyUI class names (`daisyui`, `card-body`, `form-control`, `stat-value`, `btn-primary`, `table-pin-rows`) are STRICTLY FORBIDDEN. All classes must follow Basecoat CSS (`.card`, `.btn` + `data-variant`/`data-size`, `.input`, `.select`, `.dialog`, `.sheet`, `.badge`) + Tailwind CSS v4 utilities.
 2. **Zero React Runtime in HTML**: Markup examples must be pure semantic HTML5. Do NOT include React JSX, React hooks (`useState`), or client component pragmas (`'use client'`) in Basecoat HTML templates.
-3. **Card 1px Ring Contract**: The `.card` class intrinsically provides a 1px ring shadow. Adding `border` or `border-border` to `.card` is FORBIDDEN as it causes double-border rendering.
-4. **Mandatory FSM State Contracts**: All interactive components must declare explicit Finite State Machine attributes (`data-state`, `data-fsm-recipe`, `aria-*`).
-5. **Deterministic Class Ordering**: Elements must order utilities: Basecoat Class -> Layout -> Position -> Alignment -> Sizing -> Spacing -> Typography -> Background -> Border/Ring -> Effects -> States.
+3. **Card 1px Ring & Editorial Open-Row Contract**: The `.card` class intrinsically provides a 1px ring shadow. Adding `border`, `border-border`, or `max-w-prose` directly to `.card` is FORBIDDEN (move `max-w-prose` to an inner child). Reserve `.card` for single objects and calendar/KPI cards; use open hairline rows (`border-t border-border`, single separator) for dense editorial feeds/lists.
+4. **Mandatory FSM State Contracts & Control Sizing**: All interactive components must declare explicit Finite State Machine attributes (`data-state`, `data-fsm-recipe`, `aria-*`). For `data-size`, pass `xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg` and match inline sibling control heights (`Mira`: `.btn` `xs=20px`, `sm=24px`, `default=28px`, `lg=36px`; `h-8=32px` filter chip; `Vega`: `32/36/40px`).
+5. **Deterministic Class Ordering & Shared Constants**: Order utilities deterministically (`Basecoat Class -> Layout -> Position -> Alignment -> Sizing -> Spacing -> Typography -> Background -> Border/Ring -> Effects -> States`), keep Astro inline CSS `< 85 KB` via granular `basecoat-css/components/*.css` (`components: [...]`), and update shared `*class*.ts` (`ui-classes.ts`) and DOM binders together (`-m*-px` 1px hairline border overlap is allowed).
 
 ## 4-Stage Intent-Driven Tooling Sequence
 

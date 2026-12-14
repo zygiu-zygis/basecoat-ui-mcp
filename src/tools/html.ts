@@ -96,12 +96,14 @@ function expandTemplateLiteral(inner: string, consts: ReadonlyMap<string, string
   return out;
 }
 
-/** Extract top-level `const name = "..." | '...' | `...`` string constants from Astro frontmatter. */
-function extractFrontmatterStringConsts(frontmatter: string): Map<string, string> {
-  const consts = new Map<string, string>();
-  const body = frontmatter
-    .replace(/^\uFEFF?---\s*\r?\n?/, '')
-    .replace(/\r?\n---\s*(?:\r?\n|$)/, '');
+/** Extract top-level `const` / `export const` string constants from Astro frontmatter or JS/TS modules. */
+export function extractTopLevelStringConsts(
+  source: string,
+  seed?: ReadonlyMap<string, string>,
+  exportedOnly = false,
+): Map<string, string> {
+  const consts = new Map<string, string>(seed);
+  const body = source;
   let i = 0;
   let braceDepth = 0;
   while (i < body.length) {
@@ -140,13 +142,13 @@ function extractFrontmatterStringConsts(frontmatter: string): Map<string, string
     if (ch === '{') { braceDepth++; i++; continue; }
     if (ch === '}') { braceDepth = Math.max(0, braceDepth - 1); i++; continue; }
 
-    if (
-      braceDepth === 0 &&
-      body.startsWith('const', i) &&
-      !/[\w$.]/.test(body[i - 1] ?? '') &&
-      !/[\w$]/.test(body[i + 5] ?? '')
-    ) {
-      const declMatch = /^const\s+([A-Za-z_$][\w$]*)(?:\s*:[^=;]+)?\s*=\s*/.exec(body.slice(i));
+    const atExport = body.startsWith('export', i) && !/[\w$.]/.test(body[i - 1] ?? '') && !/[\w$]/.test(body[i + 6] ?? '');
+    const atConst = !exportedOnly && body.startsWith('const', i) && !/[\w$.]/.test(body[i - 1] ?? '') && !/[\w$]/.test(body[i + 5] ?? '');
+    if (braceDepth === 0 && (atExport || atConst)) {
+      const declRegex = exportedOnly
+        ? /^export\s+const\s+([A-Za-z_$][\w$]*)(?:\s*:[^=;]+)?\s*=\s*/
+        : /^(?:export\s+)?const\s+([A-Za-z_$][\w$]*)(?:\s*:[^=;]+)?\s*=\s*/;
+      const declMatch = declRegex.exec(body.slice(i));
       if (declMatch) {
         const ident = declMatch[1]!;
         let rhs = i + declMatch[0].length;
@@ -170,7 +172,7 @@ function extractFrontmatterStringConsts(frontmatter: string): Map<string, string
             }
             if (c === quote) break;
           }
-          const inner = body.slice(litStart, rhs - 1);
+          const inner = body[rhs - 1] === quote ? body.slice(litStart, rhs - 1) : body.slice(litStart);
           const resolved = quote === '`' ? expandTemplateLiteral(inner, consts) : inner;
           if (/^(?:\s+as\s+const)?\s*(?:;|\r?\n|$|\/\/)/.test(body.slice(rhs))) {
             consts.set(ident, resolved);
@@ -191,6 +193,13 @@ function extractFrontmatterStringConsts(frontmatter: string): Map<string, string
   return consts;
 }
 
+function extractFrontmatterStringConsts(frontmatter: string, seed?: ReadonlyMap<string, string>): Map<string, string> {
+  const body = frontmatter
+    .replace(/^\uFEFF?---\s*\r?\n?/, '')
+    .replace(/\r?\n---\s*(?:\r?\n|$)/, '');
+  return extractTopLevelStringConsts(body, seed, false);
+}
+
 /** Resolve an Astro `class={...}` expression using extracted frontmatter string constants. */
 function resolveBraceClassExpr(exprRaw: string, consts: ReadonlyMap<string, string>): string {
   const expr = exprRaw.trim().replace(/\s+as\s+const$/i, '').trim();
@@ -208,8 +217,8 @@ function resolveBraceClassExpr(exprRaw: string, consts: ReadonlyMap<string, stri
 }
 
 /** A bounded HTML lexer, not an Astro compiler or browser DOM implementation. */
-export function parseHtml(code: string): HtmlNode[] {
-  return parseHtmlWithDiagnostics(code).nodes;
+export function parseHtml(code: string, externalConsts?: ReadonlyMap<string, string>): HtmlNode[] {
+  return parseHtmlWithDiagnostics(code, externalConsts).nodes;
 }
 
 /**
@@ -217,7 +226,7 @@ export function parseHtml(code: string): HtmlNode[] {
  * Returns both nodes and diagnostic information including line/column positions.
  * This is a bounded static tree parser, not a full AST or browser DOM implementation.
  */
-export function parseHtmlWithDiagnostics(code: string): ParseResult {
+export function parseHtmlWithDiagnostics(code: string, externalConsts?: ReadonlyMap<string, string>): ParseResult {
   const nodes: HtmlNode[] = [];
   const diagnostics: ParseDiagnostic[] = [];
   const stack: number[] = [];
@@ -225,7 +234,9 @@ export function parseHtmlWithDiagnostics(code: string): ParseResult {
   const lineStarts = buildLineStarts(code);
   let cursor = 0;
   const fm = /^\uFEFF?---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/.exec(code);
-  const frontmatterConsts = fm ? extractFrontmatterStringConsts(fm[0]) : new Map<string, string>();
+  const frontmatterConsts = fm
+    ? extractFrontmatterStringConsts(fm[0], externalConsts)
+    : new Map<string, string>(externalConsts);
   if (fm) {
     cursor = fm[0].length;
   }

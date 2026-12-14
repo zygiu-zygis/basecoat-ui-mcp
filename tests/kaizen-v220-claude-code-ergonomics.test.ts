@@ -173,3 +173,71 @@ test('v2.2.0 CLI multi-file --inspect supports external scratchpad paths with --
     await rm(tmpBase, { recursive: true, force: true });
   }
 });
+
+test('v2.2.1 discovers exported ui-classes.ts constants from projectRoot and exposes catalog pages/principles resources', async () => {
+  const repoRoot = await mkdtemp(join(tmpdir(), 'basecoat-v221-shared-consts-'));
+  try {
+    await mkdir(join(repoRoot, 'apps', 'web', 'src', 'lib'), { recursive: true });
+    await writeFile(
+      join(repoRoot, 'apps', 'web', 'src', 'lib', 'ui-classes.ts'),
+      [
+        'export const KANSO_BADGE_CLASS = "badge font-mono text-xs text-muted-foreground tabular-nums";',
+        'export const BAD_SHARED_CARD = "card max-w-prose";',
+        '',
+      ].join('\n'),
+    );
+
+    const server = createServer(repoRoot);
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: 'kaizen-v221-verifier', version: '2.2.1' });
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    try {
+      const badRes = await client.callTool({
+        name: 'basecoat_quality_inspector',
+        arguments: {
+          environment: 'astro',
+          stylePack: 'mira',
+          code: '---\nimport { BAD_SHARED_CARD } from "../lib/ui-classes";\n---\n<article class={BAD_SHARED_CARD}>Bad shared card</article>\n',
+        },
+      });
+      const badPayload = JSON.parse((badRes.content as Array<{ text: string }>)[0]!.text) as {
+        syntaxViolations: Array<{ rule: string }>;
+      };
+      assert(
+        badPayload.syntaxViolations.some(v => v.rule === 'card-max-w-prose'),
+        `expected card-max-w-prose from shared ui-classes.ts: ${JSON.stringify(badPayload)}`,
+      );
+
+      const goodRes = await client.callTool({
+        name: 'basecoat_quality_inspector',
+        arguments: {
+          environment: 'astro',
+          stylePack: 'mira',
+          code: '---\nimport { KANSO_BADGE_CLASS } from "../lib/ui-classes";\n---\n<span class={KANSO_BADGE_CLASS}>12</span>\n',
+        },
+      });
+      const goodPayload = JSON.parse((goodRes.content as Array<{ text: string }>)[0]!.text) as {
+        score: number;
+        summary: { errors: number; warnings: number };
+      };
+      assert.equal(goodPayload.score, 100, JSON.stringify(goodPayload));
+      assert.equal(goodPayload.summary.errors, 0);
+      assert.equal(goodPayload.summary.warnings, 0);
+
+      const { tools } = await client.listTools();
+      const pageArchTool = tools.find(t => t.name === 'basecoat_page_architect');
+      assert(pageArchTool?.description?.includes('211'), `expected 211 blueprints advertised: ${pageArchTool?.description}`);
+
+      const pagesCatalog = await client.readResource({ uri: 'basecoat://catalog/pages' });
+      assert((pagesCatalog.contents[0] as { text: string }).text.includes('news-article'));
+      const principlesCatalog = await client.readResource({ uri: 'basecoat://catalog/principles' });
+      assert((principlesCatalog.contents[0] as { text: string }).text.includes('originality_evidence'));
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  } finally {
+    await rm(repoRoot, { recursive: true, force: true });
+  }
+});

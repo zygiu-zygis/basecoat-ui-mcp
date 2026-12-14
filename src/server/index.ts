@@ -48,8 +48,8 @@ import { composeStackInputShape, runComposeStack, stacksCatalog } from '../tools
 import { creativeDirectorInputShape, runCreativeDirector } from '../tools/creative-director.js';
 import { getComponentDetails } from '../tools/details.js';
 import { getChartBlueprintInputShape, runGetChartBlueprint } from '../tools/get-chart-blueprint.js';
-import { chartsCatalog, listChartsInputShape, runListCharts } from '../tools/list-charts.js';
-import { pageArchitectInputShape, runPageArchitect } from '../tools/page-architect.js';
+import { listChartsInputShape, chartsCatalog, runListCharts } from '../tools/list-charts.js';
+import { pageArchitectInputShape, pageBlueprintsCatalog, runPageArchitect } from '../tools/page-architect.js';
 import { QUALITY_INSPECTOR_MAX_BYTES, qualityInspectorInputShape, runQualityInspector, runQualityInspectorBatch } from '../tools/quality-inspector.js';
 import { rulesEnforcerInputShape, runRulesEnforcer } from '../tools/rules-enforcer.js';
 import { searchComponents } from '../tools/search.js';
@@ -325,6 +325,7 @@ function buildTools(counts: {
   components: number;
   charts: number;
   blocks: number;
+  pages: number;
   stacks: number;
   fsmRecipes: number;
 }): ToolDefinition[] {
@@ -332,7 +333,7 @@ function buildTools(counts: {
     {
       name: 'search_components',
       title: toolTitle('search_components'),
-      description: `Find up to 8 compact Basecoat 1.4.5 component summaries across ${counts.components} components by intent and/or query. Next step: Call get_component_details or basecoat_component_syntax with the selected id.`,
+      description: `Find up to 8 compact Basecoat 1.4.5 component summaries across ${counts.components} components by intent, query, or component/id/componentId/name. Next step: Call get_component_details or basecoat_component_syntax with the selected id.`,
       inputSchema: SearchComponentsSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => jsonResult(searchComponents(raw as z.infer<typeof SearchComponentsSchema>)),
@@ -340,7 +341,7 @@ function buildTools(counts: {
     {
       name: 'get_component_details',
       title: toolTitle('get_component_details'),
-      description: `Get one minimal component template, dependencies, and composition tips across ${counts.components} Basecoat components (html, astro, react, vue, svelte). Empty {} returns the top-level catalog index.`,
+      description: `Get one minimal component template (<= 1999 B), dependencies, and composition tips across ${counts.components} Basecoat components using id, componentId, component, or name (html, astro, react, vue, svelte). Empty {} returns the catalog index.`,
       inputSchema: ComponentDetailsSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => handleComponentDetailsCall(raw),
@@ -348,7 +349,7 @@ function buildTools(counts: {
     {
       name: 'get_component_html',
       title: toolTitle('get_component_html'),
-      description: `Fetch HTML markup template and dependencies for any of the ${counts.components} Basecoat components. Empty {} returns the top-level catalog index.`,
+      description: `Fetch HTML markup template (<= 1999 B) and dependencies for any of the ${counts.components} Basecoat components using id, componentId, component, or name. Empty {} returns the catalog index.`,
       inputSchema: ComponentDetailsSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => handleComponentDetailsCall(raw),
@@ -356,7 +357,7 @@ function buildTools(counts: {
     {
       name: 'validate_composition',
       title: toolTitle('validate_composition'),
-      description: '[STAGE 4: QUALITY AUDIT] Statically check HTML/Astro source for Basecoat 1.4.5 errors, semantic rhythm, FSM bindings, unlayered resets, legacy compat classes, and contrast. Pass code or html.',
+      description: '[STAGE 4: QUALITY AUDIT] Statically check HTML/Astro source (inline code/html or filePath + projectRoot) for Basecoat 1.4.5 traps, semantic rhythm (-m*-px allowed), FSM bindings, unlayered resets, legacy classes, and WCAG/APCA contrast.',
       inputSchema: ValidateCompositionSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => handleValidateCall(raw, projectRoot),
@@ -364,7 +365,7 @@ function buildTools(counts: {
     {
       name: 'validate_markup',
       title: toolTitle('validate_markup'),
-      description: '[STAGE 4: QUALITY AUDIT] Alias of validate_composition. Statically check HTML/Astro markup for Basecoat 1.4.5 syntax, rhythm, FSM, and contrast issues.',
+      description: '[STAGE 4: QUALITY AUDIT] Alias of validate_composition. Statically check HTML/Astro markup (code/html/filePath) for Basecoat 1.4.5 syntax, rhythm, FSM, and contrast issues.',
       inputSchema: ValidateCompositionSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => handleValidateCall(raw, projectRoot),
@@ -427,7 +428,7 @@ function buildTools(counts: {
     {
       name: 'get_rhythm_rules',
       title: toolTitle('get_rhythm_rules'),
-      description: 'Read the effective semantic rhythm profile by family, including .basecoat/rhythm.json project overrides. Cursor-paginated.',
+      description: 'Read effective semantic rhythm rules by family using profile, profileId, density, or densityProfile ("compact", "comfortable", "mira" aliases supported) and limit up to 100. Supports .basecoat/rhythm.json overrides.',
       inputSchema: GetRhythmRulesSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => handleGetRhythmRules(raw as z.infer<typeof GetRhythmRulesSchema>, projectRoot),
@@ -435,7 +436,7 @@ function buildTools(counts: {
     {
       name: 'get_fsm_recipe',
       title: toolTitle('get_fsm_recipe'),
-      description: `Read ${counts.fsmRecipes} deterministic FSM recipes covering Basecoat 1.4.5 controllers (states, events, guards, actions, transitions). Omit recipe to list.`,
+      description: `Read ${counts.fsmRecipes} deterministic FSM recipes covering Basecoat 1.4.5 controllers (states, events, guards, actions, transitions, or section="controller" wiring). Omit recipe to list.`,
       inputSchema: GetFsmRecipeSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => handleGetFsmRecipe(raw as z.infer<typeof GetFsmRecipeSchema>),
@@ -443,7 +444,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_setup_config',
       title: toolTitle('basecoat_setup_config'),
-      description: '[STAGE 1: ARCHITECT] Generate Tailwind CSS v4 @import directives, Basecoat 1.4.5 style pack, optional typeset.css, OKLCH tokens, and dark-mode bootstrap for astro, vanilla, nextjs, sveltekit, vite, or htmx.',
+      description: '[STAGE 1: ARCHITECT] Generate Tailwind CSS v4 @import directives, Basecoat 1.4.5 style pack, optional typeset.css, OKLCH tokens, and dark-mode bootstrap. Pass components: [...] for < 85 KB modular CSS targeting Mobile PageSpeed 100.',
       inputSchema: SetupConfigSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => stageJsonResult(runSetupConfig(raw as z.infer<typeof SetupConfigSchema>), DEFAULT_STAGE_MAX_BYTES),
@@ -451,7 +452,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_page_architect',
       title: toolTitle('basecoat_page_architect'),
-      description: `[STAGE 1: ARCHITECT] Search and retrieve complete layout scaffolds across ${counts.blocks} macro blocks and page recipes with explicit slot markers.`,
+      description: `[STAGE 1: ARCHITECT] Browse ${counts.pages} SaaS & editorial page blueprints (list=true, shellKind, or saasArchetype), ${counts.blocks} macro blocks, and 11 recipes with container grid contracts and antiSlopRequirements (shells live in basecoat_compose_stack).`,
       inputSchema: PageArchitectSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => stageJsonResult(runPageArchitect(raw as z.infer<typeof PageArchitectSchema>), DEFAULT_STAGE_MAX_BYTES),
@@ -467,7 +468,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_creative_director',
       title: toolTitle('basecoat_creative_director'),
-      description: '[STAGE 2: RULES & RHYTHM] Surface Kanso minimalism and Basecoat 1.4.5 design intelligence: typography, optical spacing, contrast, density, and 8 style packs.',
+      description: '[STAGE 2: RULES & RHYTHM] Surface Kanso minimalism across 11 creative groups (anti-slop, composition, design-trends, icons, images, motion, experience, typography, whitespace, hierarchy, style-packs) plus 8 style packs (vega..rhea).',
       inputSchema: CreativeDirectorSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => jsonResult(runCreativeDirector(raw as z.infer<typeof CreativeDirectorSchema>, projectRoot)),
@@ -475,7 +476,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_compose_stack',
       title: toolTitle('basecoat_compose_stack'),
-      description: `[STAGE 3: SYNTAX & STACKS] Assemble shell architectures and hydrate ${counts.stacks} component stacks into slots with density control (compact|standard|comfortable).`,
+      description: `[STAGE 3: SYNTAX & STACKS] Hydrate 24 canonical shells (editorial-portal-shell, ai-agent-studio-shell, saas-*, sidebar-01..16) and ${counts.stacks} stacks covering 71/71 Basecoat components (list=true, includeController=true).`,
       inputSchema: ComposeStackSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => stageJsonResult(runComposeStack(raw as z.infer<typeof ComposeStackSchema>), DEFAULT_STAGE_MAX_BYTES),
@@ -483,7 +484,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_component_syntax',
       title: toolTitle('basecoat_component_syntax'),
-      description: `[STAGE 3: SYNTAX & STACKS] Retrieve FSM-bound markup and resource skillUri for any of the ${counts.components} Basecoat components across 5 environments.`,
+      description: `[STAGE 3: SYNTAX & STACKS] Retrieve FSM-bound markup (single component or batch components: [...] up to 16) with state, variant, size (xs..lg/icon*; Mira button 20/24/28/36px vs Vega 32/36/40px), icon, and skillUri across ${counts.components} Basecoat components.`,
       inputSchema: ComponentSyntaxSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => {
@@ -513,7 +514,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_quality_inspector',
       title: toolTitle('basecoat_quality_inspector'),
-      description: '[STAGE 4: QUALITY AUDIT] Audit HTML/Astro markup and return Score (0-100), Grade (A-F), syntax violations, accessibility omissions, and auto-fix suggestions.',
+      description: '[STAGE 4: QUALITY AUDIT] Audit inline code, single filePath, batch filePaths (up to 200), or pre-read files with Score (0-100), Grade (A-F), auto-inferred projectRoot CSS/JS/ui-classes constant resolution, Astro frontmatter const expansion, and 9 Basecoat layout/theme traps.',
       inputSchema: QualityInspectorSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => {
@@ -724,7 +725,7 @@ export const RESOURCE_TEMPLATES = [
   {
     uriTemplate: 'basecoat://catalog/{name}',
     name: 'Catalog dataset',
-    description: 'Offline catalog JSON shard (components, stacks, charts, rules).',
+    description: 'Offline catalog JSON shard (components, stacks, charts, rules, pages, principles).',
     mimeType: 'application/json',
   },
 ] as const;
@@ -774,10 +775,10 @@ function expandPrompt(name: string, args: Record<string, string>): string {
       const density = args.density || 'standard';
       return (
         `Build a Basecoat UI 1.4.5 "${pageType}" page (stylePack: ${stylePack}, density: ${density}) using the 4-stage offline workflow:\n` +
-        `1. Stage 1: Call basecoat_setup_config { stylePack: "${stylePack}" } and basecoat_page_architect { intent: "${pageType}", density: "${density === 'compact' ? 'compact' : 'comfortable'}" }.\n` +
-        `2. Stage 2: Call basecoat_rules_enforcer { category: "all" } and basecoat_creative_director { stylePack: "${stylePack}", density: "${density}" }.\n` +
-        `3. Stage 3: Call basecoat_compose_stack or basecoat_component_syntax for shells, charts, and FSM-bound controls; read basecoat://skills/components/{id} when full rules are needed.\n` +
-        `4. Stage 4: Audit final HTML with basecoat_quality_inspector (target Score >= 90 / Grade A) and validate_composition.`
+        `1. Stage 1: Call basecoat_setup_config { stylePack: "${stylePack}", components: [...] } (keep CSS < 85 KB) and basecoat_page_architect { list: true, intent: "${pageType}" } -> pageId for scaffold + antiSlopRequirements.\n` +
+        `2. Stage 2: Call basecoat_rules_enforcer { category: "all" } and basecoat_creative_director { topic: "all", stylePack: "${stylePack}", density: "${density}", trend: true }.\n` +
+        `3. Stage 3: Call basecoat_compose_stack ({ shellId | stacks, includeController: true }) or basecoat_component_syntax ({ components: [...], size }) (note Mira .btn heights 20/24/28/36px vs Vega 32/36/40px; never put border or max-w-prose on .card).\n` +
+        `4. Stage 4: Audit assembled HTML/Astro via basecoat_quality_inspector (filePaths/code, stylePack: "${stylePack}", enforceFsm: true) targeting Score >= 90 / Grade A.`
       );
     }
     case 'audit_markup': {
@@ -785,7 +786,7 @@ function expandPrompt(name: string, args: Record<string, string>): string {
       const density = args.densityProfile ? ` with densityProfile: "${args.densityProfile}"` : '';
       return (
         `Audit this Basecoat markup${density}:\n\n${markup}\n\n` +
-        `Run basecoat_quality_inspector (with enforceFsm: true) first for score/grade and auto-fixes, then validate_composition for full static diagnostics. Check basecoat://design/theming and basecoat://design/rhythm for fixes.`
+        `Run basecoat_quality_inspector (enforceFsm: true; accepts filePaths: [...] up to 200 files or inline code) for Score/Grade and layout/theme traps (monolithic CSS, --card==--secondary, .card+max-w-prose, inline height mismatch, nested links), then validate_composition. Check basecoat://design/theming and basecoat://design/rhythm for repairs.`
       );
     }
     case 'build_agent_chat': {
@@ -817,6 +818,8 @@ const CATALOG_SHARDS: ReadonlyArray<{ name: string; file: string; description: s
   { name: 'stacks', file: 'component-stacks.json', description: 'Composable shell, header, and content stack templates JSON.' },
   { name: 'charts', file: 'charts-catalog.json', description: 'Offline ApexCharts and SVG chart blueprints catalog JSON.' },
   { name: 'rules', file: 'implementation-rules.json', description: 'Indexed Tailwind v4, FSM, token, and accessibility rules JSON.' },
+  { name: 'pages', file: 'page-architectures.json', description: '211 SaaS and editorial page blueprints catalog JSON.' },
+  { name: 'principles', file: 'creative-principles.json', description: '11 Basecoat Kanso creative direction and anti-slop groups JSON.' },
 ];
 
 function resolveExistingDir(relPath: string): string {
@@ -1005,20 +1008,22 @@ export function createServer(projectRoot = process.cwd()): Server {
     components: registry.index.length,
     charts: chartsCatalog.totalCharts,
     blocks: Object.keys(macroRegistry.blocks).length,
+    pages: pageBlueprintsCatalog.totalPages,
     stacks: stacksCatalog.totalStacks,
     fsmRecipes: sampleRules.fsmContracts.length,
   };
 
   const MACRO_INSTRUCTIONS = [
-    `Offline Basecoat UI 1.4.5 MCP (${counts.components} components, ${counts.blocks} macro blocks, ${counts.stacks} stacks, ${counts.charts} charts, ${counts.fsmRecipes} FSM recipes).`,
+    `Offline Basecoat UI 1.4.5 MCP (${counts.components} components, ${counts.pages} page blueprints, ${counts.blocks} macro blocks, 24 shells / ${counts.stacks} stacks, ${counts.charts} charts, ${counts.fsmRecipes} FSM recipes).`,
     '4-Stage Workflow (cheap-first):',
-    '1. Stage 1: basecoat_setup_config & basecoat_page_architect (scaffolds).',
-    '2. Stage 2: basecoat_rules_enforcer & basecoat_creative_director (rhythm, contrast, style packs).',
-    '3. Stage 3: basecoat_compose_stack, basecoat_component_syntax, basecoat_list_charts & basecoat_get_chart_blueprint.',
-    '4. Stage 4: basecoat_quality_inspector (score/grade) & validate_composition / validate_markup.',
-    'Stateful macro graph: begin_design -> search_macro_blocks / get_macro_block -> apply_design_patch -> get_design_context -> validate_design -> search_components / get_component_details -> get_rhythm_rules / get_fsm_recipe.',
+    '1. Stage 1: basecoat_setup_config (pass components: [...] for < 85 KB modular CSS; single pack only) & basecoat_page_architect ({ list: true, shellKind, saasArchetype } -> pageId).',
+    '2. Stage 2: basecoat_rules_enforcer & basecoat_creative_director (11 creative groups incl. anti-slop/composition, Kanso rhythm, style packs vega..rhea).',
+    '3. Stage 3: basecoat_compose_stack ({ shellId | stacks, includeController: true }), basecoat_component_syntax ({ component | components: [...], size }; Mira button 20/24/28/36px vs Vega 32/36/40px), basecoat_list_charts & basecoat_get_chart_blueprint.',
+    '4. Stage 4: basecoat_quality_inspector (supports batch filePaths up to 200, external files, projectRoot CSS/hook/ui-classes const discovery, Astro frontmatter consts, -m*-px overlap, 9 layout/theme traps) & validate_composition / validate_markup.',
+    'Stateful macro graph: begin_design -> search_macro_blocks / get_macro_block -> apply_design_patch -> get_design_context -> validate_design -> search_components / get_component_details -> get_rhythm_rules (profile/profileId/density, limit<=100) / get_fsm_recipe.',
     'Compose leaves in this order: content hierarchy -> layout -> component selection -> spacing -> typography -> final composition.',
-    'Read basecoat://design/theming, basecoat://design/rhythm, basecoat://integration/frameworks, basecoat://project/context, and basecoat://skills/components/{id}. All runtime data is offline.',
+    'Invariants: keep .card clean (no border, no max-w-prose), open hairline rows for dense feeds, match inline control heights in flex/grid bars, min-w-0 inside grid lists, html.dark + themeMode only.',
+    'Resources: basecoat://design/{theming,rhythm}, basecoat://integration/frameworks, basecoat://project/context, basecoat://catalog/{components,stacks,charts,rules,pages,principles}, basecoat://skills/components/{id}.',
   ].join('\n');
 
   const tools = buildTools(counts);

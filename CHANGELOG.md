@@ -2,6 +2,17 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 2.2.1 - 2026-12-14
+
+### Added
+- **Shared Helper Module `ui-classes.ts` Constant Discovery (`src/tools/html.ts`, `src/tools/validate.ts`, `src/tools/quality-inspector.ts`)**:
+  - Extracted reusable `extractTopLevelStringConsts` and cached `discoverProjectStringConsts(projectRoot)` so exported class constants in `*class*.ts` / `*style*.ts` / `*ui*.ts` (e.g. `apps/web/src/lib/ui-classes.ts`) expand statically inside `<Tag class={SHARED_CONST}>` and template expressions alongside Astro frontmatter constants.
+- **Full Catalog Resource Shards & Sharpened MCP Metadata (`src/server/index.ts`)**:
+  - Exposed `basecoat://catalog/pages` (`page-architectures.json`, 211 blueprints) and `basecoat://catalog/principles` (`creative-principles.json`, 11 groups).
+  - Updated `MACRO_INSTRUCTIONS`, `ListTools` tool descriptions, and `build_page` / `audit_markup` prompts to advertise the 211 blueprints, `< 85 KB` granular CSS mode, batch `filePaths`/`files`, `size` + Mira/Vega height map, `component` symmetry, and Basecoat 1.4.5 layout/theme traps.
+- **Canonical Docs & Rules Alignment**:
+  - Synced `README.md`, `AGENTS.md`, `docs/RUNBOOK-OPS.md`, `.claude/rules/basecoat.md`, `.claude/rules/mcp-pitfalls.md`, `templates/cursor/basecoat-designer.mdc`, `skills/basecoat/SKILL.md`, `skills/basecoat/mcp.md`, and `skills/basecoat-dashboard/SKILL.md`.
+
 ## 2.2.0 - 2026-12-14
 
 ### Added

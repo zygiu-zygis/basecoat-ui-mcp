@@ -35,7 +35,7 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
    - **Input**: `framework`, `stylePack`, `includeTypeset`, `includeDarkThemeScript`, and optional `components: [...]` for lean granular CSS imports (`basecoat-css/base` + `basecoat-css/styles/<pack>` + `basecoat-css/components/<comp>.css`) targeting Mobile PageSpeed 100.
 
 8. **`basecoat_quality_inspector`** (alias: `inspect_quality`)
-   - **Intent**: Automated audit for HTML and `.astro` templates returning a quality score (0-100), syntax violations, accessibility/contrast gaps, and auto-fix suggestions. Resolves top-level Astro frontmatter `const` class strings (`class={cls}` / ``class={`btn ${cls}`}``) statically.
+   - **Intent**: Automated audit for HTML and `.astro` templates returning a quality score (0-100), syntax violations, accessibility/contrast gaps, and auto-fix suggestions. Expands both Astro frontmatter `const` class strings and exported shared project constants (e.g. `ui-classes.ts`) statically.
    - **Input**: `code` / `html` / `markup`, project `filePath`, batch `filePaths`, or pre-read `files: [{ filePath, code }]` (up to 200 files in one call), optional `projectRoot` (auto-inferred from `.git`/`pnpm-workspace.yaml` when omitted), plus `stylePack` (`mira`/`lyra` default to compact density), `environment`, `densityProfile`, `enforceFsm`, `allowClasses`.
 
 ---
@@ -59,11 +59,11 @@ basecoat-ui-mcp --inspect apps/web/src/pages/example.astro --style-pack mira
 basecoat-ui-mcp --call basecoat_component_syntax '{"components":["card","badge"]}'
 ```
 
-CLI notes (v2.2.0, checked 2026-12-14):
-- Both Claude Code (user MCP config `basecoat-ui`) and Antigravity connect directly; if a sandboxed shell worker runs without an attached MCP client, use `--call <tool> '<json>'` or `--project-root <repo> --inspect <file|dir|externalTmpFiles...>` (batch CLI mode supports scratchpad/tmp paths outside `projectRoot` while discovering repo CSS/JS hooks).
+CLI notes (v2.2.1, checked 2026-12-14):
+- Both Claude Code (user MCP config `basecoat-ui`) and Antigravity connect directly; if a sandboxed shell worker runs without an attached MCP client, use `--call <tool> '<json>'` or `--project-root <repo> --inspect <file|dir|externalTmpFiles...>` (batch CLI mode supports scratchpad/tmp paths outside `projectRoot` while discovering repo CSS/JS hooks and shared `*class*.ts` constants).
 - `get_component_details` / `get_component_html` / `search_components` all accept `component` (as well as `id` / `componentId` / `name`); `basecoat_component_syntax` accepts `size` (`xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg`) and returns Mira (`20/24/28/36px`, `h-8=32px` chip) vs Vega (`32/36/40px`) button heights.
 - `get_rhythm_rules` accepts `profile`, `profileId`, `density`, or `densityProfile` (`compact` -> `default`) and `limit` up to `100`.
-- `spacing-rhythm` allows 1px hairline border-overlap margins (`-mb-px`, `-mt-px`, `-mx-px`, `-my-px`) while still warning on structural negative margins (`-ml-2`, `-mx-4`, `-mt-12`). Astro frontmatter `const` class strings (`class={cls}`) are expanded automatically during HTML/composition checks. Test a planned class string anytime via: `basecoat-ui-mcp --call basecoat_quality_inspector '{"code":"<ol class=\"-ml-2 flex\"></ol>","stylePack":"mira"}'`.
+- `spacing-rhythm` allows 1px hairline border-overlap margins (`-mb-px`, `-mt-px`, `-mx-px`, `-my-px`) while still warning on structural negative margins (`-ml-2`, `-mx-4`, `-mt-12`). Astro frontmatter `const` class strings and exported `ui-classes.ts` constants (`class={cls}`) are expanded automatically during HTML/composition checks. Test a planned class string anytime via: `basecoat-ui-mcp --call basecoat_quality_inspector '{"code":"<ol class=\"-ml-2 flex\"></ol>","stylePack":"mira"}'`.
 
 ---
 
@@ -88,5 +88,5 @@ CLI notes (v2.2.0, checked 2026-12-14):
   - `basecoat://skills/files/{path}` - Raw markdown files in the skills vault
   - `basecoat://skills/{id}` - Top-level skill guides (`core`, `dashboard`, `charts`)
   - `basecoat://design/{topic}` - `rhythm`, `theming`, `integration`, `context`
-  - `basecoat://catalog/{name}` - `components`, `stacks`, `charts`, `rules`
+  - `basecoat://catalog/{name}` - `components`, `stacks`, `charts`, `rules`, `pages`, `principles`
 - **Static Resources**: `basecoat://design/rhythm`, `basecoat://design/theming`, `basecoat://integration/frameworks`, `basecoat://project/context`.

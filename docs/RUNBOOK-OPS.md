@@ -57,3 +57,7 @@ Check against the existing snapshot without writing using `--check`. Sync valida
 ## 5. Publication Gates
 
 Each external write (`git push` / tag / GitHub Release, `npm publish`, `mcp-publisher publish`, directory PRs) requires explicit operator approval. Follow the full checklist and evidence procedure in [docs/runbooks/release-process.md](runbooks/release-process.md).
+
+- Run `npm publish --access public` from inside `/var/home/zygis/@github/basecoat-ui-mcp` (`cd ... && npm publish`), never via `npm --prefix` from another working directory (avoids npm `prerelease` manifest lookup crash).
+- Always run `npm run sync:skills && npm run sync:skills:check` before committing changes under `skills/`.
+- In `src/data/catalog/component-stacks.json`, shell stacks carry `"category": "shell-stacks"` (never assume `"shells"`).

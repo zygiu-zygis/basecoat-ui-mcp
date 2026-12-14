@@ -41,6 +41,14 @@ Requires Node.js **22.14.0** or newer.
 
 #### Claude Code (CLI)
 
+User-wide registration using the installed local binary (recommended for workstation subagents):
+
+```sh
+claude mcp add -s user basecoat-ui -- basecoat-ui-mcp
+```
+
+Or per-project with `npx`:
+
 ```sh
 claude mcp add basecoat-ui -- npx -y @intellmedia/basecoat-ui-mcp --project-root $(pwd)
 ```
@@ -115,7 +123,16 @@ npm run build
 npm start -- --project-root /absolute/path/to/your/application
 ```
 
-After rebuilding a local checkout (`npm run build`), reload the MCP server in your editor/client so cached tool lists and instructions refresh. `--project-root` takes precedence over `BASECOAT_PROJECT_ROOT`, which takes precedence over the launch directory. The server exposes stdio only.
+After rebuilding a local checkout (`npm run build`), reload the MCP server in your editor/client so cached tool lists and instructions refresh. `--project-root` takes precedence over `BASECOAT_PROJECT_ROOT`, which takes precedence over enclosing `.git` / `pnpm-workspace.yaml` / `package.json` auto-inference on `filePath` / `filePaths` calls. The server exposes stdio plus fast one-shot CLI helpers.
+
+### Fast One-Shot CLI Mode (Subagents / Swarm / CI)
+
+```sh
+basecoat-ui-mcp --version
+basecoat-ui-mcp --inspect apps/web/src --style-pack mira [--compact] [--enforce-fsm]
+basecoat-ui-mcp --project-root /abs/repo --inspect /tmp/DraftA.astro /tmp/DraftB.astro --style-pack mira
+basecoat-ui-mcp --call basecoat_component_syntax '{"components":["card","badge"],"size":"sm"}'
+```
 
 ## Project-root configuration
 
@@ -181,7 +198,7 @@ Follow the Cheap-First 4-Stage Intent Workflow before hand-writing Basecoat mark
 | `basecoat://skills/files/{path}` | Resource Template | Dynamic file access across the 105+ markdown files in the 3-pillar Skill Vault | `text/markdown` |
 | `basecoat://skills/{id}` | Resource Template | Pillar lookup (`core`, `dashboard`, `charts`) | `text/markdown` |
 | `basecoat://design/{topic}` | Resource Template | Design contract lookup (`rhythm`, `theming`, `frameworks`, `context`) | `text/markdown` / `application/json` |
-| `basecoat://catalog/{name}` | Resource Template | Read-only catalog summaries (`components`, `stacks`, `charts`, `rules`) | `application/json` |
+| `basecoat://catalog/{name}` | Resource Template | Read-only catalog summaries (`components`, `stacks`, `charts`, `rules`, `pages`, `principles`) | `application/json` |
 | `basecoat://skills/core` | Skill Vault | Core Basecoat UI design philosophy, Kanso minimalism, and 71-component reference | `text/markdown` |
 | `basecoat://skills/dashboard` | Skill Vault | Enterprise dashboard architecture, layout patterns, page types, and audit checklists | `text/markdown` |
 | `basecoat://skills/charts` | Skill Vault | Theme-aware chart blueprints, `--chart-1..5` mapping, and multi-framework mounts | `text/markdown` |
@@ -197,18 +214,20 @@ Unknown `basecoat://` URIs return `-32002` with ranked `suggestResourceUris` can
 ### Authoritative Catalog Counts
 
 - **71 Curated Components**: All 57 `shadcn/ui` new-york-v4 primitives, 5 Basecoat/MCP extensions (`field-group`, `native-select`, `segmented-toggle`, `svg-area-chart`, `theme-switcher`), plus 9 Basecoat 1.4.5 AI/agent chat and layout primitives (`attachment`, `bubble`, `code-block`, `direction`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`).
+- **211 SaaS & Editorial Page Blueprints**: Accessible via `basecoat_page_architect` (`list: true`, `shellKind`, `saasArchetype`, `pageId`) with container grid contracts, slot topology, and `antiSlopRequirements`.
 - **84 Macro Blocks & Aliases**: `sidebar-01..16`, `dashboard-01..07`, `login-01..05`, `signup-01..05`, `otp-01..05`, `mail`, `tasks`, `forms`, `products`, `analytics`, `billing`, `settings`, and workspace/auth partials.
-- **11 Page Recipes**: `workspace-dashboard`, `ecommerce-overview`, `analytics-workspace`, `workspace-settings`, `workspace-detail`, `tasks-table-workspace`, `mail-workspace`, `auth-flow`, `auth-split-flow`, `data-records`, and `marketing-pricing`.
-- **45 Composable Component Stacks**: Across 7 categories (`shell-stacks`, `header-stacks`, `kpi-stacks`, `chart-stacks`, `table-stacks`, `overlay-stacks`, `form-stacks`) with automated slot hydration.
+- **11 Page Recipes & 11 Creative Direction Groups**: `workspace-dashboard`, `ecommerce-overview`, `analytics-workspace`, `workspace-settings`, `workspace-detail`, `tasks-table-workspace`, `mail-workspace`, `auth-flow`, `auth-split-flow`, `data-records`, and `marketing-pricing`, paired with 11 Kanso & anti-slop direction groups (`anti-slop`, `composition`, `design-trends`, `icons`, `images`, `motion`, `experience`, `typography`, `whitespace`, `hierarchy`, `style-packs`).
+- **62 Composable Component Stacks & 24 Canonical Shells**: Across 9 categories (`shell-stacks`, `header-stacks`, `kpi-stacks`, `chart-stacks`, `table-stacks`, `overlay-stacks`, `form-stacks`, `saas-workspace-stacks`, `ai-agent-stacks`) covering **71/71** Basecoat components with automated slot hydration.
 - **56 Theme-Aware Chart Blueprints**: Across 7 categories (`area`, `bar`, `line`, `pie`, `radar`, `radial`, `tooltip`) with SVG Bezier default engine, `var(--chart-1..5)` CSS tokens, `<table class="sr-only">` fallback, and mounts for 5 frameworks (`vanilla`, `astro`, `react`, `vue`, `svelte`).
-- **20+ Deterministic FSM Recipes**: Covering `dialog`, `alert-dialog`, `drawer`, `sheet`, `navigation`, `collapsible-navigation`, `auth-flow`, `tabs`, `dropdown-menu`, `popover`, `select`, `combobox`, `command`, `toast`, `accordion`, `slider`, `carousel`, `context-menu`, `menubar`, `navigation-menu`, `resizable`, and `input-otp`.
-- **105+ Markdown Files across the 3-Pillar Skill Vault**: `skills/basecoat`, `skills/basecoat-dashboard`, and `skills/basecoat-charts`.
+- **22 Deterministic FSM Recipes**: Covering `dialog`, `alert-dialog`, `drawer`, `sheet`, `navigation`, `collapsible-navigation`, `auth-flow`, `tabs`, `dropdown-menu`, `popover`, `select`, `combobox`, `command`, `toast`, `accordion`, `slider`, `carousel`, `context-menu`, `menubar`, `navigation-menu`, `resizable`, and `input-otp`.
+- **109 Markdown Files across the 3-Pillar Skill Vault**: `skills/basecoat`, `skills/basecoat-dashboard`, and `skills/basecoat-charts`.
 
 ### Basecoat 1.4.5 Runtime & Markup Contract
 
-- **Buttons & Variants**: Use `class="btn"` with `data-variant="default|secondary|destructive|outline|ghost|link"` and `data-size="default|sm|lg|icon"`. Legacy pre-1.0 classes such as `btn-primary` or `btn-xs` are rejected.
+- **Buttons, Variants & Style Pack Heights**: Use `class="btn"` with `data-variant="default|secondary|destructive|outline|ghost|link"` and `data-size="xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg"`. Note Mira heights (`xs=20px`, `sm=24px`, `default=28px`, `lg=36px`; use `h-8` for `32px` filter chips) vs Vega (`sm=32px`, `default=36px`, `lg=40px`). Legacy pre-1.0 classes such as `btn-primary` or `btn-xs` are rejected.
 - **Native Dialogs & Sheets**: `<dialog class="dialog">`, `<dialog class="alert-dialog">`, and `<dialog class="sheet">` (powered by `basecoat-css/drawer`; `sheet` resolves directly to `sheet`, not `drawer`).
-- **Controller Lifecycle**: Import granular controllers only (never `basecoat-css/all`). Use `window.basecoat.deferMutations()` around batched DOM swaps and `window.basecoat.initAll({ force: true })` after hydration or client router swaps.
+- **Controller Lifecycle & Granular CSS**: Import granular CSS/JS modules only (pass `components: [...]` to `basecoat_setup_config` to keep inline Astro CSS `< 85 KB` for Mobile PageSpeed 100; never combine `@import "basecoat-css"` with `@import "basecoat-css/<pack>"` or import `basecoat-css/all`). Use `window.basecoat.deferMutations()` around batched DOM swaps and `window.basecoat.initAll({ force: true })` after hydration or client router swaps.
+- **Static Quality Audit & Auto-Discovery**: `basecoat_quality_inspector` auto-discovers project CSS, layout `<style>`, `.ts`/`.js`/`.mjs` DOM hooks, shared exported `*class*.ts` constants (e.g. `ui-classes.ts`), and Astro frontmatter `const` class strings; allows `-m*-px` 1px hairline border overlap (`-mb-px`, `-mt-px`), and catches 9 layout/theme traps (`.card` + `max-w-prose`, `.fieldset` + `items-center`, `.field > [role="group"].flex-wrap`, `--secondary == --card`, monolithic CSS, `select` `-webkit-appearance: none`, inline height mismatches, grid `<li>` `min-w-0`, nested `<a>`/`<button>`).
 - **CSS & Templates**: Supports `basecoat-css/typeset`, warns on `legacy-compat-class` and `surface-double-framing`, and documents `node_modules/basecoat-css/templates/{nunjucks,jinja}` (replacing deprecated `basecoat-cli`).
 
 ## Minimal HTML example
