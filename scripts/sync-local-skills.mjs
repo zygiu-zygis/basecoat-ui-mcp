@@ -63,17 +63,24 @@ function collectFiles(baseDir) {
 }
 
 function mirrorDirectory(srcDir, dstDir, srcFiles) {
-  if (existsSync(dstDir)) {
-    rmSync(dstDir, { recursive: true, force: true });
-  }
   mkdirSync(dstDir, { recursive: true, mode: 0o755 });
   chmodSync(dstDir, 0o755);
+
+  const existingFiles = collectFiles(dstDir);
+  for (const [rel] of existingFiles.entries()) {
+    if (!srcFiles.has(rel)) {
+      rmSync(join(dstDir, rel), { force: true });
+    }
+  }
 
   for (const [rel, meta] of srcFiles.entries()) {
     const targetFile = join(dstDir, rel);
     mkdirSync(dirname(targetFile), { recursive: true, mode: 0o755 });
     chmodSync(dirname(targetFile), 0o755);
-    copyFileSync(meta.full, targetFile);
+    const existing = existingFiles.get(rel);
+    if (!existing || existing.sha !== meta.sha) {
+      copyFileSync(meta.full, targetFile);
+    }
     chmodSync(targetFile, 0o644);
   }
 }

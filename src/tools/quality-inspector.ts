@@ -46,6 +46,20 @@ export const qualityInspectorInputShape = {
     .enum(['html', 'astro', 'react', 'vue', 'svelte'])
     .optional()
     .describe('Target environment for inspection (defaults to html).'),
+  stylePack: z
+    .enum(['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'])
+    .optional()
+    .describe('Basecoat style pack context (mira and lyra default densityProfile to compact).'),
+  filePath: z
+    .string()
+    .max(512)
+    .optional()
+    .describe('Relative project file path (HTML or Astro) to inspect directly from disk without copying markup.'),
+  allowClasses: z
+    .array(z.string().max(80))
+    .max(64)
+    .optional()
+    .describe('Additional custom project CSS classes to allow alongside Basecoat component namespaces.'),
 };
 
 export type QualityInspectorInput = z.infer<z.ZodObject<typeof qualityInspectorInputShape>>;
@@ -107,6 +121,8 @@ function defaultRepairForIssue(issue: CompositionIssue): string {
       return 'Add class "text-right" (or "text-end") to numeric table cells.';
     case 'a11y-focus-ring':
       return 'Add "focus-visible:ring-2 focus-visible:ring-ring" or remove outline-none.';
+    case 'duplicate-style-pack-import':
+      return 'Keep only one @import "basecoat-css/<pack>"; instead of combining multiple packs.';
     default:
       return issue.message;
   }
@@ -251,71 +267,85 @@ export function runQualityInspector(
   const valid = base.valid && errors === 0;
 
   const seenSyntax = new Set<string>();
-  const syntaxViolations: Array<{ line: number; severity: 'error' | 'warning'; rule: string; message: string }> = [];
+  const syntaxViolationsRaw: Array<{ line: number; severity: 'error' | 'warning'; rule: string; message: string }> = [];
   for (const i of allIssues) {
     if (i.severity !== 'info' && !A11Y_RULE_PREFIX.test(i.rule)) {
       if (!seenSyntax.has(i.rule)) {
         seenSyntax.add(i.rule);
-        syntaxViolations.push({
+        syntaxViolationsRaw.push({
           line: i.line,
           severity: i.severity,
           rule: i.rule,
-          message: i.message.slice(0, 50),
+          message: i.message,
         });
       }
     }
   }
 
   const seenA11y = new Set<string>();
-  const accessibilityOmissions: Array<{ line: number; severity: 'error' | 'warning'; rule: string; message: string }> = [];
+  const accessibilityOmissionsRaw: Array<{ line: number; severity: 'error' | 'warning'; rule: string; message: string }> = [];
   for (const i of allIssues) {
     if (i.severity !== 'info' && A11Y_RULE_PREFIX.test(i.rule)) {
       if (!seenA11y.has(i.rule)) {
         seenA11y.add(i.rule);
-        accessibilityOmissions.push({
+        accessibilityOmissionsRaw.push({
           line: i.line,
           severity: i.severity,
           rule: i.rule,
-          message: i.message.slice(0, 45),
+          message: i.message,
         });
       }
     }
   }
 
-  const autoFixSuggestions = allIssues
+  const autoFixSuggestionsRaw = allIssues
     .filter(i => i.severity !== 'info')
     .map(i => ({
       line: i.line,
       rule: i.rule,
-      fix: defaultRepairForIssue(i).slice(0, 45),
+      fix: defaultRepairForIssue(i),
     }));
 
   for (const cap of [8, 6, 5, 4, 3, 2, 1, 0]) {
-    const fixCap = Math.min(cap, 1);
-    const candidate = {
-      stage: '4-quality-inspector',
-      score,
-      grade,
-      valid,
-      passed: valid,
-      summary: {
-        errors,
-        warnings,
-        info,
-        truncated:
-          base.truncated ||
-          syntaxViolations.length > cap ||
-          accessibilityOmissions.length > cap ||
-          autoFixSuggestions.length > fixCap,
-      },
-      syntaxViolations: syntaxViolations.slice(0, cap),
-      ariaOmissions: accessibilityOmissions.slice(0, cap),
-      accessibilityOmissions: accessibilityOmissions.slice(0, cap),
-      autoFixSuggestions: autoFixSuggestions.slice(0, fixCap),
-      autoFixes: autoFixSuggestions.slice(0, fixCap),
-    };
-    if (responseBytes(candidate) <= MAX_DETAIL_BYTES) {
-      return candidate;
+    for (const msgLen of [120, 80, 45]) {
+      const fixCap = Math.min(cap, msgLen >= 100 ? 3 : 1);
+      const syntaxViolations = syntaxViolationsRaw.slice(0, cap).map(v => ({
+        ...v,
+        message: v.message.slice(0, msgLen === 45 ? 50 : msgLen),
+      }));
+      const accessibilityOmissions = accessibilityOmissionsRaw.slice(0, cap).map(v => ({
+        ...v,
+        message: v.message.slice(0, msgLen),
+      }));
+      const autoFixSuggestions = autoFixSuggestionsRaw.slice(0, fixCap).map(v => ({
+        ...v,
+        fix: v.fix.slice(0, msgLen),
+      }));
+      const candidate = {
+        stage: '4-quality-inspector',
+        score,
+        grade,
+        valid,
+        passed: valid,
+        summary: {
+          errors,
+          warnings,
+          info,
+          truncated:
+            base.truncated ||
+            syntaxViolationsRaw.length > cap ||
+            accessibilityOmissionsRaw.length > cap ||
+            autoFixSuggestionsRaw.length > fixCap,
+        },
+        syntaxViolations,
+        ariaOmissions: accessibilityOmissions,
+        accessibilityOmissions,
+        autoFixSuggestions,
+        autoFixes: autoFixSuggestions,
+      };
+      if (responseBytes(candidate) <= MAX_DETAIL_BYTES) {
+        return candidate;
+      }
     }
   }
 

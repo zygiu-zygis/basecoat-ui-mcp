@@ -17,6 +17,7 @@ export interface HtmlNode {
   line: number;
   column: number;
   dynamic: boolean;
+  textContent?: string;
   content?: string;
 }
 
@@ -68,12 +69,18 @@ export function parseHtmlWithDiagnostics(code: string): ParseResult {
   const nodeOffsets: number[] = [];
   const lineStarts = buildLineStarts(code);
   let cursor = 0;
-  if (/^\uFEFF?---\s*\r?\n/.test(code)) {
-    const end = /^---\s*$/gm;
-    end.lastIndex = code.indexOf('\n') + 1;
-    const match = end.exec(code);
-    if (match) cursor = match.index + match[0].length;
+  const fm = /^\uFEFF?---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/.exec(code);
+  if (fm) {
+    cursor = fm[0].length;
   }
+
+  const appendParentText = (slice: string) => {
+    const parentIdx = stack.at(-1);
+    if (parentIdx !== undefined && slice.length > 0) {
+      const parentNode = nodes[parentIdx]!;
+      parentNode.textContent = (parentNode.textContent ?? '') + slice;
+    }
+  };
 
   const addDiagnostic = (code: string, severity: 'error' | 'warning', message: string, position: number) => {
     const line = lineAt(lineStarts, position);
@@ -87,7 +94,18 @@ export function parseHtmlWithDiagnostics(code: string): ParseResult {
   };
   while (cursor < code.length) {
     const start = code.indexOf('<', cursor);
-    if (start < 0) break;
+    if (start < 0) {
+      appendParentText(code.slice(cursor));
+      break;
+    }
+    if (start > cursor) {
+      appendParentText(code.slice(cursor, start));
+    }
+    if (!/^[a-zA-Z/!?]/.test(code[start + 1] ?? '') && !/^[^\s<>{};&|]+>/.test(code.slice(start + 1, start + 64))) {
+      appendParentText('<');
+      cursor = start + 1;
+      continue;
+    }
     if (code.startsWith('<!--', start)) {
       const end = code.indexOf('-->', start + 4);
       cursor = end < 0 ? code.length : end + 3;

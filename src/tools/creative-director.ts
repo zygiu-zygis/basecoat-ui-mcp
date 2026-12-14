@@ -4,12 +4,19 @@ import { RHYTHM } from '../design/rhythm.js';
 import { THEMING } from '../design/theming.js';
 import { defaultSemanticsStore } from '../semantics/index.js';
 import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
+import { suggestIds } from './suggest.js';
 
 export const creativeDirectorInputShape = {
   topic: z
-    .enum(['all', 'typography', 'whitespace', 'hierarchy', 'elevation', 'style-packs', 'content-strategy', 'density'])
+    .string()
+    .max(64)
     .optional()
-    .describe('Design topic to inspect: "typography", "whitespace", "hierarchy", "elevation", "style-packs", "content-strategy", "density", or "all".'),
+    .describe('Design topic or alias: "typography", "whitespace", "hierarchy", "elevation", "style-packs", "content-strategy", "density", or "all" (also accepts "spacing", "rhythm", "colors", "theming", "kanso").'),
+  intent: z
+    .string()
+    .max(200)
+    .optional()
+    .describe('Page or design intent alias (e.g. "editorial news", "compact dashboard", "landing page").'),
   visitorJob: z
     .enum(['operate', 'persuade', 'read', 'experience'])
     .optional()
@@ -120,13 +127,57 @@ const VISITOR_JOBS: Record<string, { density: 'compact' | 'comfortable'; guidanc
 };
 
 export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRoot?: string) {
-  const KNOWN_TOPICS = ['typography', 'whitespace', 'hierarchy', 'elevation', 'style-packs', 'content-strategy', 'density'] as const;
-  const queryNorm = (input.query ?? '').trim().toLowerCase();
-  const matchedTopic = !input.topic && queryNorm
-    ? KNOWN_TOPICS.find(t => t === queryNorm || t.includes(queryNorm) || queryNorm.includes(t))
+  const KNOWN_TOPICS = ['all', 'typography', 'whitespace', 'hierarchy', 'elevation', 'style-packs', 'content-strategy', 'density'] as const;
+  const TOPIC_ALIASES: Record<string, (typeof KNOWN_TOPICS)[number]> = Object.fromEntries([
+    ['spacing', 'whitespace'],
+    ['rhythm', 'whitespace'],
+    ['layout', 'hierarchy'],
+    ['kanso', 'hierarchy'],
+    ['colors', 'elevation'],
+    ['color', 'elevation'],
+    ['tokens', 'elevation'],
+    ['theming', 'elevation'],
+    ['theme', 'elevation'],
+    ['contrast', 'elevation'],
+    ['prose', 'typography'],
+    ['typeset', 'typography'],
+    ['fonts', 'typography'],
+    ['packs', 'style-packs'],
+    ['styles', 'style-packs'],
+    ['style', 'style-packs'],
+    ['content', 'content-strategy'],
+    ['copy', 'content-strategy'],
+  ]);
+
+  let resolvedTopic: (typeof KNOWN_TOPICS)[number] | undefined;
+  if (input.topic !== undefined) {
+    const rawTopic = input.topic.trim().toLowerCase();
+    if ((KNOWN_TOPICS as readonly string[]).includes(rawTopic)) {
+      resolvedTopic = rawTopic as (typeof KNOWN_TOPICS)[number];
+    } else if (TOPIC_ALIASES[rawTopic]) {
+      resolvedTopic = TOPIC_ALIASES[rawTopic];
+    } else {
+      const suggestions = suggestIds(rawTopic, [...KNOWN_TOPICS, ...Object.keys(TOPIC_ALIASES)], 2);
+      const hint = suggestions.length > 0 ? ` Did you mean "${suggestions[0]}"?` : '';
+      throw new Error(`Unknown topic "${input.topic}".${hint} Valid topics: ${KNOWN_TOPICS.join(', ')}.`);
+    }
+  }
+
+  const queryNorm = (input.query ?? input.intent ?? '').trim().toLowerCase();
+  const matchedTopic = !resolvedTopic && queryNorm
+    ? KNOWN_TOPICS.find(t => t !== 'all' && (t === queryNorm || t.includes(queryNorm) || queryNorm.includes(t)))
+      ?? Object.entries(TOPIC_ALIASES).find(([alias]) => queryNorm.includes(alias))?.[1]
     : undefined;
-  const topic = input.topic ?? matchedTopic ?? 'all';
-  const jobKey = input.visitorJob ?? 'operate';
+  const topic = resolvedTopic ?? matchedTopic ?? 'all';
+  const inferredJob: 'operate' | 'persuade' | 'read' | 'experience' =
+    /news|article|editorial|blog|prose|docs|wiki|read/i.test(queryNorm)
+      ? 'read'
+      : /landing|marketing|pricing|hero|persuade|campaign/i.test(queryNorm)
+        ? 'persuade'
+        : /gallery|showcase|portfolio|experience|media/i.test(queryNorm)
+          ? 'experience'
+          : 'operate';
+  const jobKey = input.visitorJob ?? inferredJob;
   const packKey = input.stylePack ?? 'vega';
   const profile = defaultSemanticsStore.getEffectiveRhythmProfile('default', projectRoot);
 

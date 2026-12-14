@@ -1,5 +1,48 @@
 // Author & maintainer: Žygimantas Jasiulionis / Intellmedia.
 import { z } from 'zod';
+import { resolveComponentId } from './component-id.js';
+
+const CSS_COMPONENT_FILES = new Set([
+  'accordion', 'alert', 'alert-dialog', 'attachment', 'avatar', 'badge', 'breadcrumb',
+  'bubble', 'button', 'button-group', 'calendar', 'card', 'carousel', 'chart', 'checkbox',
+  'code-block', 'collapsible', 'combobox', 'command', 'context-menu', 'dialog', 'drawer',
+  'dropdown-menu', 'empty', 'field', 'form', 'hover-card', 'input', 'input-group',
+  'input-otp', 'item', 'kbd', 'label', 'marker', 'menubar', 'message', 'native-select',
+  'navigation-menu', 'popover', 'progress', 'questionnaire', 'radio', 'range', 'resizable',
+  'scrollbar', 'select', 'sheet', 'shimmer', 'sidebar', 'skeleton', 'spinner', 'switch',
+  'table', 'tabs', 'textarea', 'toast', 'tooltip', 'trace',
+]);
+
+const COMPONENT_TO_CSS_FILE: Record<string, string[]> = {
+  'radio-group': ['radio'],
+  slider: ['range'],
+  'field-group': ['field'],
+  'data-table': ['table'],
+  'date-picker': ['calendar', 'popover'],
+  sonner: ['toast'],
+  'theme-switcher': ['button'],
+  toggle: ['button'],
+  'message-scroller': ['scrollbar'],
+  'scroll-area': ['scrollbar'],
+  'segmented-toggle': ['button-group'],
+  'svg-area-chart': ['card'],
+};
+
+function resolveGranularCssComponents(components: readonly string[]): string[] {
+  const files = new Set<string>();
+  for (const raw of components) {
+    const id = resolveComponentId(raw.trim().toLowerCase());
+    if (CSS_COMPONENT_FILES.has(id)) {
+      files.add(id);
+      continue;
+    }
+    const mapped = COMPONENT_TO_CSS_FILE[id];
+    if (mapped) {
+      for (const item of mapped) files.add(item);
+    }
+  }
+  return [...files].sort();
+}
 
 export const setupConfigInputShape = {
   framework: z
@@ -31,6 +74,13 @@ export const setupConfigInputShape = {
     .boolean()
     .optional()
     .describe('Whether to include @import "basecoat-css/typeset" for Markdown/chat prose typography. Defaults to false.'),
+  components: z
+    .array(z.string().max(80))
+    .max(71)
+    .optional()
+    .describe(
+      'Optional list of used Basecoat component IDs to generate a lean granular CSS import block instead of loading all 50+ component stylesheets (recommended for Mobile PageSpeed 100).',
+    ),
 };
 
 export type SetupConfigInput = z.infer<z.ZodObject<typeof setupConfigInputShape>>;
@@ -39,6 +89,7 @@ export interface SetupConfigOutput {
   framework: 'astro' | 'vanilla' | 'nextjs' | 'sveltekit' | 'vite' | 'htmx';
   stylePack: 'vega' | 'nova' | 'maia' | 'lyra' | 'mira' | 'luma' | 'sera' | 'rhea';
   cssImports: string;
+  granularComponents?: string[];
   themeInline: string;
   oklchVariables: string;
   themeBootstrapScript: string;
@@ -232,7 +283,6 @@ export default defineConfig({
 3. **Create \`src/styles/global.css\`**:
 \`\`\`css
 @import "tailwindcss";
-@import "basecoat-css";
 @import "basecoat-css/${stylePack}";
 
 /* Optional @theme inline & custom OKLCH tokens */
@@ -272,7 +322,6 @@ npm install basecoat-css tailwindcss@4 @tailwindcss/postcss@4
 2. **Configure \`src/app/globals.css\`**:
 \`\`\`css
 @import "tailwindcss";
-@import "basecoat-css";
 @import "basecoat-css/${stylePack}";
 \`\`\`
 
@@ -463,8 +512,19 @@ export function runSetupConfig(input: SetupConfigInput = {}): SetupConfigOutput 
 
   const includeDarkThemeScript = input.includeDarkThemeScript ?? true;
   const typesetImport = input.includeTypeset ? `\n@import "basecoat-css/typeset";` : '';
+  const granularComponents = input.components?.length
+    ? resolveGranularCssComponents(input.components)
+    : undefined;
 
-  const cssImports = `@import "tailwindcss";\n@import "basecoat-css";\n@import "basecoat-css/${stylePack}";${typesetImport}`;
+  const cssImports = granularComponents?.length
+    ? [
+        `@import "tailwindcss";`,
+        `@import "basecoat-css/base";`,
+        `@import "basecoat-css/styles/${stylePack}";`,
+        ...granularComponents.map(comp => `@import "basecoat-css/components/${comp}.css";`),
+        ...(input.includeTypeset ? [`@import "basecoat-css/typeset";`] : []),
+      ].join('\n')
+    : `@import "tailwindcss";\n@import "basecoat-css/${stylePack}";${typesetImport}`;
   const frameworkSetup = getFrameworkSetup(framework, stylePack);
   const themeBootstrapScript = includeDarkThemeScript ? THEME_BOOTSTRAP_SCRIPT : '';
 
@@ -472,6 +532,7 @@ export function runSetupConfig(input: SetupConfigInput = {}): SetupConfigOutput 
     framework,
     stylePack,
     cssImports,
+    ...(granularComponents?.length ? { granularComponents } : {}),
     themeInline: THEME_INLINE_BLOCK,
     oklchVariables: OKLCH_VARIABLES_BLOCK,
     themeBootstrapScript,

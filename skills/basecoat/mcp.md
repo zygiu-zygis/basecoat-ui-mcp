@@ -16,13 +16,13 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
 
 3. **`basecoat_creative_director`** (alias: `get_creative_direction`)
    - **Intent**: Surfaces visual design intelligence: typography ladders, optical spacing rhythm, whitespace density, and style packs (`vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea`).
-   - **Input**: `topic`, `visitorJob` (`operate`, `persuade`, `read`, `experience`), `stylePack`, `density`.
+   - **Input**: `topic` (accepts aliases: `spacing`, `rhythm`, `colors`, `theming`, `kanso`, `prose`), `intent`, `visitorJob` (`operate`, `persuade`, `read`, `experience`), `stylePack`, `density`.
    - **Output**: Prescriptive design constraints, token maps, and layout ratios.
 
 4. **`basecoat_component_syntax`** (alias: `get_component_syntax`)
    - **Intent**: Provides copy-pasteable component markup across all 71 components with pre-configured FSM state variants (`default`, `active`, `loading`, `disabled`, `open`, `closed`, `invalid`).
-   - **Input**: `component` (or `id`/`componentId`/`name`), `state`, `variant`, `orientation`, `icon`, `environment` (`html`, `astro`, `react`, `vue`, `svelte`).
-   - **Output**: Validated Basecoat markup, CSS/JS controller dependencies, and `skillUri` (`basecoat://skills/components/<id>`) within 1999 UTF-8 bytes.
+   - **Input**: `component` (or `id`/`componentId`/`name`) for single-item output (<= 1999 UTF-8 bytes), or `components: [...]` for bounded batch retrieval (up to 24 KB with `remainingIds`), plus `state`, `variant`, `orientation`, `icon`, `environment` (`html`, `astro`, `react`, `vue`, `svelte`).
+   - **Output**: Validated Basecoat markup, CSS/JS controller dependencies, and `skillUri` (`basecoat://skills/components/<id>`).
 
 5. **`basecoat_compose_stack`** (alias: `compose_stack`)
    - **Intent**: Hydrates shell layout slots with modular dashboard/UI component stacks.
@@ -31,10 +31,12 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
    - **Intent**: Discovers and retrieves ApexCharts / SVG chart blueprints mapped to `--chart-1..5`.
 
 7. **`basecoat_setup_config`** (alias: `setup_config`)
-   - **Intent**: Generates framework CSS, dark-mode bootstrap, and JS setup snippets.
+   - **Intent**: Generates single-pack Tailwind v4 + Basecoat CSS setup (`@import "basecoat-css/<pack>";` - never combined with `@import "basecoat-css";`), optional `typeset`, dark-mode bootstrap, and JS setup snippets.
+   - **Input**: `framework`, `stylePack`, `includeTypeset`, `includeDarkThemeScript`, and optional `components: [...]` for lean granular CSS imports (`basecoat-css/base` + `basecoat-css/styles/<pack>` + `basecoat-css/components/<comp>.css`) targeting Mobile PageSpeed 100.
 
 8. **`basecoat_quality_inspector`** (alias: `inspect_quality`)
-   - **Intent**: Automated audit returning a quality score (0-100), syntax violations, accessibility/contrast gaps, and auto-fix suggestions.
+   - **Intent**: Automated audit for HTML and `.astro` templates returning a quality score (0-100), syntax violations, accessibility/contrast gaps, and auto-fix suggestions.
+   - **Input**: `code` / `html` / `markup`, or project-relative `filePath`, plus `stylePack` (`mira`/`lyra` default to compact density), `environment`, `densityProfile`, `enforceFsm`, `allowClasses`.
 
 ---
 
@@ -42,7 +44,18 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
 
 9. **`search_components`**: Search compact component summaries across all 71 curated components by intent or query (returns up to 8 matches).
 10. **`get_component_details`** (alias: `get_component_html`): Get one minimal component template, dependencies, and composition tips for `html`, `astro`, `react`, `vue`, or `svelte` (<= 1999 UTF-8 bytes).
-11. **`validate_composition`** (alias: `validate_markup`): Statically check HTML/Astro source for migration errors, unlayered resets, dark-mode `<select>` leaks, semantic rhythm, missing scripts, and nested cards.
+11. **`validate_composition`** (alias: `validate_markup`): Statically check HTML/Astro source (inline `code`/`html` or `filePath`, with `stylePack`, `environment`, `allowClasses`) for migration errors, duplicate style packs, unlayered resets, dark-mode `<select>` leaks, semantic rhythm, missing scripts, and nested cards.
+
+---
+
+## Fast One-Shot CLI Mode (Subagents / Swarm / CI)
+
+When a shell worker runs without an attached MCP client, invoke the binary directly instead of writing manual JSON-RPC wrappers:
+
+```bash
+basecoat-ui-mcp --inspect apps/web/src/pages/example.astro --style-pack mira [--compact] [--enforce-fsm]
+basecoat-ui-mcp --call basecoat_component_syntax '{"components":["card","badge"]}'
+```
 
 ---
 

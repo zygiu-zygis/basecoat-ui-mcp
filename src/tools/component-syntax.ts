@@ -1,10 +1,12 @@
 // Author & maintainer: Žygimantas Jasiulionis / Intellmedia.
 import { z } from 'zod';
+import { getCompiledRegistry } from '../macros/registry.js';
 import { registry } from '../registry/index.js';
 import type { Registry } from '../registry/schema.js';
 import { defaultSemanticsStore } from '../semantics/index.js';
-import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
+import { assertDetailBudget, DEFAULT_STAGE_MAX_BYTES, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
 import { resolveComponentId, suggestComponentId } from './component-id.js';
+import { stacksCatalog } from './compose-stack.js';
 
 export const COMPONENT_STATES = [
   'default',
@@ -61,6 +63,12 @@ export const componentSyntaxInputShape = {
     .enum(['plus', 'edit', 'trash', 'search', 'chevron-down', 'check', 'external-link'])
     .optional()
     .describe('Verified Lucide action icon to inject with canonical data-icon="inline-start|inline-end" positioning.'),
+  components: z
+    .array(z.string().max(80))
+    .min(1)
+    .max(16)
+    .optional()
+    .describe('Batch list of component IDs to retrieve syntax for in one bounded call (up to 16 components).'),
 };
 
 export type ComponentSyntaxInput = z.infer<z.ZodObject<typeof componentSyntaxInputShape>>;
@@ -512,9 +520,22 @@ export function runComponentSyntax(
     : (SYNTAX_ALIASES[needle] ?? resolveComponentId(needle));
   const entry = COMPOSITE_PATTERNS[aliasResolved] ?? source.details[aliasResolved];
   if (!entry) {
+    const cleanRaw = rawId.slice(0, 80);
+    const isStackId = stacksCatalog.stacks.some(s => s.id === aliasResolved || s.id.toLowerCase() === needle);
+    if (isStackId) {
+      throw new Error(
+        `Unknown component: ${cleanRaw}. "${cleanRaw}" is a stack ID; call basecoat_compose_stack { shellId: "${cleanRaw}" } or { stacks: ["${cleanRaw}"] }.`,
+      );
+    }
+    const macroBlocks = getCompiledRegistry().blocks;
+    if (aliasResolved in macroBlocks || needle in macroBlocks) {
+      throw new Error(
+        `Unknown component: ${cleanRaw}. "${cleanRaw}" is a macro block ID; call get_macro_block { id: "${cleanRaw}" }.`,
+      );
+    }
     const hint = suggestComponentId(aliasResolved);
     const suffix = hint ? ` Did you mean ${hint}?` : '';
-    throw new Error(`Unknown component: ${rawId.slice(0, 80)}.${suffix} Use search_components.`);
+    throw new Error(`Unknown component: ${cleanRaw}.${suffix} Use search_components.`);
   }
 
   const id = isDirectRegistryMatch
@@ -638,4 +659,84 @@ export function runComponentSyntax(
   }
   assertDetailBudget(compactResult);
   return compactResult;
+}
+
+export interface ComponentSyntaxBatchOutput {
+  stage: string;
+  batch: true;
+  environment: string;
+  state: string;
+  total: number;
+  requestedTotal: number;
+  items: ComponentSyntaxOutput[];
+  remainingIds?: string[];
+  nextStep: string;
+}
+
+export function runComponentSyntaxBatch(
+  input: ComponentSyntaxInput,
+  source: Registry = registry,
+): ComponentSyntaxBatchOutput {
+  const requested = input.components ?? [];
+  if (requested.length === 0) {
+    throw new Error('components must contain at least one component ID.');
+  }
+  const environment = input.environment ?? 'html';
+  const state = input.state ?? 'default';
+  const items: ComponentSyntaxOutput[] = [];
+  const remainingIds: string[] = [];
+
+  for (let i = 0; i < requested.length; i++) {
+    const compId = requested[i]!;
+    if (remainingIds.length > 0) {
+      remainingIds.push(compId);
+      continue;
+    }
+    const item = runComponentSyntax(
+      {
+        component: compId,
+        environment: input.environment,
+        state: input.state,
+        variant: input.variant,
+        orientation: input.orientation,
+        icon: input.icon,
+      },
+      source,
+    );
+    const candidateItems = [...items, item];
+    const candidatePayload = {
+      stage: '3-component-syntax',
+      batch: true as const,
+      environment,
+      state,
+      total: candidateItems.length,
+      requestedTotal: requested.length,
+      items: candidateItems,
+      remainingIds: requested.slice(i + 1),
+      nextStep: 'Call basecoat_component_syntax again with components set to remainingIds.',
+    };
+    if (items.length === 0 || responseBytes(candidatePayload) <= DEFAULT_STAGE_MAX_BYTES) {
+      items.push(item);
+    } else {
+      remainingIds.push(compId);
+    }
+  }
+
+  return {
+    stage: '3-component-syntax',
+    batch: true,
+    environment,
+    state,
+    total: items.length,
+    requestedTotal: requested.length,
+    items,
+    ...(remainingIds.length > 0
+      ? {
+          remainingIds,
+          nextStep: 'Call basecoat_component_syntax again with components set to remainingIds.',
+        }
+      : {
+          nextStep: 'Verify assembled markup with basecoat_quality_inspector.',
+        }),
+  };
 }

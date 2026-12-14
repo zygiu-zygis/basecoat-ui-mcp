@@ -43,7 +43,7 @@ import {
   handleGetRhythmRules,
 } from '../semantics/tools.js';
 import { DEFAULT_STAGE_MAX_BYTES, jsonResult, stageJsonResult } from '../tools/budget.js';
-import { componentSyntaxInputShape, runComponentSyntax } from '../tools/component-syntax.js';
+import { componentSyntaxInputShape, runComponentSyntax, runComponentSyntaxBatch } from '../tools/component-syntax.js';
 import { composeStackInputShape, runComposeStack, stacksCatalog } from '../tools/compose-stack.js';
 import { creativeDirectorInputShape, runCreativeDirector } from '../tools/creative-director.js';
 import { getComponentDetails } from '../tools/details.js';
@@ -108,8 +108,12 @@ const ComponentDetailsSchema = z.strictObject({
 const ValidateCompositionSchema = z.strictObject({
   code: z.string().max(VALIDATE_COMPOSITION_MAX_BYTES).optional().describe('HTML or Astro source code to validate statically against Basecoat 1.4.5 rules and tokens.'),
   html: z.string().max(VALIDATE_COMPOSITION_MAX_BYTES).optional().describe('Alias for code parameter. Pass either code or html.'),
+  filePath: z.string().max(512).optional().describe('Relative project file path (HTML or Astro) to validate directly from disk.'),
   semanticProfile: z.string().max(64).optional().describe('Semantic rhythm profile ID (e.g., "default"). Defaults to "default".'),
   densityProfile: z.enum(['comfortable', 'compact']).optional().describe('Optical spacing density profile ("comfortable" or "compact").'),
+  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment (astro skips JSX component false positives).'),
+  stylePack: z.enum(['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea']).optional().describe('Basecoat style pack context (mira/lyra default densityProfile to compact).'),
+  allowClasses: z.array(z.string().max(80)).max(64).optional().describe('Additional custom project CSS classes allowed alongside Basecoat namespaces.'),
 });
 
 const SearchMacroBlocksSchema = z.strictObject({
@@ -139,18 +143,77 @@ function handleComponentDetailsCall(raw: unknown): CallToolResult {
   return jsonResult(getComponentDetails(targetId, input.environment ?? 'html'));
 }
 
+function resolveSourceInput(
+  input: {
+    code?: string;
+    html?: string;
+    markup?: string;
+    filePath?: string;
+    environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte';
+  },
+  projectRoot: string,
+  requiredMessage: string,
+):
+  | { ok: true; source: string; environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte' }
+  | { ok: false; result: CallToolResult } {
+  const inlineCandidates = [input.code, input.html, input.markup].filter((v): v is string => v !== undefined);
+  if (input.code !== undefined && input.html !== undefined && input.code !== input.html) {
+    return {
+      ok: false,
+      result: { ...jsonResult({ error: 'code and html differ; pass one field or matching values.' }), isError: true },
+    };
+  }
+  if (inlineCandidates.length > 0 && input.filePath !== undefined) {
+    return {
+      ok: false,
+      result: { ...jsonResult({ error: 'Pass either inline markup (code/html/markup) or filePath, not both.' }), isError: true },
+    };
+  }
+  if (input.filePath !== undefined) {
+    const rootAbs = resolve(projectRoot);
+    const targetAbs = resolve(rootAbs, input.filePath);
+    if (targetAbs !== rootAbs && !targetAbs.startsWith(rootAbs + sep)) {
+      return {
+        ok: false,
+        result: { ...jsonResult({ error: `filePath must stay within projectRoot (${rootAbs}).` }), isError: true },
+      };
+    }
+    if (!existsSync(targetAbs)) {
+      return {
+        ok: false,
+        result: { ...jsonResult({ error: `File not found: ${input.filePath}` }), isError: true },
+      };
+    }
+    const content = readFileSync(targetAbs, 'utf8');
+    if (Buffer.byteLength(content, 'utf8') > VALIDATE_COMPOSITION_MAX_BYTES) {
+      return {
+        ok: false,
+        result: { ...jsonResult({ error: 'File exceeds the 256 KiB UTF-8 limit.' }), isError: true },
+      };
+    }
+    const inferredEnv = input.environment ?? (input.filePath.toLowerCase().endsWith('.astro') ? 'astro' : undefined);
+    return { ok: true, source: content, environment: inferredEnv };
+  }
+  const inlineSource = input.code ?? input.html ?? input.markup;
+  if (inlineSource === undefined) {
+    return {
+      ok: false,
+      result: { ...jsonResult({ error: requiredMessage }), isError: true },
+    };
+  }
+  return { ok: true, source: inlineSource, environment: input.environment };
+}
+
 function handleValidateCall(raw: unknown, projectRoot: string): CallToolResult {
   const input = raw as z.infer<typeof ValidateCompositionSchema>;
-  const { code, html } = input;
-  if (code === undefined && html === undefined) {
-    return { ...jsonResult({ error: 'Provide code or html (required).' }), isError: true };
-  }
-  if (code !== undefined && html !== undefined && code !== html) {
-    return { ...jsonResult({ error: 'code and html differ; pass one field or matching values.' }), isError: true };
-  }
-  return jsonResult(validateComposition(code ?? html!, {
+  const resolved = resolveSourceInput(input, projectRoot, 'Provide code or html (or filePath) (required).');
+  if (!resolved.ok) return resolved.result;
+  return jsonResult(validateComposition(resolved.source, {
     semanticProfile: input.semanticProfile,
     densityProfile: input.densityProfile,
+    environment: resolved.environment,
+    stylePack: input.stylePack,
+    allowClasses: input.allowClasses,
     projectRoot,
   }));
 }
@@ -360,7 +423,13 @@ function buildTools(counts: {
       description: `[STAGE 3: SYNTAX & STACKS] Retrieve FSM-bound markup and resource skillUri for any of the ${counts.components} Basecoat components across 5 environments.`,
       inputSchema: ComponentSyntaxSchema,
       annotations: READ_ANNOTATIONS,
-      run: raw => jsonResult(runComponentSyntax(raw as z.infer<typeof ComponentSyntaxSchema>)),
+      run: raw => {
+        const input = raw as z.infer<typeof ComponentSyntaxSchema>;
+        if (Array.isArray(input.components)) {
+          return stageJsonResult(runComponentSyntaxBatch(input), DEFAULT_STAGE_MAX_BYTES);
+        }
+        return jsonResult(runComponentSyntax(input));
+      },
     },
     {
       name: 'basecoat_list_charts',
@@ -386,14 +455,15 @@ function buildTools(counts: {
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => {
         const input = raw as z.infer<typeof QualityInspectorSchema>;
-        const source = input.code ?? input.html ?? input.markup;
-        if (source === undefined) {
-          return { ...jsonResult({ error: 'Provide code, html, or markup (required).' }), isError: true };
-        }
+        const resolved = resolveSourceInput(input, projectRoot, 'Provide code, html, or markup (or filePath) (required).');
+        if (!resolved.ok) return resolved.result;
         return stageJsonResult(
-          runQualityInspector(source, {
+          runQualityInspector(resolved.source, {
             semanticProfile: input.semanticProfile,
             densityProfile: input.densityProfile,
+            environment: resolved.environment,
+            stylePack: input.stylePack,
+            allowClasses: input.allowClasses,
             enforceFsm: input.enforceFsm,
             projectRoot,
           }),

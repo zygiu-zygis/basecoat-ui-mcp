@@ -23,6 +23,12 @@ export interface ValidationOptions {
   projectRoot?: string;
   /** Spacing density profile. Compact allows denser dashboard chrome. */
   densityProfile?: 'comfortable' | 'compact';
+  /** Target template environment (astro skips JSX component false positives). */
+  environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte';
+  /** Basecoat style pack (mira/lyra default densityProfile to compact). */
+  stylePack?: 'vega' | 'nova' | 'maia' | 'lyra' | 'mira' | 'luma' | 'sera' | 'rhea';
+  /** Additional custom project CSS classes allowed alongside Basecoat namespaces. */
+  allowClasses?: readonly string[];
   /** Strict FSM validation: elevate missing FSM data-state to errors. */
   enforceFsm?: boolean;
   /** Check legacy syntax & div nesting (used by quality inspector). */
@@ -87,7 +93,10 @@ export const VALIDATE_COMPOSITION_MAX_BYTES = 262_144;
 
 const LIMITATIONS = 'Static HTML/Framework heuristic: cannot resolve dynamic classes, imported layouts, external scripts, CSS overrides or runtime DOM. Missing imports may be supplied by a parent layout. This is not an accessibility or browser conformance audit.';
 const RUNTIME_NETWORK = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource)\s*\(|\b(?:axios|ky|graphql)\s*\(/;
-const REACT_RUNTIME = /(?:^|[<\s])(?:import\s+React\b|from\s+['"]react(?:['"]|\/)|createRoot\s*\(|hydrateRoot\s*\(|useState\s*\(|useEffect\s*\(|<\s*[A-Z][\w.]*(?:\s|\/?>))/;
+const REACT_IMPORTS_OR_HOOKS = /(?:^|[<\s;])(?:import\s+React\b|from\s+['"]react(?:['"]|\/)|createRoot\s*\(|hydrateRoot\s*\(|useState\s*\(|useEffect\s*\()/;
+const JSX_COMPONENT_TAG = /(?:^|[<\s(\n])<\s*[A-Z][\w.]*(?:\s|\/?>)/;
+const KPI_NUMERIC_TEXT = /^[-+~≈]?\s*(?:[$€£¥]\s*)?\d[\d.,' /:%+-]*(?:\s*(?:[$€£¥%]|k|m|b|ms|s|kb|mb|gb|pts?))?$/i;
+const INTERACTIVE_OR_DARK_VARIANT = /^(?:hover|focus|focus-visible|focus-within|active|visited|dark|disabled|open|closed|checked|selected|indeterminate|placeholder|aria-[^:]+|data-[^:]+|group-[^:]+|peer-[^:]+|not-[^:]+|has-[^:]+)$/;
 const SPACING_COMFORTABLE = new Set(['0', '2', '4', '6', '8', '12']);
 const SPACING_COMPACT = new Set(['0', '1', '1.5', '2', '2.5', '3', '4', '5', '6', '8', '12']);
 const MICRO_SPACING = new Set(['1', '1.5', '2.5', '3', '5']);
@@ -103,10 +112,37 @@ const BASECOAT_145_CLASSES = new Set([
   'code-block', 'code-block-header', 'code-block-copy', 'context-menu', 'data-table', 'date-picker',
   'direction', 'hover-card', 'input-otp', 'input-otp-group', 'input-otp-slot', 'input-otp-separator',
   'marker', 'menubar', 'message', 'message-scroller', 'navigation-menu', 'questionnaire',
-  'resizable', 'resizable-panel', 'resizable-handle', 'scrollbar', 'sheet', 'sheet-header',
-  'sheet-footer', 'toggle', 'toggle-group', 'trace', 'trace-step', 'typeset',
+  'resizable', 'resizable-panel', 'resizable-handle', 'scrollbar', 'scrollbar-thin', 'sheet', 'sheet-header',
+  'sheet-footer', 'toggle', 'toggle-group', 'trace', 'trace-step', 'typeset', 'typeset-scroll', 'not-typeset',
   'field-group', 'field-description', 'field-error',
 ]);
+
+const DAISYUI_MIGRATION_HINTS: Record<string, string> = {
+  'card-body': 'Use Basecoat .card > section (or .card p-6) instead of DaisyUI .card-body.',
+  'card-actions': 'Use Basecoat .card > footer instead of DaisyUI .card-actions.',
+  'card-bordered': 'Basecoat .card already provides a 1px ring shadow; remove .card-bordered.',
+  'card-border': 'Basecoat .card already provides a 1px ring shadow; remove .card-border.',
+  'card-side': 'Use flex-row or grid utilities on .card instead of DaisyUI .card-side.',
+  'btn-circle': 'Use .btn with data-size="icon" and rounded-full instead of DaisyUI .btn-circle.',
+  'btn-square': 'Use .btn with data-size="icon" instead of DaisyUI .btn-square.',
+  'btn-wide': 'Use .btn with min-w-64 instead of DaisyUI .btn-wide.',
+  'btn-block': 'Use .btn w-full instead of DaisyUI .btn-block.',
+  'btn-active': 'Use .btn with aria-pressed="true" or data-state="active" instead of .btn-active.',
+  'badge-ghost': 'Use .badge data-variant="outline" or data-variant="secondary" instead of .badge-ghost.',
+  'badge-neutral': 'Use .badge data-variant="secondary" instead of .badge-neutral.',
+  'badge-info': 'Use .badge data-variant="secondary" instead of .badge-info.',
+  'badge-success': 'Use .badge data-variant="secondary" instead of .badge-success.',
+  'badge-warning': 'Use .badge data-variant="outline" instead of .badge-warning.',
+  'badge-error': 'Use .badge data-variant="destructive" instead of .badge-error.',
+  'input-bordered': 'Basecoat .input is bordered by default; remove .input-bordered.',
+  'select-bordered': 'Basecoat .select is bordered by default; remove .select-bordered.',
+  'textarea-bordered': 'Basecoat .textarea is bordered by default; remove .textarea-bordered.',
+  'table-zebra': 'Use even:bg-muted/30 on <tr> instead of DaisyUI .table-zebra.',
+  'table-pin-rows': 'Use sticky top-0 on <thead> instead of DaisyUI .table-pin-rows.',
+  'drawer-toggle': 'Use Basecoat .drawer / .sheet with basecoat-css/drawer instead of DaisyUI .drawer-toggle.',
+  'drawer-content': 'Use Basecoat .drawer / <dialog class="sheet"> body instead of DaisyUI .drawer-content.',
+  'drawer-side': 'Use Basecoat <dialog class="sheet" data-side="left|right"> instead of DaisyUI .drawer-side.',
+};
 // Pre-1.0 compatibility classes (moved to basecoat-css/compat in Basecoat 1.x).
 const LEGACY_COMPAT_CLASSES = new Set([
   'btn-primary', 'btn-secondary', 'btn-outline', 'btn-ghost', 'btn-destructive', 'btn-link',
@@ -247,6 +283,31 @@ function utility(token: string): string {
   return token.slice(start).replace(/^!|!$/g, '');
 }
 
+function isRestingLightUtility(rawToken: string): boolean {
+  const prefixes: string[] = [];
+  let depth = 0;
+  let segmentStart = 0;
+  for (let i = 0; i < rawToken.length; i++) {
+    const ch = rawToken[i]!;
+    if (ch === '[' || ch === '(') depth++;
+    else if (ch === ']' || ch === ')') depth = Math.max(0, depth - 1);
+    else if (ch === ':' && depth === 0) {
+      prefixes.push(rawToken.slice(segmentStart, i));
+      segmentStart = i + 1;
+    }
+  }
+  return prefixes.every(prefix => !INTERACTIVE_OR_DARK_VARIANT.test(prefix));
+}
+
+function hasTabularNumsInAncestry(node: HtmlNode, nodes: HtmlNode[]): boolean {
+  let current: HtmlNode | undefined = node;
+  while (current) {
+    if (current.classes.map(utility).includes('tabular-nums')) return true;
+    current = current.parent === null ? undefined : nodes[current.parent];
+  }
+  return false;
+}
+
 function isPrimary(node: HtmlNode): boolean {
   return node.classes.includes('btn-primary') || (node.classes.includes('btn') && (!node.attrs['data-variant'] || ['default', 'primary'].includes(node.attrs['data-variant']!)));
 }
@@ -304,7 +365,8 @@ export function validateComposition(code: string, options: ValidationOptions = {
   let truncated = false;
   let hasErrors = false;
   let droppedErrors = 0;
-  const densityProfile = options.densityProfile === 'compact' ? 'compact' : 'comfortable';
+  const compactPackDefault = options.stylePack === 'mira' || options.stylePack === 'lyra';
+  const densityProfile = options.densityProfile ?? (compactPackDefault ? 'compact' : 'comfortable');
   const spacingSteps = densityProfile === 'compact' ? SPACING_COMPACT : SPACING_COMFORTABLE;
   const seenSemanticUtilities = new Set<string>();
   const report = (
@@ -353,13 +415,14 @@ export function validateComposition(code: string, options: ValidationOptions = {
     report('input-size', 'error', 'Code exceeds the 256 KiB UTF-8 limit. Validate a smaller component.', 1);
     return { valid: false, issues, truncated: true, limitations: LIMITATIONS };
   }
+  const astroFrontmatter = /^\uFEFF?---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/.exec(code);
+  const isAstro = options.environment === 'astro' || Boolean(astroFrontmatter);
+  const templateBody = astroFrontmatter ? code.slice(astroFrontmatter[0].length) : code;
+
   if (/\p{Extended_Pictographic}/u.test(code)) {
     report('emoji-usage', 'error', 'Emojis are strictly forbidden. Use inline SVG (e.g., Phosphor Icons) instead.', 1);
   }
-  if (/<(?:script|link)[^>]+(?:src|href)=["']https?:\/\//i.test(code)) {
-    report('cdn-dependency', 'error', 'External dependencies (e.g. CDNs) for scripts or stylesheets are forbidden. Use local modules or inline SVGs.', 1);
-  }
-  if (RUNTIME_NETWORK.test(code)) {
+  if (RUNTIME_NETWORK.test(templateBody)) {
     report(
       'runtime-network',
       'error',
@@ -368,7 +431,7 @@ export function validateComposition(code: string, options: ValidationOptions = {
       'Remove fetch/XHR/WebSocket/EventSource and network client calls from the static composition.',
     );
   }
-  if (REACT_RUNTIME.test(code)) {
+  if (REACT_IMPORTS_OR_HOOKS.test(code) || (!isAstro && JSX_COMPONENT_TAG.test(templateBody))) {
     report(
       'react-runtime',
       'error',
@@ -388,7 +451,21 @@ export function validateComposition(code: string, options: ValidationOptions = {
   }
   const parsedHtml = parseHtmlWithDiagnostics(code);
   const nodes = parsedHtml.nodes;
-  const codeLines = code.split('\n');
+  for (const node of nodes) {
+    if (node.tag === 'script' && /^https?:\/\//i.test(node.attrs.src ?? '')) {
+      report('cdn-dependency', 'error', 'External dependencies (e.g. CDNs) for scripts or stylesheets are forbidden. Use local modules or inline SVGs.', node.line);
+    } else if (node.tag === 'link' && /^https?:\/\//i.test(node.attrs.href ?? '')) {
+      const rels = (node.attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+      const asAttr = (node.attrs.as ?? '').toLowerCase();
+      if (
+        rels.includes('stylesheet') ||
+        rels.includes('modulepreload') ||
+        (rels.includes('preload') && (asAttr === 'style' || asAttr === 'script'))
+      ) {
+        report('cdn-dependency', 'error', 'External dependencies (e.g. CDNs) for scripts or stylesheets are forbidden. Use local modules or inline SVGs.', node.line);
+      }
+    }
+  }
   for (const diagnostic of parsedHtml.diagnostics) {
     report(
       `html-parser-${diagnostic.code}`,
@@ -442,9 +519,23 @@ export function validateComposition(code: string, options: ValidationOptions = {
   const hasCompatImport = nodes.some(
     node => node.tag === 'style' && /@import\s+['"]basecoat-css\/compat(?:\.css)?['"]/.test(node.content ?? ''),
   );
+  const localStyleClasses = new Set<string>(options.allowClasses ?? []);
   for (const styleNode of nodes) {
     if (styleNode.tag !== 'style') continue;
     const css = styleNode.content ?? '';
+    for (const match of css.matchAll(/\.([a-z][a-z0-9_-]*)\b/g)) {
+      localStyleClasses.add(match[1]!);
+    }
+    const stylePackMatches = [...css.matchAll(/@import\s+['"]basecoat-css(?:\/(vega|nova|maia|lyra|mira|luma|sera|rhea))?(?:\.css)?['"]/g)];
+    if (stylePackMatches.length >= 2) {
+      report(
+        'duplicate-style-pack-import',
+        'warning',
+        'Multiple Basecoat style bundles imported together; basecoat-css already includes Vega. Import only one style pack (e.g. @import "basecoat-css/mira";).',
+        styleNode.line,
+        'Keep a single @import "basecoat-css/<pack>"; (or basecoat-css/base + styles/<pack> + components/*.css).',
+      );
+    }
     const strippedCss = css.replace(/@layer\s+[^{]+\{[\s\S]*?\}\s*\}/g, '');
     if (/(?:^|[}\s;])(?:a|button|svg|input|select|textarea)\s*\{/i.test(strippedCss) && !/@layer\s+base\b/.test(css)) {
       report(
@@ -675,9 +766,9 @@ export function validateComposition(code: string, options: ValidationOptions = {
       }
 
       const hasLargeText = classes.some(c => /^text-[2-5]xl$/.test(c));
-      const lineText = codeLines[node.line - 1] ?? '';
-      const hasDigits = /\d/.test(lineText);
-      if (hasLargeText && hasDigits && !classes.includes('tabular-nums')) {
+      const directText = (node.textContent ?? '').replace(/\{[^{}]*\}/g, '').trim();
+      const isKpiNumeral = directText.length > 0 && KPI_NUMERIC_TEXT.test(directText);
+      if (hasLargeText && isKpiNumeral && !hasTabularNumsInAncestry(node, nodes)) {
         report(
           'kpi-metric-tabular-nums',
           'warning',
@@ -716,8 +807,20 @@ export function validateComposition(code: string, options: ValidationOptions = {
         !TAILWIND_OVERLAP.test(token) &&
         !ITEM_ANATOMY_CLASSES.has(token) &&
         !CURATED_COMPOSITION_CLASSES.has(token) &&
+        !localStyleClasses.has(token) &&
         !(hasCompatImport && LEGACY_COMPAT_CLASSES.has(token))
-      ) report('invalid-basecoat-class', 'error', `Unknown Basecoat class ${token}; use the current component anatomy and data-variant/data-size attributes. Custom project classes should use a separate namespace.`, node.line);
+      ) {
+        const migrationHint = DAISYUI_MIGRATION_HINTS[token];
+        report(
+          'invalid-basecoat-class',
+          'error',
+          migrationHint
+            ? `Unknown Basecoat class ${token} (DaisyUI relic). ${migrationHint}`
+            : `Unknown Basecoat class ${token}; use the current component anatomy and data-variant/data-size attributes. Custom project classes should use a separate namespace.`,
+          node.line,
+          migrationHint,
+        );
+      }
       const spacing = /^(-?)(gap(?:-[xy])?|space-[xy]|[mp][trblxyse]?)-(.+)$/.exec(token);
       if (spacing) {
         const [, negative, family, value] = spacing;
@@ -839,13 +942,18 @@ export function validateComposition(code: string, options: ValidationOptions = {
     }
 
     // --- WCAG 2.1 & APCA Semantic Token Contrast Validation ---
-    const bgTokenInfo = classes.map(c => parseSemanticColorToken(c, 'bg')).find(Boolean) ?? null;
-    const textTokenInfo = classes.map(c => parseSemanticColorToken(c, 'text')).find(Boolean) ?? null;
-    let effectiveBg = bgTokenInfo;
-    if (!effectiveBg && textTokenInfo) {
+    const restingClasses = node.classes.filter(isRestingLightUtility).map(utility);
+    const bgColorInfo = restingClasses.map(c => parseSemanticColorToken(c, 'bg')).find(Boolean) ?? null;
+    const textColorInfo = restingClasses.map(c => parseSemanticColorToken(c, 'text')).find(Boolean) ?? null;
+    let effectiveBg = bgColorInfo;
+    if (!effectiveBg && textColorInfo) {
       let p = node.parent;
       while (p !== null) {
-        const ancestorBg = nodes[p]!.classes.map(utility).map(c => parseSemanticColorToken(c, 'bg')).find(Boolean);
+        const ancestorBg = nodes[p]!.classes
+          .filter(isRestingLightUtility)
+          .map(utility)
+          .map(c => parseSemanticColorToken(c, 'bg'))
+          .find(Boolean);
         if (ancestorBg) {
           effectiveBg = ancestorBg;
           break;
@@ -856,13 +964,14 @@ export function validateComposition(code: string, options: ValidationOptions = {
         effectiveBg = { token: 'background', alpha: 1 };
       }
     }
-    if (effectiveBg && textTokenInfo) {
-      const bgLum = SEMANTIC_TOKEN_LUMINANCE_LIGHT[effectiveBg.token]!;
-      const rawTextLum = SEMANTIC_TOKEN_LUMINANCE_LIGHT[textTokenInfo.token]!;
-      const blendedTextLum = rawTextLum * textTokenInfo.alpha + bgLum * (1 - textTokenInfo.alpha);
+    if (effectiveBg && textColorInfo) {
+      const rawBgLum = SEMANTIC_TOKEN_LUMINANCE_LIGHT[effectiveBg.token]!;
+      const bgLum = rawBgLum * effectiveBg.alpha + 1.0 * (1 - effectiveBg.alpha);
+      const rawTextLum = SEMANTIC_TOKEN_LUMINANCE_LIGHT[textColorInfo.token]!;
+      const blendedTextLum = rawTextLum * textColorInfo.alpha + bgLum * (1 - textColorInfo.alpha);
       const ratio = wcagContrastRatio(bgLum, blendedTextLum);
       const lc = Math.abs(apcaContrastLc(blendedTextLum, bgLum));
-      const isLargeText = classes.some(c => /^text-(?:lg|xl|[2-9]xl)$/.test(c)) || /^h[1-3]$/.test(node.tag);
+      const isLargeText = restingClasses.some(c => /^text-(?:lg|xl|[2-9]xl)$/.test(c)) || /^h[1-3]$/.test(node.tag);
       const minRatio = isLargeText ? 3.0 : 4.5;
       const minLc = isLargeText ? 45 : 60;
       if (ratio < minRatio || lc < minLc) {
@@ -870,7 +979,7 @@ export function validateComposition(code: string, options: ValidationOptions = {
         report(
           'color-contrast-wcag',
           'error',
-          `Insufficient contrast between 'bg-${effectiveBg.token}' and 'text-${textTokenInfo.token}${textTokenInfo.alpha < 1 ? `/${Math.round(textTokenInfo.alpha * 100)}` : ''}' (WCAG ${ratio}:1 < ${minRatio}:1, APCA Lc ${lc} < ${minLc}).`,
+          `Insufficient contrast between 'bg-${effectiveBg.token}${effectiveBg.alpha < 1 ? `/${Math.round(effectiveBg.alpha * 100)}` : ''}' and 'text-${textColorInfo.token}${textColorInfo.alpha < 1 ? `/${Math.round(textColorInfo.alpha * 100)}` : ''}' (WCAG ${ratio}:1 < ${minRatio}:1, APCA Lc ${lc} < ${minLc}).`,
           node.line,
           `Pair 'bg-${effectiveBg.token}' with '${suggested}' to satisfy WCAG 2.1 AA and APCA contrast.`,
         );

@@ -2,7 +2,7 @@ import { z } from 'zod';
 import rulesCatalog from '../data/catalog/implementation-rules.json' with { type: 'json' };
 import { defaultSemanticsStore } from '../semantics/index.js';
 import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
-import { parseHtmlWithDiagnostics } from './html.js';
+import { parseHtmlWithDiagnostics, type HtmlNode } from './html.js';
 import { INTERACTIVE_PRIMITIVES, SEMANTIC_TAGS, TW3_DEPRECATED_UTILITY } from './validate.js';
 
 export const rulesEnforcerInputShape = {
@@ -61,9 +61,21 @@ function stripVariants(token: string): string {
   return token.slice(start).replace(/^!|!$/g, '');
 }
 
+const KPI_NUMERIC_TEXT = /^[-+~≈]?\s*(?:[$€£¥]\s*)?\d[\d.,' /:%+-]*(?:\s*(?:[$€£¥%]|k|m|b|ms|s|kb|mb|gb|pts?))?$/i;
+
+function hasTabularNumsInAncestry(nodeIndex: number, nodes: HtmlNode[]): boolean {
+  let ptr: number | null = nodeIndex;
+  while (ptr !== null) {
+    const cur: HtmlNode | undefined = nodes[ptr];
+    if (!cur) break;
+    if (cur.classes.map(stripVariants).includes('tabular-nums')) return true;
+    ptr = cur.parent;
+  }
+  return false;
+}
+
 function checkCodeViolations(code: string): Array<{ rule: string; message: string }> {
   const violations: Array<{ rule: string; message: string }> = [];
-  const codeLines = code.split('\n');
 
   if (/@tailwind\s+(?:base|components|utilities)\b/.test(code)) {
     violations.push({
@@ -137,8 +149,9 @@ function checkCodeViolations(code: string): Array<{ rule: string; message: strin
       }
     }
 
-    const lineText = codeLines[node.line - 1] ?? '';
-    if (!metFound && baseClasses.some(c => /^(?:text-[2-5]xl)$/.test(c)) && !baseClasses.includes('tabular-nums') && /\d/.test(lineText)) {
+    const directText = (node.textContent ?? '').replace(/\{[^{}]*\}/g, '').trim();
+    const isKpiNumeral = directText.length > 0 && KPI_NUMERIC_TEXT.test(directText);
+    if (!metFound && baseClasses.some(c => /^(?:text-[2-5]xl)$/.test(c)) && isKpiNumeral && !hasTabularNumsInAncestry(node.index, parsed.nodes)) {
       metFound = true;
       violations.push({
         rule: 'MET-01',

@@ -2,6 +2,22 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 1.9.1 - 2026-12-14
+
+### Fixed
+- `basecoat_setup_config`: Removed duplicate `@import "basecoat-css";` when emitting style pack CSS and added optional `components` parameter for lean per-component CSS imports (`basecoat-css/base`, `basecoat-css/styles/<pack>`, `basecoat-css/components/<comp>.css`).
+- `src/tools/html.ts`: Accumulated direct `textContent` on `HtmlNode`, improved `.astro` `---` frontmatter stripping, and exempted non-tag `<` expressions (such as `{count < 5}`) while keeping invalid tag diagnostics.
+- `basecoat_rules_enforcer`, `basecoat_quality_inspector`, and markup validation:
+  - Fixed `kpi-metric-tabular-nums` / `MET-01` to inspect direct element text (`textContent`) and ancestor `tabular-nums` instead of flagging `<h1>`/`<h2>` headings with `text-2xl`/`text-3xl`.
+  - Fixed `react-runtime`/`runtime-network` and `cdn-dependency` false positives on `.astro` frontmatter, PascalCase Astro server components, and `<link rel="canonical" href="https://...">`.
+  - Added `duplicate-style-pack-import` warning, allowed `typeset-scroll`/`not-typeset`/`scrollbar-thin` and local `<style>` scoped classes, and fixed resting-light / `bg-*/alpha` WCAG & APCA contrast evaluation.
+- `scripts/sync-local-skills.mjs`: Replaced destructive `rmSync` directory deletion with atomic in-place sync.
+
+### Added
+- CLI inspection & direct tool invocation in `src/server/stdio.ts`: `--help`/`-h`, `--inspect <file|-> [--style-pack ...] [--compact] [--enforce-fsm]`, and `--call <toolName> ['{...}']` alongside stdio MCP mode.
+- Ergonomic tool parameters and discoverability: `filePath` (auto-infers `astro`), `stylePack`, `allowClasses`, `intent` & topic aliases (`spacing`, `rhythm`, `colors`, `theming`, `kanso`, `prose`), batch `components` lookup (24 KB budget with `remainingIds`), DaisyUI migration hints, and cross-namespace stack/block hints.
+- Regression tests in `tests/kaizen-v191-ergonomics.test.ts` and updated `skills/basecoat/mcp.md`.
+
 ## 1.9.0 - 2026-12-13
 
 - **Basecoat UI 1.4.5 Catalog Expansion (62 -> 71 Curated Components)**:
