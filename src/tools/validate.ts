@@ -94,12 +94,19 @@ function buildProjectCache(projectRoot?: string): ProjectDiscoveryCacheEntry | n
     }
   }
 
-  const layoutFiles: string[] = [];
-  for (const relDir of ['src/layouts', 'apps/web/src/layouts']) {
-    if (layoutFiles.length >= 8) break;
-    collectFilesByExtension(join(rootAbs, relDir), 0, 1, ['.astro'], 8, layoutFiles);
+  const astroFiles: string[] = [];
+  for (const relDir of [
+    'src/layouts',
+    'apps/web/src/layouts',
+    'src/components',
+    'apps/web/src/components',
+    'src/pages',
+    'apps/web/src/pages',
+  ]) {
+    if (astroFiles.length >= 120) break;
+    collectFilesByExtension(join(rootAbs, relDir), 0, 2, ['.astro'], 120, astroFiles);
   }
-  for (const file of layoutFiles) {
+  for (const file of astroFiles) {
     try {
       const st = statSync(file);
       if (st.size > 262_144) continue;
@@ -124,8 +131,8 @@ function buildProjectCache(projectRoot?: string): ProjectDiscoveryCacheEntry | n
     'src/components',
     'apps/web/src/components',
   ]) {
-    if (scriptFiles.length >= 40) break;
-    collectFilesByExtension(join(rootAbs, relDir), 0, 2, ['.ts', '.js', '.mjs'], 40, scriptFiles);
+    if (scriptFiles.length >= 80) break;
+    collectFilesByExtension(join(rootAbs, relDir), 0, 2, ['.ts', '.js', '.mjs'], 80, scriptFiles);
   }
   for (const file of scriptFiles) {
     try {
@@ -591,7 +598,11 @@ export function validateComposition(code: string, options: ValidationOptions = {
   const isAstro = options.environment === 'astro' || Boolean(astroFrontmatter);
   const templateBody = astroFrontmatter ? code.slice(astroFrontmatter[0].length) : code;
 
-  if (/\p{Extended_Pictographic}/u.test(code)) {
+  const emojiScanText = (isScriptModule ? code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '') : code).replace(
+    /[\u2194-\u2199\u21a9\u21aa](?!\uFE0F)/g,
+    '',
+  );
+  if (/\p{Extended_Pictographic}/u.test(emojiScanText)) {
     report('emoji-usage', 'error', 'Emojis are strictly forbidden. Use inline SVG (e.g., Phosphor Icons) instead.', 1);
   }
   if (!isAstro && !isScriptModule && RUNTIME_NETWORK.test(templateBody)) {
@@ -1370,18 +1381,26 @@ export function validateComposition(code: string, options: ValidationOptions = {
           } else if (
             !btnHeight &&
             options.stylePack === 'mira' &&
-            (inputHeight === 'h-9' || inputHeight === 'h-10') &&
-            btnSize !== 'lg' &&
             btnVariant !== 'ghost' &&
             btnVariant !== 'link'
           ) {
-            report(
-              'inline-control-height-mismatch',
-              'warning',
-              `In Mira pack, default button height diverges from sibling '${inputHeight}' form control.`,
-              child.line,
-              `Add '${inputHeight}' or data-size="lg" so controls align vertically.`,
-            );
+            if (inputHeight === 'h-8' && btnSize !== 'lg') {
+              report(
+                'inline-control-height-mismatch',
+                'warning',
+                `In Mira pack, default 28px button height diverges from sibling 'h-8' (32px) form control.`,
+                child.line,
+                `Add 'h-8' or data-size="lg" (32px in Mira) so controls align vertically.`,
+              );
+            } else if (inputHeight === 'h-9' || inputHeight === 'h-10') {
+              report(
+                'inline-control-height-mismatch',
+                'warning',
+                `In Mira pack, button without '${inputHeight}' (${btnSize === 'lg' ? 'data-size="lg" is 32px' : 'default is 28px'}) diverges from sibling '${inputHeight}' form control.`,
+                child.line,
+                `Add '${inputHeight}' explicitly on the button so inline controls align vertically.`,
+              );
+            }
           }
         }
       }
@@ -1411,6 +1430,129 @@ export function validateComposition(code: string, options: ValidationOptions = {
           "Add 'min-w-0' to the grid item <li> (e.g. class=\"list-none min-w-0\").",
         );
       }
+    }
+
+    if (
+      node.classes.includes('hidden') &&
+      node.attrs.role !== 'tooltip' &&
+      !('hidden' in node.attrs)
+    ) {
+      if (
+        node.classes.some(c => /^flex-(?:col|row)(?:-reverse)?$/.test(c)) &&
+        !node.classes.some(c => /(?:^|:)(?:inline-)?(?:flex|grid)$/.test(c))
+      ) {
+        report(
+          'hidden-display-conflict',
+          'warning',
+          "Element combines 'hidden' with flex direction without 'flex'; removing 'hidden' in JS leaves display:block and collapses gap/direction.",
+          node.line,
+          "Add 'flex' alongside 'hidden' (e.g. class=\"hidden flex flex-col gap-6\"); Tailwind '.hidden' overrides '.flex' until removed.",
+        );
+      } else if (
+        node.classes.some(c => /^grid-cols-/.test(c)) &&
+        !node.classes.some(c => /(?:^|:)(?:inline-)?grid$/.test(c))
+      ) {
+        report(
+          'hidden-display-conflict',
+          'warning',
+          "Element combines 'hidden' with 'grid-cols-*' without 'grid'; removing 'hidden' in JS leaves display:block.",
+          node.line,
+          "Add 'grid' alongside 'hidden' (e.g. class=\"hidden grid grid-cols-2 gap-4\").",
+        );
+      }
+    }
+
+    if (
+      node.tag === 'select' &&
+      typeof node.attrs.onchange === 'string' &&
+      /(?:\.submit\s*\(|(?:window\.|document\.)?location\b)/i.test(node.attrs.onchange)
+    ) {
+      report(
+        'a11y-select-onchange-submit',
+        'warning',
+        '<select onchange="..."> auto-submits or navigates on keyboard ArrowDown/type-ahead (WCAG 3.2.2 On Input), dropping focus.',
+        node.line,
+        'Remove onchange auto-submit from <select> and pair it with an explicit visible submit <button class="btn h-9">.',
+      );
+    }
+
+    if (
+      node.tag === 'a' &&
+      node.classes.some(c => /(?:^|:)(?:after|before):inset-0$/.test(c)) &&
+      !(node.textContent ?? '').trim() &&
+      !nodes.some(child => child.parent === node.index)
+    ) {
+      report(
+        'a11y-empty-stretched-link',
+        'warning',
+        'Empty stretched-link <a> with after:inset-0 collapses its focus ring and duplicates heading readout when paired with sibling text.',
+        node.line,
+        'Place the visible title text directly inside <a class="after:absolute after:inset-0 rounded-sm focus-ring">Title</a> instead of an empty sibling <a>.',
+      );
+    }
+
+    if (
+      classes.includes('flex-wrap') &&
+      classes.some(c => /^gap-(?:0|0\.5|1|1\.5|2)$|^gap-y-(?:0|0\.5|1|1\.5|2)$/.test(c)) &&
+      !classes.some(c => /^gap-y-(?:2\.5|[3-9]|\d{2})/.test(c))
+    ) {
+      for (const child of nodes) {
+        if (child.parent !== node.index) continue;
+        const childClasses = child.classes.map(utility);
+        if (!childClasses.includes('touch-target-44')) continue;
+        const hasSmallHeight =
+          child.attrs['data-size'] === 'xs' ||
+          child.attrs['data-size'] === 'sm' ||
+          childClasses.some(c => /^h-[567]$/.test(c));
+        const hasSafeHeight = childClasses.some(c => /^h-(?:8|9|10|11|12)$/.test(c));
+        if (hasSmallHeight && !hasSafeHeight) {
+          report(
+            'a11y-touch-target-wrap-overlap',
+            'warning',
+            "Wrapped '.touch-target-44' chip (< 32px tall) inside a <= 8px 'gap-2' row overhangs >= 10px vertically and steals taps from adjacent rows.",
+            child.line,
+            'Size wrapped .touch-target-44 chips to 32px (h-8 or Mira data-size="lg") so 6px overhang < 8px gap, or raise row gap to gap-y-2.5+.',
+          );
+          break;
+        }
+      }
+    }
+
+    if (node.attrs.role === 'listbox') {
+      const descendants = nodes.filter(candidate => {
+        if (candidate === node) return false;
+        let ptr = candidate.parent;
+        while (ptr !== null) {
+          if (nodes[ptr] === node) return true;
+          ptr = nodes[ptr]!.parent;
+        }
+        return false;
+      });
+      if (descendants.length > 0 && !descendants.some(d => d.attrs.role === 'option' || d.tag === 'option')) {
+        report(
+          'a11y-listbox-missing-options',
+          'error',
+          'Element with role="listbox" contains static child elements without role="option" (critical ARIA required-children violation).',
+          node.line,
+          'Assign role="option" (with aria-selected) to option items, or replace role="listbox" with role="status" / a standard group of buttons.',
+        );
+      }
+    }
+
+    if (
+      node.tag === 'label' &&
+      typeof node.attrs.title === 'string' &&
+      node.attrs.title !== '{dynamic}' &&
+      node.attrs.title.trim().length > 0 &&
+      node.attrs.tabindex === undefined
+    ) {
+      report(
+        'a11y-label-title-only-hint',
+        'warning',
+        'Non-focusable <label title="..."> hides field requirements in a hover-only tooltip invisible to touch and keyboard users.',
+        node.line,
+        'Move <label title="..."> requirements into a visible <p id="...-help" class="text-xs text-muted-foreground"> referenced by aria-describedby.',
+      );
     }
     if (isPrimary(node)) {
       const group = primaryByParent.get(node.parent) ?? [];

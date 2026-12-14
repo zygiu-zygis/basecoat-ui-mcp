@@ -12,7 +12,7 @@ const USAGE = [
   'Usage:',
   '  basecoat-ui-mcp [--version|-v]',
   '  basecoat-ui-mcp [--project-root /absolute/host/project]',
-  '  basecoat-ui-mcp [--project-root /abs/project] --inspect <file|dir|-> [...] [--style-pack mira] [--compact] [--enforce-fsm]',
+  '  basecoat-ui-mcp [--project-root /abs/project] --inspect <file|dir|-> [...] [--include-scripts] [--style-pack mira] [--compact] [--enforce-fsm]',
   '  basecoat-ui-mcp [--project-root /abs/project] --call <toolName> [\'{"key":"value"}\']',
 ].join('\n');
 
@@ -34,15 +34,24 @@ function findEnclosingRepoRoot(startPath: string): string {
   return findRepoMarkerUpwards(startPath) ?? process.cwd();
 }
 
-function collectInspectFiles(targets: readonly string[]): string[] {
+function collectInspectFiles(targets: readonly string[], includeScripts = false): string[] {
   const files: string[] = [];
   const walk = (dir: string) => {
     const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
     for (const entry of entries) {
       if (entry.isDirectory()) {
         if (!INSPECT_SKIP_DIRS.has(entry.name)) walk(join(dir, entry.name));
-      } else if (entry.isFile() && /\.(?:astro|html?)$/i.test(entry.name)) {
-        files.push(join(dir, entry.name));
+      } else if (entry.isFile()) {
+        if (/\.(?:astro|html?)$/i.test(entry.name)) {
+          files.push(join(dir, entry.name));
+        } else if (
+          includeScripts &&
+          /\.(?:astro|html?|[cm]?[jt]s)$/i.test(entry.name) &&
+          !/\.d\.[cm]?ts$/i.test(entry.name) &&
+          !/\.(?:test|spec)\.[cm]?[jt]s$/i.test(entry.name)
+        ) {
+          files.push(join(dir, entry.name));
+        }
       }
     }
   };
@@ -119,6 +128,7 @@ async function main() {
   let stylePack: string | undefined;
   let compact = false;
   let enforceFsm = false;
+  let includeScripts = false;
   let callToolName: string | undefined;
   let callArgsRaw: string | undefined;
 
@@ -143,6 +153,8 @@ async function main() {
       compact = true;
     } else if (flag === '--enforce-fsm') {
       enforceFsm = true;
+    } else if (flag === '--include-scripts') {
+      includeScripts = true;
     } else if (flag === '--call') {
       const name = args[++i];
       if (!name) throw new Error(USAGE);
@@ -243,9 +255,13 @@ async function main() {
       return;
     }
 
-    const files = collectInspectFiles(inspectTargets);
+    const files = collectInspectFiles(inspectTargets, includeScripts);
     if (files.length === 0) {
-      throw new Error('No .astro or .html files found to inspect.');
+      throw new Error(
+        includeScripts
+          ? 'No .astro, .html, or .js/.ts files found to inspect.'
+          : 'No .astro or .html files found to inspect.',
+      );
     }
     const allInsideRoot = files.every(f => {
       const rel = relative(projectRoot, f);

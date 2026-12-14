@@ -2,19 +2,19 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.zygiu-zygis/basecoat-ui-mcp",
   "title": "Basecoat UI MCP",
-  "description": "Offline Basecoat UI 1.4 MCP: 71 components, composable stacks, SVG charts, FSM & WCAG/APCA audit.",
+  "description": "Offline Basecoat UI 1.4.5 MCP: 71 components, 211 pages, 62 stacks, 56 charts, FSM & WCAG audit.",
   "websiteUrl": "https://zygimantas.jasiulionis.eu/en/work/basecoat-ui-mcp/",
   "repository": {
     "url": "https://github.com/zygiu-zygis/basecoat-ui-mcp",
     "source": "github"
   },
-  "version": "2.2.4",
+  "version": "2.3.0",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@intellmedia/basecoat-ui-mcp",
-      "version": "2.2.4",
+      "version": "2.3.0",
       "transport": {
         "type": "stdio"
       },

@@ -2,6 +2,30 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 2.3.0 - 2026-12-14
+
+### Added
+- **6 Round-2 Layout & Accessibility Traps (`src/tools/validate.ts`, `src/tools/quality-inspector.ts`)**:
+  - `hidden-display-conflict`: flags `hidden flex-col` / `hidden grid-cols-*` without explicit `flex`/`grid` (exempting `[role="tooltip"]` and `[hidden]`).
+  - `a11y-select-onchange-submit`: flags `<select onchange="this.form.submit()">` / location navigation (WCAG 3.2.2 On Input).
+  - `a11y-empty-stretched-link`: flags empty `<a class="after:inset-0">` links whose focus ring collapses to `0px`.
+  - `a11y-touch-target-wrap-overlap`: flags `< 32px` wrapped `.touch-target-44` chips in `gap-2` rows (`>= 10px` hit-target steal).
+  - `a11y-listbox-missing-options`: errors when `role="listbox"` contains static children without `role="option"`.
+  - `a11y-label-title-only-hint`: flags non-focusable `<label title="...">` hover-only form requirements.
+- **Component & Page `.astro` Cache Discovery (`src/tools/validate.ts`)**:
+  - Expanded `buildProjectCache` from `layouts/` (cap 8) to `layouts/`, `components/`, and `pages/` `.astro` `<style>` blocks (cap 120) and raised script file cap to 80, eliminating false unknown-class warnings during snippet inspections.
+- **CLI `--include-scripts` Mode (`src/server/stdio.ts`)**:
+  - Added `--include-scripts` to `basecoat-ui-mcp --inspect <dir>` to audit `.astro`, `.html`, `.js`, `.mjs`, and `.ts` files together (skipping `.d.ts` and test files).
+- **XML/CDATA & Rules Enforcer JS/TS Support (`src/tools/html.ts`, `src/tools/rules-enforcer.ts`)**:
+  - Skipped `<?...?>` XML processing instructions and `<![CDATA[...]]>` blocks cleanly, preserved placeholder `textContent` on quoted template expressions (`${esc(title || "")}`), tolerated bare technical arrows (`U+2194` without `U+FE0F`) and JS comments in `emoji-usage`, and added `js`/`ts` environments to `basecoat_rules_enforcer`.
+- **3 New Implementation Rules (`src/data/catalog/implementation-rules.json`)**:
+  - Added `TW4-09`, `FSM-03` (`composedPath()` + `.focus-ring-inset`), and `A11Y-02` (`totalRules: 36`).
+
+### Fixed
+- **Mira `inline-control-height-mismatch` Accuracy (`src/tools/validate.ts`, `src/tools/quality-inspector.ts`, prompts/docs)**:
+  - Aligned validator and guidance with actual Mira CSS: `.btn[data-size="lg"]` is `32px` (`h-8`), so `h-9` (`36px`) form bars require explicit `h-9` on sibling buttons rather than `data-size="lg"`.
+  - Removed remaining stale `lg=36px` references across `build_page`, `creative-director.ts`, `theming.ts`, skills, rules, Cursor template, and `README.md`.
+
 ## 2.2.4 - 2026-12-14
 
 ### Added

@@ -765,9 +765,11 @@ function extractJsHtmlChunks(
             const rawExprSlice = source.slice(k, exprEnd < closeIdx ? exprEnd + 1 : exprEnd);
             if (inTag && attrQuote) {
               out += rawExprSlice;
-            } else if (expr.includes('`') || expr.includes('<') || expr.includes('"') || expr.includes("'")) {
+            } else if (HTML_FRAGMENT_TAG_RE.test(expr) || expr.includes('`')) {
               out += preserveNewlinesAsSpaces(rawExprSlice);
               extractJsHtmlChunks(source, baseOffset, exprStart, exprEnd, moduleConsts, varTags, chunks);
+            } else if (expr.includes('<') || expr.includes('"') || expr.includes("'")) {
+              out += '_' + preserveNewlinesAsSpaces(rawExprSlice).slice(1);
             } else {
               out += rawExprSlice;
             }
@@ -932,6 +934,18 @@ export function parseHtmlWithDiagnostics(
     }
     if (code.startsWith('<!--', start)) {
       const end = code.indexOf('-->', start + 4);
+      cursor = end < 0 ? code.length : end + 3;
+      continue;
+    }
+    if (code.startsWith('<?', start)) {
+      const end = code.indexOf('?>', start + 2);
+      cursor = end < 0 ? code.length : end + 2;
+      continue;
+    }
+    if (code.startsWith('<![CDATA[', start)) {
+      const end = code.indexOf(']]>', start + 9);
+      const innerEnd = end < 0 ? code.length : end;
+      appendParentText(code.slice(start + 9, innerEnd));
       cursor = end < 0 ? code.length : end + 3;
       continue;
     }

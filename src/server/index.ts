@@ -522,7 +522,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_quality_inspector',
       title: toolTitle('basecoat_quality_inspector'),
-      description: '[STAGE 4: QUALITY AUDIT] Audit inline code, single filePath, batch filePaths/files (up to 1000) across HTML/Astro/JS/TS, or inline snippets (up to 200) with Score (0-100), Grade (A-F), auto-inferred projectRoot CSS/JS/TS class-const discovery, Astro frontmatter expansion, and 9 Basecoat layout/theme traps.',
+      description: '[STAGE 4: QUALITY AUDIT] Audit inline code, single filePath, batch filePaths/files (up to 1000) across HTML/Astro/JS/TS, or inline snippets (up to 200) with Score (0-100), Grade (A-F), auto-inferred projectRoot CSS/component-style/JS/TS discovery, Astro frontmatter expansion, and 15 Basecoat layout/theme/a11y traps.',
       inputSchema: QualityInspectorSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => {
@@ -832,7 +832,7 @@ function expandPrompt(name: string, args: Record<string, string>): string {
         `Build a Basecoat UI 1.4.5 "${pageType}" page (stylePack: ${stylePack}, density: ${density}) using the 4-stage offline workflow:\n` +
         `1. Stage 1: Call basecoat_setup_config { stylePack: "${stylePack}", components: [...] } (keep CSS < 85 KB) and basecoat_page_architect { list: true, intent: "${pageType}" } -> pageId for scaffold + antiSlopRequirements.\n` +
         `2. Stage 2: Call basecoat_rules_enforcer { category: "all" } and basecoat_creative_director { topic: "all", stylePack: "${stylePack}", density: "${density}", trend: true }.\n` +
-        `3. Stage 3: Call basecoat_compose_stack ({ shellId | stacks, includeController: true }) or basecoat_component_syntax ({ components: [...], size }) (note Mira .btn heights 20/24/28/36px vs Vega 32/36/40px; never put border or max-w-prose on .card).\n` +
+        `3. Stage 3: Call basecoat_compose_stack ({ shellId | stacks, includeController: true }) or basecoat_component_syntax ({ components: [...], size }) (note Mira .btn heights 20/24/28/32px, form-bar h-9=36px vs Vega 32/36/40px; never put border or max-w-prose on .card).\n` +
         `4. Stage 4: Audit assembled HTML/Astro via basecoat_quality_inspector (filePaths/code, stylePack: "${stylePack}", enforceFsm: true) targeting Score >= 90 / Grade A.`
       );
     }
@@ -1074,7 +1074,7 @@ export function createServer(projectRoot = process.cwd()): Server {
     '1. Stage 1: basecoat_setup_config (pass components: [...] for < 85 KB modular CSS; single pack only) & basecoat_page_architect ({ list: true, shellKind, saasArchetype } -> pageId).',
     '2. Stage 2: basecoat_rules_enforcer & basecoat_creative_director (11 creative groups incl. anti-slop/composition, Kanso rhythm, style packs vega..rhea).',
     '3. Stage 3: basecoat_compose_stack ({ shellId | stacks, includeController: true }), basecoat_component_syntax ({ component | components: [...], size }; Mira button 20/24/28/32px, form-bar 36px vs Vega 32/36/40px), basecoat_list_charts & basecoat_get_chart_blueprint.',
-    '4. Stage 4: basecoat_quality_inspector (supports batch filePaths up to 200 and JS/TS binders/SSR HTML builders, projectRoot CSS/hook/const discovery, Astro frontmatter consts, -m*-px overlap, 9 layout/theme traps) & validate_composition / validate_markup.',
+    '4. Stage 4: basecoat_quality_inspector (supports batch filePaths/files up to 1000, snippets up to 200, JS/TS binders & SSR HTML builders, projectRoot CSS/component-style/hook/const discovery, Astro frontmatter consts, -m*-px overlap, 15 layout/theme/a11y traps) & validate_composition / validate_markup.',
     'Stateful macro graph: begin_design -> search_macro_blocks / get_macro_block -> apply_design_patch -> get_design_context -> validate_design -> search_components / get_component_details -> get_rhythm_rules (profile/profileId/density, limit<=100) / get_fsm_recipe.',
     'Compose leaves in this order: content hierarchy -> layout -> component selection -> spacing -> typography -> final composition.',
     'Invariants: keep .card clean (no border, no max-w-prose), open hairline rows for dense feeds, match inline control heights in flex/grid bars, min-w-0 inside grid lists, html.dark + themeMode only.',

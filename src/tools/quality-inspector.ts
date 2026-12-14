@@ -174,9 +174,21 @@ function defaultRepairForIssue(issue: CompositionIssue): string {
     case 'fieldset-items-center':
       return 'Remove items-center from .fieldset, or add flex-row for an inline control bar.';
     case 'inline-control-height-mismatch':
-      return 'Match inline button height utility (e.g. h-9) or data-size="lg" to sibling input/select.';
+      return 'Match inline button height utility (e.g. h-9 for 36px form bars; Mira data-size="lg" is 32px/h-8) to sibling input/select.';
     case 'grid-child-min-w-0':
       return 'Add min-w-0 to grid item <li> wrapping truncated flex content to avoid mobile overflow.';
+    case 'hidden-display-conflict':
+      return 'Add explicit flex or grid alongside hidden (e.g. class="hidden flex flex-col") so toggling hidden restores layout.';
+    case 'a11y-select-onchange-submit':
+      return 'Remove onchange submit navigation from <select> and pair it with an explicit visible <button class="btn h-9">.';
+    case 'a11y-empty-stretched-link':
+      return 'Put the title text directly inside <a class="after:absolute after:inset-0 rounded-sm focus-ring">Title</a>.';
+    case 'a11y-touch-target-wrap-overlap':
+      return 'Size wrapped .touch-target-44 chips to 32px (h-8 or Mira data-size="lg") or raise row gap to gap-y-2.5.';
+    case 'a11y-listbox-missing-options':
+      return 'Add role="option" to items or replace role="listbox" with role="status" / standard buttons.';
+    case 'a11y-label-title-only-hint':
+      return 'Move <label title="..."> requirements into visible hint text referenced via aria-describedby.';
     case 'select-webkit-appearance':
       return 'Add -webkit-appearance: none; alongside appearance: none; on custom select styles.';
     case 'field-role-group-direction':

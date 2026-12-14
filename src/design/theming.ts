@@ -53,7 +53,7 @@ Basecoat ships 8 distinct style packs matching shadcn/ui design families:
 - **Nova**: Modern SaaS aesthetic (rounded-lg buttons, rounded-xl ring cards, compact vertical padding).
 - **Maia**: Playful, organic modern aesthetic (rounded-4xl pill buttons, rounded-2xl cards, open:bg-muted/50).
 - **Lyra**: High-density brutalist/technical aesthetic (rounded-none buttons/cards, text-xs typography, 1px rings).
-- **Mira**: Editorial compact typography (rounded-md text-xs/relaxed buttons, rounded-lg cards).
+- **Mira**: Editorial compact typography (rounded-md text-xs/relaxed buttons: xs=20px, sm=24px, default=28px, lg=32px; form-bar h-9=36px, rounded-lg cards).
 - **Luma**: Soft modern aesthetic (rounded-4xl buttons, soft ring-foreground/5 cards).
 - **Sera**: Clean architectural/flat aesthetic (rounded-none uppercase font-semibold buttons, shadow-sm cards).
 - **Rhea**: Modern curved aesthetic (rounded-2xl buttons and cards).
@@ -90,6 +90,14 @@ Standard header action cluster:
   input[type=checkbox|radio], switch). Borders use --input, focus uses --ring.
   Do not hand-roll checkbox visuals with --foreground/--border-strong borders;
   they look too heavy in light mode.
+- In Mira style pack, match button heights to sibling h-9 (36px) <input>/<select>
+  controls explicitly using h-9 (since Mira data-size="lg" renders h-8 / 32px,
+  which belongs on 32px wrapped gap-2 filter chips with .touch-target-44).
+- Inside overflow-x-auto or overflow-hidden strips, use an inset focus ring
+  (.focus-ring-inset or has-focus-visible:ring-2 on the wrapper) so keyboard
+  focus outlines are never clipped.
+- Never attach onchange="this.form.submit()" to <select>; pair selects with an
+  explicit visible submit button so keyboard navigation does not jump focus.
 - Native <select> and <option> dark mode contract:
   Set color-scheme: light on :root and color-scheme: dark on .dark (never
   <meta name="color-scheme" content="light dark"> alone). Style dark selects:

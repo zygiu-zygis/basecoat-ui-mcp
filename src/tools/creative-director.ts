@@ -130,7 +130,7 @@ const STYLE_PACKS: Record<string, { importCss: string; aesthetic: string }> = {
   },
   mira: {
     importCss: '@import "basecoat-css/mira";',
-    aesthetic: 'Editorial compact: rounded-md text-xs/relaxed controls, rounded-lg cards.',
+    aesthetic: 'Editorial compact: rounded-md text-xs/relaxed controls (btn 20/24/28/32px; form-bar h-9=36px), rounded-lg cards.',
   },
   luma: {
     importCss: '@import "basecoat-css/luma";',

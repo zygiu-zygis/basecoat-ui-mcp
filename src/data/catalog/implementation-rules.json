@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "totalRules": 33,
+  "totalRules": 36,
   "categories": [
     "tailwind-v4",
     "fsm-contracts",
@@ -448,6 +448,42 @@
       ],
       "required": [
         "<nav aria-label=\"Pagination\" class=\"pagination flex items-center justify-between\">"
+      ]
+    },
+    {
+      "id": "TW4-09",
+      "category": "tailwind-v4",
+      "rule": "Pair hidden with explicit flex or grid display utilities when JS toggles visibility via classList.toggle('hidden'), and keep .astro templates and .js/.ts DOM binders/SSR builders synchronized.",
+      "forbidden": [
+        "class=\"hidden flex-col gap-6\" or \"hidden grid-cols-2\" without explicit flex or grid",
+        "Mutating CSS class names in an Astro template while leaving client binder .className strings stale"
+      ],
+      "required": [
+        "<div class=\"hidden flex flex-col gap-6\"> so removing hidden restores flex layout immediately"
+      ]
+    },
+    {
+      "id": "FSM-03",
+      "category": "fsm-contracts",
+      "rule": "Use event.composedPath() on outside-click listeners that outlive inner re-renders, synchronize aria-expanded + data-state + Escape focus return on custom menus, and apply inset focus rings inside overflow containers.",
+      "forbidden": [
+        "e.target.closest(...) after synchronous innerHTML re-render (detached target closes the popover)",
+        "aria-expanded=\"false\" dropdown triggers that never toggle state or drop ring inside overflow-x-auto"
+      ],
+      "required": [
+        "event.composedPath().some(el => el instanceof Element && el.matches('[data-popover]')) + .focus-ring-inset inside overflow strips"
+      ]
+    },
+    {
+      "id": "A11Y-02",
+      "category": "semantic-html",
+      "rule": "Keep stretched-link titles inside the <a> element, size wrapped gap-2 touch-target-44 chips >= 32px (h-8 / Mira lg), avoid onchange form submission on <select>, and pair role=\"listbox\" with role=\"option\".",
+      "forbidden": [
+        "Empty <a class=\"after:absolute after:inset-0\"></a> beside sibling heading <span> (0px focus ring, duplicate accessible name)",
+        "<select onchange=\"this.form.submit()\"> or non-focusable <label title=\"...\"> field requirements"
+      ],
+      "required": [
+        "<h3><a class=\"after:absolute after:inset-0 focus-ring\" href=\"...\">Title</a></h3> and visible <p id=\"...-help\" class=\"text-xs text-muted-foreground\"> via aria-describedby"
       ]
     }
   ]

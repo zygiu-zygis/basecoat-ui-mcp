@@ -31,9 +31,9 @@ export const rulesEnforcerInputShape = {
   profile: z.string().max(64).optional().describe('Rhythm profile alias filter.'),
   family: z.string().max(64).optional().describe('Rhythm family alias filter.'),
   environment: z
-    .enum(['html', 'astro', 'react', 'vue', 'svelte'])
+    .enum(['html', 'astro', 'js', 'ts', 'react', 'vue', 'svelte'])
     .optional()
-    .describe('Target output environment: "html", "astro", "react", "vue", or "svelte". Defaults to "html".'),
+    .describe('Target output environment: "html", "astro", "js", "ts", "react", "vue", or "svelte". Defaults to "html".'),
 };
 
 export type RulesEnforcerInput = z.infer<z.ZodObject<typeof rulesEnforcerInputShape>>;
@@ -74,7 +74,10 @@ function hasTabularNumsInAncestry(nodeIndex: number, nodes: HtmlNode[]): boolean
   return false;
 }
 
-function checkCodeViolations(code: string): Array<{ rule: string; message: string }> {
+function checkCodeViolations(
+  code: string,
+  environment?: RulesEnforcerInput['environment'],
+): Array<{ rule: string; message: string }> {
   const violations: Array<{ rule: string; message: string }> = [];
 
   if (/@tailwind\s+(?:base|components|utilities)\b/.test(code)) {
@@ -84,7 +87,9 @@ function checkCodeViolations(code: string): Array<{ rule: string; message: strin
     });
   }
 
-  const parsed = parseHtmlWithDiagnostics(code);
+  const parsed = parseHtmlWithDiagnostics(code, undefined, {
+    scriptModule: environment === 'js' || environment === 'ts',
+  });
   let tw3Found = false;
   let fsmFound = false;
   let tokFound = false;
@@ -355,8 +360,11 @@ function checkCodeViolations(code: string): Array<{ rule: string; message: strin
   return violations;
 }
 
-export function auditMarkup(source: string): Array<{ rule: string; message: string }> {
-  return checkCodeViolations(source);
+export function auditMarkup(
+  source: string,
+  environment?: RulesEnforcerInput['environment'],
+): Array<{ rule: string; message: string }> {
+  return checkCodeViolations(source, environment);
 }
 
 export function runRulesEnforcer(input: RulesEnforcerInput = {}) {
@@ -392,7 +400,7 @@ export function runRulesEnforcer(input: RulesEnforcerInput = {}) {
 
   const codeToAudit = input.code ?? input.html;
   const violations = codeToAudit !== undefined && codeToAudit.trim().length > 0
-    ? auditMarkup(codeToAudit)
+    ? auditMarkup(codeToAudit, input.environment)
     : [];
   const codeReport = codeToAudit !== undefined
     ? { valid: violations.length === 0, violations: violations.slice(0, 6) }

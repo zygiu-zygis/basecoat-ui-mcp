@@ -1,6 +1,6 @@
 ---
 description: Basecoat 1.4.5 design, audit, and theming workflow for agents using basecoat-ui-mcp (any project depending on basecoat-css or targeting a shadcn/ui look across 71 components)
-globs: "**/*.{html,astro,jsx,tsx,vue,svelte,php}"
+globs: "**/*.{html,astro,jsx,tsx,vue,svelte,php,js,ts}"
 alwaysApply: false
 ---
 
@@ -26,7 +26,7 @@ When generating or upgrading a page, follow this 4-step tool chaining sequence:
 ## Basecoat 1.4.5 Updates & Runtime Contracts
 
 - **71 Curated Components**: Includes the 9 Basecoat 1.4.5 primitives (`attachment`, `bubble`, `code-block`, `direction`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`) alongside all 57 shadcn/ui primitives and Basecoat extensions.
-- **Button Variants & Heights**: Always use `class="btn"` with `data-variant="default|secondary|destructive|outline|ghost|link"` and `data-size="xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg"`. Note Mira `.btn` heights (`xs=20px`, `sm=24px`, `default=28px`, `lg=36px`; `h-8` = `32px` chip) vs Vega (`sm=32px`, `default=36px`, `lg=40px`). Never use legacy pre-1.0 `btn-primary` or `btn-xs`.
+- **Button Variants & Heights**: Always use `class="btn"` with `data-variant="default|secondary|destructive|outline|ghost|link"` and `data-size="xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg"`. Note Mira `.btn` heights (`xs=20px`, `sm=24px`, `default=28px`, `lg=32px`; use `h-9` = `36px` next to `h-9` form controls) vs Vega (`sm=32px`, `default=36px`, `lg=40px`). Never use legacy pre-1.0 `btn-primary` or `btn-xs`.
 - **Native Dialog Overlays**: Use `<dialog class="dialog">`, `<dialog class="alert-dialog">`, and `<dialog class="sheet">` (`basecoat-css/drawer`).
 - **Controller Lifecycle & Granular CSS**: Import only needed granular CSS/JS modules (`basecoat_setup_config` with `components: [...]` keeps inline Astro CSS `< 85 KB`; never combine `@import "basecoat-css"` with `@import "basecoat-css/<pack>"` or `basecoat-css/all`). Use `window.basecoat.deferMutations()` around batched DOM swaps and `window.basecoat.initAll({ force: true })` after navigation/hydration.
 - **Editorial Hairline Lists & Layout Traps**: Reserve `.card` for single objects/calendar blocks (without `border` or `max-w-prose`) and use open hairline rows (`border-t border-border`) for dense lists/feeds; `-m*-px` border overlap (`-mb-px`, `-mt-px`) is allowed while structural negative margins remain flagged; keep `.fieldset` + `items-center` paired with `flex-row`, `.field > [role="group"].flex-wrap` with `flex-row`, grid `<li>` with `min-w-0`, custom `<select>` with `-webkit-appearance: none`, and sync classes updated in client binders/`ui-classes.ts`.
