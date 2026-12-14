@@ -4,7 +4,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { createServer } from './index.js';
 import { SERVER_VERSION } from './version.js';
 
@@ -193,9 +193,24 @@ async function main() {
     if (files.length === 0) {
       throw new Error('No .astro or .html files found to inspect.');
     }
-    const relPaths = files.map(f => relative(projectRoot, f) || f);
+    const allInsideRoot = files.every(f => {
+      const rel = relative(projectRoot, f);
+      return Boolean(rel) && !rel.startsWith('..') && !isAbsolute(rel);
+    });
     const toolArgs: Record<string, unknown> = {
-      filePaths: relPaths,
+      ...(allInsideRoot
+        ? { filePaths: files.map(f => relative(projectRoot, f)) }
+        : {
+            files: files.map(f => {
+              const rel = relative(projectRoot, f);
+              const label = Boolean(rel) && !rel.startsWith('..') && !isAbsolute(rel) ? rel : f;
+              return {
+                filePath: label,
+                code: readFileSync(f, 'utf8'),
+                ...(f.toLowerCase().endsWith('.astro') ? { environment: 'astro' } : {}),
+              };
+            }),
+          }),
       ...(stylePack ? { stylePack } : {}),
       ...(compact ? { densityProfile: 'compact' } : {}),
       ...(enforceFsm ? { enforceFsm: true } : {}),

@@ -66,12 +66,13 @@ export interface SearchComponentsInput {
   query?: string;
   id?: string;
   componentId?: string;
+  component?: string;
   name?: string;
   environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte';
 }
 
 export function searchComponents(input: SearchComponentsInput = {}) {
-  const identifier = input.id ?? input.componentId ?? input.name ?? '';
+  const identifier = input.id ?? input.componentId ?? input.component ?? input.name ?? '';
   const intent = input.intent ?? '';
   const query = input.query ?? identifier;
   const rawTerms = `${intent} ${query} ${identifier}`.trim();

@@ -94,6 +94,7 @@ const SearchComponentsSchema = z.strictObject({
   query: z.string().max(200).optional().describe('Direct component ID or name keyword to filter (e.g., "dialog", "button", "table").'),
   id: z.string().max(80).optional().describe('Alternative component identifier alias.'),
   componentId: z.string().max(80).optional().describe('Alternative component identifier alias.'),
+  component: z.string().max(80).optional().describe('Component identifier alias (matches basecoat_component_syntax).'),
   name: z.string().max(80).optional().describe('Alternative component identifier alias.'),
   environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment (defaults to html).'),
 });
@@ -101,6 +102,7 @@ const SearchComponentsSchema = z.strictObject({
 const ComponentDetailsSchema = z.strictObject({
   id: z.string().max(80).optional().describe('Basecoat component ID from search_components (e.g., "button", "dialog", "sheet", "trace").'),
   componentId: z.string().max(80).optional().describe('Alternative component identifier alias.'),
+  component: z.string().max(80).optional().describe('Component identifier alias (matches basecoat_component_syntax).'),
   name: z.string().max(80).optional().describe('Alternative component identifier alias.'),
   environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target framework/environment template to output (defaults to "html").'),
 });
@@ -140,7 +142,7 @@ const QualityInspectorSchema = z.strictObject(qualityInspectorInputShape);
 
 function handleComponentDetailsCall(raw: unknown): CallToolResult {
   const input = raw as z.infer<typeof ComponentDetailsSchema>;
-  const targetId = input.id ?? input.componentId ?? input.name;
+  const targetId = input.id ?? input.componentId ?? input.component ?? input.name;
   return jsonResult(getComponentDetails(targetId, input.environment ?? 'html'));
 }
 
@@ -516,6 +518,43 @@ function buildTools(counts: {
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => {
         const input = raw as z.infer<typeof QualityInspectorSchema>;
+        if (Array.isArray(input.files)) {
+          if (
+            input.code !== undefined ||
+            input.html !== undefined ||
+            input.markup !== undefined ||
+            input.filePath !== undefined ||
+            input.filePaths !== undefined
+          ) {
+            return {
+              ...jsonResult({ error: 'Pass files alone without code/html/markup/filePath/filePaths.' }),
+              isError: true,
+            };
+          }
+          const rootCheck = resolveEffectiveRoot(projectRoot, input.projectRoot);
+          if (!rootCheck.ok) return rootCheck.result;
+          const { effectiveRoot } = rootCheck;
+          const batchItems = input.files.map(item => ({
+            filePath: item.filePath,
+            code: item.code,
+            projectRoot: effectiveRoot,
+            environment:
+              item.environment ??
+              input.environment ??
+              (item.filePath.toLowerCase().endsWith('.astro') ? 'astro' : undefined),
+          }));
+          return stageJsonResult(
+            runQualityInspectorBatch(batchItems, {
+              semanticProfile: input.semanticProfile,
+              densityProfile: input.densityProfile,
+              stylePack: input.stylePack,
+              allowClasses: input.allowClasses,
+              enforceFsm: input.enforceFsm,
+            }),
+            DEFAULT_STAGE_MAX_BYTES,
+          );
+        }
+
         if (Array.isArray(input.filePaths)) {
           if (
             input.code !== undefined ||

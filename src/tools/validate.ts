@@ -1030,7 +1030,11 @@ export function validateComposition(code: string, options: ValidationOptions = {
           !negative &&
           ['60', '64', '72'].includes(value!) &&
           /^[mp][selr]$/.test(family!);
-        if ((!spacingSteps.has(value!) || !!negative) && !allowedAuto && !microAllowed && !sidebarOffsetAllowed) {
+        const hairlineOverlapAllowed =
+          negative === '-' &&
+          value === 'px' &&
+          /^m[tblrxyse]?$/.test(family!);
+        if ((!spacingSteps.has(value!) || !!negative) && !allowedAuto && !microAllowed && !sidebarOffsetAllowed && !hairlineOverlapAllowed) {
           if (!semanticMappings) {
             const allowed = [...spacingSteps].join(', ');
             report(

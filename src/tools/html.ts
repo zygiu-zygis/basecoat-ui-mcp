@@ -52,6 +52,161 @@ function columnAt(lineStarts: readonly number[], index: number, line: number): n
   return index - lineStarts[line - 1]! + 1;
 }
 
+/** Expand static segments and `${knownConst}` interpolations inside a template literal body. */
+function expandTemplateLiteral(inner: string, consts: ReadonlyMap<string, string>): string {
+  let out = '';
+  let i = 0;
+  while (i < inner.length) {
+    const ch = inner[i]!;
+    if (ch === '\\' && i + 1 < inner.length) {
+      out += inner[i + 1]!;
+      i += 2;
+      continue;
+    }
+    if (ch === '$' && inner[i + 1] === '{') {
+      const exprStart = i + 2;
+      i = exprStart;
+      let depth = 1;
+      let q = '';
+      while (i < inner.length && depth > 0) {
+        const c = inner[i++]!;
+        if (q) {
+          if (c === '\\') { i++; }
+          else if (c === q) q = '';
+        } else if (c === '"' || c === "'" || c === '`') {
+          q = c;
+        } else if (c === '{') {
+          depth++;
+        } else if (c === '}') {
+          depth--;
+        }
+      }
+      const exprEnd = depth === 0 ? i - 1 : i;
+      const expr = inner.slice(exprStart, exprEnd).trim();
+      if (/^[A-Za-z_$][\w$]*$/.test(expr) && consts.has(expr)) {
+        out += ` ${consts.get(expr)!} `;
+      } else {
+        out += ' ';
+      }
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
+/** Extract top-level `const name = "..." | '...' | `...`` string constants from Astro frontmatter. */
+function extractFrontmatterStringConsts(frontmatter: string): Map<string, string> {
+  const consts = new Map<string, string>();
+  const body = frontmatter
+    .replace(/^\uFEFF?---\s*\r?\n?/, '')
+    .replace(/\r?\n---\s*(?:\r?\n|$)/, '');
+  let i = 0;
+  let braceDepth = 0;
+  while (i < body.length) {
+    const ch = body[i]!;
+    if (body.startsWith('//', i)) {
+      const nl = body.indexOf('\n', i + 2);
+      i = nl < 0 ? body.length : nl + 1;
+      continue;
+    }
+    if (body.startsWith('/*', i)) {
+      const end = body.indexOf('*/', i + 2);
+      i = end < 0 ? body.length : end + 2;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      const q = ch;
+      i++;
+      while (i < body.length) {
+        const c = body[i++]!;
+        if (c === '\\') { i++; continue; }
+        if (q === '`' && c === '$' && body[i] === '{') {
+          i++;
+          let td = 1;
+          while (i < body.length && td > 0) {
+            const tc = body[i++]!;
+            if (tc === '\\') i++;
+            else if (tc === '{') td++;
+            else if (tc === '}') td--;
+          }
+          continue;
+        }
+        if (c === q) break;
+      }
+      continue;
+    }
+    if (ch === '{') { braceDepth++; i++; continue; }
+    if (ch === '}') { braceDepth = Math.max(0, braceDepth - 1); i++; continue; }
+
+    if (
+      braceDepth === 0 &&
+      body.startsWith('const', i) &&
+      !/[\w$.]/.test(body[i - 1] ?? '') &&
+      !/[\w$]/.test(body[i + 5] ?? '')
+    ) {
+      const declMatch = /^const\s+([A-Za-z_$][\w$]*)(?:\s*:[^=;]+)?\s*=\s*/.exec(body.slice(i));
+      if (declMatch) {
+        const ident = declMatch[1]!;
+        let rhs = i + declMatch[0].length;
+        const quote = body[rhs];
+        if (quote === '"' || quote === "'" || quote === '`') {
+          rhs++;
+          const litStart = rhs;
+          while (rhs < body.length) {
+            const c = body[rhs++]!;
+            if (c === '\\') { rhs++; continue; }
+            if (quote === '`' && c === '$' && body[rhs] === '{') {
+              rhs++;
+              let td = 1;
+              while (rhs < body.length && td > 0) {
+                const tc = body[rhs++]!;
+                if (tc === '\\') rhs++;
+                else if (tc === '{') td++;
+                else if (tc === '}') td--;
+              }
+              continue;
+            }
+            if (c === quote) break;
+          }
+          const inner = body.slice(litStart, rhs - 1);
+          const resolved = quote === '`' ? expandTemplateLiteral(inner, consts) : inner;
+          if (/^(?:\s+as\s+const)?\s*(?:;|\r?\n|$|\/\/)/.test(body.slice(rhs))) {
+            consts.set(ident, resolved);
+          }
+          i = rhs;
+          continue;
+        }
+        const aliasMatch = /^([A-Za-z_$][\w$]*)(?:\s+as\s+const)?\s*(?:;|\r?\n|$|\/\/)/.exec(body.slice(rhs));
+        if (aliasMatch && consts.has(aliasMatch[1]!)) {
+          consts.set(ident, consts.get(aliasMatch[1]!)!);
+          i = rhs + aliasMatch[0].length;
+          continue;
+        }
+      }
+    }
+    i++;
+  }
+  return consts;
+}
+
+/** Resolve an Astro `class={...}` expression using extracted frontmatter string constants. */
+function resolveBraceClassExpr(exprRaw: string, consts: ReadonlyMap<string, string>): string {
+  const expr = exprRaw.trim().replace(/\s+as\s+const$/i, '').trim();
+  if (!expr) return '';
+  if (/^[A-Za-z_$][\w$]*$/.test(expr)) {
+    return consts.get(expr) ?? '';
+  }
+  if ((expr.startsWith('"') && expr.endsWith('"')) || (expr.startsWith("'") && expr.endsWith("'"))) {
+    return expr.slice(1, -1);
+  }
+  if (expr.startsWith('`') && expr.endsWith('`')) {
+    return expandTemplateLiteral(expr.slice(1, -1), consts);
+  }
+  return '';
+}
+
 /** A bounded HTML lexer, not an Astro compiler or browser DOM implementation. */
 export function parseHtml(code: string): HtmlNode[] {
   return parseHtmlWithDiagnostics(code).nodes;
@@ -70,6 +225,7 @@ export function parseHtmlWithDiagnostics(code: string): ParseResult {
   const lineStarts = buildLineStarts(code);
   let cursor = 0;
   const fm = /^\uFEFF?---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/.exec(code);
+  const frontmatterConsts = fm ? extractFrontmatterStringConsts(fm[0]) : new Map<string, string>();
   if (fm) {
     cursor = fm[0].length;
   }
@@ -181,6 +337,7 @@ export function parseHtmlWithDiagnostics(code: string): ParseResult {
     const tag = opening[1]!.toLowerCase();
     const attrs: Record<string, string> = Object.create(null) as Record<string, string>;
     let dynamic = false;
+    let resolvedDynamicClass = '';
     let at = opening[0].length;
     while (at < raw.length) {
       while (/\s|\//.test(raw[at] ?? '') && at < raw.length) at++;
@@ -211,6 +368,7 @@ export function parseHtmlWithDiagnostics(code: string): ParseResult {
           value = raw.slice(valueStart, at); at++;
         } else if (raw[at] === '{') {
           dynamic = true;
+          const exprStart = at + 1;
           let depth = 1;
           let q = '';
           at++;
@@ -222,6 +380,10 @@ export function parseHtmlWithDiagnostics(code: string): ParseResult {
             else if (c === '{') depth++;
             else if (c === '}') depth--;
           }
+          if (key === 'class') {
+            const exprEnd = depth === 0 ? at - 1 : at;
+            resolvedDynamicClass = resolveBraceClassExpr(raw.slice(exprStart, exprEnd), frontmatterConsts);
+          }
           value = '{dynamic}';
         } else {
           const match = /^[^\s>]+/.exec(raw.slice(at));
@@ -231,10 +393,11 @@ export function parseHtmlWithDiagnostics(code: string): ParseResult {
       attrs[key] = value;
     }
     const line = lineAt(lineStarts, start);
+    const classSource = attrs.class && !attrs.class.startsWith('{') ? attrs.class : resolvedDynamicClass;
     const node: HtmlNode = {
       tag,
       attrs,
-      classes: (attrs.class && !attrs.class.startsWith('{') ? attrs.class : '').split(/\s+/).filter(Boolean),
+      classes: classSource.split(/\s+/).filter(Boolean),
       parent: stack.at(-1) ?? null,
       index: nodes.length,
       line,

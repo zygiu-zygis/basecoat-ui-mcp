@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { getBlock, getCompiledRegistry } from '../macros/registry.js';
 import type { CompiledMacroRegistry, MacroBlock, Recipe } from '../macros/types.js';
 import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
+import { stacksCatalog } from './compose-stack.js';
 import { suggestIds } from './suggest.js';
 
 export interface PageBlueprintEntry {
@@ -681,7 +682,14 @@ function runPageArchitectImpl(input: PageArchitectInput = {}) {
   const targetBlock = input.block ?? (!input.recipe && !input.pageId ? identifier : undefined);
   const targetRecipe = input.recipe ?? (input.block || input.pageId ? undefined : identifier);
 
-  if (input.list) {
+  const implicitList =
+    (input.shellKind !== undefined || input.saasArchetype !== undefined) &&
+    !input.pageId &&
+    !targetBlock &&
+    !targetRecipe &&
+    !effectiveIntent;
+
+  if (input.list || implicitList) {
     const allIds = Object.keys(pageBlueprintsCatalog.pages).sort();
     const filter = (effectiveIntent ?? '').trim().toLowerCase().replace(/^pages\//, '');
     const filtered = allIds.filter(id => {
@@ -741,6 +749,16 @@ function runPageArchitectImpl(input: PageArchitectInput = {}) {
     const exact = pageBlueprintsCatalog.pages[normalized];
     if (exact) {
       return buildBlueprintResult(exact, requestedDensity);
+    }
+    const matchedStack = stacksCatalog.stacks.find(s => s.id === normalized || s.id.toLowerCase() === normalized);
+    if (matchedStack) {
+      const isShell = matchedStack.category === 'shell-stacks' || matchedStack.category === 'shells';
+      const callArg = isShell
+        ? `{ shellId: "${matchedStack.id}" }`
+        : `{ stacks: ["${matchedStack.id}"] }`;
+      throw new Error(
+        `Unknown pageId "${input.pageId}". "${matchedStack.id}" is a ${isShell ? 'shell' : 'stack'} in basecoat_compose_stack - call basecoat_compose_stack(${callArg}) instead.`,
+      );
     }
     const suggestions = suggestIds(normalized, Object.keys(pageBlueprintsCatalog.pages), 3);
     const hint = suggestions.length > 0 ? ` Did you mean "${suggestions[0]}"?` : '';

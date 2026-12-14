@@ -132,7 +132,7 @@ test('v2.1.0 auto-infers enclosing monorepo projectRoot, discovers .js hooks in 
 
     // CLI --version & directory --inspect
     const versionOut = execFileSync(process.execPath, [serverBin, '--version'], { encoding: 'utf8' }).trim();
-    assert.equal(versionOut, '2.1.0');
+    assert.match(versionOut, /^2\.\d+\.\d+$/);
 
     const cliBatchOut = execFileSync(
       process.execPath,

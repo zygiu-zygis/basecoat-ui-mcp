@@ -63,6 +63,18 @@ export const qualityInspectorInputShape = {
     .max(200)
     .optional()
     .describe('Batch of relative or workspace file paths (HTML/Astro) to inspect in one call.'),
+  files: z
+    .array(
+      z.strictObject({
+        filePath: z.string().min(1).max(512),
+        code: z.string().max(QUALITY_INSPECTOR_MAX_BYTES),
+        environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional(),
+      }),
+    )
+    .min(1)
+    .max(200)
+    .optional()
+    .describe('Batch of pre-read files ({ filePath, code, environment? }) audited against projectRoot CSS/DOM hooks in one call.'),
   projectRoot: z
     .string()
     .max(512)

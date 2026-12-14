@@ -2,6 +2,24 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 2.2.0 - 2026-12-14
+
+### Added
+- **Parameter Symmetry & Cross-Namespace Hints Across Sibling Tools**:
+  - `get_component_details`, `get_component_html`, and `search_components` (`src/server/index.ts`, `src/tools/search.ts`) now accept `component` alongside `id` / `componentId` / `name`.
+  - `basecoat_component_syntax` (`src/tools/component-syntax.ts`) now accepts `size` (`xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg`), applies `data-size="<size>"` in both single and batch modes, and returns compact Mira vs Vega height guidance (`sizeHeights`) on `button`.
+  - `get_rhythm_rules` (`src/semantics/tools.ts`) now accepts `profileId`, `density`, and `densityProfile` aliases for `profile` and raises `limit` from `32` to `100`.
+  - `basecoat_page_architect` (`src/tools/page-architect.ts`) automatically lists filtered blueprints when `shellKind` or `saasArchetype` is passed without `list: true`, and throws an explicit `basecoat_compose_stack` hint when a shell or stack ID is mistakenly passed as `pageId`.
+- **Pre-Read Batch `files` Support & External Scratchpad CLI `--inspect` (`src/tools/quality-inspector.ts`, `src/server/index.ts`, `src/server/stdio.ts`)**:
+  - `basecoat_quality_inspector` now accepts `files: [{ filePath, code, environment? }]` audited against `projectRoot` CSS and DOM hooks.
+  - Multi-file and directory CLI `--inspect` targets outside `--project-root` (e.g. scratchpad or `/tmp` drafts) now inspect cleanly via `files` while still discovering repo CSS classes and scripts from `projectRoot`.
+- **Astro Frontmatter `const` Class Resolution (`src/tools/html.ts`)**:
+  - Extracts top-level frontmatter string constants (`const cls = "..."` / `` `...${base}` ``) and resolves `class={cls}` and ``class={`btn ${cls}`}`` expressions into inspected element `classes`.
+
+### Fixed
+- **1px Hairline Border Overlap (`src/tools/validate.ts`)**:
+  - `spacing-rhythm` now allows 1px negative margin overlaps (`-mb-px`, `-mt-px`, `-mx-px`, `-my-px`, `-ml-px`, `-mr-px`, `-ms-px`, `-me-px`) used by active tabs while continuing to flag structural negative margins (`-mt-12`, `-mx-4`, `-ml-2`).
+
 ## 2.1.0 - 2026-12-14
 
 ### Added

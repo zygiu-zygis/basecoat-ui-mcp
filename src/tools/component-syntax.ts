@@ -21,6 +21,10 @@ export const COMPONENT_STATES = [
 
 export type ComponentStateVariant = (typeof COMPONENT_STATES)[number];
 
+export const COMPONENT_SIZES = ['xs', 'sm', 'default', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg'] as const;
+
+export type ComponentSize = (typeof COMPONENT_SIZES)[number];
+
 export const componentSyntaxInputShape = {
   component: z
     .string()
@@ -55,6 +59,10 @@ export const componentSyntaxInputShape = {
     .max(40)
     .optional()
     .describe('Visual variant token (e.g. "outline", "ghost", "secondary", "destructive", "subcard", "horizontal", "inline", "error").'),
+  size: z
+    .enum(COMPONENT_SIZES)
+    .optional()
+    .describe('Control size token applied as data-size (xs, sm, default, lg, icon, icon-xs, icon-sm, icon-lg). Mira button heights: xs=20px, sm=24px, default=28px, lg=36px (chip h-8=32px); Vega: sm=32px, default=36px, lg=40px.'),
   environment: z
     .enum(['html', 'astro', 'react', 'vue', 'svelte'])
     .optional()
@@ -217,6 +225,7 @@ export function applyStateVariant(
   fsmRecipe?: string,
   fsmState?: string,
   variant?: string,
+  size?: ComponentSize,
 ): string {
   let result = markup.replace(/^(\s*<([a-zA-Z][a-zA-Z0-9-]*)\b)([^>]*)(>)/, (_match, prefix: string, tagName: string, attrs: string, close: string) => {
     const tag = tagName.toLowerCase();
@@ -245,6 +254,9 @@ export function applyStateVariant(
     }
     if (variant) {
       setAttr('data-variant', variant);
+    }
+    if (size && size !== 'default') {
+      setAttr('data-size', size);
     }
 
     if (state === 'loading') {
@@ -467,6 +479,8 @@ export interface ComponentSyntaxOutput {
     validStates: string[];
   };
   fsm?: { recipe: string; state?: string };
+  size?: ComponentSize;
+  sizeHeights?: { mira: string; vega: string };
   icon?: string;
   iconSvg?: string;
   skillUri: string;
@@ -571,6 +585,7 @@ export function runComponentSyntax(
     fsmRecipeId,
     fsmState,
     input.variant,
+    input.size,
   );
 
   const scripts =
@@ -611,12 +626,18 @@ export function runComponentSyntax(
   const iconSvg = input.icon ? VERIFIED_ACTION_ICONS[input.icon] : undefined;
 
   const skillUri = `basecoat://skills/components/${id}`;
+  const sizeHeights =
+    id === 'button'
+      ? { mira: 'xs:20px sm:24px default:28px lg:36px (chip:h-8=32px)', vega: 'sm:32px default:36px lg:40px' }
+      : undefined;
 
   const fullResult = {
     stage: '3-component-syntax',
     id,
     environment,
     state,
+    ...(input.size ? { size: input.size } : {}),
+    ...(sizeHeights ? { sizeHeights } : {}),
     ...(state === 'open/closed' ? { toggleStates: ['open', 'closed'] } : {}),
     ...(input.orientation || id === 'field' || id === 'field-group' ? { orientation } : {}),
     availableStates: COMPONENT_STATES,
@@ -646,6 +667,7 @@ export function runComponentSyntax(
     id,
     environment,
     state,
+    ...(input.size ? { size: input.size } : {}),
     ...(state === 'open/closed' ? { toggleStates: ['open', 'closed'] } : {}),
     ...(fsmRecipe ? { fsm: { recipe: fsmRecipe.id, state: fsmState } } : {}),
     ...(iconSvg ? { icon: input.icon, iconSvg } : {}),
@@ -698,6 +720,7 @@ export function runComponentSyntaxBatch(
         environment: input.environment,
         state: input.state,
         variant: input.variant,
+        size: input.size,
         orientation: input.orientation,
         icon: input.icon,
       },

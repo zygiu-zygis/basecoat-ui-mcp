@@ -23,12 +23,15 @@ import type {
 
 export const getRhythmRulesInputShape = {
   profile: idSchema.optional().describe('Rhythm profile identifier to query (e.g. "default", "compact", "comfortable"). Defaults to "default".'),
+  profileId: idSchema.optional().describe('Alias for profile (e.g. "default", "compact").'),
+  density: idSchema.optional().describe('Density alias for profile (e.g. "compact", "comfortable").'),
+  densityProfile: idSchema.optional().describe('Alias for profile (e.g. "compact", "comfortable").'),
   family: idSchema.optional().describe('Semantic rhythm family to filter by (e.g. "spacing", "layout", "typography", "colors", "elevation"). Accepts aliases like "layouts".'),
   id: idSchema.optional().describe('Alternative identifier alias for profile or family.'),
   componentId: idSchema.optional().describe('Alternative identifier alias for profile or family.'),
   name: idSchema.optional().describe('Alternative identifier alias for profile or family.'),
   environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment.'),
-  limit: z.number().int().min(1).max(32).optional().describe('Maximum number of rhythm mappings to return per page (1-32, default 10).'),
+  limit: z.number().int().min(1).max(100).optional().describe('Maximum number of rhythm mappings to return per page (1-100, default 10).'),
   cursor: z.string().min(1).max(LIMITS.cursorMaxBytes).optional().describe('Pagination cursor for bounded continuation of rhythm rules.'),
 };
 
@@ -135,7 +138,8 @@ export async function handleGetRhythmRules(
 ): Promise<CallToolResult> {
   try {
     const registry = defaultSemanticsStore.getRegistry();
-    let { profile: profileFilter, family: familyFilter, limit, cursor } = input;
+    let { family: familyFilter, limit, cursor } = input;
+    let profileFilter = input.profile ?? input.profileId ?? input.density ?? input.densityProfile;
     const RHYTHM_PROFILE_ALIASES: Record<string, string> = {
       compact: 'default',
       comfortable: 'default',
