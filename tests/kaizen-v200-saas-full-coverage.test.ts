@@ -123,5 +123,5 @@ async function loadMore() { return fetch('/api/more'); }
 
   // Confirm package.json version matches
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
-  assert.equal(pkg.version, '2.0.0');
+  assert.match(pkg.version, /^2\.\d+\.\d+$/);
 });

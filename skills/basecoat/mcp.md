@@ -6,7 +6,7 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
 
 1. **`basecoat_page_architect`** (alias: `get_page_architect`)
    - **Intent**: Scaffolds complete page layouts across 211 ported page blueprints (`editorial`, `marketing`, `auth`, `workspace`) plus workflow recipes and macro blocks.
-   - **Input**: `pageId`, `list`, `limit`, `offset`, `intent`, `query`, `recipe`, `block`, `density`.
+   - **Input**: `pageId`, `list`, `shellKind`, `saasArchetype`, `limit`, `offset`, `intent`, `query`, `recipe`, `block`, `density`.
    - **Output**: Semantic Basecoat HTML container scaffolds, grid declarations, slot topology, and distilled `antiSlopRequirements`.
 
 2. **`basecoat_rules_enforcer`** (alias: `enforce_rules`)
@@ -36,7 +36,7 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
 
 8. **`basecoat_quality_inspector`** (alias: `inspect_quality`)
    - **Intent**: Automated audit for HTML and `.astro` templates returning a quality score (0-100), syntax violations, accessibility/contrast gaps, and auto-fix suggestions.
-   - **Input**: `code` / `html` / `markup`, or project-relative `filePath`, plus `stylePack` (`mira`/`lyra` default to compact density), `environment`, `densityProfile`, `enforceFsm`, `allowClasses`.
+   - **Input**: `code` / `html` / `markup`, project `filePath` or batch `filePaths` (up to 200 files in one call), optional `projectRoot` (auto-inferred from `.git`/`pnpm-workspace.yaml` when omitted), plus `stylePack` (`mira`/`lyra` default to compact density), `environment`, `densityProfile`, `enforceFsm`, `allowClasses`.
 
 ---
 
@@ -53,7 +53,9 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
 When a shell worker runs without an attached MCP client, invoke the binary directly instead of writing manual JSON-RPC wrappers:
 
 ```bash
-basecoat-ui-mcp --inspect apps/web/src/pages/example.astro --style-pack mira [--compact] [--enforce-fsm]
+basecoat-ui-mcp --version
+basecoat-ui-mcp --inspect apps/web/src --style-pack mira [--compact] [--enforce-fsm]
+basecoat-ui-mcp --inspect apps/web/src/pages/example.astro --style-pack mira
 basecoat-ui-mcp --call basecoat_component_syntax '{"components":["card","badge"]}'
 ```
 

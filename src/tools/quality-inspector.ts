@@ -57,6 +57,17 @@ export const qualityInspectorInputShape = {
     .max(512)
     .optional()
     .describe('Relative project file path (HTML or Astro) to inspect directly from disk without copying markup.'),
+  filePaths: z
+    .array(z.string().max(512))
+    .min(1)
+    .max(200)
+    .optional()
+    .describe('Batch of relative or workspace file paths (HTML/Astro) to inspect in one call.'),
+  projectRoot: z
+    .string()
+    .max(512)
+    .optional()
+    .describe('Optional project/workspace root directory for resolving relative filePath(s) and discovering project CSS/DOM hook classes.'),
   allowClasses: z
     .array(z.string().max(80))
     .max(64)
@@ -125,6 +136,24 @@ function defaultRepairForIssue(issue: CompositionIssue): string {
       return 'Add "focus-visible:ring-2 focus-visible:ring-ring" or remove outline-none.';
     case 'duplicate-style-pack-import':
       return 'Keep only one @import "basecoat-css/<pack>"; instead of combining multiple packs.';
+    case 'monolithic-basecoat-css':
+      return 'Call basecoat_setup_config with components=[...] for granular CSS imports.';
+    case 'secondary-card-surface-collision':
+      return 'Give --secondary a distinct surface value from --card so secondary badges remain visible.';
+    case 'card-max-w-prose':
+      return 'Move max-w-prose to an inner prose div instead of placing it directly on .card.';
+    case 'fieldset-items-center':
+      return 'Remove items-center from .fieldset, or add flex-row for an inline control bar.';
+    case 'inline-control-height-mismatch':
+      return 'Match inline button height utility (e.g. h-9) or data-size="lg" to sibling input/select.';
+    case 'grid-child-min-w-0':
+      return 'Add min-w-0 to grid item <li> wrapping truncated flex content to avoid mobile overflow.';
+    case 'select-webkit-appearance':
+      return 'Add -webkit-appearance: none; alongside appearance: none; on custom select styles.';
+    case 'field-role-group-direction':
+      return 'Add flex-row (or flex-col) explicitly to .field > [role="group"] when using flex-wrap.';
+    case 'a11y-nested-interactive':
+      return 'Unnest interactive <a>/<button> elements and place secondary links as siblings above stretched overlay links.';
     default:
       return issue.message;
   }
@@ -307,15 +336,19 @@ export function runQualityInspector(
     }
   }
 
-  const autoFixSuggestionsRaw = reportableIssues
-    .filter(i => i.severity !== 'info')
-    .map(i => ({
+  const seenFixes = new Set<string>();
+  const autoFixSuggestionsRaw: Array<{ line: number; rule: string; fix: string }> = [];
+  for (const i of reportableIssues) {
+    if (i.severity === 'info' || seenFixes.has(i.rule)) continue;
+    seenFixes.add(i.rule);
+    autoFixSuggestionsRaw.push({
       line: i.line,
       rule: i.rule,
       fix: defaultRepairForIssue(i),
-    }));
+    });
+  }
 
-  for (const cap of [8, 6, 5, 4, 3, 2, 1, 0]) {
+  for (const cap of [10, 8, 6, 5, 4, 3, 2, 1, 0]) {
     for (const msgLen of [120, 80, 45]) {
       const fixCap = Math.min(cap, msgLen >= 100 ? 3 : 1);
       const syntaxViolations = syntaxViolationsRaw.slice(0, cap).map(v => ({
@@ -373,4 +406,78 @@ export function runQualityInspector(
   };
   assertDetailBudget(minimal);
   return minimal;
+}
+
+export interface BatchInspectItem {
+  filePath: string;
+  code: string;
+  projectRoot?: string;
+  environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte';
+}
+
+export function runQualityInspectorBatch(
+  items: BatchInspectItem[],
+  options: Omit<ValidationOptions, 'projectRoot' | 'environment'> & { enforceFsm?: boolean } = {},
+) {
+  const grades: Record<'A' | 'B' | 'C' | 'D' | 'F', number> = { A: 0, B: 0, C: 0, D: 0, F: 0 };
+  let passedCount = 0;
+  let failedCount = 0;
+  let perfectCount = 0;
+  let cleanCount = 0;
+  let scoreSum = 0;
+
+  const problemFiles: Array<{
+    filePath: string;
+    score: number;
+    grade: 'A' | 'B' | 'C' | 'D' | 'F';
+    errors: number;
+    warnings: number;
+    issues: Array<{ line: number; severity: 'error' | 'warning'; rule: string; message: string }>;
+  }> = [];
+
+  for (const item of items) {
+    const res = runQualityInspector(item.code, {
+      ...options,
+      projectRoot: item.projectRoot,
+      environment: item.environment,
+    });
+    grades[res.grade] += 1;
+    scoreSum += res.score;
+    if (res.valid) passedCount += 1;
+    else failedCount += 1;
+    if (res.summary.errors === 0 && res.summary.warnings === 0) {
+      cleanCount += 1;
+      if (res.score === 100) perfectCount += 1;
+    } else {
+      const compactIssues = [...res.syntaxViolations, ...res.accessibilityOmissions]
+        .slice(0, 6)
+        .map(v => ({
+          line: v.line,
+          severity: v.severity,
+          rule: v.rule,
+          message: v.message.slice(0, 120),
+        }));
+      problemFiles.push({
+        filePath: item.filePath,
+        score: res.score,
+        grade: res.grade,
+        errors: res.summary.errors,
+        warnings: res.summary.warnings,
+        issues: compactIssues,
+      });
+    }
+  }
+
+  return {
+    stage: '4-quality-inspector' as const,
+    batch: true as const,
+    total: items.length,
+    passedCount,
+    failedCount,
+    perfectCount,
+    cleanCount,
+    averageScore: items.length > 0 ? Number((scoreSum / items.length).toFixed(1)) : 100,
+    grades,
+    problemFiles,
+  };
 }

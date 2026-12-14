@@ -133,7 +133,7 @@ Follow the Cheap-First 4-Stage Intent Workflow before hand-writing Basecoat mark
 
 1. **Stage 1 - Architect**: Run `basecoat_setup_config` (framework boilerplate, Tailwind 4 OKLCH tokens, 8 style packs `vega..rhea`, no-flash dark mode script) and `basecoat_page_architect` (layout scaffold + slot topology).
 2. **Stage 2 - Rules & Rhythm**: Run `basecoat_rules_enforcer` (Tailwind v4, Basecoat 1.4.5 attributes, FSM `data-state`, landmark invariants) and `basecoat_creative_director` (Kanso 4px/8px optical rhythm, density profiles, typography ladder, contrast pairings).
-3. **Stage 3 - Syntax, Stacks & Charts**: Run `basecoat_compose_stack` (45 composable stacks into canonical shells), `basecoat_component_syntax` (FSM-bound markup + `skillUri`), and `basecoat_list_charts` / `basecoat_get_chart_blueprint` (56 SVG Bezier & ApexCharts blueprints).
+3. **Stage 3 - Syntax, Stacks & Charts**: Run `basecoat_compose_stack` (62 composable stacks across 9 categories into 24 canonical shells), `basecoat_component_syntax` (FSM-bound markup + `skillUri`), and `basecoat_list_charts` / `basecoat_get_chart_blueprint` (56 SVG Bezier & ApexCharts blueprints).
 4. **Stage 4 - Quality Audit**: Run `basecoat_quality_inspector` (or `validate_composition` / `validate_markup`) to verify 0-100 score, WCAG 2.1 / APCA contrast, ARIA bindings, unlayered CSS resets, and Basecoat 1.4.5 class compliance.
 
 ## Basecoat MCP tools (22 Canonical + Symmetrical Aliases)

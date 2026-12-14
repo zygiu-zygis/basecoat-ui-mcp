@@ -136,13 +136,32 @@ export async function handleGetRhythmRules(
   try {
     const registry = defaultSemanticsStore.getRegistry();
     let { profile: profileFilter, family: familyFilter, limit, cursor } = input;
+    const RHYTHM_PROFILE_ALIASES: Record<string, string> = {
+      compact: 'default',
+      comfortable: 'default',
+      standard: 'default',
+      spacious: 'default',
+      mira: 'default',
+      lyra: 'default',
+      kanso: 'default',
+      vega: 'default',
+      nova: 'default',
+      maia: 'default',
+      luma: 'default',
+      sera: 'default',
+      rhea: 'default',
+    };
     const identifier = input.id ?? input.componentId ?? input.name;
     if (identifier) {
-      if (!profileFilter && Object.values(registry.rhythmProfiles).some(p => p.id === identifier)) {
-        profileFilter = identifier;
+      const idLower = identifier.toLowerCase();
+      if (!profileFilter && (Object.values(registry.rhythmProfiles).some(p => p.id === identifier) || RHYTHM_PROFILE_ALIASES[idLower])) {
+        profileFilter = RHYTHM_PROFILE_ALIASES[idLower] ?? identifier;
       } else if (!familyFilter) {
         familyFilter = identifier;
       }
+    }
+    if (profileFilter && RHYTHM_PROFILE_ALIASES[profileFilter.toLowerCase()]) {
+      profileFilter = RHYTHM_PROFILE_ALIASES[profileFilter.toLowerCase()];
     }
     const FAMILY_ALIASES: Record<string, string> = {
       surface: 'surfaces',

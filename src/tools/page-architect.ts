@@ -56,14 +56,22 @@ export const pageArchitectInputShape = {
   list: z
     .boolean()
     .optional()
-    .describe('When true, list matching page blueprint IDs (filter with query/intent, paginate with limit/offset).'),
+    .describe('When true, list matching page blueprint IDs in one call (or paginate with limit<=60 & offset).'),
+  shellKind: z
+    .enum(['editorial', 'marketing', 'auth', 'workspace'])
+    .optional()
+    .describe('Filter blueprints by shellKind when list=true.'),
+  saasArchetype: z
+    .enum(['saas-ai-agent', 'saas-analytics', 'saas-data-crud', 'saas-settings-billing', 'saas-split-inbox', 'saas-general'])
+    .optional()
+    .describe('Filter workspace blueprints by saasArchetype when list=true.'),
   limit: z
     .number()
     .int()
     .min(1)
-    .max(60)
+    .max(250)
     .optional()
-    .describe('Maximum blueprint IDs returned when list=true (default 35).'),
+    .describe('Maximum blueprint IDs returned when list=true (omit for all matching IDs in one call; <=60 uses detail budget).'),
   offset: z
     .number()
     .int()
@@ -676,11 +684,32 @@ function runPageArchitectImpl(input: PageArchitectInput = {}) {
   if (input.list) {
     const allIds = Object.keys(pageBlueprintsCatalog.pages).sort();
     const filter = (effectiveIntent ?? '').trim().toLowerCase().replace(/^pages\//, '');
-    const filtered = filter
-      ? allIds.filter(id => id.includes(filter) || (pageBlueprintsCatalog.pages[id]?.title ?? '').toLowerCase().includes(filter))
-      : allIds;
+    const filtered = allIds.filter(id => {
+      const entry = pageBlueprintsCatalog.pages[id];
+      if (input.shellKind && entry?.shellKind !== input.shellKind) return false;
+      if (input.saasArchetype && entry?.saasArchetype !== input.saasArchetype) return false;
+      if (!filter) return true;
+      return (
+        id.includes(filter) ||
+        (entry?.title ?? '').toLowerCase().includes(filter) ||
+        (entry?.shellKind ?? '').toLowerCase() === filter ||
+        (entry?.saasArchetype ?? '').toLowerCase().includes(filter)
+      );
+    });
     const offset = input.offset ?? 0;
-    let limit = input.limit ?? 35;
+    if (input.limit === undefined || input.limit > 60) {
+      const limit = input.limit ?? Math.max(1, filtered.length);
+      return {
+        stage: '1-page-architect' as const,
+        list: true as const,
+        total: filtered.length,
+        offset,
+        limit,
+        pageIds: filtered.slice(offset, offset + limit),
+        nextStep: 'Call basecoat_page_architect with pageId="<id>" for scaffold and anti-slop requirements.',
+      };
+    }
+    let limit = input.limit;
     while (limit >= 5) {
       const candidate = {
         stage: '1-page-architect' as const,

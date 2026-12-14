@@ -1,5 +1,5 @@
 // Author & maintainer: Žygimantas Jasiulionis / Intellmedia.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
@@ -50,7 +50,7 @@ import { getComponentDetails } from '../tools/details.js';
 import { getChartBlueprintInputShape, runGetChartBlueprint } from '../tools/get-chart-blueprint.js';
 import { chartsCatalog, listChartsInputShape, runListCharts } from '../tools/list-charts.js';
 import { pageArchitectInputShape, runPageArchitect } from '../tools/page-architect.js';
-import { QUALITY_INSPECTOR_MAX_BYTES, qualityInspectorInputShape, runQualityInspector } from '../tools/quality-inspector.js';
+import { QUALITY_INSPECTOR_MAX_BYTES, qualityInspectorInputShape, runQualityInspector, runQualityInspectorBatch } from '../tools/quality-inspector.js';
 import { rulesEnforcerInputShape, runRulesEnforcer } from '../tools/rules-enforcer.js';
 import { searchComponents } from '../tools/search.js';
 import { setupConfigInputShape, runSetupConfig } from '../tools/setup-config.js';
@@ -108,7 +108,8 @@ const ComponentDetailsSchema = z.strictObject({
 const ValidateCompositionSchema = z.strictObject({
   code: z.string().max(VALIDATE_COMPOSITION_MAX_BYTES).optional().describe('HTML or Astro source code to validate statically against Basecoat 1.4.5 rules and tokens.'),
   html: z.string().max(VALIDATE_COMPOSITION_MAX_BYTES).optional().describe('Alias for code parameter. Pass either code or html.'),
-  filePath: z.string().max(512).optional().describe('Relative project file path (HTML or Astro) to validate directly from disk.'),
+  filePath: z.string().max(512).optional().describe('Relative or workspace project file path (HTML or Astro) to validate directly from disk.'),
+  projectRoot: z.string().max(512).optional().describe('Optional project/workspace root directory within the host boundary.'),
   semanticProfile: z.string().max(64).optional().describe('Semantic rhythm profile ID (e.g., "default"). Defaults to "default".'),
   densityProfile: z.enum(['comfortable', 'compact']).optional().describe('Optical spacing density profile ("comfortable" or "compact").'),
   environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment (astro skips JSX component false positives).'),
@@ -143,20 +144,79 @@ function handleComponentDetailsCall(raw: unknown): CallToolResult {
   return jsonResult(getComponentDetails(targetId, input.environment ?? 'html'));
 }
 
+function isWithinRoot(targetAbs: string, rootAbs: string): boolean {
+  return targetAbs === rootAbs || targetAbs.startsWith(rootAbs + sep);
+}
+
+function inferEnclosingProjectRoot(targetAbs: string, ceilingAbs: string): string {
+  let dir = dirname(targetAbs);
+  let gitOrWorkspaceRoot: string | null = null;
+  let nearestPkgRoot: string | null = null;
+
+  while (isWithinRoot(dir, ceilingAbs)) {
+    if (existsSync(join(dir, '.git')) || existsSync(join(dir, 'pnpm-workspace.yaml'))) {
+      gitOrWorkspaceRoot = dir;
+    }
+    if (
+      !nearestPkgRoot &&
+      (existsSync(join(dir, 'package.json')) ||
+        existsSync(join(dir, 'astro.config.mjs')) ||
+        existsSync(join(dir, 'astro.config.ts')))
+    ) {
+      nearestPkgRoot = dir;
+    }
+    if (dir === ceilingAbs) break;
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+
+  return gitOrWorkspaceRoot ?? nearestPkgRoot ?? ceilingAbs;
+}
+
+function resolveEffectiveRoot(
+  serverProjectRoot: string,
+  requestedProjectRoot?: string,
+): { ok: true; effectiveRoot: string; ceilingAbs: string } | { ok: false; result: CallToolResult } {
+  const ceilingAbs = resolve(serverProjectRoot);
+  if (!requestedProjectRoot) {
+    return { ok: true, effectiveRoot: ceilingAbs, ceilingAbs };
+  }
+  const candidate = resolve(ceilingAbs, requestedProjectRoot);
+  if (!isWithinRoot(candidate, ceilingAbs)) {
+    return {
+      ok: false,
+      result: { ...jsonResult({ error: `projectRoot must stay within host root (${ceilingAbs}).` }), isError: true },
+    };
+  }
+  if (!existsSync(candidate) || !statSync(candidate).isDirectory()) {
+    return {
+      ok: false,
+      result: { ...jsonResult({ error: `projectRoot not found or not a directory: ${requestedProjectRoot}` }), isError: true },
+    };
+  }
+  return { ok: true, effectiveRoot: candidate, ceilingAbs };
+}
+
 function resolveSourceInput(
   input: {
     code?: string;
     html?: string;
     markup?: string;
     filePath?: string;
+    projectRoot?: string;
     environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte';
   },
-  projectRoot: string,
+  serverProjectRoot: string,
   requiredMessage: string,
   maxBytes: number = VALIDATE_COMPOSITION_MAX_BYTES,
 ):
-  | { ok: true; source: string; environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte' }
+  | { ok: true; source: string; effectiveProjectRoot: string; environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte' }
   | { ok: false; result: CallToolResult } {
+  const rootCheck = resolveEffectiveRoot(serverProjectRoot, input.projectRoot);
+  if (!rootCheck.ok) return rootCheck;
+  const { effectiveRoot } = rootCheck;
+
   const inlineCandidates = [input.code, input.html, input.markup].filter((v): v is string => v !== undefined);
   if (input.code !== undefined && input.html !== undefined && input.code !== input.html) {
     return {
@@ -171,12 +231,11 @@ function resolveSourceInput(
     };
   }
   if (input.filePath !== undefined) {
-    const rootAbs = resolve(projectRoot);
-    const targetAbs = resolve(rootAbs, input.filePath);
-    if (targetAbs !== rootAbs && !targetAbs.startsWith(rootAbs + sep)) {
+    const targetAbs = resolve(effectiveRoot, input.filePath);
+    if (!isWithinRoot(targetAbs, effectiveRoot)) {
       return {
         ok: false,
-        result: { ...jsonResult({ error: `filePath must stay within projectRoot (${rootAbs}).` }), isError: true },
+        result: { ...jsonResult({ error: `filePath must stay within projectRoot (${effectiveRoot}).` }), isError: true },
       };
     }
     if (!existsSync(targetAbs)) {
@@ -193,7 +252,8 @@ function resolveSourceInput(
       };
     }
     const inferredEnv = input.environment ?? (input.filePath.toLowerCase().endsWith('.astro') ? 'astro' : undefined);
-    return { ok: true, source: content, environment: inferredEnv };
+    const resolvedProjectRoot = input.projectRoot ? effectiveRoot : inferEnclosingProjectRoot(targetAbs, effectiveRoot);
+    return { ok: true, source: content, effectiveProjectRoot: resolvedProjectRoot, environment: inferredEnv };
   }
   const inlineSource = input.code ?? input.html ?? input.markup;
   if (inlineSource === undefined) {
@@ -202,7 +262,7 @@ function resolveSourceInput(
       result: { ...jsonResult({ error: requiredMessage }), isError: true },
     };
   }
-  return { ok: true, source: inlineSource, environment: input.environment };
+  return { ok: true, source: inlineSource, effectiveProjectRoot: effectiveRoot, environment: input.environment };
 }
 
 function handleValidateCall(raw: unknown, projectRoot: string): CallToolResult {
@@ -215,7 +275,7 @@ function handleValidateCall(raw: unknown, projectRoot: string): CallToolResult {
     environment: resolved.environment,
     stylePack: input.stylePack,
     allowClasses: input.allowClasses,
-    projectRoot,
+    projectRoot: resolved.effectiveProjectRoot,
   }));
 }
 
@@ -456,10 +516,75 @@ function buildTools(counts: {
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => {
         const input = raw as z.infer<typeof QualityInspectorSchema>;
+        if (Array.isArray(input.filePaths)) {
+          if (
+            input.code !== undefined ||
+            input.html !== undefined ||
+            input.markup !== undefined ||
+            input.filePath !== undefined
+          ) {
+            return {
+              ...jsonResult({ error: 'Pass filePaths alone without code/html/markup/filePath.' }),
+              isError: true,
+            };
+          }
+          const rootCheck = resolveEffectiveRoot(projectRoot, input.projectRoot);
+          if (!rootCheck.ok) return rootCheck.result;
+          const { effectiveRoot } = rootCheck;
+          const batchItems: Array<{
+            filePath: string;
+            code: string;
+            projectRoot: string;
+            environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte';
+          }> = [];
+          for (const rawPath of input.filePaths) {
+            const targetAbs = resolve(effectiveRoot, rawPath);
+            if (!isWithinRoot(targetAbs, effectiveRoot)) {
+              return {
+                ...jsonResult({ error: `filePath must stay within projectRoot (${effectiveRoot}): ${rawPath}` }),
+                isError: true,
+              };
+            }
+            if (!existsSync(targetAbs)) {
+              return {
+                ...jsonResult({ error: `File not found: ${rawPath}` }),
+                isError: true,
+              };
+            }
+            const content = readFileSync(targetAbs, 'utf8');
+            if (Buffer.byteLength(content, 'utf8') > QUALITY_INSPECTOR_MAX_BYTES) {
+              return {
+                ...jsonResult({ error: `File exceeds the ${Math.round(QUALITY_INSPECTOR_MAX_BYTES / 1024)} KiB UTF-8 limit: ${rawPath}` }),
+                isError: true,
+              };
+            }
+            const inferredEnv = input.environment ?? (rawPath.toLowerCase().endsWith('.astro') ? 'astro' : undefined);
+            const resolvedProjectRoot = input.projectRoot
+              ? effectiveRoot
+              : inferEnclosingProjectRoot(targetAbs, effectiveRoot);
+            batchItems.push({
+              filePath: rawPath,
+              code: content,
+              projectRoot: resolvedProjectRoot,
+              environment: inferredEnv,
+            });
+          }
+          return stageJsonResult(
+            runQualityInspectorBatch(batchItems, {
+              semanticProfile: input.semanticProfile,
+              densityProfile: input.densityProfile,
+              stylePack: input.stylePack,
+              allowClasses: input.allowClasses,
+              enforceFsm: input.enforceFsm,
+            }),
+            DEFAULT_STAGE_MAX_BYTES,
+          );
+        }
+
         const resolved = resolveSourceInput(
           input,
           projectRoot,
-          'Provide code, html, or markup (or filePath) (required).',
+          'Provide code, html, or markup (or filePath / filePaths) (required).',
           QUALITY_INSPECTOR_MAX_BYTES,
         );
         if (!resolved.ok) return resolved.result;
@@ -471,7 +596,7 @@ function buildTools(counts: {
             stylePack: input.stylePack,
             allowClasses: input.allowClasses,
             enforceFsm: input.enforceFsm,
-            projectRoot,
+            projectRoot: resolved.effectiveProjectRoot,
           }),
           DEFAULT_STAGE_MAX_BYTES,
         );

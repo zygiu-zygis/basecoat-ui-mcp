@@ -2,6 +2,23 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 2.1.0 - 2026-12-14
+
+### Added
+- **Batch Multi-File Inspection & Smart Monorepo `projectRoot` Inference (`src/server/index.ts`, `src/tools/quality-inspector.ts`, `src/server/stdio.ts`)**:
+  - Added `projectRoot` and `filePaths` (up to 200 HTML/Astro files in one call) to `basecoat_quality_inspector`, plus `projectRoot` on `validate_composition` / `validate_markup`.
+  - When stdio MCP runs from `$HOME` or a parent workspace without matching `--project-root`, `filePath` / `filePaths` automatically infer the enclosing `.git` / `pnpm-workspace.yaml` / `package.json` project root so `global.css` and DOM hook discovery work without manual flags.
+  - Added `basecoat-ui-mcp --version` (`-v`, exit 0) and directory / multi-file batch mode for `--inspect <dir|file...>`.
+- **Single-Call Full Listing & Filtering in `basecoat_page_architect`**:
+  - `basecoat_page_architect({ list: true })` now returns all 211 `pageIds` in a single call (`<= 24 KB`) and supports filtering by `shellKind` and `saasArchetype`, while keeping explicit `limit <= 60` paginated under `MAX_DETAIL_BYTES` (`1,999 B`).
+- **Basecoat 1.4.5 Layout & Theme Trap Rules + `.js`/`.mjs` DOM Hook Discovery (`src/tools/validate.ts`)**:
+  - Added `card-max-w-prose`, `fieldset-items-center`, `field-role-group-direction`, `secondary-card-surface-collision` (`--secondary` equal to `--card`), `monolithic-basecoat-css` (`info`), `select-webkit-appearance`, `inline-control-height-mismatch` (flex rows and multi-column grid bars), `grid-child-min-w-0`, and `a11y-nested-interactive`.
+  - Extended `discoverProjectCssClasses(projectRoot)` to scan `.ts`, `.js`, and `.mjs` files across `lib/`, `scripts/`, and `components/` (including `.className = "..."`).
+
+### Fixed
+- **Rhythm Profile Schema Consistency (`src/semantics/tools.ts`)**: `get_rhythm_rules` now accepts documented profile aliases (`compact`, `comfortable`, `standard`, `spacious`, and style packs `vega..rhea` / `kanso`) instead of throwing `NOT_FOUND`.
+- **Inspector Suggestion Deduplication (`src/tools/quality-inspector.ts`)**: Deduplicated `autoFixSuggestions` by rule to reduce premature `truncated: true` truncation under the 1,999-byte budget.
+
 ## 2.0.0 - 2026-12-14
 
 ### Added

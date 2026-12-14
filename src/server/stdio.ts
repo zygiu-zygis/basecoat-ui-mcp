@@ -2,17 +2,57 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { createServer } from './index.js';
+import { SERVER_VERSION } from './version.js';
 
 const USAGE = [
   'Usage:',
+  '  basecoat-ui-mcp [--version|-v]',
   '  basecoat-ui-mcp [--project-root /absolute/host/project]',
-  '  basecoat-ui-mcp [--project-root /abs/project] --inspect <file|-> [--style-pack mira] [--compact] [--enforce-fsm]',
+  '  basecoat-ui-mcp [--project-root /abs/project] --inspect <file|dir|-> [...] [--style-pack mira] [--compact] [--enforce-fsm]',
   '  basecoat-ui-mcp [--project-root /abs/project] --call <toolName> [\'{"key":"value"}\']',
 ].join('\n');
+
+const INSPECT_SKIP_DIRS = new Set(['node_modules', 'dist', '.astro', '.git', 'test-fixtures']);
+
+function findEnclosingRepoRoot(startPath: string): string {
+  let dir = existsSync(startPath) && statSync(startPath).isDirectory() ? startPath : dirname(startPath);
+  while (true) {
+    if (existsSync(join(dir, '.git')) || existsSync(join(dir, 'pnpm-workspace.yaml'))) {
+      return dir;
+    }
+    const parent = dirname(dir);
+    if (parent === dir) return process.cwd();
+    dir = parent;
+  }
+}
+
+function collectInspectFiles(targets: readonly string[]): string[] {
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    const entries = readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      if (entry.isDirectory()) {
+        if (!INSPECT_SKIP_DIRS.has(entry.name)) walk(join(dir, entry.name));
+      } else if (entry.isFile() && /\.(?:astro|html?)$/i.test(entry.name)) {
+        files.push(join(dir, entry.name));
+      }
+    }
+  };
+  for (const target of targets) {
+    const abs = resolve(target);
+    const st = statSync(abs);
+    if (st.isDirectory()) {
+      walk(abs);
+    } else if (st.isFile()) {
+      files.push(abs);
+    }
+  }
+  return files;
+}
 
 async function readStdinUtf8(): Promise<string> {
   const chunks: Buffer[] = [];
@@ -26,10 +66,11 @@ async function callOneShot(
   projectRoot: string,
   toolName: string,
   args: Record<string, unknown>,
+  failOnInvalidReport = false,
 ): Promise<number> {
   const server = createServer(projectRoot);
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: 'basecoat-ui-mcp-cli', version: '1.0.0' });
+  const client = new Client({ name: 'basecoat-ui-mcp-cli', version: SERVER_VERSION });
   await server.connect(serverTransport);
   await client.connect(clientTransport);
   try {
@@ -43,6 +84,14 @@ async function callOneShot(
       return 1;
     }
     console.log(text);
+    if (failOnInvalidReport) {
+      try {
+        const parsed = JSON.parse(text) as { failedCount?: number };
+        if (typeof parsed.failedCount === 'number' && parsed.failedCount > 0) return 1;
+      } catch {
+        // Non-JSON output is treated as exited cleanly.
+      }
+    }
     return 0;
   } finally {
     await client.close();
@@ -56,9 +105,13 @@ async function main() {
     console.log(USAGE);
     return;
   }
+  if (args.includes('--version') || args.includes('-v')) {
+    console.log(SERVER_VERSION);
+    return;
+  }
 
   let projectRootArg: string | undefined;
-  let inspectTarget: string | undefined;
+  const inspectTargets: string[] = [];
   let stylePack: string | undefined;
   let compact = false;
   let enforceFsm = false;
@@ -74,7 +127,10 @@ async function main() {
     } else if (flag === '--inspect') {
       const val = args[++i];
       if (!val) throw new Error(USAGE);
-      inspectTarget = val;
+      inspectTargets.push(val);
+      while (i + 1 < args.length && !args[i + 1]!.startsWith('--')) {
+        inspectTargets.push(args[++i]!);
+      }
     } else if (flag === '--style-pack') {
       const val = args[++i];
       if (!val) throw new Error(USAGE);
@@ -95,25 +151,56 @@ async function main() {
     }
   }
 
-  if (inspectTarget && callToolName) {
+  if (inspectTargets.length > 0 && callToolName) {
     throw new Error('Pass either --inspect or --call, not both.');
   }
 
-  const projectRoot = resolve(projectRootArg ?? process.env.BASECOAT_PROJECT_ROOT ?? process.cwd());
+  const inferredRoot =
+    !projectRootArg && inspectTargets.length > 0 && inspectTargets[0] !== '-'
+      ? findEnclosingRepoRoot(resolve(inspectTargets[0]!))
+      : undefined;
+  const projectRoot = resolve(projectRootArg ?? process.env.BASECOAT_PROJECT_ROOT ?? inferredRoot ?? process.cwd());
   if (!(await stat(projectRoot)).isDirectory()) throw new Error('Project root must be a directory.');
 
-  if (inspectTarget) {
-    const source = inspectTarget === '-'
-      ? await readStdinUtf8()
-      : readFileSync(resolve(inspectTarget), 'utf8');
+  if (inspectTargets.length > 0) {
+    if (inspectTargets.length === 1 && inspectTargets[0] === '-') {
+      const source = await readStdinUtf8();
+      const toolArgs: Record<string, unknown> = {
+        code: source,
+        ...(stylePack ? { stylePack } : {}),
+        ...(compact ? { densityProfile: 'compact' } : {}),
+        ...(enforceFsm ? { enforceFsm: true } : {}),
+      };
+      process.exitCode = await callOneShot(projectRoot, 'basecoat_quality_inspector', toolArgs);
+      return;
+    }
+
+    const firstAbs = resolve(inspectTargets[0]!);
+    if (inspectTargets.length === 1 && existsSync(firstAbs) && statSync(firstAbs).isFile()) {
+      const source = readFileSync(firstAbs, 'utf8');
+      const toolArgs: Record<string, unknown> = {
+        code: source,
+        ...(firstAbs.toLowerCase().endsWith('.astro') ? { environment: 'astro' } : {}),
+        ...(stylePack ? { stylePack } : {}),
+        ...(compact ? { densityProfile: 'compact' } : {}),
+        ...(enforceFsm ? { enforceFsm: true } : {}),
+      };
+      process.exitCode = await callOneShot(projectRoot, 'basecoat_quality_inspector', toolArgs);
+      return;
+    }
+
+    const files = collectInspectFiles(inspectTargets);
+    if (files.length === 0) {
+      throw new Error('No .astro or .html files found to inspect.');
+    }
+    const relPaths = files.map(f => relative(projectRoot, f) || f);
     const toolArgs: Record<string, unknown> = {
-      code: source,
-      ...(inspectTarget.toLowerCase().endsWith('.astro') ? { environment: 'astro' } : {}),
+      filePaths: relPaths,
       ...(stylePack ? { stylePack } : {}),
       ...(compact ? { densityProfile: 'compact' } : {}),
       ...(enforceFsm ? { enforceFsm: true } : {}),
     };
-    process.exitCode = await callOneShot(projectRoot, 'basecoat_quality_inspector', toolArgs);
+    process.exitCode = await callOneShot(projectRoot, 'basecoat_quality_inspector', toolArgs, true);
     return;
   }
 

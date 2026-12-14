@@ -13,7 +13,8 @@ const PROJECT_CSS_SKIP_DIRS = new Set(['node_modules', 'dist', '.astro', '.git']
 function collectFilesByExtension(
   dirPath: string,
   depth: number,
-  ext: string,
+  maxDepth: number,
+  exts: readonly string[],
   maxFiles: number,
   collected: string[],
 ): void {
@@ -27,10 +28,10 @@ function collectFilesByExtension(
   for (const entry of entries) {
     if (collected.length >= maxFiles) break;
     if (entry.isDirectory()) {
-      if (depth < 1 && !PROJECT_CSS_SKIP_DIRS.has(entry.name)) {
-        collectFilesByExtension(join(dirPath, entry.name), depth + 1, ext, maxFiles, collected);
+      if (depth < maxDepth && !PROJECT_CSS_SKIP_DIRS.has(entry.name)) {
+        collectFilesByExtension(join(dirPath, entry.name), depth + 1, maxDepth, exts, maxFiles, collected);
       }
-    } else if (entry.isFile() && entry.name.endsWith(ext)) {
+    } else if (entry.isFile() && exts.some(ext => entry.name.endsWith(ext))) {
       collected.push(join(dirPath, entry.name));
     }
   }
@@ -43,9 +44,14 @@ function addDomHookClasses(source: string, classes: Set<string>): void {
   for (const match of source.matchAll(/classList\.(?:add|remove|toggle|contains)\(\s*['"`]([a-z][a-z0-9_-]+)/g)) {
     classes.add(match[1]!);
   }
+  for (const match of source.matchAll(/\.className\s*=\s*['"]([^'"]+)['"]/g)) {
+    for (const token of match[1]!.split(/\s+/)) {
+      if (/^[a-z][a-z0-9_-]+$/.test(token)) classes.add(token);
+    }
+  }
 }
 
-/** Auto-discover custom project CSS classes, layout <style> rules, and TS DOM selector hooks under projectRoot (cached 5s). */
+/** Auto-discover custom project CSS classes, layout <style> rules, and TS/JS DOM selector hooks under projectRoot (cached 5s). */
 export function discoverProjectCssClasses(projectRoot?: string): Set<string> {
   if (!projectRoot) return new Set();
   const rootAbs = resolve(projectRoot);
@@ -57,7 +63,7 @@ export function discoverProjectCssClasses(projectRoot?: string): Set<string> {
   const cssFiles: string[] = [];
   for (const relDir of ['src/styles', 'apps/web/src/styles', 'styles', 'app', 'src']) {
     if (cssFiles.length >= 12) break;
-    collectFilesByExtension(join(rootAbs, relDir), 0, '.css', 12, cssFiles);
+    collectFilesByExtension(join(rootAbs, relDir), 0, 1, ['.css'], 12, cssFiles);
   }
   const classes = new Set<string>();
   for (const file of cssFiles) {
@@ -76,7 +82,7 @@ export function discoverProjectCssClasses(projectRoot?: string): Set<string> {
   const layoutFiles: string[] = [];
   for (const relDir of ['src/layouts', 'apps/web/src/layouts']) {
     if (layoutFiles.length >= 8) break;
-    collectFilesByExtension(join(rootAbs, relDir), 0, '.astro', 8, layoutFiles);
+    collectFilesByExtension(join(rootAbs, relDir), 0, 1, ['.astro'], 8, layoutFiles);
   }
   for (const file of layoutFiles) {
     try {
@@ -94,12 +100,19 @@ export function discoverProjectCssClasses(projectRoot?: string): Set<string> {
     }
   }
 
-  const tsFiles: string[] = [];
-  for (const relDir of ['src/lib', 'apps/web/src/lib', 'src/scripts', 'apps/web/src/scripts']) {
-    if (tsFiles.length >= 20) break;
-    collectFilesByExtension(join(rootAbs, relDir), 0, '.ts', 20, tsFiles);
+  const scriptFiles: string[] = [];
+  for (const relDir of [
+    'src/lib',
+    'apps/web/src/lib',
+    'src/scripts',
+    'apps/web/src/scripts',
+    'src/components',
+    'apps/web/src/components',
+  ]) {
+    if (scriptFiles.length >= 40) break;
+    collectFilesByExtension(join(rootAbs, relDir), 0, 2, ['.ts', '.js', '.mjs'], 40, scriptFiles);
   }
-  for (const file of tsFiles) {
+  for (const file of scriptFiles) {
     try {
       const st = statSync(file);
       if (st.size > 131_072) continue;
@@ -660,6 +673,48 @@ export function validateComposition(code: string, options: ValidationOptions = {
         styleNode.line,
         'Keep a single @import "basecoat-css/<pack>"; (or basecoat-css/base + styles/<pack> + components/*.css).',
       );
+    } else if (/@import\s+["']basecoat-css(?:\/(?:vega|nova|maia|lyra|mira|luma|sera|rhea))?["']\s*;/i.test(css)) {
+      report(
+        'monolithic-basecoat-css',
+        'info',
+        'Monolithic Basecoat CSS import loads all 50+ component stylesheets; prefer selective basecoat-css/base + basecoat-css/components/*.css for Mobile PageSpeed 100.',
+        styleNode.line,
+        'Call basecoat_setup_config with components=[...] for lean granular imports.',
+      );
+    }
+    for (const blockMatch of css.matchAll(/(?::root|\.dark)\s*\{([^}]*)\}/g)) {
+      const block = blockMatch[1] ?? '';
+      const cardVal = /--card\s*:\s*([^;}\n]+)/.exec(block)?.[1]?.trim().toLowerCase();
+      const secondaryVal = /--secondary\s*:\s*([^;}\n]+)/.exec(block)?.[1]?.trim().toLowerCase();
+      if (cardVal && secondaryVal && cardVal === secondaryVal) {
+        report(
+          'secondary-card-surface-collision',
+          'warning',
+          'CSS token --secondary equals --card, making .badge[data-variant="secondary"] invisible inside .card.',
+          styleNode.line,
+          'Give --secondary a distinct surface value (for example matching --muted).',
+        );
+        break;
+      }
+    }
+    for (const ruleMatch of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const selector = (ruleMatch[1] ?? '').trim();
+      const body = ruleMatch[2] ?? '';
+      if (
+        /(?:^|[\s>,:(])(?:\.select\b|select\b)/i.test(selector) &&
+        /background-image\s*:/i.test(body) &&
+        (/(?:^|[;\s])appearance\s*:\s*none\b/i.test(body) || /\bappearance-none\b/.test(body)) &&
+        !/-webkit-appearance\s*:\s*none\b/i.test(body)
+      ) {
+        report(
+          'select-webkit-appearance',
+          'warning',
+          "Custom <select> chevron rule sets 'appearance: none' without '-webkit-appearance: none', causing double arrows in WebKitGTK.",
+          styleNode.line,
+          "Add '-webkit-appearance: none;' alongside 'appearance: none;' when styling a custom select chevron.",
+        );
+        break;
+      }
     }
     const strippedCss = css.replace(/@layer\s+[^{]+\{[\s\S]*?\}\s*\}/g, '');
     const requiresBaseLayerReset = !isAstro || 'is:global' in styleNode.attrs;
@@ -780,6 +835,15 @@ export function validateComposition(code: string, options: ValidationOptions = {
         classes.includes('card-compact') ||
         classes.includes('subcard'));
     if (classes.includes('card') || classes.includes('ui-card')) {
+      if (classes.includes('max-w-prose')) {
+        report(
+          'card-max-w-prose',
+          'warning',
+          "Basecoat '.card' sets text-xs/relaxed (12px), so 'max-w-prose' (65ch) directly on .card collapses card width to ~446px.",
+          node.line,
+          "Move 'max-w-prose' to an inner prose child (e.g. <div class=\"typeset max-w-prose\">) or remove .card.",
+        );
+      }
       if (!isSubcard) {
         let parent = node.parent;
         while (parent !== null) {
@@ -1131,6 +1195,111 @@ export function validateComposition(code: string, options: ValidationOptions = {
       if (variant !== undefined && variant !== '{dynamic}' && !VARIANTS.has(variant)) report('button-variant', 'error', `Unknown button data-variant ${JSON.stringify(variant)}. Use default, primary, secondary, outline, ghost, destructive or link.`, node.line);
       if (size !== undefined && size !== '{dynamic}' && !SIZES.has(size)) report('button-size', 'error', `Unknown button data-size ${JSON.stringify(size)}. Use xs, sm, default, lg, icon, icon-xs, icon-sm or icon-lg.`, node.line);
     }
+    if (
+      (node.tag === 'fieldset' || classes.includes('fieldset')) &&
+      classes.includes('items-center') &&
+      !node.classes.some(c => /(?:^|:)(?:flex-row|grid)$/.test(c))
+    ) {
+      report(
+        'fieldset-items-center',
+        'warning',
+        "Basecoat '.fieldset' defaults to flex-col; 'items-center' without 'flex-row' horizontally centers form labels and inputs.",
+        node.line,
+        "Remove 'items-center' from .fieldset, or add 'flex-row' for an inline control bar.",
+      );
+    }
+    if (
+      node.attrs.role === 'group' &&
+      node.parent !== null &&
+      nodes[node.parent]!.classes.map(utility).includes('field') &&
+      classes.includes('flex-wrap') &&
+      !node.classes.some(c => /(?:^|:)(?:flex-row|flex-col|grid)$/.test(c))
+    ) {
+      report(
+        'field-role-group-direction',
+        'warning',
+        "Basecoat '.field > [role=\"group\"]' sets flex-direction: column; '.flex.flex-wrap' without 'flex-row' stacks group items vertically.",
+        node.line,
+        "Add 'flex-row' (e.g. class=\"flex flex-row flex-wrap items-center gap-2\") or 'flex-col' explicitly.",
+      );
+    }
+    const isMultiColGridBar =
+      classes.includes('grid') && node.classes.some(c => /(?:^|:)grid-cols-(?!1$)/.test(c));
+    if ((classes.includes('flex') && !classes.includes('flex-col')) || classes.includes('input-group') || isMultiColGridBar) {
+      const directChildren = nodes.filter(n => n.parent === node.index);
+      const siblingInputs = directChildren.filter(child => {
+        const cClasses = child.classes.map(utility);
+        return (
+          (child.tag === 'input' && child.attrs.type !== 'hidden' && child.attrs.type !== 'checkbox' && child.attrs.type !== 'radio') ||
+          child.tag === 'select' ||
+          cClasses.includes('input') ||
+          cClasses.includes('select')
+        );
+      });
+      const inputHeight = siblingInputs
+        .map(child => child.classes.map(utility).find(c => /^h-(8|9|10|11|12)$/.test(c)))
+        .find((h): h is string => Boolean(h));
+      if (inputHeight) {
+        for (const child of directChildren) {
+          const cClasses = child.classes.map(utility);
+          if (child.tag !== 'button' && !cClasses.includes('btn')) continue;
+          const btnVariant = child.attrs['data-variant'];
+          const btnSize = child.attrs['data-size'];
+          if (btnSize?.startsWith('icon')) continue;
+          const btnHeight = cClasses.find(c => /^h-(6|7|8|9|10|11|12)$/.test(c));
+          if (btnHeight && btnHeight !== inputHeight) {
+            report(
+              'inline-control-height-mismatch',
+              'warning',
+              `Inline button height '${btnHeight}' mismatches sibling form control '${inputHeight}'.`,
+              child.line,
+              `Match the button height to '${inputHeight}' or use aligned data-size.`,
+            );
+          } else if (
+            !btnHeight &&
+            options.stylePack === 'mira' &&
+            (inputHeight === 'h-9' || inputHeight === 'h-10') &&
+            btnSize !== 'lg' &&
+            btnVariant !== 'ghost' &&
+            btnVariant !== 'link'
+          ) {
+            report(
+              'inline-control-height-mismatch',
+              'warning',
+              `In Mira pack, default button height diverges from sibling '${inputHeight}' form control.`,
+              child.line,
+              `Add '${inputHeight}' or data-size="lg" so controls align vertically.`,
+            );
+          }
+        }
+      }
+    }
+    if (
+      node.tag === 'li' &&
+      node.parent !== null &&
+      nodes[node.parent]!.classes.map(utility).some(c => c === 'grid' || c === 'list-grid') &&
+      !classes.includes('min-w-0') &&
+      !classes.includes('overflow-hidden')
+    ) {
+      const hasTruncateDescendant = nodes.some(candidate => {
+        if (!candidate.classes.map(utility).includes('truncate')) return false;
+        let ptr = candidate.parent;
+        while (ptr !== null) {
+          if (nodes[ptr] === node) return true;
+          ptr = nodes[ptr]!.parent;
+        }
+        return false;
+      });
+      if (hasTruncateDescendant) {
+        report(
+          'grid-child-min-w-0',
+          'warning',
+          "Grid item <li> contains truncated flex content without 'min-w-0', risking horizontal mobile overflow.",
+          node.line,
+          "Add 'min-w-0' to the grid item <li> (e.g. class=\"list-none min-w-0\").",
+        );
+      }
+    }
     if (isPrimary(node)) {
       const group = primaryByParent.get(node.parent) ?? [];
       group.push(node); primaryByParent.set(node.parent, group);
@@ -1175,6 +1344,23 @@ export function validateComposition(code: string, options: ValidationOptions = {
     }
 
     // --- Accessibility (a11y) structural heuristics for generated macros ---
+    if (node.tag === 'a' || node.tag === 'button') {
+      let ancPtr = node.parent;
+      while (ancPtr !== null) {
+        const ancTag = nodes[ancPtr]!.tag;
+        if (ancTag === 'a' || ancTag === 'button') {
+          report(
+            'a11y-nested-interactive',
+            'error',
+            `Interactive <${node.tag}> must not be nested inside <${ancTag}>; invalid HTML5 nesting breaks DOM and focus.`,
+            node.line,
+            `Keep <${node.tag}> as a sibling (for example using an after:absolute after:inset-0 stretched link with relative z-10 on secondary actions).`,
+          );
+          break;
+        }
+        ancPtr = nodes[ancPtr]!.parent;
+      }
+    }
     if (node.tag === 'img' && node.attrs.alt === undefined) {
       report('a11y-img-alt', 'warning', 'Image is missing an alt attribute. Provide alt="" for decorative images or a description for meaningful ones.', node.line);
     }
