@@ -494,15 +494,24 @@ if (principlesMatch) {
 
 const pageArchitectures = loadJson("src/data/catalog/page-architectures.json");
 if (pageArchitectures) {
-  const pageCount = Object.keys(pageArchitectures.pages || {}).length;
-  if (pageCount < 200) {
-    fail(`page-architectures.json: expected >= 200 pages, got ${pageCount}`);
+  const validComponentIds = new Set(Array.isArray(components?.index) ? components.index.map(c => c.id) : []);
+  const pageEntries = Object.entries(pageArchitectures.pages || {});
+  if (pageEntries.length < 200) {
+    fail(`page-architectures.json: expected >= 200 pages, got ${pageEntries.length}`);
   } else {
     const rawText = JSON.stringify(pageArchitectures);
+    const badComps = pageEntries.filter(
+      ([, p]) =>
+        !Array.isArray(p.suggested_component_ids) ||
+        p.suggested_component_ids.length < 2 ||
+        p.suggested_component_ids.some(id => !validComponentIds.has(id)),
+    );
     if (/\b(?:btn-primary|modal-box|form-control|base-100|daisyui_)\b/.test(rawText)) {
       fail("page-architectures.json: contains untranslated daisyUI class/tool leaks");
+    } else if (badComps.length > 0) {
+      fail(`page-architectures.json: ${badComps.length} page(s) have empty or invalid suggested_component_ids (e.g. ${badComps[0][0]})`);
     } else {
-      ok(`page-architectures.json pages=${pageCount} (>= 200) with zero daisyUI leaks`);
+      ok(`page-architectures.json pages=${pageEntries.length} (>= 200), all with >=2 valid Basecoat components and zero daisyUI leaks`);
     }
   }
 }

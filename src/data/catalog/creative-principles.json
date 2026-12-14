@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "daisyui-blueprint-port",
+  "source": "basecoat-adapted-creative-principles",
   "groups": {
     "creative/content": {
       "title": "Content Direction",
@@ -87,9 +87,9 @@
       "guidance": [
         "Match the component to its behavior and information structure. Do not select it only because of the prompt noun.",
         "Combine components when one component does not support the complete workflow.",
-        "Use drawer and menu for side navigation. Select their behavior for each viewport size.",
-        "Use tabs for content panels. Use filters to filter content. Use join for controls that form one group.",
-        "Use status for indicators, badge for labels, and alert for important messages."
+        "Use sidebar (.sidebar) for persistent side navigation and sheet (<dialog class=\"sheet\">) for responsive overlays. Select their behavior for each viewport size.",
+        "Use tabs for content panels. Use toggle-group (.toggle-group) or select (.select) to filter content. Use button-group (.button-group) or input-group (.input-group) for grouped controls.",
+        "Use badge (.badge) for status indicators, badge for labels, and alert for important messages."
       ]
     },
     "creative/composition": {

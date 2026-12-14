@@ -97,12 +97,15 @@ test('v1.9.2 basecoat_page_architect exposes 211 blueprints with shellKind and a
   assert.equal(editorial.shellKind, 'editorial');
   assert(!editorial.scaffoldHtml.includes('class="sidebar'));
   assert(!editorial.scaffoldHtml.includes('Acme'));
+  assert(editorial.blueprint.suggestedComponents.length >= 3);
   assert(responseBytes(editorial) <= MAX_DETAIL_BYTES);
 
   const dashboard = runPageArchitect({ pageId: 'analytics-dashboard' });
   assert.equal(dashboard.matched, true);
   assert.equal(dashboard.shellKind, 'workspace');
   assert(dashboard.blueprint.antiSlopRequirements && dashboard.blueprint.antiSlopRequirements.length > 0);
+  assert(dashboard.blueprint.suggestedComponents.length >= 3);
+  assert(dashboard.blueprint.suggestedComponents.includes('sidebar'));
   assert(responseBytes(dashboard) <= MAX_DETAIL_BYTES);
 });
 

@@ -2,6 +2,12 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 1.9.3 - 2026-12-14
+
+### Fixed
+- `src/data/catalog/page-architectures.json` & `src/data/catalog/creative-principles.json`: Stripped upstream `components/` prefixes before Basecoat 1.4.5 component mapping so every single one of the 211 blueprints now returns populated `suggestedComponents` (9+ verified Basecoat IDs per page) instead of `[]`, and replaced remaining non-Basecoat prose idioms (`drawer`/`navbar`/`join`/`radio-backed panels`) with pure Basecoat UI 1.4.5 idioms (`.sidebar`, `<dialog class="sheet">`, `.button-group`, `role="tablist"` tabs).
+- `scripts/verify-catalog-counts.mjs` & `tests/kaizen-v192-blueprint.test.ts`: Asserted non-empty valid Basecoat `suggested_component_ids` across all 211 blueprints.
+
 ## 1.9.2 - 2026-12-14
 
 ### Fixed
