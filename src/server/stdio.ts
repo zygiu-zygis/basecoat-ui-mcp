@@ -18,16 +18,20 @@ const USAGE = [
 
 const INSPECT_SKIP_DIRS = new Set(['node_modules', 'dist', '.astro', '.git', 'test-fixtures']);
 
-function findEnclosingRepoRoot(startPath: string): string {
+function findRepoMarkerUpwards(startPath: string): string | undefined {
   let dir = existsSync(startPath) && statSync(startPath).isDirectory() ? startPath : dirname(startPath);
   while (true) {
     if (existsSync(join(dir, '.git')) || existsSync(join(dir, 'pnpm-workspace.yaml'))) {
       return dir;
     }
     const parent = dirname(dir);
-    if (parent === dir) return process.cwd();
+    if (parent === dir) return undefined;
     dir = parent;
   }
+}
+
+function findEnclosingRepoRoot(startPath: string): string {
+  return findRepoMarkerUpwards(startPath) ?? process.cwd();
 }
 
 function collectInspectFiles(targets: readonly string[]): string[] {
@@ -155,11 +159,60 @@ async function main() {
     throw new Error('Pass either --inspect or --call, not both.');
   }
 
-  const inferredRoot =
+  const inferredInspectRoot =
     !projectRootArg && inspectTargets.length > 0 && inspectTargets[0] !== '-'
       ? findEnclosingRepoRoot(resolve(inspectTargets[0]!))
       : undefined;
-  const projectRoot = resolve(projectRootArg ?? process.env.BASECOAT_PROJECT_ROOT ?? inferredRoot ?? process.cwd());
+
+  if (callToolName) {
+    let parsedArgs: Record<string, unknown> = {};
+    if (callArgsRaw !== undefined) {
+      const decoded = JSON.parse(callArgsRaw) as unknown;
+      if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) {
+        throw new Error('--call arguments must be a JSON object.');
+      }
+      parsedArgs = decoded as Record<string, unknown>;
+    }
+
+    const rawArgProjectRoot =
+      typeof parsedArgs.projectRoot === 'string' && parsedArgs.projectRoot.trim().length > 0
+        ? parsedArgs.projectRoot.trim()
+        : undefined;
+    const argProjectRoot = rawArgProjectRoot && isAbsolute(rawArgProjectRoot) ? rawArgProjectRoot : undefined;
+    const argFilePathRoot =
+      typeof parsedArgs.filePath === 'string' && isAbsolute(parsedArgs.filePath)
+        ? findRepoMarkerUpwards(parsedArgs.filePath)
+        : undefined;
+    const argFilePathsFirst = Array.isArray(parsedArgs.filePaths) ? parsedArgs.filePaths[0] : undefined;
+    const argFilePathsRoot =
+      typeof argFilePathsFirst === 'string' && isAbsolute(argFilePathsFirst)
+        ? findRepoMarkerUpwards(argFilePathsFirst)
+        : undefined;
+    const claudeProjectDir =
+      process.env.CLAUDE_PROJECT_DIR &&
+      existsSync(process.env.CLAUDE_PROJECT_DIR) &&
+      statSync(process.env.CLAUDE_PROJECT_DIR).isDirectory()
+        ? resolve(process.env.CLAUDE_PROJECT_DIR)
+        : undefined;
+
+    const callProjectRoot = resolve(
+      projectRootArg ??
+        process.env.BASECOAT_PROJECT_ROOT ??
+        argProjectRoot ??
+        argFilePathRoot ??
+        argFilePathsRoot ??
+        findRepoMarkerUpwards(process.cwd()) ??
+        claudeProjectDir ??
+        process.cwd(),
+    );
+    if (!(await stat(callProjectRoot)).isDirectory()) throw new Error('Project root must be a directory.');
+    process.exitCode = await callOneShot(callProjectRoot, callToolName, parsedArgs);
+    return;
+  }
+
+  const projectRoot = resolve(
+    projectRootArg ?? process.env.BASECOAT_PROJECT_ROOT ?? inferredInspectRoot ?? process.cwd(),
+  );
   if (!(await stat(projectRoot)).isDirectory()) throw new Error('Project root must be a directory.');
 
   if (inspectTargets.length > 0) {
@@ -216,19 +269,6 @@ async function main() {
       ...(enforceFsm ? { enforceFsm: true } : {}),
     };
     process.exitCode = await callOneShot(projectRoot, 'basecoat_quality_inspector', toolArgs, true);
-    return;
-  }
-
-  if (callToolName) {
-    let parsedArgs: Record<string, unknown> = {};
-    if (callArgsRaw !== undefined) {
-      const decoded = JSON.parse(callArgsRaw) as unknown;
-      if (!decoded || typeof decoded !== 'object' || Array.isArray(decoded)) {
-        throw new Error('--call arguments must be a JSON object.');
-      }
-      parsedArgs = decoded as Record<string, unknown>;
-    }
-    process.exitCode = await callOneShot(projectRoot, callToolName, parsedArgs);
     return;
   }
 

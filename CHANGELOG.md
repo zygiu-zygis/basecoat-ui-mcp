@@ -2,6 +2,18 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 2.2.3 - 2026-12-14
+
+### Added
+- **Single-Call FSM Controller Catalog (`src/semantics/tools.ts`)**:
+  - Raised `get_fsm_recipe` `limit` ceiling from `32` to `100` and returned compact `{ id, js }` rows (with `prerequisite: "basecoat-css/basecoat"`) when listing `section: "controller"` without a specific `recipe`, delivering all 22/22 FSM controller imports in one call (`<= 1999 B`, `next: null`) while preserving full `scriptSnippet` and `usageNote` output when `recipe` is specified.
+- **Batch `snippets` Audit Mode (`src/tools/quality-inspector.ts`, `src/server/index.ts`)**:
+  - Added `snippets` (up to `200` inline HTML/Astro strings or `{ id?, label?, code, environment? }` objects) to `basecoat_quality_inspector`, returning compact per-snippet `results` (`id`, `score`, `grade`, `valid`, `errors`, `warnings`, `rules`) alongside aggregate batch metrics and `problemFiles`.
+
+### Fixed
+- **CLI `--call` Scratchpad & Subdirectory `projectRoot` Inference (`src/server/stdio.ts`)**:
+  - Automatically inferred enclosing `.git`/`pnpm-workspace.yaml` repository roots (or `CLAUDE_PROJECT_DIR`, absolute `projectRoot` / `filePath` / `filePaths` JSON args) during one-shot `basecoat-ui-mcp --call` invocations so subagents running from `/tmp` scratchpad directories still discover host CSS classes and shared `ui-classes.ts` constants.
+
 ## 2.2.2 - 2026-12-14
 
 ### Added

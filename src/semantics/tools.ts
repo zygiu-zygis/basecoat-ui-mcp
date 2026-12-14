@@ -42,7 +42,7 @@ export const getFsmRecipeInputShape = {
   name: idSchema.optional().describe('Alternative recipe identifier alias.'),
   environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment.'),
   section: z.enum(['states', 'events', 'guards', 'actions', 'transitions', 'controller']).optional().describe('Specific FSM recipe contract section to inspect ("states", "events", "guards", "actions", "transitions", or "controller").'),
-  limit: z.number().int().min(1).max(32).optional().describe('Maximum number of FSM entries to return per page (1-32, default 10).'),
+  limit: z.number().int().min(1).max(100).optional().describe('Maximum number of FSM entries to return per page (1-100; omitted returns as many as fit the packet, enough for all 22 controllers).'),
   cursor: z.string().min(1).max(LIMITS.cursorMaxBytes).optional().describe('Pagination cursor for bounded continuation of FSM recipe details.'),
 };
 
@@ -79,13 +79,18 @@ interface RhythmRuleEntry {
   mapping: SemanticMapping;
 }
 
-interface FsmRecipeEntry {
-  recipeId: string;
-  recipeDescription: string;
-  recipeRef: string;
-  section: string;
-  item: unknown;
-}
+type FsmRecipeEntry =
+  | {
+      recipeId: string;
+      recipeDescription: string;
+      recipeRef: string;
+      section: string;
+      item: unknown;
+    }
+  | {
+      id: string;
+      js: string | null;
+    };
 
 // --- Utilities ---
 
@@ -321,20 +326,27 @@ export async function handleGetFsmRecipe(
 
       if (sectionFilter === 'controller') {
         const mod = FSM_CONTROLLER_MODULES[recipe.id] ?? { controllerImport: null, usageNote: 'Consult basecoat://integration/frameworks.' };
-        allEntries.push({
-          recipeId: recipe.id,
-          recipeDescription: recipe.description,
-          recipeRef: ref,
-          section: 'controller',
-          item: {
+        if (!recipeFilter) {
+          allEntries.push({
             id: recipe.id,
-            controllerImport: mod.controllerImport,
-            scriptSnippet: mod.controllerImport
-              ? `<script>\n  import "basecoat-css/basecoat";\n  import "${mod.controllerImport}";\n</script>`
-              : null,
-            usageNote: mod.usageNote,
-          },
-        });
+            js: mod.controllerImport,
+          });
+        } else {
+          allEntries.push({
+            recipeId: recipe.id,
+            recipeDescription: recipe.description,
+            recipeRef: ref,
+            section: 'controller',
+            item: {
+              id: recipe.id,
+              controllerImport: mod.controllerImport,
+              scriptSnippet: mod.controllerImport
+                ? `<script>\n  import "basecoat-css/basecoat";\n  import "${mod.controllerImport}";\n</script>`
+                : null,
+              usageNote: mod.usageNote,
+            },
+          });
+        }
         continue;
       }
 
@@ -363,17 +375,23 @@ export async function handleGetFsmRecipe(
 
     // Sort by recipe ID, then section, then item ID for stable pagination
     allEntries.sort((a, b) => {
-      const recipeCmp = a.recipeId.localeCompare(b.recipeId);
+      const aRecipeId = 'recipeId' in a ? a.recipeId : a.id;
+      const bRecipeId = 'recipeId' in b ? b.recipeId : b.id;
+      const recipeCmp = aRecipeId.localeCompare(bRecipeId);
       if (recipeCmp !== 0) return recipeCmp;
 
-      const sectionCmp = a.section.localeCompare(b.section);
+      const aSection = 'section' in a ? a.section : 'controller';
+      const bSection = 'section' in b ? b.section : 'controller';
+      const sectionCmp = aSection.localeCompare(bSection);
       if (sectionCmp !== 0) return sectionCmp;
 
-      const aId = typeof a.item === 'object' && a.item !== null && 'id' in a.item
-        ? String(a.item.id)
+      const aItem = 'item' in a ? a.item : null;
+      const bItem = 'item' in b ? b.item : null;
+      const aId = typeof aItem === 'object' && aItem !== null && 'id' in aItem
+        ? String(aItem.id)
         : '';
-      const bId = typeof b.item === 'object' && b.item !== null && 'id' in b.item
-        ? String(b.item.id)
+      const bId = typeof bItem === 'object' && bItem !== null && 'id' in bItem
+        ? String(bItem.id)
         : '';
       return aId.localeCompare(bId);
     });
@@ -412,6 +430,7 @@ export async function handleGetFsmRecipe(
         ...(recipeFilter ? { recipeFilter } : {}),
         ...(wiring ? { controllerImport: wiring.controllerImport, usageNote: wiring.usageNote } : {}),
         ...(sectionFilter ? { sectionFilter } : {}),
+        ...(!recipeFilter && sectionFilter === 'controller' ? { prerequisite: 'basecoat-css/basecoat' } : {}),
       },
     };
 

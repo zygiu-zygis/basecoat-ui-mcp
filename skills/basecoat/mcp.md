@@ -36,7 +36,7 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
 
 8. **`basecoat_quality_inspector`** (alias: `inspect_quality`)
    - **Intent**: Automated audit for HTML and `.astro` templates returning a quality score (0-100), syntax violations, accessibility/contrast gaps, and auto-fix suggestions. Expands Astro frontmatter `const` / multiline ternary class expressions, `class:list={[...]}` branches (isolating mutually-exclusive branches), and exported shared project constants (e.g. `ui-classes.ts`) statically.
-   - **Input**: `code` / `html` / `markup`, project `filePath`, batch `filePaths`, or pre-read `files: [{ filePath, code }]` (up to 1,000 files in one call), optional `projectRoot` (auto-inferred from `.git`/`pnpm-workspace.yaml` when omitted), plus `stylePack` (`mira`/`lyra` default to compact density), `environment`, `densityProfile`, `enforceFsm`, `allowClasses`.
+   - **Input**: `code` / `html` / `markup`, project `filePath`, batch `filePaths` / pre-read `files` (up to 1,000 files), or inline `snippets` (up to 200 HTML/Astro strings or `{ id?, label?, code, environment? }`) in one call, optional `projectRoot` (auto-inferred from `.git`/`pnpm-workspace.yaml` when omitted), plus `stylePack` (`mira`/`lyra` default to compact density), `environment`, `densityProfile`, `enforceFsm`, `allowClasses`.
 
 ---
 
@@ -59,8 +59,10 @@ basecoat-ui-mcp --inspect apps/web/src/pages/example.astro --style-pack mira
 basecoat-ui-mcp --call basecoat_component_syntax '{"components":["card","badge"]}'
 ```
 
-CLI notes (v2.2.2, checked 2026-12-14):
-- Both Claude Code (user MCP config `basecoat-ui`) and Antigravity connect directly; if a sandboxed shell worker runs without an attached MCP client, use `--call <tool> '<json>'` or `--project-root <repo> --inspect <file|dir|externalTmpFiles...>` (batch CLI mode supports up to 1,000 files including scratchpad/tmp paths outside `projectRoot` while discovering repo CSS/JS hooks and shared `*class*.ts` constants).
+CLI notes (v2.2.3, checked 2026-12-14):
+- Both Claude Code (user MCP config `basecoat-ui`) and Antigravity connect directly; if a sandboxed shell worker runs without an attached MCP client, use `--call <tool> '<json>'` or `--project-root <repo> --inspect <file|dir|externalTmpFiles...>` (batch CLI mode supports up to 1,000 files including scratchpad/tmp paths outside `projectRoot`, while `--call` auto-resolves repo `projectRoot` from `CLAUDE_PROJECT_DIR`, enclosing `.git`/`pnpm-workspace.yaml`, or absolute JSON `projectRoot`/`filePath` even when invoked from `/tmp`).
+- `basecoat_quality_inspector` supports `snippets: [...]` (up to 200 inline HTML/Astro strings or `{ id, code }` objects) to score candidate patches in one call with per-snippet `results` instead of looping multiple CLI calls.
+- `get_fsm_recipe` with `section: "controller"` (without `recipe`) returns all 22/22 FSM controller imports in one call (`<= 1999 B`, `next: null`); pass `recipe` too for the full `<script>` import snippet.
 - `basecoat_compose_stack` accepts singular `stack` as well as `stacks: [...]`, and promotes `shell-stacks` IDs such as `editorial-portal-shell` to `shellId` automatically without nesting inside `sidebar-01`.
 - `get_component_details` / `get_component_html` / `search_components` all accept `component`; `basecoat_component_syntax` accepts `size` (`xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg`) and returns Mira (`20/24/28/36px`, `h-8=32px` chip; use `h-8` when pairing `.touch-target-44` on wrapped `gap-2` chip rows so `6px < 8px`) vs Vega (`32/36/40px`) heights.
 - `get_rhythm_rules` accepts `profile`, `profileId`, `density`, or `densityProfile` (`compact` -> `default`) and `limit` up to `100`.
@@ -77,7 +79,7 @@ CLI notes (v2.2.2, checked 2026-12-14):
 16. **`apply_design_patch`**: Apply an atomic list of design graph operations with expected revision verification.
 17. **`validate_design`**: Validate design session in draft or complete mode.
 18. **`get_rhythm_rules`** (alias: `get_design_rules`): Read the effective semantic rhythm profile by family and project overrides.
-19. **`get_fsm_recipe`**: Read finite FSM states, events, guards, actions, or transitions.
+19. **`get_fsm_recipe`**: Read finite FSM states, events, guards, actions, transitions, or `section: "controller"` (`section: "controller"` lists all 22 controller imports in one call; `limit` up to `100`).
 
 ---
 

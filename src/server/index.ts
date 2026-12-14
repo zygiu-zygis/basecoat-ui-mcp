@@ -514,21 +514,67 @@ function buildTools(counts: {
     {
       name: 'basecoat_quality_inspector',
       title: toolTitle('basecoat_quality_inspector'),
-      description: '[STAGE 4: QUALITY AUDIT] Audit inline code, single filePath, batch filePaths (up to 200), or pre-read files with Score (0-100), Grade (A-F), auto-inferred projectRoot CSS/JS/ui-classes constant resolution, Astro frontmatter const expansion, and 9 Basecoat layout/theme traps.',
+      description: '[STAGE 4: QUALITY AUDIT] Audit inline code, single filePath, batch filePaths/files (up to 1000), or inline snippets (up to 200) with Score (0-100), Grade (A-F), auto-inferred projectRoot CSS/JS/ui-classes constant resolution, Astro frontmatter const expansion, and 9 Basecoat layout/theme traps.',
       inputSchema: QualityInspectorSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => {
         const input = raw as z.infer<typeof QualityInspectorSchema>;
+        if (Array.isArray(input.snippets)) {
+          if (
+            input.code !== undefined ||
+            input.html !== undefined ||
+            input.markup !== undefined ||
+            input.filePath !== undefined ||
+            input.filePaths !== undefined ||
+            input.files !== undefined
+          ) {
+            return {
+              ...jsonResult({ error: 'Pass snippets alone without code/html/markup/filePath/filePaths/files.' }),
+              isError: true,
+            };
+          }
+          const rootCheck = resolveEffectiveRoot(projectRoot, input.projectRoot);
+          if (!rootCheck.ok) return rootCheck.result;
+          const { effectiveRoot } = rootCheck;
+          const batchItems = input.snippets.map((item, idx) =>
+            typeof item === 'string'
+              ? {
+                  filePath: `snippet-${idx + 1}`,
+                  code: item,
+                  projectRoot: effectiveRoot,
+                  environment: input.environment,
+                }
+              : {
+                  filePath: item.id ?? item.label ?? `snippet-${idx + 1}`,
+                  code: item.code,
+                  projectRoot: effectiveRoot,
+                  environment: item.environment ?? input.environment,
+                },
+          );
+          return stageJsonResult(
+            runQualityInspectorBatch(batchItems, {
+              semanticProfile: input.semanticProfile,
+              densityProfile: input.densityProfile,
+              stylePack: input.stylePack,
+              allowClasses: input.allowClasses,
+              enforceFsm: input.enforceFsm,
+              includeResults: true,
+            }),
+            DEFAULT_STAGE_MAX_BYTES,
+          );
+        }
+
         if (Array.isArray(input.files)) {
           if (
             input.code !== undefined ||
             input.html !== undefined ||
             input.markup !== undefined ||
             input.filePath !== undefined ||
-            input.filePaths !== undefined
+            input.filePaths !== undefined ||
+            input.snippets !== undefined
           ) {
             return {
-              ...jsonResult({ error: 'Pass files alone without code/html/markup/filePath/filePaths.' }),
+              ...jsonResult({ error: 'Pass files alone without code/html/markup/filePath/filePaths/snippets.' }),
               isError: true,
             };
           }
@@ -561,10 +607,11 @@ function buildTools(counts: {
             input.code !== undefined ||
             input.html !== undefined ||
             input.markup !== undefined ||
-            input.filePath !== undefined
+            input.filePath !== undefined ||
+            input.snippets !== undefined
           ) {
             return {
-              ...jsonResult({ error: 'Pass filePaths alone without code/html/markup/filePath.' }),
+              ...jsonResult({ error: 'Pass filePaths alone without code/html/markup/filePath/snippets.' }),
               isError: true,
             };
           }
@@ -624,7 +671,7 @@ function buildTools(counts: {
         const resolved = resolveSourceInput(
           input,
           projectRoot,
-          'Provide code, html, or markup (or filePath / filePaths) (required).',
+          'Provide code, html, markup, filePath, filePaths, files, or snippets (required).',
           QUALITY_INSPECTOR_MAX_BYTES,
         );
         if (!resolved.ok) return resolved.result;
@@ -786,7 +833,7 @@ function expandPrompt(name: string, args: Record<string, string>): string {
       const density = args.densityProfile ? ` with densityProfile: "${args.densityProfile}"` : '';
       return (
         `Audit this Basecoat markup${density}:\n\n${markup}\n\n` +
-        `Run basecoat_quality_inspector (enforceFsm: true; accepts filePaths: [...] up to 200 files or inline code) for Score/Grade and layout/theme traps (monolithic CSS, --card==--secondary, .card+max-w-prose, inline height mismatch, nested links), then validate_composition. Check basecoat://design/theming and basecoat://design/rhythm for repairs.`
+        `Run basecoat_quality_inspector (enforceFsm: true; accepts filePaths/files up to 1000, snippets up to 200, or inline code) for Score/Grade and layout/theme traps (monolithic CSS, --card==--secondary, .card+max-w-prose, inline height mismatch, nested links), then validate_composition. Check basecoat://design/theming and basecoat://design/rhythm for repairs.`
       );
     }
     case 'build_agent_chat': {

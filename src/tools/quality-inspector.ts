@@ -76,6 +76,22 @@ export const qualityInspectorInputShape = {
     .max(1000)
     .optional()
     .describe('Batch of pre-read files ({ filePath, code, environment? }) audited against projectRoot CSS/DOM hooks in one call.'),
+  snippets: z
+    .array(
+      z.union([
+        z.string().max(QUALITY_INSPECTOR_MAX_BYTES),
+        z.strictObject({
+          id: z.string().min(1).max(200).optional(),
+          label: z.string().min(1).max(200).optional(),
+          code: z.string().max(QUALITY_INSPECTOR_MAX_BYTES),
+          environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional(),
+        }),
+      ]),
+    )
+    .min(1)
+    .max(200)
+    .optional()
+    .describe('Batch of inline HTML/Astro snippets (strings or { id?, label?, code, environment? }) audited against projectRoot in one call.'),
   projectRoot: z
     .string()
     .max(512)
@@ -431,7 +447,10 @@ export interface BatchInspectItem {
 
 export function runQualityInspectorBatch(
   items: BatchInspectItem[],
-  options: Omit<ValidationOptions, 'projectRoot' | 'environment'> & { enforceFsm?: boolean } = {},
+  options: Omit<ValidationOptions, 'projectRoot' | 'environment'> & {
+    enforceFsm?: boolean;
+    includeResults?: boolean;
+  } = {},
 ) {
   const grades: Record<'A' | 'B' | 'C' | 'D' | 'F', number> = { A: 0, B: 0, C: 0, D: 0, F: 0 };
   let passedCount = 0;
@@ -448,6 +467,15 @@ export function runQualityInspectorBatch(
     warnings: number;
     issues: Array<{ line: number; severity: 'error' | 'warning'; rule: string; message: string }>;
   }> = [];
+  const results: Array<{
+    id: string;
+    score: number;
+    grade: 'A' | 'B' | 'C' | 'D' | 'F';
+    valid: boolean;
+    errors: number;
+    warnings: number;
+    rules: string[];
+  }> = [];
 
   for (const item of items) {
     const res = runQualityInspector(item.code, {
@@ -459,6 +487,20 @@ export function runQualityInspectorBatch(
     scoreSum += res.score;
     if (res.valid) passedCount += 1;
     else failedCount += 1;
+    if (options.includeResults) {
+      const ruleSet = new Set<string>();
+      for (const issue of res.syntaxViolations) ruleSet.add(issue.rule);
+      for (const issue of res.accessibilityOmissions) ruleSet.add(issue.rule);
+      results.push({
+        id: item.filePath,
+        score: res.score,
+        grade: res.grade,
+        valid: res.valid,
+        errors: res.summary.errors,
+        warnings: res.summary.warnings,
+        rules: [...ruleSet],
+      });
+    }
     if (res.summary.errors === 0 && res.summary.warnings === 0) {
       cleanCount += 1;
       if (res.score === 100) perfectCount += 1;
@@ -492,6 +534,7 @@ export function runQualityInspectorBatch(
     cleanCount,
     averageScore: items.length > 0 ? Number((scoreSum / items.length).toFixed(1)) : 100,
     grades,
+    ...(options.includeResults ? { results } : {}),
     problemFiles,
   };
 }
