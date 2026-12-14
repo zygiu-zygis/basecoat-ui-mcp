@@ -12,6 +12,7 @@ export interface HtmlNode {
   tag: string;
   attrs: Record<string, string>;
   classes: string[];
+  classBranches?: string[][];
   parent: number | null;
   index: number;
   line: number;
@@ -52,14 +53,19 @@ function columnAt(lineStarts: readonly number[], index: number, line: number): n
   return index - lineStarts[line - 1]! + 1;
 }
 
-/** Expand static segments and `${knownConst}` interpolations inside a template literal body. */
-function expandTemplateLiteral(inner: string, consts: ReadonlyMap<string, string>): string {
-  let out = '';
+const MAX_CLASS_BRANCHES = 8;
+
+/** Expand static segments and `${knownConst}` / `${ternary}` interpolations inside a template literal body. */
+function expandTemplateLiteralBranches(inner: string, consts: ReadonlyMap<string, string[]>): string[] {
+  let branches: string[] = [''];
   let i = 0;
+  const appendToAll = (part: string) => {
+    branches = branches.map(b => `${b}${part}`);
+  };
   while (i < inner.length) {
     const ch = inner[i]!;
     if (ch === '\\' && i + 1 < inner.length) {
-      out += inner[i + 1]!;
+      appendToAll(inner[i + 1]!);
       i += 2;
       continue;
     }
@@ -83,26 +89,328 @@ function expandTemplateLiteral(inner: string, consts: ReadonlyMap<string, string
       }
       const exprEnd = depth === 0 ? i - 1 : i;
       const expr = inner.slice(exprStart, exprEnd).trim();
-      if (/^[A-Za-z_$][\w$]*$/.test(expr) && consts.has(expr)) {
-        out += ` ${consts.get(expr)!} `;
+      const subBranches = extractStringBranchesFromExpr(expr, consts);
+      if (subBranches.length === 0) {
+        appendToAll(' ');
+      } else if (subBranches.length === 1) {
+        appendToAll(` ${subBranches[0]!} `);
       } else {
-        out += ' ';
+        const combined: string[] = [];
+        for (const base of branches) {
+          for (const sub of subBranches) {
+            combined.push(`${base} ${sub} `);
+            if (combined.length >= MAX_CLASS_BRANCHES) break;
+          }
+          if (combined.length >= MAX_CLASS_BRANCHES) break;
+        }
+        branches = combined;
       }
       continue;
     }
-    out += ch;
+    appendToAll(ch);
     i++;
   }
-  return out;
+  return branches;
 }
 
-/** Extract top-level `const` / `export const` string constants from Astro frontmatter or JS/TS modules. */
-export function extractTopLevelStringConsts(
+/** Find top-level character/operator outside quotes and nested (), [], {}. */
+function findTopLevelOp(expr: string, target: string, start = 0): number {
+  let paren = 0;
+  let bracket = 0;
+  let brace = 0;
+  let quote = '';
+  for (let i = start; i < expr.length; i++) {
+    const ch = expr[i]!;
+    if (quote) {
+      if (ch === '\\') { i++; continue; }
+      if (quote === '`' && ch === '$' && expr[i + 1] === '{') {
+        i += 2;
+        let td = 1;
+        while (i < expr.length && td > 0) {
+          const c = expr[i++]!;
+          if (c === '\\') i++;
+          else if (c === '{') td++;
+          else if (c === '}') td--;
+        }
+        i--;
+        continue;
+      }
+      if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+    if (ch === '(') paren++;
+    else if (ch === ')') paren = Math.max(0, paren - 1);
+    else if (ch === '[') bracket++;
+    else if (ch === ']') bracket = Math.max(0, bracket - 1);
+    else if (ch === '{') brace++;
+    else if (ch === '}') brace = Math.max(0, brace - 1);
+    else if (paren === 0 && bracket === 0 && brace === 0 && expr.startsWith(target, i)) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+/** Split by single-char separator at top level (e.g. `,` inside arrays/objects). */
+function splitTopLevel(expr: string, sepChar: string): string[] {
+  const parts: string[] = [];
+  let paren = 0;
+  let bracket = 0;
+  let brace = 0;
+  let quote = '';
+  let last = 0;
+  for (let i = 0; i < expr.length; i++) {
+    const ch = expr[i]!;
+    if (quote) {
+      if (ch === '\\') { i++; continue; }
+      if (quote === '`' && ch === '$' && expr[i + 1] === '{') {
+        i += 2;
+        let td = 1;
+        while (i < expr.length && td > 0) {
+          const c = expr[i++]!;
+          if (c === '\\') i++;
+          else if (c === '{') td++;
+          else if (c === '}') td--;
+        }
+        i--;
+        continue;
+      }
+      if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+    if (ch === '(') paren++;
+    else if (ch === ')') paren = Math.max(0, paren - 1);
+    else if (ch === '[') bracket++;
+    else if (ch === ']') bracket = Math.max(0, bracket - 1);
+    else if (ch === '{') brace++;
+    else if (ch === '}') brace = Math.max(0, brace - 1);
+    else if (paren === 0 && bracket === 0 && brace === 0 && ch === sepChar) {
+      parts.push(expr.slice(last, i));
+      last = i + 1;
+    }
+  }
+  parts.push(expr.slice(last));
+  return parts;
+}
+
+/** Split top-level ternary `cond ? thenExpr : elseExpr` respecting nested ternaries. */
+function splitTopLevelTernary(expr: string): { thenExpr: string; elseExpr: string } | null {
+  let paren = 0;
+  let bracket = 0;
+  let brace = 0;
+  let quote = '';
+  let qIdx = -1;
+  let ternaryDepth = 0;
+  for (let i = 0; i < expr.length; i++) {
+    const ch = expr[i]!;
+    if (quote) {
+      if (ch === '\\') { i++; continue; }
+      if (quote === '`' && ch === '$' && expr[i + 1] === '{') {
+        i += 2;
+        let td = 1;
+        while (i < expr.length && td > 0) {
+          const c = expr[i++]!;
+          if (c === '\\') i++;
+          else if (c === '{') td++;
+          else if (c === '}') td--;
+        }
+        i--;
+        continue;
+      }
+      if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+    if (ch === '(') paren++;
+    else if (ch === ')') paren = Math.max(0, paren - 1);
+    else if (ch === '[') bracket++;
+    else if (ch === ']') bracket = Math.max(0, bracket - 1);
+    else if (ch === '{') brace++;
+    else if (ch === '}') brace = Math.max(0, brace - 1);
+    else if (paren === 0 && bracket === 0 && brace === 0) {
+      if (ch === '?' && expr[i + 1] !== '?' && expr[i + 1] !== '.') {
+        if (qIdx === -1) qIdx = i;
+        ternaryDepth++;
+      } else if (ch === ':' && qIdx !== -1) {
+        ternaryDepth--;
+        if (ternaryDepth === 0) {
+          return {
+            thenExpr: expr.slice(qIdx + 1, i),
+            elseExpr: expr.slice(i + 1),
+          };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function isQuotedLiteral(expr: string, quote: string): boolean {
+  if (!expr.startsWith(quote) || !expr.endsWith(quote) || expr.length < 2) return false;
+  let i = 1;
+  while (i < expr.length - 1) {
+    const c = expr[i++]!;
+    if (c === '\\') { i++; continue; }
+    if (quote === '`' && c === '$' && expr[i] === '{') {
+      i++;
+      let td = 1;
+      while (i < expr.length - 1 && td > 0) {
+        const tc = expr[i++]!;
+        if (tc === '\\') i++;
+        else if (tc === '{') td++;
+        else if (tc === '}') td--;
+      }
+      continue;
+    }
+    if (c === quote) return false;
+  }
+  return expr[expr.length - 1] === quote;
+}
+
+function mergeArrayClassBranches(itemBranchesList: string[][]): string[] {
+  let acc: string[] = [''];
+  for (const itemBranches of itemBranchesList) {
+    if (itemBranches.length === 0) continue;
+    if (itemBranches.length === 1) {
+      const part = itemBranches[0]!;
+      if (part) acc = acc.map(a => `${a} ${part}`);
+    } else {
+      const next: string[] = [];
+      for (const base of acc) {
+        for (const item of itemBranches) {
+          const joined = item ? `${base} ${item}` : base;
+          next.push(joined);
+          if (next.length >= MAX_CLASS_BRANCHES) break;
+        }
+        if (next.length >= MAX_CLASS_BRANCHES) break;
+      }
+      acc = next;
+    }
+  }
+  return [...new Set(acc.map(s => s.trim()))];
+}
+
+/** Extract mutually-exclusive static class string branches from an Astro/TS class expression. */
+export function extractStringBranchesFromExpr(
+  exprRaw: string,
+  consts: ReadonlyMap<string, string[]>,
+  depth = 0,
+): string[] {
+  if (depth > 4) return [];
+  const expr = exprRaw.trim().replace(/\s+as\s+const$/i, '').trim();
+  if (!expr) return [];
+
+  if (expr.startsWith('(') && expr.endsWith(')') && findTopLevelOp(expr.slice(1, -1), ')', 0) === -1) {
+    // Only strip outer parens if the opening '(' matches the final ')'
+    let p = 0;
+    let q = '';
+    let matchedEnd = -1;
+    for (let i = 0; i < expr.length; i++) {
+      const ch = expr[i]!;
+      if (q) {
+        if (ch === '\\') { i++; continue; }
+        if (ch === q) q = '';
+        continue;
+      }
+      if ('"\'`'.includes(ch)) { q = ch; continue; }
+      if (ch === '(') p++;
+      else if (ch === ')') {
+        p--;
+        if (p === 0) { matchedEnd = i; break; }
+      }
+    }
+    if (matchedEnd === expr.length - 1) {
+      return extractStringBranchesFromExpr(expr.slice(1, -1), consts, depth + 1);
+    }
+  }
+
+  if (/^[A-Za-z_$][\w$]*$/.test(expr)) {
+    return consts.get(expr) ?? [];
+  }
+  if (isQuotedLiteral(expr, '"') || isQuotedLiteral(expr, "'")) {
+    return [expr.slice(1, -1)];
+  }
+  if (isQuotedLiteral(expr, '`')) {
+    return expandTemplateLiteralBranches(expr.slice(1, -1), consts).slice(0, MAX_CLASS_BRANCHES);
+  }
+
+  const ternary = splitTopLevelTernary(expr);
+  if (ternary) {
+    const out = [
+      ...extractStringBranchesFromExpr(ternary.thenExpr, consts, depth + 1),
+      ...extractStringBranchesFromExpr(ternary.elseExpr, consts, depth + 1),
+    ];
+    return [...new Set(out)].slice(0, MAX_CLASS_BRANCHES);
+  }
+
+  const andIdx = findTopLevelOp(expr, '&&');
+  if (andIdx !== -1) {
+    const rhs = expr.slice(andIdx + 2);
+    const rhsBranches = extractStringBranchesFromExpr(rhs, consts, depth + 1).filter(Boolean);
+    return rhsBranches.length > 0 ? ['', ...rhsBranches].slice(0, MAX_CLASS_BRANCHES) : [];
+  }
+
+  const orIdx = findTopLevelOp(expr, '||');
+  if (orIdx !== -1) {
+    const out = [
+      ...extractStringBranchesFromExpr(expr.slice(0, orIdx), consts, depth + 1),
+      ...extractStringBranchesFromExpr(expr.slice(orIdx + 2), consts, depth + 1),
+    ];
+    return [...new Set(out)].slice(0, MAX_CLASS_BRANCHES);
+  }
+
+  if (expr.startsWith('[') && expr.endsWith(']')) {
+    const items = splitTopLevel(expr.slice(1, -1), ',').map(s => s.trim()).filter(Boolean);
+    const list: string[][] = [];
+    for (const item of items) {
+      if (item.startsWith('{') && item.endsWith('}')) {
+        const objParts = splitTopLevel(item.slice(1, -1), ',');
+        const keys: string[] = [];
+        for (const pair of objParts) {
+          const colonIdx = findTopLevelOp(pair, ':');
+          const keyRaw = (colonIdx === -1 ? pair : pair.slice(0, colonIdx)).trim();
+          if (isQuotedLiteral(keyRaw, '"') || isQuotedLiteral(keyRaw, "'")) {
+            keys.push(keyRaw.slice(1, -1));
+          } else if (/^[a-zA-Z_-][\w-]*$/.test(keyRaw) && !consts.has(keyRaw)) {
+            keys.push(keyRaw);
+          }
+        }
+        if (keys.length > 0) list.push(['', keys.join(' ')]);
+      } else {
+        const branches = extractStringBranchesFromExpr(item, consts, depth + 1);
+        if (branches.length > 0) list.push(branches);
+      }
+    }
+    return mergeArrayClassBranches(list).slice(0, MAX_CLASS_BRANCHES);
+  }
+
+  if (expr.startsWith('{') && expr.endsWith('}')) {
+    const objParts = splitTopLevel(expr.slice(1, -1), ',');
+    const keys: string[] = [];
+    for (const pair of objParts) {
+      const colonIdx = findTopLevelOp(pair, ':');
+      const keyRaw = (colonIdx === -1 ? pair : pair.slice(0, colonIdx)).trim();
+      if (isQuotedLiteral(keyRaw, '"') || isQuotedLiteral(keyRaw, "'")) {
+        keys.push(keyRaw.slice(1, -1));
+      } else if (/^[a-zA-Z_-][\w-]*$/.test(keyRaw)) {
+        keys.push(keyRaw);
+      }
+    }
+    return keys.length > 0 ? [keys.join(' ')] : [];
+  }
+
+  return [];
+}
+
+/** Extract top-level `const` / `export const` class expression branches from frontmatter or TS/JS modules. */
+export function extractTopLevelClassBranches(
   source: string,
-  seed?: ReadonlyMap<string, string>,
+  seed?: ReadonlyMap<string, string[]>,
   exportedOnly = false,
-): Map<string, string> {
-  const consts = new Map<string, string>(seed);
+): Map<string, string[]> {
+  const consts = new Map<string, string[]>(seed);
   const body = source;
   let i = 0;
   let braceDepth = 0;
@@ -152,14 +460,17 @@ export function extractTopLevelStringConsts(
       if (declMatch) {
         const ident = declMatch[1]!;
         let rhs = i + declMatch[0].length;
-        const quote = body[rhs];
-        if (quote === '"' || quote === "'" || quote === '`') {
-          rhs++;
-          const litStart = rhs;
-          while (rhs < body.length) {
-            const c = body[rhs++]!;
+        const exprStart = rhs;
+        let p = 0;
+        let br = 0;
+        let bk = 0;
+        let q = '';
+        while (rhs < body.length) {
+          const c = body[rhs]!;
+          if (q) {
+            rhs++;
             if (c === '\\') { rhs++; continue; }
-            if (quote === '`' && c === '$' && body[rhs] === '{') {
+            if (q === '`' && c === '$' && body[rhs] === '{') {
               rhs++;
               let td = 1;
               while (rhs < body.length && td > 0) {
@@ -170,22 +481,45 @@ export function extractTopLevelStringConsts(
               }
               continue;
             }
-            if (c === quote) break;
+            if (c === q) q = '';
+            continue;
           }
-          const inner = body[rhs - 1] === quote ? body.slice(litStart, rhs - 1) : body.slice(litStart);
-          const resolved = quote === '`' ? expandTemplateLiteral(inner, consts) : inner;
-          if (/^(?:\s+as\s+const)?\s*(?:;|\r?\n|$|\/\/)/.test(body.slice(rhs))) {
-            consts.set(ident, resolved);
+          if (body.startsWith('//', rhs)) {
+            const nl = body.indexOf('\n', rhs + 2);
+            rhs = nl < 0 ? body.length : nl;
+            continue;
           }
-          i = rhs;
-          continue;
+          if (c === '"' || c === "'" || c === '`') { q = c; rhs++; continue; }
+          if (c === '(') { p++; rhs++; continue; }
+          if (c === ')') { p = Math.max(0, p - 1); rhs++; continue; }
+          if (c === '{') { br++; rhs++; continue; }
+          if (c === '}') { br = Math.max(0, br - 1); rhs++; continue; }
+          if (c === '[') { bk++; rhs++; continue; }
+          if (c === ']') { bk = Math.max(0, bk - 1); rhs++; continue; }
+          if (p === 0 && br === 0 && bk === 0) {
+            if (c === ';') break;
+            if (c === '\n') {
+              const prevNonSpace = body.slice(exprStart, rhs).trimEnd().slice(-1);
+              const nextNonSpace = body.slice(rhs + 1).trimStart();
+              const continues =
+                prevNonSpace === '?' ||
+                prevNonSpace === ':' ||
+                prevNonSpace === '&' ||
+                prevNonSpace === '|' ||
+                prevNonSpace === '=' ||
+                /^(?:[?:+]|&&|\|\|)/.test(nextNonSpace);
+              if (!continues) break;
+            }
+          }
+          rhs++;
         }
-        const aliasMatch = /^([A-Za-z_$][\w$]*)(?:\s+as\s+const)?\s*(?:;|\r?\n|$|\/\/)/.exec(body.slice(rhs));
-        if (aliasMatch && consts.has(aliasMatch[1]!)) {
-          consts.set(ident, consts.get(aliasMatch[1]!)!);
-          i = rhs + aliasMatch[0].length;
-          continue;
+        const rhsExpr = body.slice(exprStart, rhs).trim();
+        const resolvedBranches = extractStringBranchesFromExpr(rhsExpr, consts);
+        if (resolvedBranches.length > 0) {
+          consts.set(ident, resolvedBranches);
         }
+        i = rhs + (body[rhs] === ';' ? 1 : 0);
+        continue;
       }
     }
     i++;
@@ -193,31 +527,48 @@ export function extractTopLevelStringConsts(
   return consts;
 }
 
-function extractFrontmatterStringConsts(frontmatter: string, seed?: ReadonlyMap<string, string>): Map<string, string> {
+/** Extract top-level `const` / `export const` primary string constants (legacy single-string view). */
+export function extractTopLevelStringConsts(
+  source: string,
+  seed?: ReadonlyMap<string, string>,
+  exportedOnly = false,
+): Map<string, string> {
+  const seedBranches = new Map<string, string[]>();
+  if (seed) {
+    for (const [k, v] of seed) seedBranches.set(k, [v]);
+  }
+  const branchesMap = extractTopLevelClassBranches(source, seedBranches, exportedOnly);
+  const out = new Map<string, string>();
+  for (const [k, branches] of branchesMap) {
+    if (branches.length === 1) out.set(k, branches[0]!);
+  }
+  return out;
+}
+
+function toBranchMap(seed?: ReadonlyMap<string, string | readonly string[]>): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  if (!seed) return out;
+  for (const [k, v] of seed) {
+    out.set(k, typeof v === 'string' ? [v] : [...v]);
+  }
+  return out;
+}
+
+function extractFrontmatterClassBranches(
+  frontmatter: string,
+  seed?: ReadonlyMap<string, string | readonly string[]>,
+): Map<string, string[]> {
   const body = frontmatter
     .replace(/^\uFEFF?---\s*\r?\n?/, '')
     .replace(/\r?\n---\s*(?:\r?\n|$)/, '');
-  return extractTopLevelStringConsts(body, seed, false);
-}
-
-/** Resolve an Astro `class={...}` expression using extracted frontmatter string constants. */
-function resolveBraceClassExpr(exprRaw: string, consts: ReadonlyMap<string, string>): string {
-  const expr = exprRaw.trim().replace(/\s+as\s+const$/i, '').trim();
-  if (!expr) return '';
-  if (/^[A-Za-z_$][\w$]*$/.test(expr)) {
-    return consts.get(expr) ?? '';
-  }
-  if ((expr.startsWith('"') && expr.endsWith('"')) || (expr.startsWith("'") && expr.endsWith("'"))) {
-    return expr.slice(1, -1);
-  }
-  if (expr.startsWith('`') && expr.endsWith('`')) {
-    return expandTemplateLiteral(expr.slice(1, -1), consts);
-  }
-  return '';
+  return extractTopLevelClassBranches(body, toBranchMap(seed), false);
 }
 
 /** A bounded HTML lexer, not an Astro compiler or browser DOM implementation. */
-export function parseHtml(code: string, externalConsts?: ReadonlyMap<string, string>): HtmlNode[] {
+export function parseHtml(
+  code: string,
+  externalConsts?: ReadonlyMap<string, string | readonly string[]>,
+): HtmlNode[] {
   return parseHtmlWithDiagnostics(code, externalConsts).nodes;
 }
 
@@ -226,7 +577,10 @@ export function parseHtml(code: string, externalConsts?: ReadonlyMap<string, str
  * Returns both nodes and diagnostic information including line/column positions.
  * This is a bounded static tree parser, not a full AST or browser DOM implementation.
  */
-export function parseHtmlWithDiagnostics(code: string, externalConsts?: ReadonlyMap<string, string>): ParseResult {
+export function parseHtmlWithDiagnostics(
+  code: string,
+  externalConsts?: ReadonlyMap<string, string | readonly string[]>,
+): ParseResult {
   const nodes: HtmlNode[] = [];
   const diagnostics: ParseDiagnostic[] = [];
   const stack: number[] = [];
@@ -235,8 +589,8 @@ export function parseHtmlWithDiagnostics(code: string, externalConsts?: Readonly
   let cursor = 0;
   const fm = /^\uFEFF?---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/.exec(code);
   const frontmatterConsts = fm
-    ? extractFrontmatterStringConsts(fm[0], externalConsts)
-    : new Map<string, string>(externalConsts);
+    ? extractFrontmatterClassBranches(fm[0], externalConsts)
+    : toBranchMap(externalConsts);
   if (fm) {
     cursor = fm[0].length;
   }
@@ -348,7 +702,8 @@ export function parseHtmlWithDiagnostics(code: string, externalConsts?: Readonly
     const tag = opening[1]!.toLowerCase();
     const attrs: Record<string, string> = Object.create(null) as Record<string, string>;
     let dynamic = false;
-    let resolvedDynamicClass = '';
+    let resolvedDynamicClassBranches: string[] = [];
+    let resolvedClassListBranches: string[] = [];
     let at = opening[0].length;
     while (at < raw.length) {
       while (/\s|\//.test(raw[at] ?? '') && at < raw.length) at++;
@@ -391,9 +746,14 @@ export function parseHtmlWithDiagnostics(code: string, externalConsts?: Readonly
             else if (c === '{') depth++;
             else if (c === '}') depth--;
           }
-          if (key === 'class') {
+          if (key === 'class' || key === 'class:list') {
             const exprEnd = depth === 0 ? at - 1 : at;
-            resolvedDynamicClass = resolveBraceClassExpr(raw.slice(exprStart, exprEnd), frontmatterConsts);
+            const extracted = extractStringBranchesFromExpr(raw.slice(exprStart, exprEnd), frontmatterConsts);
+            if (key === 'class') {
+              resolvedDynamicClassBranches = extracted;
+            } else {
+              resolvedClassListBranches = extracted;
+            }
           }
           value = '{dynamic}';
         } else {
@@ -404,11 +764,32 @@ export function parseHtmlWithDiagnostics(code: string, externalConsts?: Readonly
       attrs[key] = value;
     }
     const line = lineAt(lineStarts, start);
-    const classSource = attrs.class && !attrs.class.startsWith('{') ? attrs.class : resolvedDynamicClass;
+    const staticClasses = (attrs.class && !attrs.class.startsWith('{') ? attrs.class : '').split(/\s+/).filter(Boolean);
+    const primaryClassParts = resolvedDynamicClassBranches[0]?.split(/\s+/).filter(Boolean) ?? [];
+    const primaryListParts = resolvedClassListBranches[0]?.split(/\s+/).filter(Boolean) ?? [];
+    const classes = [...staticClasses, ...primaryClassParts, ...primaryListParts];
+    const allClassBranches: string[][] = [];
+    if (resolvedDynamicClassBranches.length > 1 || resolvedClassListBranches.length > 1) {
+      const classOptions = resolvedDynamicClassBranches.length > 0 ? resolvedDynamicClassBranches : [''];
+      const listOptions = resolvedClassListBranches.length > 0 ? resolvedClassListBranches : [''];
+      for (const cOpt of classOptions) {
+        for (const lOpt of listOptions) {
+          const branchClasses = [
+            ...staticClasses,
+            ...cOpt.split(/\s+/).filter(Boolean),
+            ...lOpt.split(/\s+/).filter(Boolean),
+          ];
+          allClassBranches.push(branchClasses);
+          if (allClassBranches.length >= MAX_CLASS_BRANCHES) break;
+        }
+        if (allClassBranches.length >= MAX_CLASS_BRANCHES) break;
+      }
+    }
     const node: HtmlNode = {
       tag,
       attrs,
-      classes: classSource.split(/\s+/).filter(Boolean),
+      classes,
+      ...(allClassBranches.length > 1 ? { classBranches: allClassBranches } : {}),
       parent: stack.at(-1) ?? null,
       index: nodes.length,
       line,

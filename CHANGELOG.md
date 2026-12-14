@@ -2,6 +2,20 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 2.2.2 - 2026-12-14
+
+### Added
+- **Ternary, Logical & `class:list` Branch Inspection (`src/tools/html.ts`, `src/tools/validate.ts`, `src/tools/quality-inspector.ts`)**:
+  - Expanded static class inspection across multiline Astro frontmatter ternary constants (`const row = isRow ? "..." : "..."`), inline `cond && "..."` expressions, and `class:list={[...]}` arrays/objects while isolating mutually-exclusive branches so `border-t` in branch A never collides with `card` in branch B, and optional centered branches (`isCentered && "text-center"`) do not trigger false `everything-centered` warnings.
+- **`basecoat_compose_stack` `stack` Alias & Shell Promotion (`src/tools/compose-stack.ts`)**:
+  - Added singular `stack` alias and automatically promoted `shell-stacks` IDs (`editorial-portal-shell`, `ai-agent-studio-shell`, etc.) passed via `stack` or `stacks: [...]` directly to `shellId` instead of wrapping them inside `sidebar-01`.
+- **1,000-File Batch Cap**:
+  - Raised `filePaths` and `files` limits on `basecoat_quality_inspector` from `200` to `1000`.
+
+### Fixed
+- **Non-Spacing Identifier Guard (`src/tools/validate.ts`)**:
+  - Restricted `spacing-rhythm` token matching to real spacing values (digits, `px`, `auto`, `full`, `screen`, `[...]`, `space-*-reverse`) so unrelated custom tokens such as `my-search`, `my-feature`, and `pt-br` never trigger false spacing warnings.
+
 ## 2.2.1 - 2026-12-14
 
 ### Added

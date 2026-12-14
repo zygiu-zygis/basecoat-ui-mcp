@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
 import {
-  discoverProjectStringConsts,
+  discoverProjectClassBranches,
   validateComposition,
   VALIDATE_COMPOSITION_MAX_BYTES,
   type CompositionIssue,
@@ -61,7 +61,7 @@ export const qualityInspectorInputShape = {
   filePaths: z
     .array(z.string().max(512))
     .min(1)
-    .max(200)
+    .max(1000)
     .optional()
     .describe('Batch of relative or workspace file paths (HTML/Astro) to inspect in one call.'),
   files: z
@@ -73,7 +73,7 @@ export const qualityInspectorInputShape = {
       }),
     )
     .min(1)
-    .max(200)
+    .max(1000)
     .optional()
     .describe('Batch of pre-read files ({ filePath, code, environment? }) audited against projectRoot CSS/DOM hooks in one call.'),
   projectRoot: z
@@ -183,14 +183,15 @@ export function runQualityInspector(
   });
   const allIssues: CompositionIssue[] = [...base.issues];
 
-  const parsed = parseHtmlWithDiagnostics(code, discoverProjectStringConsts(options.projectRoot));
+  const parsed = parseHtmlWithDiagnostics(code, discoverProjectClassBranches(options.projectRoot));
   const seenRulesOnNodes = new Set<string>();
 
   for (let idx = 0; idx < parsed.nodes.length; idx++) {
     const node = parsed.nodes[idx]!;
+    const nodeBranchClasses = node.classBranches ? node.classBranches.flat() : node.classes;
 
     // 1. space-x-* / space-y-* classes -> violation with auto-fix suggestion
-    for (const cls of node.classes) {
+    for (const cls of nodeBranchClasses) {
       if (/(?:^|:)space-[xy]-/.test(cls)) {
         const key = `no-space-xy:${node.line}`;
         if (!seenRulesOnNodes.has(key)) {

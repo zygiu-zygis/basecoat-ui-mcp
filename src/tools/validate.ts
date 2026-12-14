@@ -1,7 +1,12 @@
 // Copyright Žygimantas Jasiulionis / Intellmedia.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
-import { extractTopLevelStringConsts, parseHtmlWithDiagnostics, scriptImports, type HtmlNode } from './html.js';
+import {
+  extractTopLevelClassBranches,
+  parseHtmlWithDiagnostics,
+  scriptImports,
+  type HtmlNode,
+} from './html.js';
 import { registry } from '../registry/index.js';
 import { defaultSemanticsStore } from '../semantics/index.js';
 import type { Id } from '../semantics/types.js';
@@ -10,6 +15,7 @@ interface ProjectDiscoveryCacheEntry {
   expiresAt: number;
   classes: Set<string>;
   stringConsts: Map<string, string>;
+  classBranches: Map<string, string[]>;
 }
 
 const PROJECT_CSS_CACHE = new Map<string, ProjectDiscoveryCacheEntry>();
@@ -72,6 +78,7 @@ function buildProjectCache(projectRoot?: string): ProjectDiscoveryCacheEntry | n
   }
   const classes = new Set<string>();
   const stringConsts = new Map<string, string>();
+  const classBranches = new Map<string, string[]>();
   for (const file of cssFiles) {
     try {
       const st = statSync(file);
@@ -125,8 +132,9 @@ function buildProjectCache(projectRoot?: string): ProjectDiscoveryCacheEntry | n
       const src = readFileSync(file, 'utf8');
       addDomHookClasses(src, classes);
       if (/(?:class|style|ui)/i.test(basename(file))) {
-        for (const [k, v] of extractTopLevelStringConsts(src, stringConsts, true)) {
-          stringConsts.set(k, v);
+        for (const [k, branches] of extractTopLevelClassBranches(src, classBranches, true)) {
+          classBranches.set(k, branches);
+          if (branches.length === 1) stringConsts.set(k, branches[0]!);
         }
       }
     } catch {
@@ -134,7 +142,7 @@ function buildProjectCache(projectRoot?: string): ProjectDiscoveryCacheEntry | n
     }
   }
 
-  const entry: ProjectDiscoveryCacheEntry = { expiresAt: now + PROJECT_CSS_CACHE_TTL_MS, classes, stringConsts };
+  const entry: ProjectDiscoveryCacheEntry = { expiresAt: now + PROJECT_CSS_CACHE_TTL_MS, classes, stringConsts, classBranches };
   PROJECT_CSS_CACHE.set(rootAbs, entry);
   return entry;
 }
@@ -147,6 +155,11 @@ export function discoverProjectCssClasses(projectRoot?: string): Set<string> {
 /** Auto-discover exported shared class-string constants from helper modules (e.g. ui-classes.ts) under projectRoot. */
 export function discoverProjectStringConsts(projectRoot?: string): ReadonlyMap<string, string> {
   return buildProjectCache(projectRoot)?.stringConsts ?? new Map();
+}
+
+/** Auto-discover exported shared class-expression branches from helper modules (e.g. ui-classes.ts) under projectRoot. */
+export function discoverProjectClassBranches(projectRoot?: string): ReadonlyMap<string, string[]> {
+  return buildProjectCache(projectRoot)?.classBranches ?? new Map();
 }
 
 export interface CompositionIssue {
@@ -607,8 +620,8 @@ export function validateComposition(code: string, options: ValidationOptions = {
       'Use Tailwind v4 CSS-first imports: @import "tailwindcss"; @import "basecoat-css/vega";',
     );
   }
-  const projectConsts = discoverProjectStringConsts(options.projectRoot);
-  const parsedHtml = parseHtmlWithDiagnostics(code, projectConsts);
+  const projectBranches = discoverProjectClassBranches(options.projectRoot);
+  const parsedHtml = parseHtmlWithDiagnostics(code, projectBranches);
   const nodes = parsedHtml.nodes;
   for (const node of nodes) {
     if (node.tag === 'script' && /^https?:\/\//i.test(node.attrs.src ?? '')) {
@@ -817,7 +830,22 @@ export function validateComposition(code: string, options: ValidationOptions = {
       report('dynamic-attributes', 'warning', 'Dynamic attributes cannot be checked completely; inspect their rendered classes and states.', node.line);
     }
     const classes = node.classes.map(utility);
-    for (const cls of classes) {
+    const seenPrimaryClasses = new Set(classes);
+    const branchExtraClasses: string[] = [];
+    const seenExtraClasses = new Set<string>();
+    if (node.classBranches && node.classBranches.length > 1) {
+      for (const branch of node.classBranches.slice(1)) {
+        for (const rawTok of branch) {
+          const tok = utility(rawTok);
+          if (!seenPrimaryClasses.has(tok) && !seenExtraClasses.has(tok)) {
+            seenExtraClasses.add(tok);
+            branchExtraClasses.push(tok);
+          }
+        }
+      }
+    }
+    const allNodeClasses = branchExtraClasses.length > 0 ? [...classes, ...branchExtraClasses] : classes;
+    for (const cls of allNodeClasses) {
       if (TW3_DEPRECATED_UTILITY.test(cls)) {
         report(
           'tailwind-v3-deprecated',
@@ -948,6 +976,46 @@ export function validateComposition(code: string, options: ValidationOptions = {
       }
     }
 
+    if (node.classBranches && node.classBranches.length > 1 && !(classes.includes('card') || classes.includes('ui-card'))) {
+      let reportedBranchCardProse = false;
+      let reportedBranchCardBorder = false;
+      for (const branch of node.classBranches.slice(1)) {
+        const bClasses = branch.map(utility);
+        if (!bClasses.includes('card') && !bClasses.includes('ui-card')) continue;
+        const branchSubcard =
+          node.attrs['data-variant'] === 'subcard' ||
+          node.attrs['variant'] === 'subcard' ||
+          node.attrs['data-role'] === 'subcard' ||
+          bClasses.includes('card-compact') ||
+          bClasses.includes('subcard');
+        if (!reportedBranchCardProse && bClasses.includes('max-w-prose')) {
+          reportedBranchCardProse = true;
+          report(
+            'card-max-w-prose',
+            'warning',
+            "Basecoat '.card' sets text-xs/relaxed (12px), so 'max-w-prose' (65ch) directly on .card collapses card width to ~446px.",
+            node.line,
+            "Move 'max-w-prose' to an inner prose child (e.g. <div class=\"typeset max-w-prose\">) or remove .card.",
+          );
+        }
+        if (!branchSubcard && !reportedBranchCardBorder) {
+          const branchBorder = bClasses.some(
+            c => (c === 'border' || c === 'border-border' || c.startsWith('border-[')) && c !== 'border-0' && c !== 'border-none',
+          );
+          if (branchBorder) {
+            reportedBranchCardBorder = true;
+            report(
+              'card-double-border',
+              'error',
+              'The .card component inherently provides a 1px ring shadow (in Vega pack). Adding border utilities creates an ugly thick 2px double border.',
+              node.line,
+              'Remove the border utilities (e.g. border, border-border) from the .card element.',
+            );
+          }
+        }
+      }
+    }
+
     const isHeaderLandmark =
       node.tag === 'header' ||
       classes.includes('page-header') ||
@@ -1012,7 +1080,7 @@ export function validateComposition(code: string, options: ValidationOptions = {
         }
       }
     }
-    for (const token of classes) {
+    for (const token of allNodeClasses) {
       if (LEGACY_COMPAT_CLASSES.has(token)) {
         report(
           'legacy-compat-class',
@@ -1045,6 +1113,9 @@ export function validateComposition(code: string, options: ValidationOptions = {
       const spacing = /^(-?)(gap(?:-[xy])?|space-[xy]|[mp][trblxyse]?)-(.+)$/.exec(token);
       if (spacing) {
         const [, negative, family, value] = spacing;
+        const isSpacingValue =
+          /^(?:\d+(?:\.\d+)?|px|auto|full|screen|\[[^\]]+\])$/.test(value!) ||
+          (family!.startsWith('space-') && value === 'reverse' && !negative);
         const allowedAuto = family!.startsWith('m') && value === 'auto' && !negative;
         const microAllowed =
           densityProfile === 'compact' &&
@@ -1058,7 +1129,7 @@ export function validateComposition(code: string, options: ValidationOptions = {
           negative === '-' &&
           value === 'px' &&
           /^m[tblrxyse]?$/.test(family!);
-        if ((!spacingSteps.has(value!) || !!negative) && !allowedAuto && !microAllowed && !sidebarOffsetAllowed && !hairlineOverlapAllowed) {
+        if (isSpacingValue && (!spacingSteps.has(value!) || !!negative) && !allowedAuto && !microAllowed && !sidebarOffsetAllowed && !hairlineOverlapAllowed) {
           if (!semanticMappings) {
             const allowed = [...spacingSteps].join(', ');
             report(

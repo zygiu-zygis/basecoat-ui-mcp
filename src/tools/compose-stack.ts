@@ -73,6 +73,13 @@ export const composeStackInputShape = {
     .describe(
       'Optional header stack ID from header-stacks: breadcrumb-command-header, tabs-filter-header, or date-range-export-header.',
     ),
+  stack: z
+    .string()
+    .max(80)
+    .optional()
+    .describe(
+      'Single stack or shell ID alias (if a shell-stacks ID such as "editorial-portal-shell" is passed, selects shellId; otherwise hydrates stacks: [stack]).',
+    ),
   stacks: z
     .union([
       z.array(z.string().max(80)).max(12),
@@ -440,18 +447,53 @@ export function runComposeStack(input: ComposeStackInput): ComposeStackOutput | 
 
   const shellStacks = stacksCatalog.stacks.filter(s => s.category === 'shell-stacks');
   const validShellIds = shellStacks.map(s => s.id);
+  const findShellStack = (candidate?: string): ComponentStackItem | undefined => {
+    if (!candidate) return undefined;
+    const norm = candidate.trim().toLowerCase();
+    return shellStacks.find(s => s.id === candidate || s.id.toLowerCase() === norm);
+  };
 
-  const hasExplicitShell = Boolean(
+  let effectiveStacks = input.stacks;
+  let promotedShellId: string | undefined;
+  let hasExplicitShell = Boolean(
     input.shellId || input.id || input.componentId || input.name || input.shell,
   );
+
+  if (!hasExplicitShell && input.stack) {
+    const shellFromStack = findShellStack(input.stack);
+    if (shellFromStack) {
+      promotedShellId = shellFromStack.id;
+      hasExplicitShell = true;
+    }
+  }
+
+  if (input.stack && !promotedShellId) {
+    if (Array.isArray(effectiveStacks)) {
+      effectiveStacks = [input.stack, ...effectiveStacks];
+    } else if (effectiveStacks === undefined) {
+      effectiveStacks = [input.stack];
+    }
+  }
+
+  if (!hasExplicitShell && Array.isArray(effectiveStacks)) {
+    const matchedShell = effectiveStacks.map(findShellStack).find(Boolean);
+    if (matchedShell) {
+      promotedShellId = matchedShell.id;
+      hasExplicitShell = true;
+      const remaining = effectiveStacks.filter(id => findShellStack(id)?.id !== matchedShell.id);
+      effectiveStacks = remaining.length > 0 ? remaining : undefined;
+    }
+  }
+
   const rawShellId =
     input.shellId ??
     input.id ??
     input.componentId ??
     input.name ??
     input.shell ??
+    promotedShellId ??
     'sidebar-01';
-  const shell = shellStacks.find(s => s.id === rawShellId);
+  const shell = findShellStack(rawShellId);
   if (!shell) {
     throw new Error(
       `Unknown shell ID: "${rawShellId}". Valid shell IDs: ${validShellIds.join(', ')}`,
@@ -503,7 +545,7 @@ export function runComposeStack(input: ComposeStackInput): ComposeStackOutput | 
   }
   const itemsToHydrate: HydrationTarget[] = [];
 
-  if (input.stacks === undefined) {
+  if (effectiveStacks === undefined) {
     if (!hasExplicitShell && !input.headerId) {
       // Empty object call: default shell sidebar-01 with default hydrated stacks
       const defaultStackIds = ['kpi-4-col', 'area-chart-overview', 'data-table-full-crud'];
@@ -512,13 +554,13 @@ export function runComposeStack(input: ComposeStackInput): ComposeStackOutput | 
         itemsToHydrate.push({ targetSlot: slot, stackId: id });
       }
     }
-  } else if (Array.isArray(input.stacks)) {
-    for (const rawStackId of input.stacks) {
+  } else if (Array.isArray(effectiveStacks)) {
+    for (const rawStackId of effectiveStacks) {
       const slot = CANONICAL_SLOT_MAP[rawStackId.toLowerCase()] ?? 'main-content';
       itemsToHydrate.push({ targetSlot: slot, stackId: rawStackId });
     }
-  } else if (typeof input.stacks === 'object') {
-    for (const [slot, rawStackId] of Object.entries(input.stacks)) {
+  } else if (typeof effectiveStacks === 'object') {
+    for (const [slot, rawStackId] of Object.entries(effectiveStacks)) {
       itemsToHydrate.push({ targetSlot: slot, stackId: rawStackId });
     }
   }
