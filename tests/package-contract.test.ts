@@ -73,6 +73,9 @@ async function copyProductionDependencies(packageRoot: string): Promise<void> {
 
 type PackReport = {
   filename: string;
+  size?: number;
+  unpackedSize?: number;
+  entryCount?: number;
   files: Array<{ path: string; mode?: number }>;
 };
 
@@ -110,16 +113,44 @@ test('npm package contains runtime, snapshots, source contracts, and no workflow
   ]) {
     assert(paths.has(required), `package is missing ${required}`);
   }
+  assert(reports[0]!.size !== undefined && reports[0]!.size <= 1_600_000, `tarball size ${reports[0]!.size} exceeds 1.6 MB budget`);
+  assert(reports[0]!.unpackedSize !== undefined && reports[0]!.unpackedSize <= 12_000_000, `unpacked size ${reports[0]!.unpackedSize} exceeds 12 MB budget`);
   for (const forbidden of [
     'scripts/',
     'tests/',
     'tsconfig.json',
     'tsconfig.check.json',
+    '.claude/settings',
+    '.claude/agents/',
+    '.claude/rules/mcp-pitfalls.md',
+    '.claude/rules/session-project-binding.md',
+    '.claude/rules/neuledge-tech-stack.md',
+    '.mcp.json',
+    '.openviking/',
+    'dist/data/catalog/charts-catalog.json',
+    'dist/data/catalog/component-stacks.json',
+    'dist/data/catalog/creative-principles.json',
+    'dist/data/catalog/page-architectures.json',
+    'src/macros/authoring/',
   ]) {
-    assert([...paths].every(path => !path.startsWith(forbidden)), `development path must not ship: ${forbidden}`);
+    assert([...paths].every(path => !path.startsWith(forbidden)), `development or private path must not ship: ${forbidden}`);
   }
   assert([...paths].every(path => !path.startsWith('.github/workflows/')));
   assert([...paths].every(path => !path.startsWith('tests/fixtures/offline-dashboard/') && !path.startsWith('tmp/')), 'local probe or scratch files must not ship');
+
+  const { stdout: trackedOut } = await execFileAsync('git', ['ls-files'], {
+    cwd: process.cwd(),
+    maxBuffer: 2 * 1024 * 1024,
+  });
+  for (const tracked of trackedOut.split('\n').map(line => line.trim()).filter(Boolean)) {
+    assert(
+      tracked !== '.claude/settings.json' &&
+        tracked !== '.claude/settings.local.json' &&
+        tracked !== '.mcp.json' &&
+        !tracked.startsWith('.openviking/'),
+      `private workstation file must remain untracked: ${tracked}`,
+    );
+  }
 });
 
 test('packed MCP bin starts offline from a read-only installed package tree', { timeout: 60_000 }, async () => {

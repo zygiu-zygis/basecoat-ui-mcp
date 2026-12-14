@@ -119,6 +119,19 @@ if (components) {
   } else {
     ok(`components.json contains all 57 primitives plus 9 Basecoat 1.4.5 components`);
   }
+
+  const legacySpaceTemplates = [];
+  for (const [id, detail] of Object.entries(details)) {
+    const htmlSample = `${detail?.templates?.html ?? ""}\n${detail?.templates?.astro ?? ""}`;
+    if (/\bspace-[xy]-/.test(htmlSample)) {
+      legacySpaceTemplates.push(id);
+    }
+  }
+  if (legacySpaceTemplates.length > 0) {
+    fail(`components.json templates contain legacy space-x/space-y utilities: ${legacySpaceTemplates.join(", ")}`);
+  } else {
+    ok("components.json all 71 templates contain zero legacy space-x/space-y utilities");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -363,6 +376,13 @@ if (chartsCatalog) {
   if (htmlViolations === 0) {
     ok(`charts-catalog.json all ${chartList.length} charts include chart-container, role="img", <table class="sr-only">, bg-background/95, and backdrop-blur-sm`);
   }
+
+  const duplicateSvgCharts = chartList.filter((chart) => "svgFrameworks" in chart).map((chart) => chart.id);
+  if (duplicateSvgCharts.length > 0) {
+    fail(`charts-catalog.json still contains duplicate svgFrameworks field on: ${duplicateSvgCharts.slice(0, 5).join(", ")}`);
+  } else {
+    ok("charts-catalog.json contains zero duplicate svgFrameworks bloat");
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -538,6 +558,8 @@ if (pageArchitectures) {
     );
     if (/\b(?:btn-primary|modal-box|form-control|base-100|daisyui_)\b/.test(rawText)) {
       fail("page-architectures.json: contains untranslated daisyUI class/tool leaks");
+    } else if (/[\u2013\u2014\u2264\u2265]/.test(rawText)) {
+      fail("page-architectures.json: contains non-ASCII dashes or inequality symbols");
     } else if (badComps.length > 0) {
       fail(`page-architectures.json: ${badComps.length} page(s) have empty or invalid suggested_component_ids (e.g. ${badComps[0][0]})`);
     } else {
@@ -546,7 +568,7 @@ if (pageArchitectures) {
       if (missingInPages.length > 0) {
         fail(`page-architectures.json: missing 71/71 component coverage for: ${missingInPages.join(", ")}`);
       } else {
-        ok(`page-architectures.json pages=${pageEntries.length} (>= 200) covering all ${validComponentIds.size}/71 Basecoat components with zero daisyUI leaks`);
+        ok(`page-architectures.json pages=${pageEntries.length} (>= 200) covering all ${validComponentIds.size}/71 Basecoat components with zero daisyUI leaks and ASCII punctuation`);
       }
     }
   }

@@ -17103,7 +17103,7 @@
         "Make record identity and mode, grouped required fields, and relationships and metadata clear. Users do not have to infer missing definitions or scope.",
         "Provide an evidence-based path to save draft, validate, submit, cancel, or archive. Keep validation, audit, and lifecycle actions available when they affect the decision.",
         "Require the record type and user decision so the form cannot stay generic.",
-        "Group fields into ≤4-item logical sections. Clearly show required/optional, prefill safe defaults, and use appropriate input types. Keep save/cancel/status visible.",
+        "Group fields into <=4-item logical sections. Clearly show required/optional, prefill safe defaults, and use appropriate input types. Keep save/cancel/status visible.",
         "Add inline validation on blur, autosave for long forms, unsaved-change protection, duplicate detection, preview, and audit context."
       ],
       "information_architecture": [
