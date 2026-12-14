@@ -2,6 +2,19 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 2.2.4 - 2026-12-14
+
+### Added
+- **First-Class `.js`/`.ts` Client Binder & SSR HTML-Builder Auditing (`src/tools/html.ts`, `src/tools/validate.ts`, `src/tools/quality-inspector.ts`, `src/server/index.ts`, `src/server/stdio.ts`)**:
+  - Added `'js'` and `'ts'` target environments (auto-inferred from `.js`/`.mjs`/`.cjs` and `.ts`/`.mts`/`.cts` paths across `basecoat_quality_inspector`, `validate_composition`, `validate_markup`, and `--inspect`).
+  - Added regex/comment-aware JS module HTML extraction (`scriptModule: true`) covering template literals, nested `.map(...)` HTML fragments, HTML attribute `${...}` interpolations (`class="${TEXT_META} md:pt-1"`), and DOM `<el>.className = ...` assignments with line-accurate diagnostics while suppressing split-tag `html-parser-*`, TypeScript generic `react-runtime`, and helper `runtime-network` false positives.
+- **Universal Project Script Constant Discovery (`src/tools/validate.ts`)**:
+  - Removed the `/(?:class|style|ui)/i` filename gate on exported constant indexing across `src/{lib,scripts,components}` so arbitrary helper modules such as `internal-cross-links.ts` resolve statically without `invalid-basecoat-class`.
+
+### Fixed
+- **Exact Mira `.btn[data-size="lg"]` Height Contract (`src/tools/component-syntax.ts`, `src/server/index.ts`, docs & rules)**:
+  - Aligned Mira button height metadata to `xs:20px sm:24px default:28px lg:32px` (`form-bar:h-9=36px`) vs Vega `sm:32px default:36px lg:40px`.
+
 ## 2.2.3 - 2026-12-14
 
 ### Added

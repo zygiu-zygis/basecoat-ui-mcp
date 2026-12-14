@@ -62,7 +62,7 @@ export const componentSyntaxInputShape = {
   size: z
     .enum(COMPONENT_SIZES)
     .optional()
-    .describe('Control size token applied as data-size (xs, sm, default, lg, icon, icon-xs, icon-sm, icon-lg). Mira button heights: xs=20px, sm=24px, default=28px, lg=36px (chip h-8=32px); Vega: sm=32px, default=36px, lg=40px.'),
+    .describe('Control size token applied as data-size (xs, sm, default, lg, icon, icon-xs, icon-sm, icon-lg). Mira button heights: xs=20px, sm=24px, default=28px, lg=32px (form-bar:h-9=36px); Vega: sm=32px, default=36px, lg=40px.'),
   environment: z
     .enum(['html', 'astro', 'react', 'vue', 'svelte'])
     .optional()
@@ -628,7 +628,7 @@ export function runComponentSyntax(
   const skillUri = `basecoat://skills/components/${id}`;
   const sizeHeights =
     id === 'button'
-      ? { mira: 'xs:20px sm:24px default:28px lg:36px (chip:h-8=32px)', vega: 'sm:32px default:36px lg:40px' }
+      ? { mira: 'xs:20px sm:24px default:28px lg:32px (form-bar:h-9=36px)', vega: 'sm:32px default:36px lg:40px' }
       : undefined;
 
   const fullResult = {

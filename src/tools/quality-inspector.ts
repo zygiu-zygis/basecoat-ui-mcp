@@ -46,9 +46,9 @@ export const qualityInspectorInputShape = {
   componentId: z.string().optional().describe('Alternative component identifier alias to inspect.'),
   name: z.string().optional().describe('Alternative component identifier alias to inspect.'),
   environment: z
-    .enum(['html', 'astro', 'react', 'vue', 'svelte'])
+    .enum(['html', 'astro', 'js', 'ts', 'react', 'vue', 'svelte'])
     .optional()
-    .describe('Target environment for inspection (defaults to html).'),
+    .describe('Target environment for inspection (auto-inferred for .astro/.js/.ts paths; defaults to html).'),
   stylePack: z
     .enum(['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'])
     .optional()
@@ -57,19 +57,19 @@ export const qualityInspectorInputShape = {
     .string()
     .max(512)
     .optional()
-    .describe('Relative project file path (HTML or Astro) to inspect directly from disk without copying markup.'),
+    .describe('Relative project file path (HTML, Astro, JS, or TS) to inspect directly from disk without copying markup.'),
   filePaths: z
     .array(z.string().max(512))
     .min(1)
     .max(1000)
     .optional()
-    .describe('Batch of relative or workspace file paths (HTML/Astro) to inspect in one call.'),
+    .describe('Batch of relative or workspace file paths (HTML/Astro/JS/TS) to inspect in one call.'),
   files: z
     .array(
       z.strictObject({
         filePath: z.string().min(1).max(512),
         code: z.string().max(QUALITY_INSPECTOR_MAX_BYTES),
-        environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional(),
+        environment: z.enum(['html', 'astro', 'js', 'ts', 'react', 'vue', 'svelte']).optional(),
       }),
     )
     .min(1)
@@ -84,14 +84,14 @@ export const qualityInspectorInputShape = {
           id: z.string().min(1).max(200).optional(),
           label: z.string().min(1).max(200).optional(),
           code: z.string().max(QUALITY_INSPECTOR_MAX_BYTES),
-          environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional(),
+          environment: z.enum(['html', 'astro', 'js', 'ts', 'react', 'vue', 'svelte']).optional(),
         }),
       ]),
     )
     .min(1)
     .max(200)
     .optional()
-    .describe('Batch of inline HTML/Astro snippets (strings or { id?, label?, code, environment? }) audited against projectRoot in one call.'),
+    .describe('Batch of inline HTML/Astro/JS/TS snippets (strings or { id?, label?, code, environment? }) audited against projectRoot in one call.'),
   projectRoot: z
     .string()
     .max(512)
@@ -199,7 +199,9 @@ export function runQualityInspector(
   });
   const allIssues: CompositionIssue[] = [...base.issues];
 
-  const parsed = parseHtmlWithDiagnostics(code, discoverProjectClassBranches(options.projectRoot));
+  const parsed = parseHtmlWithDiagnostics(code, discoverProjectClassBranches(options.projectRoot), {
+    scriptModule: options.environment === 'js' || options.environment === 'ts',
+  });
   const seenRulesOnNodes = new Set<string>();
 
   for (let idx = 0; idx < parsed.nodes.length; idx++) {
@@ -442,7 +444,7 @@ export interface BatchInspectItem {
   filePath: string;
   code: string;
   projectRoot?: string;
-  environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte';
+  environment?: 'html' | 'astro' | 'js' | 'ts' | 'react' | 'vue' | 'svelte';
 }
 
 export function runQualityInspectorBatch(

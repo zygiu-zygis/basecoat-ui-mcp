@@ -22,7 +22,7 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
 4. **`basecoat_component_syntax`** (alias: `get_component_syntax`)
    - **Intent**: Provides copy-pasteable component markup across all 71 components with pre-configured FSM state variants (`default`, `active`, `loading`, `disabled`, `open`, `closed`, `invalid`).
    - **Input**: `component` (or `id`/`componentId`/`name`) for single-item output (<= 1999 UTF-8 bytes), or `components: [...]` for bounded batch retrieval (up to 24 KB with `remainingIds`), plus `state`, `variant`, `size` (`xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg`), `orientation`, `icon`, `environment` (`html`, `astro`, `react`, `vue`, `svelte`).
-   - **Output**: Validated Basecoat markup, CSS/JS controller dependencies, `sizeHeights` on `button` (Mira vs Vega px table), and `skillUri` (`basecoat://skills/components/<id>`).
+   - **Output**: Validated Basecoat markup, CSS/JS controller dependencies, `sizeHeights` on `button` (Mira `20/24/28/32px`, `form-bar:h-9=36px` vs Vega `32/36/40px`), and `skillUri` (`basecoat://skills/components/<id>`).
 
 5. **`basecoat_compose_stack`** (alias: `compose_stack`)
    - **Intent**: Hydrates 24 canonical shells (`sidebar-01..16`, `saas-multi-tenant-shell`, `ai-agent-studio-shell`, `saas-settings-billing-shell`, `saas-inbox-triage-shell`, `editorial-portal-shell`, `topbar-shell`, `inset-shell`, `split-shell`) and 62 stacks across 9 categories covering all 71/71 Basecoat components (`list: true`, `includeController: true`, accepts `shellId` or singular `stack` alias and automatically promotes `shell-stacks` IDs to `shellId`).
@@ -35,8 +35,8 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
    - **Input**: `framework`, `stylePack`, `includeTypeset`, `includeDarkThemeScript`, and optional `components: [...]` for lean granular CSS imports (`basecoat-css/base` + `basecoat-css/styles/<pack>` + `basecoat-css/components/<comp>.css`) targeting Mobile PageSpeed 100.
 
 8. **`basecoat_quality_inspector`** (alias: `inspect_quality`)
-   - **Intent**: Automated audit for HTML and `.astro` templates returning a quality score (0-100), syntax violations, accessibility/contrast gaps, and auto-fix suggestions. Expands Astro frontmatter `const` / multiline ternary class expressions, `class:list={[...]}` branches (isolating mutually-exclusive branches), and exported shared project constants (e.g. `ui-classes.ts`) statically.
-   - **Input**: `code` / `html` / `markup`, project `filePath`, batch `filePaths` / pre-read `files` (up to 1,000 files), or inline `snippets` (up to 200 HTML/Astro strings or `{ id?, label?, code, environment? }`) in one call, optional `projectRoot` (auto-inferred from `.git`/`pnpm-workspace.yaml` when omitted), plus `stylePack` (`mira`/`lyra` default to compact density), `environment`, `densityProfile`, `enforceFsm`, `allowClasses`.
+   - **Intent**: Automated audit for HTML, `.astro`, and `.js`/`.ts` client binders or SSR HTML-builder modules returning a quality score (0-100), syntax violations, accessibility/contrast gaps, and auto-fix suggestions. Expands Astro frontmatter `const` / multiline ternary class expressions, `class:list={[...]}` branches (isolating mutually-exclusive branches), template `${...}` class attributes, `<el>.className = ...` assignments, and exported shared project constants across `src/{lib,scripts,components}` statically.
+   - **Input**: `code` / `html` / `markup`, project `filePath`, batch `filePaths` / pre-read `files` (up to 1,000 files), or inline `snippets` (up to 200 HTML/Astro/JS/TS strings or `{ id?, label?, code, environment? }`) in one call, optional `projectRoot` (auto-inferred from `.git`/`pnpm-workspace.yaml` when omitted), plus `stylePack` (`mira`/`lyra` default to compact density), `environment` (`html`, `astro`, `js`, `ts`, ...; auto-inferred from `.astro`/`.js`/`.ts` paths), `densityProfile`, `enforceFsm`, `allowClasses`.
 
 ---
 
@@ -44,7 +44,7 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
 
 9. **`search_components`**: Search compact component summaries across all 71 curated components by intent, query, or `component`/`id`/`componentId`/`name` (returns up to 8 matches).
 10. **`get_component_details`** (alias: `get_component_html`): Get one minimal component template, dependencies, and composition tips using `id`, `componentId`, `component`, or `name` for `html`, `astro`, `react`, `vue`, or `svelte` (<= 1999 UTF-8 bytes).
-11. **`validate_composition`** (alias: `validate_markup`): Statically check HTML/Astro source (inline `code`/`html` or `filePath`, with `stylePack`, `environment`, `allowClasses`) for migration errors, duplicate style packs, unlayered resets, dark-mode `<select>` leaks, semantic rhythm, missing scripts, and nested cards.
+11. **`validate_composition`** (alias: `validate_markup`): Statically check HTML/Astro/JS/TS source (inline `code`/`html` or `filePath`, with `stylePack`, `environment`, `allowClasses`) for migration errors, duplicate style packs, unlayered resets, dark-mode `<select>` leaks, semantic rhythm, missing scripts, and nested cards.
 
 ---
 
@@ -59,12 +59,12 @@ basecoat-ui-mcp --inspect apps/web/src/pages/example.astro --style-pack mira
 basecoat-ui-mcp --call basecoat_component_syntax '{"components":["card","badge"]}'
 ```
 
-CLI notes (v2.2.3, checked 2026-12-14):
+CLI notes (v2.2.4, checked 2026-12-14):
 - Both Claude Code (user MCP config `basecoat-ui`) and Antigravity connect directly; if a sandboxed shell worker runs without an attached MCP client, use `--call <tool> '<json>'` or `--project-root <repo> --inspect <file|dir|externalTmpFiles...>` (batch CLI mode supports up to 1,000 files including scratchpad/tmp paths outside `projectRoot`, while `--call` auto-resolves repo `projectRoot` from `CLAUDE_PROJECT_DIR`, enclosing `.git`/`pnpm-workspace.yaml`, or absolute JSON `projectRoot`/`filePath` even when invoked from `/tmp`).
-- `basecoat_quality_inspector` supports `snippets: [...]` (up to 200 inline HTML/Astro strings or `{ id, code }` objects) to score candidate patches in one call with per-snippet `results` instead of looping multiple CLI calls.
+- `basecoat_quality_inspector` supports `.js`/`.ts` client binders & SSR HTML builders (`environment: "js" | "ts"`, auto-inferred from `.js`/`.mjs`/`.ts`/`.mts` paths), as well as `snippets: [...]` (up to 200 inline strings or `{ id, code }` objects) to score candidate patches in one call with per-snippet `results` instead of looping multiple CLI calls.
 - `get_fsm_recipe` with `section: "controller"` (without `recipe`) returns all 22/22 FSM controller imports in one call (`<= 1999 B`, `next: null`); pass `recipe` too for the full `<script>` import snippet.
 - `basecoat_compose_stack` accepts singular `stack` as well as `stacks: [...]`, and promotes `shell-stacks` IDs such as `editorial-portal-shell` to `shellId` automatically without nesting inside `sidebar-01`.
-- `get_component_details` / `get_component_html` / `search_components` all accept `component`; `basecoat_component_syntax` accepts `size` (`xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg`) and returns Mira (`20/24/28/36px`, `h-8=32px` chip; use `h-8` when pairing `.touch-target-44` on wrapped `gap-2` chip rows so `6px < 8px`) vs Vega (`32/36/40px`) heights.
+- `get_component_details` / `get_component_html` / `search_components` all accept `component`; `basecoat_component_syntax` accepts `size` (`xs`, `sm`, `default`, `lg`, `icon`, `icon-xs`, `icon-sm`, `icon-lg`) and returns Mira (`xs:20px`, `sm:24px`, `default:28px`, `lg:32px`, `form-bar:h-9=36px`; use `h-8` / `data-size="lg"` `32px` when pairing `.touch-target-44` on wrapped `gap-2` chip rows so `6px < 8px`) vs Vega (`32/36/40px`) heights.
 - `get_rhythm_rules` accepts `profile`, `profileId`, `density`, or `densityProfile` (`compact` -> `default`) and `limit` up to `100`.
 - `spacing-rhythm` allows `-m*-px` 1px border overlaps (`-mb-px`, `-mt-px`) and ignores non-spacing identifiers (`my-search`, `pt-br`), while flagging structural negative margins (`-mx-2`, `-mx-4`, `-mt-12`). Frontmatter ternaries, `class:list`, and `ui-classes.ts` constants expand automatically; keep `hidden flex flex-col` (not `hidden flex-col`) when JS only toggles `hidden`. Test any markup inline via `basecoat-ui-mcp --call basecoat_quality_inspector '{"code":"<ol class=\"-ml-2 flex\"></ol>","stylePack":"mira"}'`.
 

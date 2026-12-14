@@ -404,18 +404,71 @@ export function extractStringBranchesFromExpr(
   return [];
 }
 
-/** Extract top-level `const` / `export const` class expression branches from frontmatter or TS/JS modules. */
+/** Skip a JS string or template literal starting at index `i`, advancing past the closing quote. */
+function skipJsQuotedLiteral(source: string, i: number): number {
+  const q = source[i]!;
+  i++;
+  while (i < source.length) {
+    const c = source[i++]!;
+    if (c === '\\') { i++; continue; }
+    if (q === '`' && c === '$' && source[i] === '{') {
+      i++;
+      let td = 1;
+      while (i < source.length && td > 0) {
+        const tc = source[i++]!;
+        if (tc === '\\') i++;
+        else if (tc === '"' || tc === "'" || tc === '`') i = skipJsQuotedLiteral(source, i - 1);
+        else if (tc === '{') td++;
+        else if (tc === '}') td--;
+      }
+      continue;
+    }
+    if (c === q) break;
+  }
+  return i;
+}
+
+/** Skip a JS regex literal `/.../flags` starting at `i` (caller ensured `/` starts a regex, not division). */
+function skipJsRegexLiteral(source: string, i: number): number {
+  i++;
+  let inClass = false;
+  while (i < source.length) {
+    const c = source[i++]!;
+    if (c === '\\') { i++; continue; }
+    if (c === '\n' || c === '\r') break;
+    if (c === '[' && !inClass) inClass = true;
+    else if (c === ']' && inClass) inClass = false;
+    else if (c === '/' && !inClass) break;
+  }
+  while (i < source.length && /[a-z]/i.test(source[i]!)) i++;
+  return i;
+}
+
+const REGEX_PREV_KEYWORDS = new Set([
+  'return', 'case', 'throw', 'in', 'of', 'typeof', 'void',
+  'delete', 'await', 'yield', 'else', 'do', 'export', 'default', 'new',
+]);
+
+/** Update whether `/` at the next token position can begin a regex literal. */
+function regexAllowedAfterIdent(ident: string): boolean {
+  return REGEX_PREV_KEYWORDS.has(ident);
+}
+
+/** Extract top-level (or function-scoped when `anyDepth`) `const` / `export const` class expression branches. */
 export function extractTopLevelClassBranches(
   source: string,
   seed?: ReadonlyMap<string, string[]>,
   exportedOnly = false,
+  anyDepth = false,
 ): Map<string, string[]> {
   const consts = new Map<string, string[]>(seed);
   const body = source;
   let i = 0;
   let braceDepth = 0;
+  let canStartRegex = true;
   while (i < body.length) {
     const ch = body[i]!;
+    if (/\s/.test(ch)) { i++; continue; }
     if (body.startsWith('//', i)) {
       const nl = body.indexOf('\n', i + 2);
       i = nl < 0 ? body.length : nl + 1;
@@ -426,33 +479,22 @@ export function extractTopLevelClassBranches(
       i = end < 0 ? body.length : end + 2;
       continue;
     }
-    if (ch === '"' || ch === "'" || ch === '`') {
-      const q = ch;
-      i++;
-      while (i < body.length) {
-        const c = body[i++]!;
-        if (c === '\\') { i++; continue; }
-        if (q === '`' && c === '$' && body[i] === '{') {
-          i++;
-          let td = 1;
-          while (i < body.length && td > 0) {
-            const tc = body[i++]!;
-            if (tc === '\\') i++;
-            else if (tc === '{') td++;
-            else if (tc === '}') td--;
-          }
-          continue;
-        }
-        if (c === q) break;
-      }
+    if (ch === '/' && canStartRegex) {
+      i = skipJsRegexLiteral(body, i);
+      canStartRegex = false;
       continue;
     }
-    if (ch === '{') { braceDepth++; i++; continue; }
-    if (ch === '}') { braceDepth = Math.max(0, braceDepth - 1); i++; continue; }
+    if (ch === '"' || ch === "'" || ch === '`') {
+      i = skipJsQuotedLiteral(body, i);
+      canStartRegex = false;
+      continue;
+    }
+    if (ch === '{') { braceDepth++; i++; canStartRegex = true; continue; }
+    if (ch === '}') { braceDepth = Math.max(0, braceDepth - 1); i++; canStartRegex = true; continue; }
 
     const atExport = body.startsWith('export', i) && !/[\w$.]/.test(body[i - 1] ?? '') && !/[\w$]/.test(body[i + 6] ?? '');
     const atConst = !exportedOnly && body.startsWith('const', i) && !/[\w$.]/.test(body[i - 1] ?? '') && !/[\w$]/.test(body[i + 5] ?? '');
-    if (braceDepth === 0 && (atExport || atConst)) {
+    if ((anyDepth || braceDepth === 0) && (atExport || atConst)) {
       const declRegex = exportedOnly
         ? /^export\s+const\s+([A-Za-z_$][\w$]*)(?:\s*:[^=;]+)?\s*=\s*/
         : /^(?:export\s+)?const\s+([A-Za-z_$][\w$]*)(?:\s*:[^=;]+)?\s*=\s*/;
@@ -522,6 +564,18 @@ export function extractTopLevelClassBranches(
         continue;
       }
     }
+    if (/[A-Za-z_$]/.test(ch)) {
+      let end = i + 1;
+      while (end < body.length && /[\w$]/.test(body[end]!)) end++;
+      canStartRegex = regexAllowedAfterIdent(body.slice(i, end));
+      i = end;
+      continue;
+    }
+    if (/\d/.test(ch) || ch === ')' || ch === ']') {
+      canStartRegex = false;
+    } else if ('([,;:=?!&|^~+-*%<>'.includes(ch)) {
+      canStartRegex = true;
+    }
     i++;
   }
   return consts;
@@ -564,12 +618,248 @@ function extractFrontmatterClassBranches(
   return extractTopLevelClassBranches(body, toBranchMap(seed), false);
 }
 
+export interface ParseHtmlOptions {
+  /** Parse JS/TS client binders or SSR HTML-builder modules instead of raw HTML/Astro markup. */
+  scriptModule?: boolean;
+  /** Suppress EOF / unmatched tag diagnostics when parsing isolated HTML template fragments. */
+  fragment?: boolean;
+}
+
+const HTML_FRAGMENT_TAG_RE = /<[a-zA-Z][\w:.-]*(?=[\s/>]|$)|<\/[a-zA-Z][\w:-]*\s*>/;
+const CLASS_NAME_ASSIGN_RE = /\b([A-Za-z_$][\w$]*)\.className\s*=\s*(?:(['"`])([\s\S]*?)|([A-Za-z_$][\w$]*)\s*(?=[;\n\r},)]))/y;
+
+function findTemplateExprEnd(source: string, exprStart: number): number {
+  let i = exprStart;
+  let depth = 1;
+  while (i < source.length && depth > 0) {
+    const c = source[i++]!;
+    if (c === '\\') { i++; continue; }
+    if (source.startsWith('//', i - 1)) {
+      const nl = source.indexOf('\n', i + 1);
+      i = nl < 0 ? source.length : nl + 1;
+      continue;
+    }
+    if (source.startsWith('/*', i - 1)) {
+      const end = source.indexOf('*/', i + 1);
+      i = end < 0 ? source.length : end + 2;
+      continue;
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      i = skipJsQuotedLiteral(source, i - 1);
+      continue;
+    }
+    if (c === '{') depth++;
+    else if (c === '}') depth--;
+  }
+  return depth === 0 ? i - 1 : i;
+}
+
+function preserveNewlinesAsSpaces(slice: string): string {
+  return slice.replace(/[^\n]/g, ' ');
+}
+
+function collectElementVarTags(source: string): Map<string, string> {
+  const tags = new Map<string, string>();
+  for (const m of source.matchAll(/(?:\b(?:const|let|var)\s+)?([A-Za-z_$][\w$]*)\s*=\s*(?:document\.)?createElement\(\s*(['"])([a-zA-Z][\w:-]*)\2\s*\)/g)) {
+    tags.set(m[1]!, m[3]!.toLowerCase());
+  }
+  return tags;
+}
+
+function isReplaceNeedleArg(source: string, litStart: number): boolean {
+  let j = litStart - 1;
+  while (j >= 0 && /\s/.test(source[j]!)) j--;
+  if (source[j] !== '(') return false;
+  const beforeParen = source.slice(Math.max(0, j - 24), j);
+  return /\.\s*replace(?:All)?\s*$/.test(beforeParen);
+}
+
+interface JsHtmlChunk {
+  offset: number;
+  html: string;
+}
+
+function extractJsHtmlChunks(
+  source: string,
+  baseOffset: number,
+  rangeStart: number,
+  rangeEnd: number,
+  moduleConsts: ReadonlyMap<string, string[]>,
+  varTags: ReadonlyMap<string, string>,
+  chunks: JsHtmlChunk[],
+): void {
+  let i = rangeStart;
+  let canStartRegex = true;
+  while (i < rangeEnd) {
+    const ch = source[i]!;
+    if (/\s/.test(ch)) { i++; continue; }
+    if (source.startsWith('//', i)) {
+      const nl = source.indexOf('\n', i + 2);
+      i = nl < 0 ? rangeEnd : Math.min(rangeEnd, nl + 1);
+      continue;
+    }
+    if (source.startsWith('/*', i)) {
+      const end = source.indexOf('*/', i + 2);
+      i = end < 0 ? rangeEnd : Math.min(rangeEnd, end + 2);
+      continue;
+    }
+    if (ch === '/' && canStartRegex) {
+      i = Math.min(rangeEnd, skipJsRegexLiteral(source, i));
+      canStartRegex = false;
+      continue;
+    }
+
+    // Synthetic node for `<el>.className = '...'` / `` `...` `` / `CONST`
+    CLASS_NAME_ASSIGN_RE.lastIndex = i;
+    const clsAssign = CLASS_NAME_ASSIGN_RE.exec(source);
+    if (clsAssign && i < rangeEnd) {
+      const varName = clsAssign[1]!;
+      const quote = clsAssign[2];
+      const tag = varTags.get(varName) ?? (/^(?:btn|button|badge|label|span|a|link|input|select|textarea|table|tr|td|th|ul|li|p|nav|header|footer|main|section|article|aside|form|dialog)$/i.test(varName) ? varName.toLowerCase().replace(/^btn$/, 'button').replace(/^link$/, 'a') : 'div');
+      if (quote) {
+        const litStart = i + clsAssign[0].length - clsAssign[3]!.length - 1;
+        const litEnd = Math.min(rangeEnd, skipJsQuotedLiteral(source, litStart));
+        const rawInner = source.slice(litStart + 1, litEnd > litStart + 1 && source[litEnd - 1] === quote ? litEnd - 1 : litEnd);
+        if (quote === '`' && rawInner.includes('${')) {
+          chunks.push({ offset: baseOffset + i, html: `<${tag} class={\`${rawInner}\`} />` });
+        } else {
+          chunks.push({ offset: baseOffset + i, html: `<${tag} class="${rawInner.replace(/"/g, '&quot;')}" />` });
+        }
+        i = litEnd;
+        canStartRegex = false;
+        continue;
+      } else if (clsAssign[4]) {
+        chunks.push({ offset: baseOffset + i, html: `<${tag} class={${clsAssign[4]}} />` });
+        i += clsAssign[0].length;
+        canStartRegex = false;
+        continue;
+      }
+    }
+
+    if (ch === '"' || ch === "'") {
+      const litEnd = Math.min(rangeEnd, skipJsQuotedLiteral(source, i));
+      const inner = source.slice(i + 1, litEnd > i + 1 && source[litEnd - 1] === ch ? litEnd - 1 : litEnd);
+      if (HTML_FRAGMENT_TAG_RE.test(inner) && !isReplaceNeedleArg(source, i)) {
+        chunks.push({ offset: baseOffset + i + 1, html: inner });
+      }
+      i = litEnd;
+      canStartRegex = false;
+      continue;
+    }
+
+    if (ch === '`') {
+      const litEnd = Math.min(rangeEnd, skipJsQuotedLiteral(source, i));
+      const closeIdx = litEnd > i + 1 && source[litEnd - 1] === '`' ? litEnd - 1 : litEnd;
+      if (!isReplaceNeedleArg(source, i)) {
+        let out = '';
+        let k = i + 1;
+        let inTag = false;
+        let attrQuote = '';
+        let hasHtml = false;
+        while (k < closeIdx) {
+          const tc = source[k]!;
+          if (tc === '$' && source[k + 1] === '{') {
+            const exprStart = k + 2;
+            const exprEnd = Math.min(closeIdx, findTemplateExprEnd(source, exprStart));
+            const expr = source.slice(exprStart, exprEnd);
+            const rawExprSlice = source.slice(k, exprEnd < closeIdx ? exprEnd + 1 : exprEnd);
+            if (inTag && attrQuote) {
+              out += rawExprSlice;
+            } else if (expr.includes('`') || expr.includes('<') || expr.includes('"') || expr.includes("'")) {
+              out += preserveNewlinesAsSpaces(rawExprSlice);
+              extractJsHtmlChunks(source, baseOffset, exprStart, exprEnd, moduleConsts, varTags, chunks);
+            } else {
+              out += rawExprSlice;
+            }
+            k = exprEnd < closeIdx ? exprEnd + 1 : exprEnd;
+            continue;
+          }
+          if (tc === '\\' && k + 1 < closeIdx) {
+            out += tc + source[k + 1]!;
+            k += 2;
+            continue;
+          }
+          if (!inTag && tc === '<' && /[a-zA-Z/!]/.test(source[k + 1] ?? '')) {
+            inTag = true;
+            hasHtml = true;
+          } else if (inTag) {
+            if (attrQuote) {
+              if (tc === attrQuote) attrQuote = '';
+            } else if (tc === '"' || tc === "'") {
+              attrQuote = tc;
+            } else if (tc === '>') {
+              inTag = false;
+            }
+          }
+          out += tc;
+          k++;
+        }
+        if (hasHtml && HTML_FRAGMENT_TAG_RE.test(out)) {
+          chunks.push({ offset: baseOffset + i + 1, html: out });
+        }
+      }
+      i = litEnd;
+      canStartRegex = false;
+      continue;
+    }
+
+    if (/[A-Za-z_$]/.test(ch)) {
+      let end = i + 1;
+      while (end < rangeEnd && /[\w$]/.test(source[end]!)) end++;
+      canStartRegex = regexAllowedAfterIdent(source.slice(i, end));
+      i = end;
+      continue;
+    }
+    if (/\d/.test(ch) || ch === ')' || ch === ']' || ch === '}') {
+      canStartRegex = ch === '}';
+    } else if ('([,{;:?!&|^~+-*%<>'.includes(ch)) {
+      canStartRegex = true;
+    }
+    i++;
+  }
+}
+
+function parseJsModuleHtml(
+  code: string,
+  externalConsts?: ReadonlyMap<string, string | readonly string[]>,
+): ParseResult {
+  const lineStarts = buildLineStarts(code);
+  const seedBranches = toBranchMap(externalConsts);
+  const moduleConsts = extractTopLevelClassBranches(code, seedBranches, false, true);
+  const varTags = collectElementVarTags(code);
+  const chunks: JsHtmlChunk[] = [];
+  extractJsHtmlChunks(code, 0, 0, code.length, moduleConsts, varTags, chunks);
+  chunks.sort((a, b) => a.offset - b.offset);
+
+  const nodes: HtmlNode[] = [];
+  const diagnostics: ParseDiagnostic[] = [];
+  for (const chunk of chunks) {
+    const line = lineAt(lineStarts, chunk.offset);
+    const col = columnAt(lineStarts, chunk.offset, line);
+    const padded = `${'\n'.repeat(line - 1)}${' '.repeat(col - 1)}${chunk.html}`;
+    const frag = parseHtmlWithDiagnostics(padded, moduleConsts, { fragment: true });
+    const indexOffset = nodes.length;
+    for (const node of frag.nodes) {
+      nodes.push({
+        ...node,
+        index: node.index + indexOffset,
+        parent: node.parent === null ? null : node.parent + indexOffset,
+      });
+    }
+    for (const d of frag.diagnostics) {
+      diagnostics.push(d);
+    }
+  }
+  return { nodes, diagnostics };
+}
+
 /** A bounded HTML lexer, not an Astro compiler or browser DOM implementation. */
 export function parseHtml(
   code: string,
   externalConsts?: ReadonlyMap<string, string | readonly string[]>,
+  options?: ParseHtmlOptions,
 ): HtmlNode[] {
-  return parseHtmlWithDiagnostics(code, externalConsts).nodes;
+  return parseHtmlWithDiagnostics(code, externalConsts, options).nodes;
 }
 
 /**
@@ -580,7 +870,11 @@ export function parseHtml(
 export function parseHtmlWithDiagnostics(
   code: string,
   externalConsts?: ReadonlyMap<string, string | readonly string[]>,
+  options?: ParseHtmlOptions,
 ): ParseResult {
+  if (options?.scriptModule) {
+    return parseJsModuleHtml(code, externalConsts);
+  }
   const nodes: HtmlNode[] = [];
   const diagnostics: ParseDiagnostic[] = [];
   const stack: number[] = [];
@@ -663,7 +957,9 @@ export function parseHtmlWithDiagnostics(
       else if (char === '>' && !braces) break;
     }
     if (end >= code.length) {
-      addDiagnostic('unclosed-tag', 'warning', 'Unclosed tag found at end of input', start);
+      if (!options?.fragment) {
+        addDiagnostic('unclosed-tag', 'warning', 'Unclosed tag found at end of input', start);
+      }
       break;
     }
     const raw = code.slice(start + 1, end);
@@ -674,22 +970,24 @@ export function parseHtmlWithDiagnostics(
       let found = false;
       for (let i = stack.length - 1; i >= 0; i--) {
         if (nodes[stack[i]!]!.tag === tag) {
-          for (let unclosed = stack.length - 1; unclosed > i; unclosed--) {
-            const nodeIndex = stack[unclosed]!;
-            const node = nodes[nodeIndex]!;
-            addDiagnostic(
-              'unclosed-tag',
-              'warning',
-              `Unclosed tag <${node.tag}> before closing </${tag}>`,
-              nodeOffsets[nodeIndex]!,
-            );
+          if (!options?.fragment) {
+            for (let unclosed = stack.length - 1; unclosed > i; unclosed--) {
+              const nodeIndex = stack[unclosed]!;
+              const node = nodes[nodeIndex]!;
+              addDiagnostic(
+                'unclosed-tag',
+                'warning',
+                `Unclosed tag <${node.tag}> before closing </${tag}>`,
+                nodeOffsets[nodeIndex]!,
+              );
+            }
           }
           stack.length = i;
           found = true;
           break;
         }
       }
-      if (!found) {
+      if (!found && !options?.fragment) {
         addDiagnostic('unmatched-closing-tag', 'warning', `Closing tag </${tag}> has no matching opening tag`, start);
       }
       continue;
@@ -764,7 +1062,20 @@ export function parseHtmlWithDiagnostics(
       attrs[key] = value;
     }
     const line = lineAt(lineStarts, start);
-    const staticClasses = (attrs.class && !attrs.class.startsWith('{') ? attrs.class : '').split(/\s+/).filter(Boolean);
+    const rawStaticClass = attrs.class && !attrs.class.startsWith('{') ? attrs.class : '';
+    const templateAttrBranches = rawStaticClass.includes('${')
+      ? expandTemplateLiteralBranches(rawStaticClass, frontmatterConsts)
+      : null;
+    if (templateAttrBranches) {
+      dynamic = true;
+      resolvedDynamicClassBranches =
+        resolvedDynamicClassBranches.length > 0
+          ? [...templateAttrBranches, ...resolvedDynamicClassBranches]
+          : templateAttrBranches;
+    }
+    const staticClasses = templateAttrBranches
+      ? []
+      : rawStaticClass.split(/\s+/).filter(Boolean);
     const primaryClassParts = resolvedDynamicClassBranches[0]?.split(/\s+/).filter(Boolean) ?? [];
     const primaryListParts = resolvedClassListBranches[0]?.split(/\s+/).filter(Boolean) ?? [];
     const classes = [...staticClasses, ...primaryClassParts, ...primaryListParts];
@@ -813,9 +1124,11 @@ export function parseHtmlWithDiagnostics(
   }
 
   // Report unclosed tags
-  for (const nodeIndex of stack) {
-    const node = nodes[nodeIndex]!;
-    addDiagnostic('unclosed-tag', 'warning', `Unclosed tag <${node.tag}>`, nodeOffsets[nodeIndex]!);
+  if (!options?.fragment) {
+    for (const nodeIndex of stack) {
+      const node = nodes[nodeIndex]!;
+      addDiagnostic('unclosed-tag', 'warning', `Unclosed tag <${node.tag}>`, nodeOffsets[nodeIndex]!);
+    }
   }
 
   return { nodes, diagnostics };

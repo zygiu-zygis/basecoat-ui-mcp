@@ -5,7 +5,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
-import { createServer } from './index.js';
+import { createServer, inferEnvironmentFromPath } from './index.js';
 import { SERVER_VERSION } from './version.js';
 
 const USAGE = [
@@ -231,9 +231,10 @@ async function main() {
     const firstAbs = resolve(inspectTargets[0]!);
     if (inspectTargets.length === 1 && existsSync(firstAbs) && statSync(firstAbs).isFile()) {
       const source = readFileSync(firstAbs, 'utf8');
+      const inferredEnv = inferEnvironmentFromPath(firstAbs);
       const toolArgs: Record<string, unknown> = {
         code: source,
-        ...(firstAbs.toLowerCase().endsWith('.astro') ? { environment: 'astro' } : {}),
+        ...(inferredEnv ? { environment: inferredEnv } : {}),
         ...(stylePack ? { stylePack } : {}),
         ...(compact ? { densityProfile: 'compact' } : {}),
         ...(enforceFsm ? { enforceFsm: true } : {}),
@@ -257,10 +258,11 @@ async function main() {
             files: files.map(f => {
               const rel = relative(projectRoot, f);
               const label = Boolean(rel) && !rel.startsWith('..') && !isAbsolute(rel) ? rel : f;
+              const inferredEnv = inferEnvironmentFromPath(f);
               return {
                 filePath: label,
                 code: readFileSync(f, 'utf8'),
-                ...(f.toLowerCase().endsWith('.astro') ? { environment: 'astro' } : {}),
+                ...(inferredEnv ? { environment: inferredEnv } : {}),
               };
             }),
           }),

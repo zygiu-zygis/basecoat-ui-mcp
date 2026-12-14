@@ -1,6 +1,6 @@
 // Copyright Žygimantas Jasiulionis / Intellmedia.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import {
   extractTopLevelClassBranches,
   parseHtmlWithDiagnostics,
@@ -50,8 +50,10 @@ function collectFilesByExtension(
 }
 
 function addDomHookClasses(source: string, classes: Set<string>): void {
-  for (const match of source.matchAll(/(?:querySelector(?:All)?|closest)\(\s*['"`][^'"`]*?\.([a-z][a-z0-9_-]+)/g)) {
-    classes.add(match[1]!);
+  for (const match of source.matchAll(/(?:querySelector(?:All)?|closest)\(\s*['"`]([^'"`]+)['"`]/g)) {
+    for (const clsMatch of match[1]!.matchAll(/\.([a-z][a-z0-9_-]+)/g)) {
+      classes.add(clsMatch[1]!);
+    }
   }
   for (const match of source.matchAll(/classList\.(?:add|remove|toggle|contains)\(\s*['"`]([a-z][a-z0-9_-]+)/g)) {
     classes.add(match[1]!);
@@ -131,11 +133,9 @@ function buildProjectCache(projectRoot?: string): ProjectDiscoveryCacheEntry | n
       if (st.size > 131_072) continue;
       const src = readFileSync(file, 'utf8');
       addDomHookClasses(src, classes);
-      if (/(?:class|style|ui)/i.test(basename(file))) {
-        for (const [k, branches] of extractTopLevelClassBranches(src, classBranches, true)) {
-          classBranches.set(k, branches);
-          if (branches.length === 1) stringConsts.set(k, branches[0]!);
-        }
+      for (const [k, branches] of extractTopLevelClassBranches(src, classBranches, true)) {
+        classBranches.set(k, branches);
+        if (branches.length === 1) stringConsts.set(k, branches[0]!);
       }
     } catch {
       // Ignore unreadable files
@@ -181,8 +181,8 @@ export interface ValidationOptions {
   projectRoot?: string;
   /** Spacing density profile. Compact allows denser dashboard chrome. */
   densityProfile?: 'comfortable' | 'compact';
-  /** Target template environment (astro skips JSX component false positives). */
-  environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte';
+  /** Target template environment (astro/js/ts adjust template parsing and page-level checks). */
+  environment?: 'html' | 'astro' | 'js' | 'ts' | 'react' | 'vue' | 'svelte';
   /** Basecoat style pack (mira/lyra default densityProfile to compact). */
   stylePack?: 'vega' | 'nova' | 'maia' | 'lyra' | 'mira' | 'luma' | 'sera' | 'rhea';
   /** Additional custom project CSS classes allowed alongside Basecoat namespaces. */
@@ -587,13 +587,14 @@ export function validateComposition(code: string, options: ValidationOptions = {
     return { valid: false, issues, truncated: true, limitations: LIMITATIONS };
   }
   const astroFrontmatter = /^\uFEFF?---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/.exec(code);
+  const isScriptModule = options.environment === 'js' || options.environment === 'ts';
   const isAstro = options.environment === 'astro' || Boolean(astroFrontmatter);
   const templateBody = astroFrontmatter ? code.slice(astroFrontmatter[0].length) : code;
 
   if (/\p{Extended_Pictographic}/u.test(code)) {
     report('emoji-usage', 'error', 'Emojis are strictly forbidden. Use inline SVG (e.g., Phosphor Icons) instead.', 1);
   }
-  if (!isAstro && RUNTIME_NETWORK.test(templateBody)) {
+  if (!isAstro && !isScriptModule && RUNTIME_NETWORK.test(templateBody)) {
     report(
       'runtime-network',
       'error',
@@ -602,7 +603,7 @@ export function validateComposition(code: string, options: ValidationOptions = {
       'Remove fetch/XHR/WebSocket/EventSource and network client calls from the static composition.',
     );
   }
-  if (REACT_IMPORTS_OR_HOOKS.test(code) || (!isAstro && JSX_COMPONENT_TAG.test(templateBody))) {
+  if (!isScriptModule && (REACT_IMPORTS_OR_HOOKS.test(code) || (!isAstro && JSX_COMPONENT_TAG.test(templateBody)))) {
     report(
       'react-runtime',
       'error',
@@ -621,7 +622,7 @@ export function validateComposition(code: string, options: ValidationOptions = {
     );
   }
   const projectBranches = discoverProjectClassBranches(options.projectRoot);
-  const parsedHtml = parseHtmlWithDiagnostics(code, projectBranches);
+  const parsedHtml = parseHtmlWithDiagnostics(code, projectBranches, { scriptModule: isScriptModule });
   const nodes = parsedHtml.nodes;
   for (const node of nodes) {
     if (node.tag === 'script' && /^https?:\/\//i.test(node.attrs.src ?? '')) {
@@ -649,7 +650,9 @@ export function validateComposition(code: string, options: ValidationOptions = {
     );
   }
   const scripts = nodes.filter(node => node.tag === 'script' && ['', 'module', 'text/javascript', 'application/javascript', 'text/ecmascript', 'application/ecmascript'].includes((node.attrs.type ?? '').trim().toLowerCase()));
-  const importOrder = scripts.flatMap(node => node.attrs.src ? [node.attrs.src] : scriptImports(node.content ?? ''));
+  const importOrder = isScriptModule
+    ? scriptImports(code)
+    : scripts.flatMap(node => node.attrs.src ? [node.attrs.src] : scriptImports(node.content ?? ''));
   const imported = new Set(importOrder);
   // A literal script src identifies an actual script, unlike a URL in prose or comments.
   for (const script of scripts) if (script.attrs.src) imported.add(script.attrs.src);
@@ -767,6 +770,9 @@ export function validateComposition(code: string, options: ValidationOptions = {
   }
   for (const script of scripts) {
     if (script.content) addDomHookClasses(script.content, localStyleClasses);
+  }
+  if (isScriptModule) {
+    addDomHookClasses(code, localStyleClasses);
   }
   for (const script of scripts) {
     const content = script.content ?? '';
@@ -1042,6 +1048,13 @@ export function validateComposition(code: string, options: ValidationOptions = {
             break;
           }
           p = parentNode.parent;
+        }
+        if (!hasOverflow && isScriptModule && node.parent === null) {
+          hasOverflow = nodes.some(n =>
+            n.classes
+              .map(utility)
+              .some(c => c === 'overflow-x-auto' || c === 'overflow-auto' || c === 'table-container' || c === 'typeset-scroll' || c === 'table-wrap' || c === 'table-wrapper'),
+          );
         }
         if (!hasOverflow) {
           report(
@@ -1599,7 +1612,7 @@ export function validateComposition(code: string, options: ValidationOptions = {
     const elementNodes = nodes.filter(n => !['script', 'style'].includes(n.tag));
     const divCount = elementNodes.filter(n => n.tag === 'div').length;
     const hasSemanticTag = elementNodes.some(n => SEMANTIC_TAGS.has(n.tag));
-    if ((elementNodes.some(n => n.tag === 'html' || n.tag === 'body') || elementNodes.length >= 10) && divCount >= 6 && !hasSemanticTag) {
+    if ((!isScriptModule || elementNodes.some(n => n.tag === 'html' || n.tag === 'body')) && (elementNodes.some(n => n.tag === 'html' || n.tag === 'body') || elementNodes.length >= 10) && divCount >= 6 && !hasSemanticTag) {
       report(
         'semantic-div-nesting',
         'warning',
@@ -1611,20 +1624,20 @@ export function validateComposition(code: string, options: ValidationOptions = {
   }
   const mains = nodes.filter(node => node.tag === 'main');
   const primaryHeadings = nodes.filter(node => node.tag === 'h1');
-  if (mains.length > 1) {
+  if (!isScriptModule && mains.length > 1) {
     report('duplicate-main-landmark', 'error', `Found ${mains.length} main landmarks; exactly one is allowed.`, mains[1]!.line, 'Keep one main element and convert the others to sections.');
   }
-  if (primaryHeadings.length > 1) {
+  if (!isScriptModule && primaryHeadings.length > 1) {
     report('duplicate-primary-heading', 'error', `Found ${primaryHeadings.length} h1 elements; exactly one is allowed.`, primaryHeadings[1]!.line, 'Keep one h1 and demote later headings to h2.');
   }
   const pageLandmarks = nodes.filter(node => node.parent === null);
   const header = pageLandmarks.find(node => node.tag === 'header');
   const main = pageLandmarks.find(node => node.tag === 'main');
   const footer = pageLandmarks.find(node => node.tag === 'footer');
-  if (header && main && header.index > main.index) {
+  if (!isScriptModule && header && main && header.index > main.index) {
     report('structural-order', 'error', 'Header appears after main in source order.', header.line, 'Move header before main.');
   }
-  if (footer && main && footer.index < main.index) {
+  if (!isScriptModule && footer && main && footer.index < main.index) {
     report('structural-order', 'error', 'Footer appears before main in source order.', footer.line, 'Move footer after main.');
   }
   const anchors = new Map<string, HtmlNode>();
@@ -1659,6 +1672,7 @@ export function validateComposition(code: string, options: ValidationOptions = {
     }
   }
   for (const [parent, buttons] of primaryByParent) {
+    if (isScriptModule && parent === null) continue;
     if (buttons.length > 1) report('primary-hierarchy', 'warning', `This ${parent === null ? 'root' : nodes[parent]!.tag} action group has ${buttons.length} primary buttons. Keep one primary; use secondary or ghost for alternatives.`, buttons[1]!.line);
   }
   const textNodes = nodes.filter(node => /^(?:h[1-6]|p|li|label|th|td)$/.test(node.tag));
@@ -1671,15 +1685,17 @@ export function validateComposition(code: string, options: ValidationOptions = {
     }
     return false;
   };
-  if (textNodes.length >= 2 && textNodes.every(centered)) report('everything-centered', 'warning', 'All detected content is centered. Use left aligned body text and reserve centering for a small focal element.', textNodes[0]!.line);
-  for (const [component, line] of required) {
-    if (!bundle && !hasImport(component)) report('missing-js-module', 'warning', `Import "basecoat-css/${component}" in a processed Astro script, or supply its HTML script; omit this warning if a parent layout already loads it.`, line);
-  }
-  if (required.size && !bundle && !hasImport('basecoat')) report('missing-js-runtime', 'warning', 'Load "basecoat-css/basecoat" before selective component modules; a parent layout may already supply it.', [...required.values()][0]!);
-  if (required.size && !bundle && hasImport('basecoat')) {
-    const runtime = importOrder.findIndex(value => importedModule(value) === 'basecoat');
-    const module = importOrder.findIndex(value => required.has(importedModule(value) ?? ''));
-    if (module >= 0 && runtime > module) report('js-import-order', 'warning', 'Load the Basecoat runtime before component modules so window.basecoat exists when modules register.', [...required.values()][0]!);
+  if (!isScriptModule && textNodes.length >= 2 && textNodes.every(centered)) report('everything-centered', 'warning', 'All detected content is centered. Use left aligned body text and reserve centering for a small focal element.', textNodes[0]!.line);
+  if (!isScriptModule) {
+    for (const [component, line] of required) {
+      if (!bundle && !hasImport(component)) report('missing-js-module', 'warning', `Import "basecoat-css/${component}" in a processed Astro script, or supply its HTML script; omit this warning if a parent layout already loads it.`, line);
+    }
+    if (required.size && !bundle && !hasImport('basecoat')) report('missing-js-runtime', 'warning', 'Load "basecoat-css/basecoat" before selective component modules; a parent layout may already supply it.', [...required.values()][0]!);
+    if (required.size && !bundle && hasImport('basecoat')) {
+      const runtime = importOrder.findIndex(value => importedModule(value) === 'basecoat');
+      const module = importOrder.findIndex(value => required.has(importedModule(value) ?? ''));
+      if (module >= 0 && runtime > module) report('js-import-order', 'warning', 'Load the Basecoat runtime before component modules so window.basecoat exists when modules register.', [...required.values()][0]!);
+    }
   }
   if (droppedErrors > 0) {
     const notice: CompositionIssue = {

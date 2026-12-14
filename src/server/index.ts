@@ -108,13 +108,13 @@ const ComponentDetailsSchema = z.strictObject({
 });
 
 const ValidateCompositionSchema = z.strictObject({
-  code: z.string().max(VALIDATE_COMPOSITION_MAX_BYTES).optional().describe('HTML or Astro source code to validate statically against Basecoat 1.4.5 rules and tokens.'),
+  code: z.string().max(VALIDATE_COMPOSITION_MAX_BYTES).optional().describe('HTML, Astro, JS, or TS source code to validate statically against Basecoat 1.4.5 rules and tokens.'),
   html: z.string().max(VALIDATE_COMPOSITION_MAX_BYTES).optional().describe('Alias for code parameter. Pass either code or html.'),
-  filePath: z.string().max(512).optional().describe('Relative or workspace project file path (HTML or Astro) to validate directly from disk.'),
+  filePath: z.string().max(512).optional().describe('Relative or workspace project file path (HTML, Astro, JS, or TS) to validate directly from disk.'),
   projectRoot: z.string().max(512).optional().describe('Optional project/workspace root directory within the host boundary.'),
   semanticProfile: z.string().max(64).optional().describe('Semantic rhythm profile ID (e.g., "default"). Defaults to "default".'),
   densityProfile: z.enum(['comfortable', 'compact']).optional().describe('Optical spacing density profile ("comfortable" or "compact").'),
-  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment (astro skips JSX component false positives).'),
+  environment: z.enum(['html', 'astro', 'js', 'ts', 'react', 'vue', 'svelte']).optional().describe('Target environment (auto-inferred for .astro/.js/.ts paths).'),
   stylePack: z.enum(['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea']).optional().describe('Basecoat style pack context (mira/lyra default densityProfile to compact).'),
   allowClasses: z.array(z.string().max(80)).max(64).optional().describe('Additional custom project CSS classes allowed alongside Basecoat namespaces.'),
 });
@@ -200,6 +200,14 @@ function resolveEffectiveRoot(
   return { ok: true, effectiveRoot: candidate, ceilingAbs };
 }
 
+export function inferEnvironmentFromPath(filePath: string): 'astro' | 'js' | 'ts' | undefined {
+  const lower = filePath.toLowerCase();
+  if (lower.endsWith('.astro')) return 'astro';
+  if (lower.endsWith('.ts') || lower.endsWith('.mts') || lower.endsWith('.cts')) return 'ts';
+  if (lower.endsWith('.js') || lower.endsWith('.mjs') || lower.endsWith('.cjs')) return 'js';
+  return undefined;
+}
+
 function resolveSourceInput(
   input: {
     code?: string;
@@ -207,13 +215,13 @@ function resolveSourceInput(
     markup?: string;
     filePath?: string;
     projectRoot?: string;
-    environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte';
+    environment?: 'html' | 'astro' | 'js' | 'ts' | 'react' | 'vue' | 'svelte';
   },
   serverProjectRoot: string,
   requiredMessage: string,
   maxBytes: number = VALIDATE_COMPOSITION_MAX_BYTES,
 ):
-  | { ok: true; source: string; effectiveProjectRoot: string; environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte' }
+  | { ok: true; source: string; effectiveProjectRoot: string; environment?: 'html' | 'astro' | 'js' | 'ts' | 'react' | 'vue' | 'svelte' }
   | { ok: false; result: CallToolResult } {
   const rootCheck = resolveEffectiveRoot(serverProjectRoot, input.projectRoot);
   if (!rootCheck.ok) return rootCheck;
@@ -253,7 +261,7 @@ function resolveSourceInput(
         result: { ...jsonResult({ error: `File exceeds the ${Math.round(maxBytes / 1024)} KiB UTF-8 limit.` }), isError: true },
       };
     }
-    const inferredEnv = input.environment ?? (input.filePath.toLowerCase().endsWith('.astro') ? 'astro' : undefined);
+    const inferredEnv = input.environment ?? inferEnvironmentFromPath(input.filePath);
     const resolvedProjectRoot = input.projectRoot ? effectiveRoot : inferEnclosingProjectRoot(targetAbs, effectiveRoot);
     return { ok: true, source: content, effectiveProjectRoot: resolvedProjectRoot, environment: inferredEnv };
   }
@@ -357,7 +365,7 @@ function buildTools(counts: {
     {
       name: 'validate_composition',
       title: toolTitle('validate_composition'),
-      description: '[STAGE 4: QUALITY AUDIT] Statically check HTML/Astro source (inline code/html or filePath + projectRoot) for Basecoat 1.4.5 traps, semantic rhythm (-m*-px allowed), FSM bindings, unlayered resets, legacy classes, and WCAG/APCA contrast.',
+      description: '[STAGE 4: QUALITY AUDIT] Statically check HTML/Astro/JS/TS source (inline code/html or filePath + projectRoot) for Basecoat 1.4.5 traps, semantic rhythm (-m*-px allowed), FSM bindings, unlayered resets, legacy classes, and WCAG/APCA contrast.',
       inputSchema: ValidateCompositionSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => handleValidateCall(raw, projectRoot),
@@ -365,7 +373,7 @@ function buildTools(counts: {
     {
       name: 'validate_markup',
       title: toolTitle('validate_markup'),
-      description: '[STAGE 4: QUALITY AUDIT] Alias of validate_composition. Statically check HTML/Astro markup (code/html/filePath) for Basecoat 1.4.5 syntax, rhythm, FSM, and contrast issues.',
+      description: '[STAGE 4: QUALITY AUDIT] Alias of validate_composition. Statically check HTML/Astro/JS/TS markup (code/html/filePath) for Basecoat 1.4.5 syntax, rhythm, FSM, and contrast issues.',
       inputSchema: ValidateCompositionSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => handleValidateCall(raw, projectRoot),
@@ -484,7 +492,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_component_syntax',
       title: toolTitle('basecoat_component_syntax'),
-      description: `[STAGE 3: SYNTAX & STACKS] Retrieve FSM-bound markup (single component or batch components: [...] up to 16) with state, variant, size (xs..lg/icon*; Mira button 20/24/28/36px vs Vega 32/36/40px), icon, and skillUri across ${counts.components} Basecoat components.`,
+      description: `[STAGE 3: SYNTAX & STACKS] Retrieve FSM-bound markup (single component or batch components: [...] up to 16) with state, variant, size (xs..lg/icon*; Mira button 20/24/28/32px, form-bar 36px vs Vega 32/36/40px), icon, and skillUri across ${counts.components} Basecoat components.`,
       inputSchema: ComponentSyntaxSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => {
@@ -514,7 +522,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_quality_inspector',
       title: toolTitle('basecoat_quality_inspector'),
-      description: '[STAGE 4: QUALITY AUDIT] Audit inline code, single filePath, batch filePaths/files (up to 1000), or inline snippets (up to 200) with Score (0-100), Grade (A-F), auto-inferred projectRoot CSS/JS/ui-classes constant resolution, Astro frontmatter const expansion, and 9 Basecoat layout/theme traps.',
+      description: '[STAGE 4: QUALITY AUDIT] Audit inline code, single filePath, batch filePaths/files (up to 1000) across HTML/Astro/JS/TS, or inline snippets (up to 200) with Score (0-100), Grade (A-F), auto-inferred projectRoot CSS/JS/TS class-const discovery, Astro frontmatter expansion, and 9 Basecoat layout/theme traps.',
       inputSchema: QualityInspectorSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => {
@@ -588,7 +596,7 @@ function buildTools(counts: {
             environment:
               item.environment ??
               input.environment ??
-              (item.filePath.toLowerCase().endsWith('.astro') ? 'astro' : undefined),
+              inferEnvironmentFromPath(item.filePath),
           }));
           return stageJsonResult(
             runQualityInspectorBatch(batchItems, {
@@ -622,7 +630,7 @@ function buildTools(counts: {
             filePath: string;
             code: string;
             projectRoot: string;
-            environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte';
+            environment?: 'html' | 'astro' | 'js' | 'ts' | 'react' | 'vue' | 'svelte';
           }> = [];
           for (const rawPath of input.filePaths) {
             const targetAbs = resolve(effectiveRoot, rawPath);
@@ -645,7 +653,7 @@ function buildTools(counts: {
                 isError: true,
               };
             }
-            const inferredEnv = input.environment ?? (rawPath.toLowerCase().endsWith('.astro') ? 'astro' : undefined);
+            const inferredEnv = input.environment ?? inferEnvironmentFromPath(rawPath);
             const resolvedProjectRoot = input.projectRoot
               ? effectiveRoot
               : inferEnclosingProjectRoot(targetAbs, effectiveRoot);
@@ -1065,8 +1073,8 @@ export function createServer(projectRoot = process.cwd()): Server {
     '4-Stage Workflow (cheap-first):',
     '1. Stage 1: basecoat_setup_config (pass components: [...] for < 85 KB modular CSS; single pack only) & basecoat_page_architect ({ list: true, shellKind, saasArchetype } -> pageId).',
     '2. Stage 2: basecoat_rules_enforcer & basecoat_creative_director (11 creative groups incl. anti-slop/composition, Kanso rhythm, style packs vega..rhea).',
-    '3. Stage 3: basecoat_compose_stack ({ shellId | stacks, includeController: true }), basecoat_component_syntax ({ component | components: [...], size }; Mira button 20/24/28/36px vs Vega 32/36/40px), basecoat_list_charts & basecoat_get_chart_blueprint.',
-    '4. Stage 4: basecoat_quality_inspector (supports batch filePaths up to 200, external files, projectRoot CSS/hook/ui-classes const discovery, Astro frontmatter consts, -m*-px overlap, 9 layout/theme traps) & validate_composition / validate_markup.',
+    '3. Stage 3: basecoat_compose_stack ({ shellId | stacks, includeController: true }), basecoat_component_syntax ({ component | components: [...], size }; Mira button 20/24/28/32px, form-bar 36px vs Vega 32/36/40px), basecoat_list_charts & basecoat_get_chart_blueprint.',
+    '4. Stage 4: basecoat_quality_inspector (supports batch filePaths up to 200 and JS/TS binders/SSR HTML builders, projectRoot CSS/hook/const discovery, Astro frontmatter consts, -m*-px overlap, 9 layout/theme traps) & validate_composition / validate_markup.',
     'Stateful macro graph: begin_design -> search_macro_blocks / get_macro_block -> apply_design_patch -> get_design_context -> validate_design -> search_components / get_component_details -> get_rhythm_rules (profile/profileId/density, limit<=100) / get_fsm_recipe.',
     'Compose leaves in this order: content hierarchy -> layout -> component selection -> spacing -> typography -> final composition.',
     'Invariants: keep .card clean (no border, no max-w-prose), open hairline rows for dense feeds, match inline control heights in flex/grid bars, min-w-0 inside grid lists, html.dark + themeMode only.',
