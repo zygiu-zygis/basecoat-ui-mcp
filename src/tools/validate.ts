@@ -10,8 +10,14 @@ const PROJECT_CSS_CACHE = new Map<string, { expiresAt: number; classes: Set<stri
 const PROJECT_CSS_CACHE_TTL_MS = 5000;
 const PROJECT_CSS_SKIP_DIRS = new Set(['node_modules', 'dist', '.astro', '.git']);
 
-function scanCssFilesInDir(dirPath: string, depth: number, collected: string[]): void {
-  if (collected.length >= 12 || !existsSync(dirPath)) return;
+function collectFilesByExtension(
+  dirPath: string,
+  depth: number,
+  ext: string,
+  maxFiles: number,
+  collected: string[],
+): void {
+  if (collected.length >= maxFiles || !existsSync(dirPath)) return;
   let entries;
   try {
     entries = readdirSync(dirPath, { withFileTypes: true });
@@ -19,18 +25,27 @@ function scanCssFilesInDir(dirPath: string, depth: number, collected: string[]):
     return;
   }
   for (const entry of entries) {
-    if (collected.length >= 12) break;
+    if (collected.length >= maxFiles) break;
     if (entry.isDirectory()) {
       if (depth < 1 && !PROJECT_CSS_SKIP_DIRS.has(entry.name)) {
-        scanCssFilesInDir(join(dirPath, entry.name), depth + 1, collected);
+        collectFilesByExtension(join(dirPath, entry.name), depth + 1, ext, maxFiles, collected);
       }
-    } else if (entry.isFile() && entry.name.endsWith('.css')) {
+    } else if (entry.isFile() && entry.name.endsWith(ext)) {
       collected.push(join(dirPath, entry.name));
     }
   }
 }
 
-/** Auto-discover custom project CSS classes under projectRoot (cached 5s). */
+function addDomHookClasses(source: string, classes: Set<string>): void {
+  for (const match of source.matchAll(/(?:querySelector(?:All)?|closest)\(\s*['"`][^'"`]*?\.([a-z][a-z0-9_-]+)/g)) {
+    classes.add(match[1]!);
+  }
+  for (const match of source.matchAll(/classList\.(?:add|remove|toggle|contains)\(\s*['"`]([a-z][a-z0-9_-]+)/g)) {
+    classes.add(match[1]!);
+  }
+}
+
+/** Auto-discover custom project CSS classes, layout <style> rules, and TS DOM selector hooks under projectRoot (cached 5s). */
 export function discoverProjectCssClasses(projectRoot?: string): Set<string> {
   if (!projectRoot) return new Set();
   const rootAbs = resolve(projectRoot);
@@ -39,13 +54,13 @@ export function discoverProjectCssClasses(projectRoot?: string): Set<string> {
   if (cached && cached.expiresAt > now) {
     return cached.classes;
   }
-  const files: string[] = [];
+  const cssFiles: string[] = [];
   for (const relDir of ['src/styles', 'apps/web/src/styles', 'styles', 'app', 'src']) {
-    if (files.length >= 12) break;
-    scanCssFilesInDir(join(rootAbs, relDir), 0, files);
+    if (cssFiles.length >= 12) break;
+    collectFilesByExtension(join(rootAbs, relDir), 0, '.css', 12, cssFiles);
   }
   const classes = new Set<string>();
-  for (const file of files) {
+  for (const file of cssFiles) {
     try {
       const st = statSync(file);
       if (st.size > 262_144) continue;
@@ -57,6 +72,43 @@ export function discoverProjectCssClasses(projectRoot?: string): Set<string> {
       // Ignore unreadable files
     }
   }
+
+  const layoutFiles: string[] = [];
+  for (const relDir of ['src/layouts', 'apps/web/src/layouts']) {
+    if (layoutFiles.length >= 8) break;
+    collectFilesByExtension(join(rootAbs, relDir), 0, '.astro', 8, layoutFiles);
+  }
+  for (const file of layoutFiles) {
+    try {
+      const st = statSync(file);
+      if (st.size > 262_144) continue;
+      const src = readFileSync(file, 'utf8');
+      for (const styleBlock of src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+        for (const match of styleBlock[1]!.matchAll(/\.([a-z][a-z0-9_-]*)\b/g)) {
+          classes.add(match[1]!);
+        }
+      }
+      addDomHookClasses(src, classes);
+    } catch {
+      // Ignore unreadable files
+    }
+  }
+
+  const tsFiles: string[] = [];
+  for (const relDir of ['src/lib', 'apps/web/src/lib', 'src/scripts', 'apps/web/src/scripts']) {
+    if (tsFiles.length >= 20) break;
+    collectFilesByExtension(join(rootAbs, relDir), 0, '.ts', 20, tsFiles);
+  }
+  for (const file of tsFiles) {
+    try {
+      const st = statSync(file);
+      if (st.size > 131_072) continue;
+      addDomHookClasses(readFileSync(file, 'utf8'), classes);
+    } catch {
+      // Ignore unreadable files
+    }
+  }
+
   PROJECT_CSS_CACHE.set(rootAbs, { expiresAt: now + PROJECT_CSS_CACHE_TTL_MS, classes });
   return classes;
 }
@@ -90,6 +142,8 @@ export interface ValidationOptions {
   enforceFsm?: boolean;
   /** Check legacy syntax & div nesting (used by quality inspector). */
   checkLegacySyntax?: boolean;
+  /** Optional override for max UTF-8 input bytes (quality inspector uses 512 KiB). */
+  maxBytes?: number;
 }
 
 export const TW3_DEPRECATED_UTILITY =
@@ -228,7 +282,7 @@ const COMPONENT_FAMILY = /^(?:ui-(?:card|button|input|dialog|tabs|table|select|t
 const SEMANTIC_TOKEN = /^(?:p-density-|gap-rhythm-|text-(?:heading-|body$|muted$)|bg-surface-|border-subtle$)/;
 const SAFE_ANCHOR = /^[a-z][a-z0-9-]*$/;
 const TYPOGRAPHY_UTILITY = /^text-(?:xs|sm|base|lg|xl|[2-9]xl)$/;
-const ARBITRARY_COLOR = /^(?:bg|border|text|from|via|to)-\[(?:#|rgba?\(|hsla?\(|oklch\(|lab\(|lch\(|color:|var\(--)/i;
+const ARBITRARY_COLOR = /^(?:bg|border|text|from|via|to)-\[(?:#|rgba?\(|hsla?\(|oklch\(|lab\(|lch\(|color:(?!var\(--))/i;
 const ARBITRARY_DIMENSION = /^(?:w|h|min-w|max-w|min-h|max-h|size|p[trblxyse]?|m[trblxyse]?|gap(?:-[xy])?|space-[xy]|inset(?:-[xy])?|top|right|bottom|left)-\[\d+(?:\.\d+)?(?:px|rem|em|vh|vw|%|ch|dvh|svh|lvh)\]$/i;
 const COLOR_NAMES = /^(?:transparent|current|inherit|black|white|background|foreground|card|popover|primary|secondary|muted|accent|destructive|border|input|ring|chart-[1-5]|sidebar(?:-[a-z-]+)?|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-(?:50|100|200|300|400|500|600|700|800|900|950))(?:\/\d{1,3})?$/;
 const NON_COLOR_TEXT = /^(?:left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip|xs|sm|base|lg|xl|[2-9]xl)$/;
@@ -273,6 +327,16 @@ const EXPECTED_FOREGROUND_FOR_BG: Record<string, string> = {
   background: 'text-foreground',
   muted: 'text-foreground (or text-muted-foreground)',
 };
+
+function luminanceToSrgbChannel(y: number): number {
+  const c = Math.max(0, Math.min(1, y));
+  return c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+}
+
+function srgbChannelToLuminance(srgb: number): number {
+  const c = Math.max(0, Math.min(1, srgb));
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+}
 
 function wcagContrastRatio(lumA: number, lumB: number): number {
   const lighter = Math.max(lumA, lumB);
@@ -468,8 +532,9 @@ export function validateComposition(code: string, options: ValidationOptions = {
       ...(repair ? { repair: repair.slice(0, 240) } : {}),
     });
   };
-  if (Buffer.byteLength(code, 'utf8') > VALIDATE_COMPOSITION_MAX_BYTES) {
-    report('input-size', 'error', 'Code exceeds the 256 KiB UTF-8 limit. Validate a smaller component.', 1);
+  const maxBytes = options.maxBytes ?? VALIDATE_COMPOSITION_MAX_BYTES;
+  if (Buffer.byteLength(code, 'utf8') > maxBytes) {
+    report('input-size', 'error', `Code exceeds the ${Math.round(maxBytes / 1024)} KiB UTF-8 limit. Validate a smaller component.`, 1);
     return { valid: false, issues, truncated: true, limitations: LIMITATIONS };
   }
   const astroFrontmatter = /^\uFEFF?---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/.exec(code);
@@ -479,7 +544,7 @@ export function validateComposition(code: string, options: ValidationOptions = {
   if (/\p{Extended_Pictographic}/u.test(code)) {
     report('emoji-usage', 'error', 'Emojis are strictly forbidden. Use inline SVG (e.g., Phosphor Icons) instead.', 1);
   }
-  if (RUNTIME_NETWORK.test(templateBody)) {
+  if (!isAstro && RUNTIME_NETWORK.test(templateBody)) {
     report(
       'runtime-network',
       'error',
@@ -497,7 +562,7 @@ export function validateComposition(code: string, options: ValidationOptions = {
       'Use framework-neutral Astro/HTML and keep runtime behavior in the host application.',
     );
   }
-  if (Buffer.byteLength(code, 'utf8') <= VALIDATE_COMPOSITION_MAX_BYTES && /@tailwind\s+(?:base|components|utilities)\b/.test(code)) {
+  if (Buffer.byteLength(code, 'utf8') <= maxBytes && /@tailwind\s+(?:base|components|utilities)\b/.test(code)) {
     report(
       'tailwind-v3-directive',
       'error',
@@ -597,7 +662,8 @@ export function validateComposition(code: string, options: ValidationOptions = {
       );
     }
     const strippedCss = css.replace(/@layer\s+[^{]+\{[\s\S]*?\}\s*\}/g, '');
-    if (/(?:^|[}\s;])(?:a|button|svg|input|select|textarea)\s*\{/i.test(strippedCss) && !/@layer\s+base\b/.test(css)) {
+    const requiresBaseLayerReset = !isAstro || 'is:global' in styleNode.attrs;
+    if (requiresBaseLayerReset && /(?:^|[}\s;])(?:a|button|svg|input|select|textarea)\s*\{/i.test(strippedCss) && !/@layer\s+base\b/.test(css)) {
       report(
         'unlayered-css-reset',
         'warning',
@@ -606,6 +672,9 @@ export function validateComposition(code: string, options: ValidationOptions = {
         'Wrap element resets inside @layer base { ... }.',
       );
     }
+  }
+  for (const script of scripts) {
+    if (script.content) addDomHookClasses(script.content, localStyleClasses);
   }
   for (const script of scripts) {
     const content = script.content ?? '';
@@ -812,7 +881,7 @@ export function validateComposition(code: string, options: ValidationOptions = {
         let hasOverflow = false;
         while (p !== null) {
           const parentNode = nodes[p]!;
-          if (parentNode.classes.map(utility).some(c => c === 'overflow-x-auto' || c === 'overflow-auto' || c === 'table-container')) {
+          if (parentNode.classes.map(utility).some(c => c === 'overflow-x-auto' || c === 'overflow-auto' || c === 'table-container' || c === 'typeset-scroll' || c === 'table-wrap' || c === 'table-wrapper')) {
             hasOverflow = true;
             break;
           }
@@ -1030,9 +1099,15 @@ export function validateComposition(code: string, options: ValidationOptions = {
     }
     if (effectiveBg && textColorInfo) {
       const rawBgLum = SEMANTIC_TOKEN_LUMINANCE_LIGHT[effectiveBg.token]!;
-      const bgLum = rawBgLum * effectiveBg.alpha + 1.0 * (1 - effectiveBg.alpha);
+      const bgSrgb = effectiveBg.alpha < 1
+        ? luminanceToSrgbChannel(rawBgLum) * effectiveBg.alpha + 1.0 * (1 - effectiveBg.alpha)
+        : luminanceToSrgbChannel(rawBgLum);
+      const bgLum = effectiveBg.alpha < 1 ? srgbChannelToLuminance(bgSrgb) : rawBgLum;
       const rawTextLum = SEMANTIC_TOKEN_LUMINANCE_LIGHT[textColorInfo.token]!;
-      const blendedTextLum = rawTextLum * textColorInfo.alpha + bgLum * (1 - textColorInfo.alpha);
+      const textSrgb = textColorInfo.alpha < 1
+        ? luminanceToSrgbChannel(rawTextLum) * textColorInfo.alpha + bgSrgb * (1 - textColorInfo.alpha)
+        : luminanceToSrgbChannel(rawTextLum);
+      const blendedTextLum = textColorInfo.alpha < 1 ? srgbChannelToLuminance(textSrgb) : rawTextLum;
       const ratio = wcagContrastRatio(bgLum, blendedTextLum);
       const lc = Math.abs(apcaContrastLc(blendedTextLum, bgLum));
       const isLargeText = restingClasses.some(c => /^text-(?:lg|xl|[2-9]xl)$/.test(c)) || /^h[1-3]$/.test(node.tag);
@@ -1053,8 +1128,8 @@ export function validateComposition(code: string, options: ValidationOptions = {
     if (classes.includes('btn')) {
       const variant = node.attrs['data-variant'];
       const size = node.attrs['data-size'];
-      if (variant !== undefined && !VARIANTS.has(variant)) report('button-variant', 'error', `Unknown button data-variant ${JSON.stringify(variant)}. Use default, primary, secondary, outline, ghost, destructive or link.`, node.line);
-      if (size !== undefined && !SIZES.has(size)) report('button-size', 'error', `Unknown button data-size ${JSON.stringify(size)}. Use xs, sm, default, lg, icon, icon-xs, icon-sm or icon-lg.`, node.line);
+      if (variant !== undefined && variant !== '{dynamic}' && !VARIANTS.has(variant)) report('button-variant', 'error', `Unknown button data-variant ${JSON.stringify(variant)}. Use default, primary, secondary, outline, ghost, destructive or link.`, node.line);
+      if (size !== undefined && size !== '{dynamic}' && !SIZES.has(size)) report('button-size', 'error', `Unknown button data-size ${JSON.stringify(size)}. Use xs, sm, default, lg, icon, icon-xs, icon-sm or icon-lg.`, node.line);
     }
     if (isPrimary(node)) {
       const group = primaryByParent.get(node.parent) ?? [];
@@ -1172,7 +1247,8 @@ export function validateComposition(code: string, options: ValidationOptions = {
         p = anc.parent;
       }
       if (controlsId) {
-        const targetExists = nodes.some(n => n.attrs.id === controlsId);
+        const isDynamicControls = controlsId === '{dynamic}' || controlsId.startsWith('{');
+        const targetExists = isDynamicControls || nodes.some(n => n.attrs.id === controlsId);
         if (!targetExists) {
           report(
             'a11y-aria-controls-binding',
@@ -1269,7 +1345,7 @@ export function validateComposition(code: string, options: ValidationOptions = {
   const anchors = new Map<string, HtmlNode>();
   for (const node of nodes) {
     const anchor = node.attrs['data-macro-anchor'];
-    if (anchor === undefined) continue;
+    if (anchor === undefined || anchor === '{dynamic}') continue;
     if (!SAFE_ANCHOR.test(anchor)) {
       report('macro-anchor-invalid', 'error', `Invalid macro anchor '${anchor}'.`, node.line, 'Use a lowercase ASCII ID such as data-macro-anchor="content-main".');
     } else if (anchors.has(anchor)) {
@@ -1286,14 +1362,14 @@ export function validateComposition(code: string, options: ValidationOptions = {
       report('fsm-binding-missing', 'error', 'data-fsm-state requires data-fsm-recipe on the same element.', node.line, 'Bind both the recipe and one of its declared states.');
       continue;
     }
-    if (recipeId === undefined) continue;
+    if (recipeId === undefined || recipeId === '{dynamic}') continue;
     const recipeRef = semanticsRegistry.aliases[recipeId];
     const recipe = recipeRef ? semanticsRegistry.fsmRecipes[recipeRef] : undefined;
     if (!recipe) {
       report('fsm-recipe-invalid', 'error', `Unknown FSM recipe '${recipeId}'.`, node.line, 'Use a recipe ID returned by get_fsm_recipe.');
     } else if (stateId === undefined) {
       report('fsm-state-missing', 'error', `FSM recipe '${recipeId}' has no bound data-fsm-state.`, node.line, `Set data-fsm-state="${recipe.initialStates[0]}".`);
-    } else if (!recipe.states.some(state => state.id === stateId)) {
+    } else if (stateId !== '{dynamic}' && !recipe.states.some(state => state.id === stateId)) {
       report('fsm-state-invalid', 'error', `State '${stateId}' is not declared by FSM recipe '${recipeId}'.`, node.line, `Use one of: ${recipe.states.map(state => state.id).sort().join(', ')}.`);
     }
   }

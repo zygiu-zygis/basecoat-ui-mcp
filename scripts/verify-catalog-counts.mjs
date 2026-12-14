@@ -195,10 +195,10 @@ if (snapshot) {
 const stacksCatalog = loadJson("src/data/catalog/component-stacks.json");
 if (stacksCatalog) {
   const totalStacks = stacksCatalog.totalStacks ?? (Array.isArray(stacksCatalog.stacks) ? stacksCatalog.stacks.length : 0);
-  if (totalStacks < 28) {
-    fail(`component-stacks.json: expected totalStacks >= 28, got ${totalStacks}`);
+  if (totalStacks < 62) {
+    fail(`component-stacks.json: expected totalStacks >= 62, got ${totalStacks}`);
   } else {
-    ok(`component-stacks.json totalStacks=${totalStacks} (>= 28)`);
+    ok(`component-stacks.json totalStacks=${totalStacks} (>= 62)`);
   }
 
   const EXPECTED_STACK_CATEGORIES = [
@@ -209,6 +209,8 @@ if (stacksCatalog) {
     "table-stacks",
     "overlay-stacks",
     "form-stacks",
+    "saas-workspace-stacks",
+    "ai-agent-stacks",
   ];
 
   const categories = stacksCatalog.categories || [];
@@ -216,7 +218,7 @@ if (stacksCatalog) {
   if (missingCategories.length > 0) {
     fail(`component-stacks.json missing expected categories: ${missingCategories.join(", ")}`);
   } else {
-    ok(`component-stacks.json contains all 7 categories`);
+    ok(`component-stacks.json contains all 9 categories`);
   }
 
   const stacksList = Array.isArray(stacksCatalog.stacks)
@@ -228,13 +230,31 @@ if (stacksCatalog) {
 
   const REQUIRED_SHELL_STACKS = [];
   for (let i = 1; i <= 16; i++) REQUIRED_SHELL_STACKS.push(`sidebar-${String(i).padStart(2, "0")}`);
-  REQUIRED_SHELL_STACKS.push("topbar-shell", "inset-shell", "split-shell");
+  REQUIRED_SHELL_STACKS.push(
+    "topbar-shell",
+    "inset-shell",
+    "split-shell",
+    "saas-multi-tenant-shell",
+    "ai-agent-studio-shell",
+    "saas-settings-billing-shell",
+    "saas-inbox-triage-shell",
+    "editorial-portal-shell",
+  );
 
   const missingShell = REQUIRED_SHELL_STACKS.filter((id) => !shellStackIds.has(id));
   if (missingShell.length > 0) {
     fail(`component-stacks.json shell-stacks missing: ${missingShell.join(", ")}`);
   } else {
-    ok(`component-stacks.json shell-stacks contains all 19 required shell stacks (sidebar-01..16, topbar-shell, inset-shell, split-shell)`);
+    ok(`component-stacks.json shell-stacks contains all ${REQUIRED_SHELL_STACKS.length} required shell stacks`);
+  }
+
+  const all71Set = new Set(Array.isArray(components?.index) ? components.index.map((c) => c.id) : []);
+  const stackCovered = new Set(stacksList.flatMap((s) => s.components || []));
+  const missingFromStacks = [...all71Set].filter((id) => !stackCovered.has(id));
+  if (missingFromStacks.length > 0) {
+    fail(`component-stacks.json missing Basecoat components: ${missingFromStacks.join(", ")}`);
+  } else {
+    ok(`component-stacks.json covers all ${all71Set.size}/71 Basecoat components`);
   }
 }
 
@@ -511,7 +531,13 @@ if (pageArchitectures) {
     } else if (badComps.length > 0) {
       fail(`page-architectures.json: ${badComps.length} page(s) have empty or invalid suggested_component_ids (e.g. ${badComps[0][0]})`);
     } else {
-      ok(`page-architectures.json pages=${pageEntries.length} (>= 200), all with >=2 valid Basecoat components and zero daisyUI leaks`);
+      const coveredInPages = new Set(pageEntries.flatMap(([, p]) => p.suggested_component_ids || []));
+      const missingInPages = [...validComponentIds].filter(id => !coveredInPages.has(id));
+      if (missingInPages.length > 0) {
+        fail(`page-architectures.json: missing 71/71 component coverage for: ${missingInPages.join(", ")}`);
+      } else {
+        ok(`page-architectures.json pages=${pageEntries.length} (>= 200) covering all ${validComponentIds.size}/71 Basecoat components with zero daisyUI leaks`);
+      }
     }
   }
 }

@@ -13,6 +13,7 @@ export interface PageBlueprintEntry {
   description?: string;
   intro?: string;
   shellKind?: 'editorial' | 'marketing' | 'auth' | 'workspace';
+  saasArchetype?: 'saas-ai-agent' | 'saas-analytics' | 'saas-data-crud' | 'saas-settings-billing' | 'saas-split-inbox' | 'saas-general';
   primary_goal?: string[];
   information_architecture?: string[];
   required_content_inventory?: string[];
@@ -483,6 +484,22 @@ function buildBlueprintScaffold(
   if (kind === 'auth') {
     return `<main id="main-content" class="grid min-h-dvh grid-cols-1 lg:grid-cols-2 bg-background text-foreground"><section class="flex items-center justify-center ${pad}" data-slot="form"><div class="card w-full max-w-md p-6"><h1 class="text-2xl font-semibold tracking-tight">${label}</h1><!-- SLOT: form --></div></section><aside class="hidden lg:flex bg-muted/50 ${pad}" aria-label="Brand showcase" data-slot="hero"><!-- SLOT: hero --></aside></main>`;
   }
+  const arch = entry.saasArchetype ?? 'saas-general';
+  if (arch === 'saas-ai-agent') {
+    return `<div class="min-h-dvh bg-background text-foreground flex"><aside class="sidebar" data-state="expanded" data-fsm-recipe="navigation" data-fsm-state="expanded" aria-label="Agent sessions" data-slot="nav"><!-- SLOT: threads --></aside><div class="flex-1 min-w-0"><header class="flex ${hdr} items-center justify-between border-b border-border/60" data-slot="header"><h1 class="text-lg font-semibold">${label}</h1></header><main id="main-content" class="grid lg:grid-cols-12 ${pad}" data-slot="content"><section class="lg:col-span-8 flex flex-col gap-4"><div class="message-scroller" data-slot="stream"><!-- SLOT: stream --></div><div data-slot="composer"><!-- SLOT: composer --></div></section><aside class="lg:col-span-4 card p-4 trace" data-state="open" aria-label="Trace" data-slot="trace"><!-- SLOT: trace --></aside></main></div></div>`;
+  }
+  if (arch === 'saas-analytics') {
+    return `<div class="min-h-dvh bg-background text-foreground flex"><aside class="sidebar" data-state="expanded" data-fsm-recipe="navigation" data-fsm-state="expanded" aria-label="Primary nav" data-slot="nav"><!-- SLOT: nav --></aside><div class="flex-1 min-w-0"><header class="flex ${hdr} items-center justify-between border-b border-border/60" data-slot="header"><h1 class="text-xl font-semibold">${label}</h1></header><main id="main-content" class="grid md:grid-cols-12 ${pad}" data-slot="content"><section class="col-span-12 grid sm:grid-cols-4 gap-4" data-slot="kpi"><!-- SLOT: kpi --></section><section class="col-span-12 lg:col-span-8 card p-4" data-slot="chart"><!-- SLOT: chart --></section><section class="col-span-12 lg:col-span-4 card p-4 overflow-x-auto" data-slot="table"><!-- SLOT: table --></section></main></div></div>`;
+  }
+  if (arch === 'saas-data-crud') {
+    return `<div class="min-h-dvh bg-background text-foreground flex"><aside class="sidebar" data-state="expanded" data-fsm-recipe="navigation" data-fsm-state="expanded" aria-label="Primary nav" data-slot="nav"><!-- SLOT: nav --></aside><div class="flex-1 min-w-0"><header class="flex ${hdr} items-center justify-between border-b border-border/60" data-slot="header"><h1 class="text-xl font-semibold">${label}</h1></header><main id="main-content" class="grid lg:grid-cols-12 ${pad}" data-slot="content"><section class="lg:col-span-8 card p-4 overflow-x-auto" data-slot="table"><!-- SLOT: data-table --></section><aside class="lg:col-span-4 card p-4" aria-label="Inspector" data-slot="drawer"><!-- SLOT: sheet --></aside></main></div></div>`;
+  }
+  if (arch === 'saas-settings-billing') {
+    return `<div class="min-h-dvh bg-background text-foreground flex"><aside class="sidebar" data-state="expanded" data-fsm-recipe="navigation" data-fsm-state="expanded" aria-label="Settings" data-slot="nav"><!-- SLOT: settings-nav --></aside><div class="flex-1 min-w-0"><header class="flex ${hdr} items-center justify-between border-b border-border/60" data-slot="header"><h1 class="text-xl font-semibold">${label}</h1></header><main id="main-content" class="mx-auto max-w-4xl flex flex-col ${pad}" data-slot="content"><section class="card p-6 field-group" data-slot="form"><!-- SLOT: field-group --></section></main></div></div>`;
+  }
+  if (arch === 'saas-split-inbox') {
+    return `<div class="min-h-dvh bg-background text-foreground flex"><aside class="sidebar" data-state="expanded" data-fsm-recipe="navigation" data-fsm-state="expanded" aria-label="Queues" data-slot="nav"><!-- SLOT: nav --></aside><div class="flex-1 min-w-0"><header class="flex ${hdr} items-center justify-between border-b border-border/60" data-slot="header"><h1 class="text-xl font-semibold">${label}</h1></header><main id="main-content" class="resizable grid lg:grid-cols-12 ${pad}" data-state="idle" data-slot="content"><section class="lg:col-span-5 scroll-area" data-slot="list"><!-- SLOT: queue --></section><section class="lg:col-span-7 card p-6" data-slot="detail"><!-- SLOT: detail --></section></main></div></div>`;
+  }
   return `<div class="min-h-dvh bg-background text-foreground flex"><aside class="sidebar group/sidebar" data-state="expanded" data-collapsible="tooltip" data-fsm-recipe="navigation" data-fsm-state="expanded" aria-label="Primary navigation" data-slot="nav"><!-- SLOT: nav --></aside><div class="flex-1 min-w-0"><header class="flex ${hdr} items-center justify-between border-b border-border/60" data-slot="header"><h1 class="text-xl font-semibold tracking-tight">${label}</h1><!-- SLOT: actions --></header><main id="main-content" class="grid grid-cols-1 md:grid-cols-12 ${pad}" data-slot="content"><!-- SLOT: content --></main></div></div>`;
 }
 
@@ -543,7 +560,8 @@ function buildBlueprintResult(
     [2, 3, 2, 3, 6, 110],
     [1, 2, 1, 2, 4, 80],
     [1, 1, 0, 2, 3, 60],
-    [0, 0, 0, 1, 2, 45],
+    [0, 0, 0, 1, 3, 45],
+    [0, 0, 0, 1, 2, 35],
   ] as const) {
     const candidate = {
       stage: '1-page-architect' as const,
@@ -552,6 +570,7 @@ function buildBlueprintResult(
       pageId: entry.id,
       title: entry.title ?? entry.id,
       shellKind: kind,
+      ...(entry.saasArchetype ? { saasArchetype: entry.saasArchetype } : {}),
       density,
       containerContract,
       scaffoldHtml,
@@ -576,6 +595,7 @@ function buildBlueprintResult(
     recipe: entry.id,
     pageId: entry.id,
     shellKind: kind,
+    ...(entry.saasArchetype ? { saasArchetype: entry.saasArchetype } : {}),
     density,
     scaffoldHtml,
     slotTopology,
@@ -606,6 +626,7 @@ export interface PageArchitectResult {
   pageId?: string;
   title?: string;
   shellKind?: 'editorial' | 'marketing' | 'auth' | 'workspace';
+  saasArchetype?: 'saas-ai-agent' | 'saas-analytics' | 'saas-data-crud' | 'saas-settings-billing' | 'saas-split-inbox' | 'saas-general';
   block?: string;
   label?: string;
   kind?: string;

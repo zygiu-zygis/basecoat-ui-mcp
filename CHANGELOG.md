@@ -2,6 +2,25 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 2.0.0 - 2026-12-14
+
+### Added
+- **Full 71/71 Basecoat UI 1.4.5 Coverage Across Stacks & Page Blueprints**:
+  - Expanded `src/data/catalog/component-stacks.json` from 45 stacks (7 categories) to **62 stacks (9 categories)** by adding `saas-workspace-stacks` (8 enterprise stacks: billing/usage, RBAC team directory, API keys + OTP, scheduling calendar, onboarding accordion, command/menubar toolbar, preferences form, audit log inspector), `ai-agent-stacks` (4 AI stacks covering all 9 Basecoat 1.4.5 chat/agent primitives), and 5 new shells (`saas-multi-tenant-shell`, `ai-agent-studio-shell`, `saas-settings-billing-shell`, `saas-inbox-triage-shell`, `editorial-portal-shell`).
+  - Added dedicated `saasArchetype` scaffolds (`saas-ai-agent`, `saas-analytics`, `saas-data-crud`, `saas-settings-billing`, `saas-split-inbox`, `saas-general`) in `basecoat_page_architect` and enriched `page-architectures.json` to cover **71/71** Basecoat components.
+  - Added shorthands/slot mappings (`agent`, `trace`, `composer`, `questionnaire`, `billing`, `rbac`, `api-keys`, `calendar`, `onboarding`, `toolbar`, `preferences`, `audit`) in `basecoat_compose_stack`.
+- **Integrity Gate & Tests**: Updated `scripts/verify-catalog-counts.mjs` to enforce 71/71 coverage across both stacks and blueprints; added `tests/kaizen-v200-saas-full-coverage.test.ts`.
+
+### Fixed
+- **7 Real-World Astro/SSR Validation Precision Fixes**:
+  - `src/tools/html.ts`: Fixed dynamic JSX/Astro attribute dropping (`alt={alt}`, `aria-controls={id}` now preserve `"{dynamic}"` instead of causing false `a11y-img-alt` or `a11y-aria-controls-binding`).
+  - `src/tools/validate.ts`:
+    - Used sRGB gamma compositing for alpha colors (`bg-black/70` + `text-white` now passes AAA contrast instead of failing under linear luminance).
+    - Allowed `border-[var(--tooltip-border)]` CSS custom properties in `ARBITRARY_COLOR` while keeping hex/rgb/hsl/oklch forbidden.
+    - Exempted `isAstro` host templates from offline `runtime-network` and component-scoped `<style>` `unlayered-css-reset` (while keeping raw HTML checks strict and still checking `<style is:global>`).
+    - Extended `discoverProjectCssClasses(projectRoot)` to scan `<style>` inside `layouts/*.astro` (e.g. `.table-wrap`) and TS DOM selector hooks (`querySelector`/`.classList` in `src/lib/*.ts`, inline `<script>`), and recognized `.table-wrap`/`.table-wrapper`/`.typeset-scroll` as valid table overflow containers.
+  - `src/tools/quality-inspector.ts` & `src/server/index.ts`: Added `QUALITY_INSPECTOR_MAX_BYTES = 524_288` (`512 KiB`) for full-page `--inspect` / `basecoat_quality_inspector` audits while keeping `validate_composition` at `262_144`.
+
 ## 1.9.3 - 2026-12-14
 
 ### Fixed

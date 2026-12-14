@@ -25,7 +25,7 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
    - **Output**: Validated Basecoat markup, CSS/JS controller dependencies, and `skillUri` (`basecoat://skills/components/<id>`).
 
 5. **`basecoat_compose_stack`** (alias: `compose_stack`)
-   - **Intent**: Hydrates shell layout slots with modular dashboard/UI component stacks (supports `list: true` and `includeController: true` for deduped `#toaster` and granular `basecoat-css/*` `<script>` modules).
+   - **Intent**: Hydrates 24 canonical shells (`sidebar-01..16`, `saas-multi-tenant-shell`, `ai-agent-studio-shell`, `saas-settings-billing-shell`, `saas-inbox-triage-shell`, `editorial-portal-shell`, `topbar-shell`, `inset-shell`, `split-shell`) and 62 stacks across 9 categories covering all 71/71 Basecoat components (`list: true`, `includeController: true`).
 
 6. **`basecoat_list_charts`** / **`basecoat_get_chart_blueprint`** (aliases: `list_charts`, `get_chart_blueprint`)
    - **Intent**: Discovers and retrieves ApexCharts / SVG chart blueprints mapped to `--chart-1..5`.

@@ -10,20 +10,22 @@ import {
 
 import { parseHtmlWithDiagnostics } from './html.js';
 
+export const QUALITY_INSPECTOR_MAX_BYTES = 524_288;
+
 export const qualityInspectorInputShape = {
   code: z
     .string()
-    .max(VALIDATE_COMPOSITION_MAX_BYTES)
+    .max(QUALITY_INSPECTOR_MAX_BYTES)
     .optional()
     .describe('HTML/component markup string to inspect for syntax violations, a11y omissions, and quality metrics.'),
   html: z
     .string()
-    .max(VALIDATE_COMPOSITION_MAX_BYTES)
+    .max(QUALITY_INSPECTOR_MAX_BYTES)
     .optional()
     .describe('Alternative parameter alias for the code string to inspect.'),
   markup: z
     .string()
-    .max(VALIDATE_COMPOSITION_MAX_BYTES)
+    .max(QUALITY_INSPECTOR_MAX_BYTES)
     .optional()
     .describe('Alternative parameter alias for the markup snippet to inspect.'),
   semanticProfile: z
@@ -132,7 +134,11 @@ export function runQualityInspector(
   code: string,
   options: ValidationOptions & { enforceFsm?: boolean } = {},
 ) {
-  const base = validateComposition(code, { ...options, checkLegacySyntax: true });
+  const base = validateComposition(code, {
+    ...options,
+    checkLegacySyntax: true,
+    maxBytes: options.maxBytes ?? QUALITY_INSPECTOR_MAX_BYTES,
+  });
   const allIssues: CompositionIssue[] = [...base.issues];
 
   const parsed = parseHtmlWithDiagnostics(code);

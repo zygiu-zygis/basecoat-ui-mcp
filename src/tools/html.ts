@@ -211,8 +211,18 @@ export function parseHtmlWithDiagnostics(code: string): ParseResult {
           value = raw.slice(valueStart, at); at++;
         } else if (raw[at] === '{') {
           dynamic = true;
-          // The next iteration skips the expression as a whole.
-          continue;
+          let depth = 1;
+          let q = '';
+          at++;
+          while (at < raw.length && depth) {
+            const c = raw[at++]!;
+            if (q) {
+              if (c === q && raw[at - 2] !== '\\') q = '';
+            } else if ('"\'`'.includes(c)) q = c;
+            else if (c === '{') depth++;
+            else if (c === '}') depth--;
+          }
+          value = '{dynamic}';
         } else {
           const match = /^[^\s>]+/.exec(raw.slice(at));
           value = match?.[0] ?? ''; at += value.length;
@@ -224,7 +234,7 @@ export function parseHtmlWithDiagnostics(code: string): ParseResult {
     const node: HtmlNode = {
       tag,
       attrs,
-      classes: (attrs.class ?? '').split(/\s+/).filter(Boolean),
+      classes: (attrs.class && !attrs.class.startsWith('{') ? attrs.class : '').split(/\s+/).filter(Boolean),
       parent: stack.at(-1) ?? null,
       index: nodes.length,
       line,

@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Offline Model Context Protocol server for Basecoat UI 1.4.5 (shadcn/ui look without bundling or requiring React).</strong><br>
-  71 curated components, 84 macro blocks, 45 stacks, 56 SVG/ApexCharts, 20+ FSM recipes, 3 MCP prompts, and WCAG/APCA static audit for Astro, Next.js, HTML, and Tailwind CSS 4.
+  71 curated components (100% stack and blueprint coverage), 211 SaaS &amp; editorial page blueprints, 84 macro blocks, 62 stacks, 56 SVG/ApexCharts, 20+ FSM recipes, 3 MCP prompts, and WCAG/APCA static audit for Astro, Next.js, HTML, and Tailwind CSS 4.
 </p>
 
 <p align="center">
@@ -146,7 +146,7 @@ Follow the Cheap-First 4-Stage Intent Workflow before hand-writing Basecoat mark
 | --- | --- | --- | --- | --- |
 | `basecoat_setup_config` | `setup_config` | Setup & Config | Generates framework boilerplates, Tailwind CSS 4 imports, OKLCH variables, and no-flash dark mode scripts | Read-only |
 | `basecoat_page_architect` | `get_page_architect` | Intent Fast Path | Plans complete layout scaffolds with container grid contracts and explicit slot topology | Read-only |
-| `basecoat_compose_stack` | `compose_stack` | Intent Fast Path | Assembles 45 component stacks into canonical shells (`sidebar-01..16`, `topbar`, `inset`, `split`) | Read-only |
+| `basecoat_compose_stack` | `compose_stack` | Intent Fast Path | Assembles 62 component stacks into canonical shells (`sidebar-01..16`, `saas-multi-tenant-shell`, `ai-agent-studio-shell`, `saas-settings-billing-shell`, `saas-inbox-triage-shell`, `editorial-portal-shell`, `topbar`, `inset`, `split`) | Read-only |
 | `basecoat_rules_enforcer` | `enforce_rules`, `get_design_rules` | Intent Fast Path | Enforces technical constraints across Tailwind v4, FSM contracts, semantic tokens, and dashboard rules | Read-only |
 | `basecoat_creative_director` | `get_creative_direction` | Intent Fast Path | Surfaces Kanso minimalism, 4px/8px optical rhythm, density profiles, typography ladders, and contrast pairings | Read-only |
 | `basecoat_component_syntax` | `get_component_syntax` | Intent Fast Path | Delivers copy-pasteable HTML/Astro markup with FSM state variants, inline SVG icons, and `skillUri` | Read-only |

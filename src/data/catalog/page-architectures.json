@@ -89,7 +89,15 @@
         "breadcrumb",
         "skeleton",
         "tooltip",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "about-company-page",
       "shellKind": "marketing"
@@ -174,10 +182,26 @@
         "alert",
         "button",
         "dialog",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "accessibility-settings-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-settings-billing"
     },
     "account-detail": {
       "title": "Account Detail",
@@ -259,10 +283,36 @@
         "progress",
         "skeleton",
         "tooltip",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "account-detail",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "activity-timeline": {
       "title": "Activity Timeline",
@@ -341,10 +391,31 @@
         "avatar",
         "field",
         "skeleton",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "activity-timeline",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "admin-dashboard": {
       "title": "Admin Dashboard",
@@ -447,10 +518,34 @@
         "breadcrumb",
         "toggle",
         "toast",
-        "skeleton"
+        "skeleton",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "admin-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "admin-data-table": {
       "title": "Admin Data Table",
@@ -532,10 +627,17 @@
         "checkbox",
         "toast",
         "tabs",
-        "button-group"
+        "button-group",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "admin-data-table",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-data-crud"
     },
     "agency-services-landing": {
       "title": "Agency Services Landing",
@@ -626,7 +728,9 @@
         "field",
         "input",
         "label",
-        "item"
+        "item",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "agency-services-landing",
       "shellKind": "marketing"
@@ -734,10 +838,34 @@
         "dialog",
         "progress",
         "skeleton",
-        "kbd"
+        "kbd",
+        "message-scroller",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "ai-chat-workspace",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "ai-product-landing": {
       "title": "AI Product Landing",
@@ -828,7 +956,30 @@
         "avatar",
         "code-block",
         "field",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "ai-product-landing",
       "shellKind": "marketing"
@@ -943,10 +1094,24 @@
         "toggle",
         "badge",
         "toast",
-        "spinner"
+        "spinner",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog"
       ],
       "id": "alert-rule-builder",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "analytics-dashboard": {
       "title": "Analytics Dashboard",
@@ -1051,10 +1216,30 @@
         "select",
         "tooltip",
         "skeleton",
-        "toast"
+        "toast",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "analytics-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "api-key-management": {
       "title": "API Key Management",
@@ -1168,10 +1353,24 @@
         "toast",
         "code-block",
         "item",
-        "skeleton"
+        "skeleton",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "api-key-management",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-settings-billing"
     },
     "api-playground": {
       "title": "API Playground",
@@ -1275,10 +1474,15 @@
         "spinner",
         "button",
         "select",
-        "kbd"
+        "kbd",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog"
       ],
       "id": "api-playground",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "api-reference": {
       "title": "API Reference",
@@ -1364,7 +1568,8 @@
         "dropdown-menu"
       ],
       "id": "api-reference",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "app-dashboard": {
       "title": "App Dashboard",
@@ -1468,10 +1673,33 @@
         "dialog",
         "tooltip",
         "skeleton",
-        "toast"
+        "toast",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "app-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "app-store-listing-page": {
       "title": "App Store Listing Page",
@@ -1552,10 +1780,17 @@
         "progress",
         "breadcrumb",
         "tabs",
-        "separator"
+        "separator",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "app-store-listing-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "appointment-detail": {
       "title": "Appointment Detail",
@@ -1636,10 +1871,33 @@
         "sidebar",
         "avatar",
         "alert",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "appointment-detail",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "audit-log": {
       "title": "Audit Log",
@@ -1719,10 +1977,41 @@
         "tooltip",
         "field",
         "tabs",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "audit-log",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-data-crud"
     },
     "automation-workflow-builder": {
       "title": "Automation Workflow Builder",
@@ -1826,10 +2115,24 @@
         "dialog",
         "badge",
         "toast",
-        "toggle"
+        "toggle",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "automation-workflow-builder",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "backup-restore-console": {
       "title": "Backup Restore Console",
@@ -1947,10 +2250,28 @@
         "table",
         "alert",
         "sidebar",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "backup-restore-console",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "billing-settings": {
       "title": "Billing Settings",
@@ -2031,10 +2352,36 @@
         "dialog",
         "card",
         "progress",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "billing-settings",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-settings-billing"
     },
     "blog-article": {
       "title": "Blog Article",
@@ -2156,7 +2503,19 @@
         "code-block",
         "skeleton",
         "tooltip",
-        "item"
+        "item",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "blog-article",
       "shellKind": "editorial"
@@ -2242,7 +2601,13 @@
         "item",
         "field",
         "label",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "blog-home",
       "shellKind": "editorial"
@@ -2326,10 +2691,33 @@
         "badge",
         "dialog",
         "toast",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "booking-reservation-flow",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "bulk-action-review": {
       "title": "Bulk Action Review",
@@ -2410,10 +2798,21 @@
         "breadcrumb",
         "toast",
         "badge",
-        "skeleton"
+        "skeleton",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog"
       ],
       "id": "bulk-action-review",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "bulk-import-wizard": {
       "title": "Bulk Import Wizard",
@@ -2496,10 +2895,19 @@
         "breadcrumb",
         "dialog",
         "toast",
-        "badge"
+        "badge",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "bulk-import-wizard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "business-landing-page": {
       "title": "Business Landing Page",
@@ -2608,7 +3016,15 @@
         "item",
         "input",
         "label",
-        "skeleton"
+        "skeleton",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "business-landing-page",
       "shellKind": "marketing"
@@ -2691,10 +3107,27 @@
         "table",
         "tabs",
         "button-group",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "calendar-schedule-view",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-split-inbox"
     },
     "careers-landing-page": {
       "title": "Careers Landing Page",
@@ -2785,7 +3218,16 @@
         "avatar",
         "item",
         "label",
-        "skeleton"
+        "skeleton",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "careers-landing-page",
       "shellKind": "marketing"
@@ -2867,7 +3309,24 @@
         "carousel",
         "item",
         "tooltip",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "case-study-detail",
       "shellKind": "marketing"
@@ -3037,7 +3496,15 @@
         "alert",
         "code-block",
         "breadcrumb",
-        "tooltip"
+        "tooltip",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "changelog",
       "shellKind": "editorial"
@@ -3121,10 +3588,30 @@
         "badge",
         "dialog",
         "toast",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog"
       ],
       "id": "checkout-flow",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "cli-tool-introduction": {
       "title": "CLI Tool Introduction",
@@ -3206,10 +3693,19 @@
         "item",
         "kbd",
         "toast",
-        "button-group"
+        "button-group",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker"
       ],
       "id": "cli-tool-introduction",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "cms-content-editor": {
       "title": "CMS Content Editor",
@@ -3290,10 +3786,13 @@
         "toast",
         "kbd",
         "skeleton",
-        "badge"
+        "badge",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "cms-content-editor",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "code-diff-viewer": {
       "title": "Code Diff Viewer",
@@ -3415,7 +3914,8 @@
         "toast"
       ],
       "id": "code-diff-viewer",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "code-repository-overview": {
       "title": "Code Repository Overview",
@@ -3521,10 +4021,19 @@
         "item",
         "progress",
         "skeleton",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker"
       ],
       "id": "code-repository-overview",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "coding-tool-landing-page": {
       "title": "Coding Tool Landing Page",
@@ -3639,7 +4148,23 @@
         "item",
         "toast",
         "select",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "coding-tool-landing-page",
       "shellKind": "marketing"
@@ -3745,10 +4270,17 @@
         "avatar",
         "dialog",
         "checkbox",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "comment-moderation-queue",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-split-inbox"
     },
     "contact-directory": {
       "title": "Contact Directory",
@@ -3830,7 +4362,14 @@
         "button",
         "tooltip",
         "toast",
-        "button-group"
+        "button-group",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "contact-directory",
       "shellKind": "marketing"
@@ -3926,7 +4465,16 @@
         "toast",
         "skeleton",
         "badge",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block"
       ],
       "id": "contact-sales-page",
       "shellKind": "marketing"
@@ -4044,7 +4592,8 @@
         "tooltip"
       ],
       "id": "contract-document-viewer",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "cookie-consent-preferences": {
       "title": "Cookie Consent Preferences",
@@ -4129,10 +4678,27 @@
         "item",
         "dialog",
         "toast",
-        "badge"
+        "badge",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "cookie-consent-preferences",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-settings-billing"
     },
     "coupon-manager": {
       "title": "Coupon Manager",
@@ -4247,10 +4813,20 @@
         "dialog",
         "alert",
         "field",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block"
       ],
       "id": "coupon-manager",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "course-catalog": {
       "title": "Course Catalog",
@@ -4331,7 +4907,22 @@
         "progress",
         "breadcrumb",
         "select",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "course-catalog",
       "shellKind": "editorial"
@@ -4416,7 +5007,18 @@
         "accordion",
         "skeleton",
         "toast",
-        "kbd"
+        "kbd",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "course-player",
       "shellKind": "editorial"
@@ -4505,10 +5107,29 @@
         "separator",
         "avatar",
         "toast",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "crowdfunding-campaign-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "crypto-trading-dashboard": {
       "title": "Crypto Trading Dashboard",
@@ -4594,10 +5215,20 @@
         "skeleton",
         "alert",
         "field",
-        "toast"
+        "toast",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "crypto-trading-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "customer-health-dashboard": {
       "title": "Customer Health Dashboard",
@@ -4677,10 +5308,30 @@
         "avatar",
         "skeleton",
         "tooltip",
-        "toast"
+        "toast",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "customer-health-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "customer-portal": {
       "title": "Customer Portal",
@@ -4782,10 +5433,17 @@
         "message",
         "dialog",
         "skeleton",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "customer-portal",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-data-crud"
     },
     "data-explorer": {
       "title": "Data Explorer",
@@ -4868,10 +5526,32 @@
         "spinner",
         "skeleton",
         "badge",
-        "select"
+        "select",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "data-explorer",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "data-pipeline-builder": {
       "title": "Data Pipeline Builder",
@@ -4987,10 +5667,28 @@
         "badge",
         "toast",
         "skeleton",
-        "toggle"
+        "toggle",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "data-pipeline-builder",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "design-system-component-gallery": {
       "title": "Design System Component Gallery",
@@ -5097,10 +5795,17 @@
         "switch",
         "skeleton",
         "select",
-        "field"
+        "field",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "design-system-component-gallery",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "developer-tool-landing": {
       "title": "Developer Tool Landing",
@@ -5197,7 +5902,30 @@
         "carousel",
         "toast",
         "skeleton",
-        "select"
+        "select",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "developer-tool-landing",
       "shellKind": "marketing"
@@ -5281,10 +6009,24 @@
         "tooltip",
         "checkbox",
         "toast",
-        "alert"
+        "alert",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog"
       ],
       "id": "device-management-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "direct-messages-inbox": {
       "title": "Direct Messages Inbox",
@@ -5384,10 +6126,33 @@
         "table",
         "toast",
         "skeleton",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "direct-messages-inbox",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-split-inbox"
     },
     "documentation-article": {
       "title": "Documentation Article",
@@ -5496,7 +6261,22 @@
         "skeleton",
         "table",
         "select",
-        "tooltip"
+        "tooltip",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "documentation-article",
       "shellKind": "editorial"
@@ -5591,7 +6371,15 @@
         "item",
         "tooltip",
         "skeleton",
-        "select"
+        "select",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "documentation-landing",
       "shellKind": "marketing"
@@ -5681,10 +6469,20 @@
         "field",
         "label",
         "toast",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block"
       ],
       "id": "donation-fundraising-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "e-signature-flow": {
       "title": "E-Signature Flow",
@@ -5766,10 +6564,21 @@
         "breadcrumb",
         "badge",
         "toast",
-        "skeleton"
+        "skeleton",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog"
       ],
       "id": "e-signature-flow",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "editorial-category-page": {
       "title": "Editorial Category Page",
@@ -5844,7 +6653,13 @@
         "breadcrumb",
         "avatar",
         "dropdown-menu",
-        "tooltip"
+        "tooltip",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "editorial-category-page",
       "shellKind": "editorial"
@@ -5929,10 +6744,27 @@
         "breadcrumb",
         "badge",
         "toast",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "email-campaign-builder",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "email-inbox-client": {
       "title": "Email Inbox Client",
@@ -6011,10 +6843,26 @@
         "checkbox",
         "breadcrumb",
         "toast",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "email-inbox-client",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "email-verification": {
       "title": "Email Verification",
@@ -6093,10 +6941,33 @@
         "alert",
         "separator",
         "spinner",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "email-verification",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "employee-portal": {
       "title": "Employee Portal",
@@ -6199,10 +7070,18 @@
         "skeleton",
         "calendar",
         "toast",
-        "dialog"
+        "dialog",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "employee-portal",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "empty-state-page": {
       "title": "Empty State Page",
@@ -6280,10 +7159,26 @@
         "breadcrumb",
         "toggle-group",
         "input",
-        "button-group"
+        "button-group",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "empty-state-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "error-404-page": {
       "title": "Error 404 Page",
@@ -6368,10 +7263,17 @@
         "button-group",
         "field",
         "label",
-        "spinner"
+        "spinner",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "error-404-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "event-conference-landing": {
       "title": "Event Conference Landing",
@@ -6464,7 +7366,22 @@
         "item",
         "calendar",
         "skeleton",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "event-conference-landing",
       "shellKind": "marketing"
@@ -6547,7 +7464,23 @@
         "avatar",
         "alert",
         "skeleton",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "event-detail",
       "shellKind": "editorial"
@@ -6630,7 +7563,14 @@
         "breadcrumb",
         "select",
         "toast",
-        "tooltip"
+        "tooltip",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "event-listings",
       "shellKind": "editorial"
@@ -6720,10 +7660,16 @@
         "skeleton",
         "tooltip",
         "toast",
-        "field"
+        "field",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox"
       ],
       "id": "executive-kpi-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "experiment-analytics-dashboard": {
       "title": "Experiment Analytics Dashboard",
@@ -6804,10 +7750,38 @@
         "item",
         "skeleton",
         "tooltip",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "experiment-analytics-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "export-center": {
       "title": "Export Center",
@@ -6889,10 +7863,17 @@
         "alert",
         "progress",
         "toast",
-        "checkbox"
+        "checkbox",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "export-center",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "faq-page": {
       "title": "FAQ Page",
@@ -6975,7 +7956,14 @@
         "carousel",
         "toggle-group",
         "skeleton",
-        "badge"
+        "badge",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "faq-page",
       "shellKind": "editorial"
@@ -7059,7 +8047,24 @@
         "item",
         "skeleton",
         "tooltip",
-        "field"
+        "field",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "feature-detail-page",
       "shellKind": "marketing"
@@ -7146,7 +8151,22 @@
         "field",
         "alert",
         "tabs",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "feature-flag-manager",
       "shellKind": "marketing"
@@ -7229,10 +8249,27 @@
         "dialog",
         "input",
         "skeleton",
-        "toast"
+        "toast",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "file-sharing-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "filterable-directory": {
       "title": "Filterable Directory",
@@ -7320,7 +8357,22 @@
         "tabs",
         "checkbox",
         "toast",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "filterable-directory",
       "shellKind": "editorial"
@@ -7408,10 +8460,16 @@
         "skeleton",
         "tooltip",
         "toast",
-        "select"
+        "select",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox"
       ],
       "id": "finance-overview-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "financial-dashboard": {
       "title": "Financial Dashboard",
@@ -7506,10 +8564,20 @@
         "skeleton",
         "tooltip",
         "toast",
-        "spinner"
+        "spinner",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "financial-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "flight-booking-flow": {
       "title": "Flight Booking Flow",
@@ -7592,10 +8660,27 @@
         "table",
         "dialog",
         "toast",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "flight-booking-flow",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "forecast-planning-dashboard": {
       "title": "Forecast Planning Dashboard",
@@ -7678,10 +8763,23 @@
         "breadcrumb",
         "slider",
         "skeleton",
-        "toast"
+        "toast",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "forecast-planning-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "form-builder": {
       "title": "Form Builder",
@@ -7787,10 +8885,24 @@
         "dialog",
         "toast",
         "skeleton",
-        "badge"
+        "badge",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "form-builder",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "forum-index": {
       "title": "Forum Index",
@@ -7892,10 +9004,17 @@
         "avatar",
         "alert",
         "toast",
-        "select"
+        "select",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "forum-index",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "forum-thread": {
       "title": "Forum Thread",
@@ -7997,10 +9116,17 @@
         "table",
         "breadcrumb",
         "skeleton",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "forum-thread",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "graphql-explorer": {
       "title": "GraphQL Explorer",
@@ -8104,10 +9230,15 @@
         "item",
         "select",
         "spinner",
-        "badge"
+        "badge",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog"
       ],
       "id": "graphql-explorer",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "group-chat": {
       "title": "Group Chat",
@@ -8210,10 +9341,26 @@
         "tooltip",
         "skeleton",
         "toast",
-        "toggle"
+        "toggle",
+        "message-scroller",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "group-chat",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "group-community-page": {
       "title": "Group Community Page",
@@ -8316,10 +9463,18 @@
         "alert",
         "calendar",
         "skeleton",
-        "toast"
+        "toast",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "group-community-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "healthcare-patient-portal": {
       "title": "Healthcare Patient Portal",
@@ -8411,10 +9566,18 @@
         "item",
         "alert",
         "skeleton",
-        "toast"
+        "toast",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "healthcare-patient-portal",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "help-article": {
       "title": "Help Article",
@@ -8518,7 +9681,15 @@
         "badge",
         "skeleton",
         "item",
-        "select"
+        "select",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "help-article",
       "shellKind": "editorial"
@@ -8602,10 +9773,13 @@
         "skeleton",
         "pagination",
         "tooltip",
-        "toast"
+        "toast",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "image-gallery",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "incident-detail-page": {
       "title": "Incident Detail Page",
@@ -8684,10 +9858,26 @@
         "tooltip",
         "skeleton",
         "toast",
-        "spinner"
+        "spinner",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "incident-detail-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "infrastructure-monitoring-dashboard": {
       "title": "Infrastructure Monitoring Dashboard",
@@ -8795,10 +9985,23 @@
         "skeleton",
         "tooltip",
         "toast",
-        "field"
+        "field",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "infrastructure-monitoring-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "insurance-claim-flow": {
       "title": "Insurance Claim Flow",
@@ -8880,10 +10083,33 @@
         "badge",
         "dialog",
         "toast",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "insurance-claim-flow",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "integration-marketplace": {
       "title": "Integration Marketplace",
@@ -8960,7 +10186,14 @@
         "item",
         "tooltip",
         "toast",
-        "dialog"
+        "dialog",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "integration-marketplace",
       "shellKind": "editorial"
@@ -9044,10 +10277,33 @@
         "dialog",
         "checkbox",
         "toast",
-        "alert"
+        "alert",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "inventory-management",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-data-crud"
     },
     "investment-portfolio": {
       "title": "Investment Portfolio",
@@ -9134,7 +10390,9 @@
         "item",
         "skeleton",
         "tooltip",
-        "toast"
+        "toast",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "investment-portfolio",
       "shellKind": "marketing"
@@ -9216,10 +10474,26 @@
         "avatar",
         "badge",
         "skeleton",
-        "spinner"
+        "spinner",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "invite-acceptance",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "issue-tracker": {
       "title": "Issue Tracker",
@@ -9319,10 +10593,34 @@
         "avatar",
         "alert",
         "checkbox",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "issue-tracker",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "job-board-listings": {
       "title": "Job Board Listings",
@@ -9401,10 +10699,27 @@
         "table",
         "select",
         "toast",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "job-board-listings",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "job-detail": {
       "title": "Job Detail",
@@ -9487,10 +10802,27 @@
         "avatar",
         "field",
         "input",
-        "label"
+        "label",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "job-detail",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "kanban-board": {
       "title": "Kanban Board",
@@ -9611,10 +10943,26 @@
         "badge",
         "item",
         "skeleton",
-        "toast"
+        "toast",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "kanban-board",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-split-inbox"
     },
     "lead-detail": {
       "title": "Lead Detail",
@@ -9695,10 +11043,26 @@
         "progress",
         "skeleton",
         "toast",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "lead-detail",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "lead-list": {
       "title": "Lead List",
@@ -9780,10 +11144,18 @@
         "avatar",
         "tabs",
         "toast",
-        "tooltip"
+        "tooltip",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "lead-list",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "license-management-page": {
       "title": "License Management Page",
@@ -9870,10 +11242,30 @@
         "alert",
         "tabs",
         "toast",
-        "progress"
+        "progress",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog"
       ],
       "id": "license-management-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "listing-page": {
       "title": "Listing Page",
@@ -9978,10 +11370,17 @@
         "breadcrumb",
         "select",
         "dialog",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "listing-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "local-business-landing-page": {
       "title": "Local Business Landing Page",
@@ -10093,7 +11492,24 @@
         "toggle-group",
         "input",
         "label",
-        "select"
+        "select",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "local-business-landing-page",
       "shellKind": "marketing"
@@ -10180,10 +11596,19 @@
         "kbd",
         "badge",
         "toast",
-        "skeleton"
+        "skeleton",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "localization-translation-editor",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "log-explorer": {
       "title": "Log Explorer",
@@ -10287,10 +11712,32 @@
         "badge",
         "skeleton",
         "toast",
-        "spinner"
+        "spinner",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "log-explorer",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-data-crud"
     },
     "loyalty-rewards-dashboard": {
       "title": "Loyalty Rewards Dashboard",
@@ -10369,10 +11816,20 @@
         "breadcrumb",
         "dialog",
         "skeleton",
-        "toast"
+        "toast",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "loyalty-rewards-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "map-search-interface": {
       "title": "Map Search Interface",
@@ -10463,10 +11920,20 @@
         "button",
         "label",
         "toast",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block"
       ],
       "id": "map-search-interface",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "marketing-analytics-dashboard": {
       "title": "Marketing Analytics Dashboard",
@@ -10553,10 +12020,34 @@
         "skeleton",
         "tooltip",
         "toast",
-        "field"
+        "field",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "marketing-analytics-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "marketplace-vendor-application": {
       "title": "Marketplace Vendor Application",
@@ -10637,7 +12128,16 @@
         "breadcrumb",
         "badge",
         "toast",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block"
       ],
       "id": "marketplace-vendor-application",
       "shellKind": "editorial"
@@ -10721,10 +12221,20 @@
         "card",
         "button",
         "skeleton",
-        "toast"
+        "toast",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "media-library",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "meeting-room": {
       "title": "Meeting Room",
@@ -10806,10 +12316,21 @@
         "breadcrumb",
         "kbd",
         "toast",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "meeting-room",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "membership-site-page": {
       "title": "Membership Site Page",
@@ -10911,10 +12432,27 @@
         "dialog",
         "table",
         "label",
-        "field"
+        "field",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "membership-site-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "mobile-app-landing": {
       "title": "Mobile App Landing",
@@ -11007,7 +12545,15 @@
         "avatar",
         "tooltip",
         "toggle-group",
-        "skeleton"
+        "skeleton",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "mobile-app-landing",
       "shellKind": "marketing"
@@ -11095,10 +12641,24 @@
         "table",
         "badge",
         "toast",
-        "skeleton"
+        "skeleton",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "moderation-policy-settings",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-settings-billing"
     },
     "movie-detail": {
       "title": "Movie Detail",
@@ -11178,10 +12738,20 @@
         "avatar",
         "skeleton",
         "dialog",
-        "alert"
+        "alert",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block"
       ],
       "id": "movie-detail",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "movie-directory": {
       "title": "Movie Directory",
@@ -11258,7 +12828,22 @@
         "breadcrumb",
         "select",
         "toast",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "movie-directory",
       "shellKind": "editorial"
@@ -11343,10 +12928,17 @@
         "breadcrumb",
         "switch",
         "skeleton",
-        "tooltip"
+        "tooltip",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "music-player",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "news-article": {
       "title": "News Article",
@@ -11426,7 +13018,21 @@
         "alert",
         "item",
         "tooltip",
-        "skeleton"
+        "skeleton",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "news-article",
       "shellKind": "editorial"
@@ -11514,7 +13120,13 @@
         "breadcrumb",
         "avatar",
         "field",
-        "label"
+        "label",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "news-homepage",
       "shellKind": "editorial"
@@ -11615,7 +13227,13 @@
         "field",
         "alert",
         "label",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "newsletter-archive",
       "shellKind": "editorial"
@@ -11700,10 +13318,18 @@
         "label",
         "badge",
         "toast",
-        "skeleton"
+        "skeleton",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "note-taking-workspace",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "notification-preferences": {
       "title": "Notification Preferences",
@@ -11785,10 +13411,31 @@
         "table",
         "textarea",
         "badge",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "notification-preferences",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-settings-billing"
     },
     "onboarding-checklist": {
       "title": "Onboarding Checklist",
@@ -11870,7 +13517,38 @@
         "breadcrumb",
         "badge",
         "toast",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "onboarding-checklist",
       "shellKind": "auth"
@@ -11979,10 +13657,24 @@
         "item",
         "avatar",
         "toast",
-        "skeleton"
+        "skeleton",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog"
       ],
       "id": "operations-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "order-confirmation": {
       "title": "Order Confirmation",
@@ -12060,10 +13752,17 @@
         "toast",
         "table",
         "skeleton",
-        "spinner"
+        "spinner",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "order-confirmation",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-data-crud"
     },
     "order-history": {
       "title": "Order History",
@@ -12147,10 +13846,26 @@
         "button",
         "tabs",
         "toast",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "order-history",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-data-crud"
     },
     "organization-settings": {
       "title": "Organization Settings",
@@ -12233,10 +13948,27 @@
         "dialog",
         "textarea",
         "badge",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "organization-settings",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-settings-billing"
     },
     "package-registry-detail": {
       "title": "Package Registry Detail",
@@ -12344,10 +14076,25 @@
         "accordion",
         "skeleton",
         "toast",
-        "select"
+        "select",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "package-registry-detail",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "password-reset": {
       "title": "Password Reset",
@@ -12429,7 +14176,37 @@
         "separator",
         "toast",
         "spinner",
-        "badge"
+        "badge",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "password-reset",
       "shellKind": "auth"
@@ -12519,7 +14296,23 @@
         "breadcrumb",
         "tooltip",
         "skeleton",
-        "item"
+        "item",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "personal-portfolio-homepage",
       "shellKind": "marketing"
@@ -12595,10 +14388,22 @@
         "alert",
         "tooltip",
         "skeleton",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "photo-detail-lightbox",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "plan-selection-onboarding": {
       "title": "Plan Selection Onboarding",
@@ -12683,7 +14488,22 @@
         "tooltip",
         "toast",
         "dialog",
-        "skeleton"
+        "skeleton",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "plan-selection-onboarding",
       "shellKind": "auth"
@@ -12766,10 +14586,17 @@
         "input",
         "checkbox",
         "skeleton",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "playlist-manager",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "podcast-episode-page": {
       "title": "Podcast Episode Page",
@@ -12930,7 +14757,25 @@
         "item",
         "field",
         "skeleton",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "portfolio-project-detail",
       "shellKind": "marketing"
@@ -13020,7 +14865,16 @@
         "tooltip",
         "table",
         "avatar",
-        "toast"
+        "toast",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "press-media-kit",
       "shellKind": "editorial"
@@ -13206,10 +15060,28 @@
         "alert",
         "toast",
         "skeleton",
-        "spinner"
+        "spinner",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp"
       ],
       "id": "print-invoice-receipt",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-data-crud"
     },
     "product-analytics-dashboard": {
       "title": "Product Analytics Dashboard",
@@ -13294,7 +15166,25 @@
         "skeleton",
         "tooltip",
         "toast",
-        "field"
+        "field",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "product-analytics-dashboard",
       "shellKind": "marketing"
@@ -13381,7 +15271,24 @@
         "tooltip",
         "tabs",
         "skeleton",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "product-comparison-page",
       "shellKind": "marketing"
@@ -13464,7 +15371,24 @@
         "carousel",
         "alert",
         "toast",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "product-detail",
       "shellKind": "marketing"
@@ -13551,7 +15475,15 @@
         "item",
         "badge",
         "toast",
-        "skeleton"
+        "skeleton",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "product-edit-form",
       "shellKind": "marketing"
@@ -13632,7 +15564,15 @@
         "pagination",
         "skeleton",
         "toast",
-        "tooltip"
+        "tooltip",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "product-grid",
       "shellKind": "marketing"
@@ -13742,7 +15682,24 @@
         "breadcrumb",
         "toggle-group",
         "skeleton",
-        "select"
+        "select",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "product-landing-page",
       "shellKind": "marketing"
@@ -13860,7 +15817,18 @@
         "dialog",
         "skeleton",
         "toast",
-        "tooltip"
+        "tooltip",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "product-management-dashboard",
       "shellKind": "marketing"
@@ -13946,7 +15914,22 @@
         "avatar",
         "checkbox",
         "toast",
-        "tooltip"
+        "tooltip",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "product-management-list",
       "shellKind": "marketing"
@@ -14050,7 +16033,31 @@
         "dialog",
         "avatar",
         "badge",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "profile-settings",
       "shellKind": "editorial"
@@ -14132,7 +16139,20 @@
         "tooltip",
         "avatar",
         "toast",
-        "skeleton"
+        "skeleton",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "profile-setup-wizard",
       "shellKind": "editorial"
@@ -14223,10 +16243,33 @@
         "breadcrumb",
         "field",
         "skeleton",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "project-roadmap",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "property-detail": {
       "title": "Property Detail",
@@ -14311,10 +16354,26 @@
         "item",
         "skeleton",
         "toast",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "property-detail",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "public-status-page": {
       "title": "Public Status Page",
@@ -14396,10 +16455,17 @@
         "progress",
         "skeleton",
         "tooltip",
-        "accordion"
+        "accordion",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "public-status-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "public-user-profile": {
       "title": "Public User Profile",
@@ -14504,7 +16570,22 @@
         "avatar",
         "skeleton",
         "toast",
-        "tooltip"
+        "tooltip",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "public-user-profile",
       "shellKind": "editorial"
@@ -14612,10 +16693,15 @@
         "item",
         "badge",
         "skeleton",
-        "toast"
+        "toast",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog"
       ],
       "id": "pull-request-review",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "quiz-assessment": {
       "title": "Quiz Assessment",
@@ -14700,7 +16786,8 @@
         "skeleton"
       ],
       "id": "quiz-assessment",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "quote-builder": {
       "title": "Quote Builder",
@@ -14806,10 +16893,19 @@
         "table",
         "breadcrumb",
         "badge",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "quote-builder",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "real-estate-listings": {
       "title": "Real Estate Listings",
@@ -14887,10 +16983,20 @@
         "sidebar",
         "select",
         "toast",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block"
       ],
       "id": "real-estate-listings",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "realtime-wallboard": {
       "title": "Realtime Wallboard",
@@ -14975,10 +17081,18 @@
         "item",
         "breadcrumb",
         "skeleton",
-        "tooltip"
+        "tooltip",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "realtime-wallboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "record-create-edit-form": {
       "title": "Record Create Edit Form",
@@ -15067,10 +17181,26 @@
         "tooltip",
         "toast",
         "skeleton",
-        "dialog"
+        "dialog",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "record-create-edit-form",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-data-crud"
     },
     "referral-program-page": {
       "title": "Referral Program Page",
@@ -15163,10 +17293,17 @@
         "input",
         "label",
         "field",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "referral-program-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "religious-organization-landing-page": {
       "title": "Religious Organization Landing Page",
@@ -15276,7 +17413,25 @@
         "tooltip",
         "calendar",
         "toast",
-        "skeleton"
+        "skeleton",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "religious-organization-landing-page",
       "shellKind": "marketing"
@@ -15368,10 +17523,17 @@
         "alert",
         "skeleton",
         "badge",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "report-builder",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-data-crud"
     },
     "restaurant-directory": {
       "title": "Restaurant Directory",
@@ -15449,7 +17611,16 @@
         "item",
         "select",
         "toast",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block"
       ],
       "id": "restaurant-directory",
       "shellKind": "editorial"
@@ -15561,10 +17732,24 @@
         "tooltip",
         "field",
         "input",
-        "label"
+        "label",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "resume-cv-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "returns-refunds-flow": {
       "title": "Returns Refunds Flow",
@@ -15670,10 +17855,17 @@
         "alert",
         "breadcrumb",
         "badge",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "returns-refunds-flow",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "review-ratings-page": {
       "title": "Review Ratings Page",
@@ -15751,10 +17943,19 @@
         "breadcrumb",
         "textarea",
         "field",
-        "label"
+        "label",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "review-ratings-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "roadmap-voting-board": {
       "title": "Roadmap Voting Board",
@@ -15860,10 +18061,19 @@
         "avatar",
         "textarea",
         "dialog",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "roadmap-voting-board",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "role-permissions-matrix": {
       "title": "Role Permissions Matrix",
@@ -15952,10 +18162,24 @@
         "alert",
         "badge",
         "toast",
-        "item"
+        "item",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "role-permissions-matrix",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-settings-billing"
     },
     "saas-product-landing": {
       "title": "SaaS Product Landing",
@@ -16047,7 +18271,22 @@
         "item",
         "avatar",
         "skeleton",
-        "tooltip"
+        "tooltip",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "saas-product-landing",
       "shellKind": "marketing"
@@ -16134,10 +18373,24 @@
         "item",
         "toast",
         "skeleton",
-        "checkbox"
+        "checkbox",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "sales-call-notes",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "sales-pipeline-dashboard": {
       "title": "Sales Pipeline Dashboard",
@@ -16248,10 +18501,16 @@
         "item",
         "avatar",
         "skeleton",
-        "toast"
+        "toast",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox"
       ],
       "id": "sales-pipeline-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "search-results": {
       "title": "Search Results",
@@ -16332,10 +18591,17 @@
         "card",
         "alert",
         "button-group",
-        "button"
+        "button",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "search-results",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "security-monitoring-dashboard": {
       "title": "Security Monitoring Dashboard",
@@ -16416,10 +18682,24 @@
         "dialog",
         "skeleton",
         "tooltip",
-        "toast"
+        "toast",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp"
       ],
       "id": "security-monitoring-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "security-settings": {
       "title": "Security Settings",
@@ -16500,10 +18780,25 @@
         "item",
         "dialog",
         "toast",
-        "alert"
+        "alert",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp"
       ],
       "id": "security-settings",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-settings-billing"
     },
     "seller-dashboard": {
       "title": "Seller Dashboard",
@@ -16605,10 +18900,29 @@
         "breadcrumb",
         "avatar",
         "skeleton",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "seller-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "seller-storefront": {
       "title": "Seller Storefront",
@@ -16709,10 +19023,19 @@
         "item",
         "skeleton",
         "toast",
-        "tooltip"
+        "tooltip",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "seller-storefront",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "settings-page": {
       "title": "Settings Page",
@@ -16815,10 +19138,26 @@
         "dialog",
         "accordion",
         "toast",
-        "badge"
+        "badge",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "settings-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-settings-billing"
     },
     "shopping-cart": {
       "title": "Shopping Cart",
@@ -16916,10 +19255,20 @@
         "item",
         "field",
         "skeleton",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block"
       ],
       "id": "shopping-cart",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "sign-in": {
       "title": "Sign In",
@@ -17009,7 +19358,23 @@
         "separator",
         "spinner",
         "switch",
-        "badge"
+        "badge",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "sign-in",
       "shellKind": "auth"
@@ -17093,7 +19458,32 @@
         "toast",
         "spinner",
         "switch",
-        "badge"
+        "badge",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "sign-up",
       "shellKind": "auth"
@@ -17197,10 +19587,13 @@
         "badge",
         "dialog",
         "alert",
-        "skeleton"
+        "skeleton",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "social-feed",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "sso-organization-login": {
       "title": "SSO Organization Login",
@@ -17278,7 +19671,23 @@
         "alert",
         "separator",
         "badge",
-        "spinner"
+        "spinner",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "sso-organization-login",
       "shellKind": "auth"
@@ -17378,10 +19787,13 @@
         "tooltip",
         "progress",
         "avatar",
-        "toast"
+        "toast",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "streaming-home",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "student-progress-dashboard": {
       "title": "Student Progress Dashboard",
@@ -17463,10 +19875,20 @@
         "breadcrumb",
         "skeleton",
         "tooltip",
-        "toast"
+        "toast",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "student-progress-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "subscription-usage-and-limits": {
       "title": "Subscription Usage and Limits",
@@ -17544,10 +19966,27 @@
         "skeleton",
         "toast",
         "select",
-        "field"
+        "field",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "subscription-usage-and-limits",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-settings-billing"
     },
     "support-dashboard": {
       "title": "Support Dashboard",
@@ -17630,10 +20069,28 @@
         "item",
         "breadcrumb",
         "skeleton",
-        "toast"
+        "toast",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp"
       ],
       "id": "support-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "support-ticket-detail": {
       "title": "Support Ticket Detail",
@@ -17716,10 +20173,25 @@
         "textarea",
         "skeleton",
         "toast",
-        "input"
+        "input",
+        "message-scroller",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "support-ticket-detail",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "support-ticket-queue": {
       "title": "Support Ticket Queue",
@@ -17820,10 +20292,24 @@
         "checkbox",
         "tabs",
         "toast",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog"
       ],
       "id": "support-ticket-queue",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-split-inbox"
     },
     "survey-results-dashboard": {
       "title": "Survey Results Dashboard",
@@ -17931,10 +20417,16 @@
         "item",
         "skeleton",
         "tooltip",
-        "field"
+        "field",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox"
       ],
       "id": "survey-results-dashboard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-analytics"
     },
     "system-notification-center": {
       "title": "System Notification Center",
@@ -18039,10 +20531,19 @@
         "avatar",
         "card",
         "checkbox",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "system-notification-center",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "team-invitations": {
       "title": "Team Invitations",
@@ -18126,10 +20627,33 @@
         "field",
         "dialog",
         "label",
-        "button"
+        "button",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "team-invitations",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "theme-customizer": {
       "title": "Theme Customizer",
@@ -18236,10 +20760,23 @@
         "item",
         "badge",
         "toast",
-        "skeleton"
+        "skeleton",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "theme-customizer",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "transaction-detail": {
       "title": "Transaction Detail",
@@ -18320,10 +20857,44 @@
         "sidebar",
         "skeleton",
         "toast",
-        "tooltip"
+        "tooltip",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "chart",
+        "svg-area-chart",
+        "data-table",
+        "popover",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "transaction-detail",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-ai-agent"
     },
     "travel-search-results": {
       "title": "Travel Search Results",
@@ -18402,10 +20973,20 @@
         "alert",
         "calendar",
         "select",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block"
       ],
       "id": "travel-search-results",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "tutorial-lesson": {
       "title": "Tutorial Lesson",
@@ -18496,7 +21077,15 @@
         "field",
         "skeleton",
         "toast",
-        "badge"
+        "badge",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "tutorial-lesson",
       "shellKind": "auth"
@@ -18576,7 +21165,26 @@
         "alert",
         "checkbox",
         "spinner",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "input-otp",
+        "alert-dialog"
       ],
       "id": "two-factor-challenge",
       "shellKind": "auth"
@@ -18660,10 +21268,26 @@
         "field",
         "skeleton",
         "toast",
-        "checkbox"
+        "checkbox",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "upload-manager",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "user-admin-profile": {
       "title": "User Admin Profile",
@@ -18770,7 +21394,20 @@
         "avatar",
         "skeleton",
         "toast",
-        "tooltip"
+        "tooltip",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "user-admin-profile",
       "shellKind": "editorial"
@@ -18852,10 +21489,25 @@
         "checkbox",
         "tabs",
         "toast",
-        "avatar"
+        "avatar",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp"
       ],
       "id": "user-management-list",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-data-crud"
     },
     "video-channel-page": {
       "title": "Video Channel Page",
@@ -18957,7 +21609,15 @@
         "toggle-group",
         "avatar",
         "skeleton",
-        "toast"
+        "toast",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "video-channel-page",
       "shellKind": "editorial"
@@ -19040,7 +21700,9 @@
         "accordion",
         "tooltip",
         "skeleton",
-        "toast"
+        "toast",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "video-watch-page",
       "shellKind": "editorial"
@@ -19126,7 +21788,24 @@
         "item",
         "field",
         "label",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "waitlist-prelaunch",
       "shellKind": "marketing"
@@ -19212,10 +21891,34 @@
         "dialog",
         "toggle",
         "toast",
-        "alert"
+        "alert",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "input-otp",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "webhook-management",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-settings-billing"
     },
     "website-builder-editor": {
       "title": "Website Builder Editor",
@@ -19300,10 +22003,17 @@
         "kbd",
         "badge",
         "toast",
-        "skeleton"
+        "skeleton",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty"
       ],
       "id": "website-builder-editor",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "wedding-service-page": {
       "title": "Wedding Service Page",
@@ -19410,10 +22120,20 @@
         "avatar",
         "field",
         "input",
-        "label"
+        "label",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block"
       ],
       "id": "wedding-service-page",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "whiteboard-collaboration": {
       "title": "Whiteboard Collaboration",
@@ -19499,10 +22219,18 @@
         "alert",
         "badge",
         "toast",
-        "skeleton"
+        "skeleton",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group"
       ],
       "id": "whiteboard-collaboration",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "wishlist": {
       "title": "Wishlist",
@@ -19583,10 +22311,28 @@
         "tooltip",
         "checkbox",
         "skeleton",
-        "toast"
+        "toast",
+        "message-scroller",
+        "message",
+        "bubble",
+        "direction",
+        "trace",
+        "attachment",
+        "questionnaire",
+        "marker",
+        "code-block",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "aspect-ratio",
+        "sonner"
       ],
       "id": "wishlist",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     },
     "workspace-creation-wizard": {
       "title": "Workspace Creation Wizard",
@@ -19676,10 +22422,31 @@
         "tooltip",
         "badge",
         "toast",
-        "skeleton"
+        "skeleton",
+        "data-table",
+        "combobox",
+        "command",
+        "context-menu",
+        "drawer",
+        "empty",
+        "form",
+        "field-group",
+        "radio-group",
+        "native-select",
+        "theme-switcher",
+        "alert-dialog",
+        "input-group",
+        "date-picker",
+        "resizable",
+        "scroll-area",
+        "segmented-toggle",
+        "menubar",
+        "hover-card",
+        "collapsible"
       ],
       "id": "workspace-creation-wizard",
-      "shellKind": "workspace"
+      "shellKind": "workspace",
+      "saasArchetype": "saas-general"
     }
   }
 }

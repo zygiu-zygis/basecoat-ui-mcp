@@ -50,7 +50,7 @@ import { getComponentDetails } from '../tools/details.js';
 import { getChartBlueprintInputShape, runGetChartBlueprint } from '../tools/get-chart-blueprint.js';
 import { chartsCatalog, listChartsInputShape, runListCharts } from '../tools/list-charts.js';
 import { pageArchitectInputShape, runPageArchitect } from '../tools/page-architect.js';
-import { qualityInspectorInputShape, runQualityInspector } from '../tools/quality-inspector.js';
+import { QUALITY_INSPECTOR_MAX_BYTES, qualityInspectorInputShape, runQualityInspector } from '../tools/quality-inspector.js';
 import { rulesEnforcerInputShape, runRulesEnforcer } from '../tools/rules-enforcer.js';
 import { searchComponents } from '../tools/search.js';
 import { setupConfigInputShape, runSetupConfig } from '../tools/setup-config.js';
@@ -153,6 +153,7 @@ function resolveSourceInput(
   },
   projectRoot: string,
   requiredMessage: string,
+  maxBytes: number = VALIDATE_COMPOSITION_MAX_BYTES,
 ):
   | { ok: true; source: string; environment?: 'html' | 'astro' | 'react' | 'vue' | 'svelte' }
   | { ok: false; result: CallToolResult } {
@@ -185,10 +186,10 @@ function resolveSourceInput(
       };
     }
     const content = readFileSync(targetAbs, 'utf8');
-    if (Buffer.byteLength(content, 'utf8') > VALIDATE_COMPOSITION_MAX_BYTES) {
+    if (Buffer.byteLength(content, 'utf8') > maxBytes) {
       return {
         ok: false,
-        result: { ...jsonResult({ error: 'File exceeds the 256 KiB UTF-8 limit.' }), isError: true },
+        result: { ...jsonResult({ error: `File exceeds the ${Math.round(maxBytes / 1024)} KiB UTF-8 limit.` }), isError: true },
       };
     }
     const inferredEnv = input.environment ?? (input.filePath.toLowerCase().endsWith('.astro') ? 'astro' : undefined);
@@ -455,7 +456,12 @@ function buildTools(counts: {
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => {
         const input = raw as z.infer<typeof QualityInspectorSchema>;
-        const resolved = resolveSourceInput(input, projectRoot, 'Provide code, html, or markup (or filePath) (required).');
+        const resolved = resolveSourceInput(
+          input,
+          projectRoot,
+          'Provide code, html, or markup (or filePath) (required).',
+          QUALITY_INSPECTOR_MAX_BYTES,
+        );
         if (!resolved.ok) return resolved.result;
         return stageJsonResult(
           runQualityInspector(resolved.source, {
