@@ -157,7 +157,7 @@ const VISITOR_JOBS: Record<string, { density: 'compact' | 'comfortable'; guidanc
   },
   read: {
     density: 'comfortable',
-    guidance: 'Single column (max-w-prose, 60-75ch); more space above headings than between heading and paragraph.',
+    guidance: 'Editorial portals: 48rem column, max-w-prose body, day/topic .card groups + scan anchors, 400-500 titles (64rem hairline feeds are SaaS-only).',
   },
   experience: {
     density: 'comfortable',
@@ -307,7 +307,7 @@ export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRo
     },
     elevation: {
       palette: 'Neutral oklch zinc/slate (--background, --card, --foreground, --muted-foreground, --border). No decorative gradients.',
-      surfaces: 'Cards (.card) carry an intrinsic 1px ring shadow (ring-1 ring-foreground/10)—never add border/border-border. Use bg-muted/50 for subtle row highlights.',
+      surfaces: 'Cards (.card) carry an intrinsic 1px ring (ring-1 ring-foreground/10) - never add border. Group editorial lists in day/topic cards.',
       surfaceElevation: 'Canvas: bg-background -> Card: bg-card -> Row/Subcard: bg-muted/50 -> Popover/Dialog: bg-popover shadow-md.',
       borderContrast: 'Subtle dividers use border-border/60; text requires WCAG 2.1 AA >= 4.5:1 (APCA Lc >= 60) with paired foreground tokens (--primary-foreground).',
       themingContract: THEMING.includes('window.basecoat.theme') && RHYTHM.includes('Shadcn Aesthetic')

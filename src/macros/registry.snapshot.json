@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "1b57b0b3f5f40613e1d5c4840d3a00e5932142570ce970ba44c6f2321791bd9d",
+  "revision": "56739d1e6f2781d58bc12f78af8b3fbee0ea5c0368af10dd8d65bf6b883b3c4c",
   "blocks": {
     "cbe0f152631792d61e6ebb46d791ae123dd45d83b58f2105e1c8f38e1bf283a7": {
       "schemaVersion": 1,
@@ -321,7 +321,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "4d58154ba01762c95b2fd5e7fa91c167dc4716c9c748346da4b4a362ef8bc186": {
+    "12dc4281a1a527d68f442716204e390c57e24bd148cb1f182f0ae757220bb7ca": {
       "schemaVersion": 1,
       "id": "authentication",
       "role": "page",
@@ -338,11 +338,11 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.flex.min-h-screen.w-full.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.w-full.max-w-md.rounded-xl.border.border-border.bg-card.p-6.text-card-foreground.shadow-md[data-component=auth-card][data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold[data-slot=title]{Sign In}+p.text-xs.text-muted-foreground[data-slot=desc]{Enter your credentials to access your account})+div[data-slot=auth-form]+(footer.text-center.text-xs.text-muted-foreground.pt-4>span{Don't have an account? }+a.text-primary.font-medium.hover:underline[href='#signup']{Sign Up})"
+          "emmet": "main.flex.min-h-screen.w-full.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.w-full.max-w-md.rounded-xl.bg-card.p-6.text-card-foreground.shadow-md[data-component=auth-card][data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold[data-slot=title]{Sign In}+p.text-xs.text-muted-foreground[data-slot=desc]{Enter your credentials to access your account})+div[data-slot=auth-form]+(footer.text-center.text-xs.text-muted-foreground.pt-4>span{Don't have an account? }+a.text-primary.font-medium.hover:underline[href='#signup']{Sign Up})"
         },
         {
           "id": "auth-form",
-          "emmet": "div.flex.flex-col.gap-4.py-4[data-slot=form-container]>(div.grid.grid-cols-2.gap-4>button.btn.btn-sm.btn-outline.w-full[type=button]>svg[aria-hidden=true].size-4+span{GitHub}^button.btn.btn-sm.btn-outline.w-full[type=button]>svg[aria-hidden=true].size-4+span{Google})+(div.relative.flex.items-center.justify-center>hr.w-full.border-border+span.bg-card.px-2.text-xs.text-muted-foreground{or continue with})+(form.flex.flex-col.gap-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium[for=auth-email]{Email}+input.input.input-sm#auth-email[type=email][placeholder='name@example.com'][required][data-state=valid])+(div.flex.flex-col.gap-2>div.flex.items-center.justify-between>label.text-xs.font-medium[for=auth-password]{Password}+a.text-xs.text-primary.hover:underline[href='#forgot']{Forgot?}^input.input.input-sm#auth-password[type=password][required][data-state=valid])+button.btn.btn-sm.btn-primary.w-full[type=submit][data-state=idle]{Sign In})"
+          "emmet": "div.flex.flex-col.gap-4.py-4[data-slot=form-container]>(div.grid.grid-cols-2.gap-4>button.btn.w-full[data-size=sm][data-variant=outline][type=button]>svg[aria-hidden=true].size-4+span{GitHub}^button.btn.w-full[data-size=sm][data-variant=outline][type=button]>svg[aria-hidden=true].size-4+span{Google})+(div.relative.flex.items-center.justify-center>hr.w-full.border-border+span.bg-card.px-2.text-xs.text-muted-foreground{or continue with})+(form.flex.flex-col.gap-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium[for=auth-email]{Email}+input.input.h-8#auth-email[type=email][placeholder='name@example.com'][required][data-state=valid])+(div.flex.flex-col.gap-2>div.flex.items-center.justify-between>label.text-xs.font-medium[for=auth-password]{Password}+a.text-xs.text-primary.hover:underline[href='#forgot']{Forgot?}^input.input.h-8#auth-password[type=password][required][data-state=valid])+button.btn.w-full[data-size=sm][data-variant=default][type=submit][data-state=idle]{Sign In})"
         }
       ],
       "mounts": [
@@ -1297,7 +1297,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "9fd839dafa3ad90f5eb8223898c1d0d7b69a68bb16af66c595b6977c2d9db8ad": {
+    "db45a24f13e84af839dc7b844af7841da2133f56931bcb0326f33afd8efa5a81": {
       "schemaVersion": 1,
       "id": "data-table-rich",
       "role": "table",
@@ -1315,11 +1315,11 @@
       "fragments": [
         {
           "id": "table-root",
-          "emmet": "div.flex.flex-col.gap-4.rounded-xl.border.border-border.bg-card.p-4.text-card-foreground[data-component=data-table-rich][data-slot=table-host]>(div.flex.items-center.justify-between.gap-4[data-slot=toolbar]>div.flex.flex-1.items-center.gap-2>input.input.input-sm.w-64[type=search][placeholder='Filter records...'][data-slot=search]+button.btn.btn-sm.btn-outline[data-slot=filter-status]{Status: All}+button.btn.btn-sm.btn-outline[data-slot=view-options]{View})+(div.flex.items-center.justify-between.rounded-lg.bg-muted.px-4.py-2.text-sm[data-slot=bulk-actions][data-state=inactive]>span.font-medium{0 selected}+div.flex.items-center.gap-2>button.btn.btn-xs.btn-outline{Export}+button.btn.btn-xs.btn-destructive{Delete})+div[data-slot=table-body]+(div.flex.items-center.justify-between.gap-4.px-2.py-2[data-slot=pagination]>span.text-xs.text-muted-foreground{Showing 1 to 10 of 100 entries}+div.flex.items-center.gap-2>button.btn.btn-sm.btn-outline[disabled]{Previous}+button.btn.btn-sm.btn-outline{Next})"
+          "emmet": "div.flex.flex-col.gap-4.rounded-xl.border.border-border.bg-card.p-4.text-card-foreground[data-component=data-table-rich][data-slot=table-host]>(div.flex.items-center.justify-between.gap-4[data-slot=toolbar]>div.flex.flex-1.items-center.gap-2>input.input.h-8.w-64[type=search][placeholder='Filter records...'][data-slot=search]+button.btn[data-size=sm][data-variant=outline][data-slot=filter-status]{Status: All}+button.btn[data-size=sm][data-variant=outline][data-slot=view-options]{View})+(div.flex.items-center.justify-between.rounded-lg.bg-muted.px-4.py-2.text-sm[data-slot=bulk-actions][data-state=inactive]>span.font-medium{0 selected}+div.flex.items-center.gap-2>button.btn[data-size=xs][data-variant=outline]{Export}+button.btn[data-size=xs][data-variant=destructive]{Delete})+div[data-slot=table-body]+(div.flex.items-center.justify-between.gap-4.px-2.py-2[data-slot=pagination]>span.text-xs.text-muted-foreground{Showing 1 to 10 of 100 entries}+div.flex.items-center.gap-2>button.btn[data-size=sm][data-variant=outline][disabled]{Previous}+button.btn[data-size=sm][data-variant=outline]{Next})"
         },
         {
           "id": "table-body",
-          "emmet": "div.relative.overflow-auto.rounded-lg.border.border-border[data-slot=table-scroll]>table.table.w-full.text-sm>thead.sticky.top-0.border-b.border-border.bg-background>tr>th.h-10.px-4.text-left.font-medium[data-slot=th-select]>input.checkbox.checkbox-sm[type=checkbox]+th.h-10.px-4.text-left.font-medium{Task}+th.h-10.px-4.text-left.font-medium{Status}+th.h-10.px-4.text-right.font-medium{Actions}^tbody.divide-y.divide-border>tr.hover:bg-muted*2>td.px-4.py-2>input.checkbox.checkbox-sm[type=checkbox]+td.px-4.py-2.font-mono.text-xs{TASK-$}+td.px-4.py-2>span.badge.badge-outline.text-xs{In Progress}+td.px-4.py-2.text-right>button.btn.btn-ghost.btn-xs[aria-haspopup=menu][data-state=closed][aria-label=Actions]>svg[aria-hidden=true].size-4"
+          "emmet": "div.relative.overflow-auto.rounded-lg.border.border-border[data-slot=table-scroll]>table.table.w-full.text-sm>thead.sticky.top-0.border-b.border-border.bg-background>tr>th.h-10.px-4.text-left.font-medium[data-slot=th-select]>input.checkbox.checkbox-sm[type=checkbox]+th.h-10.px-4.text-left.font-medium{Task}+th.h-10.px-4.text-left.font-medium{Status}+th.h-10.px-4.text-right.font-medium{Actions}^tbody.divide-y.divide-border>tr.hover:bg-muted*2>td.px-4.py-2>input.checkbox.checkbox-sm[type=checkbox]+td.px-4.py-2.font-mono.text-xs{TASK-$}+td.px-4.py-2>span.badge.text-xs[data-variant=outline]{In Progress}+td.px-4.py-2.text-right>button.btn[data-variant=ghost][data-size=xs][aria-haspopup=menu][data-state=closed][aria-label=Actions]>svg[aria-hidden=true].size-4"
         }
       ],
       "mounts": [
@@ -1383,7 +1383,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "e20d37b026f92976d606c358b347970a9ab029d77149ccd3643629381f8f3095": {
+    "64177680923e794e66b7ad574a6c7c241ca5d275f0d1d385c468bd60d106f443": {
       "schemaVersion": 1,
       "id": "billing",
       "role": "workspace",
@@ -1400,7 +1400,7 @@
       "fragments": [
         {
           "id": "content-frame",
-          "emmet": "div.flex.flex-1.flex-col.gap-6.p-6[data-role=canvas][data-macro=canvas][data-block=billing]>div.flex.items-center.justify-between.gap-4[data-slot=header]>div.flex.flex-col.gap-2>h2.text-xl.font-semibold{Billing & Subscription}+p.text-xs.text-muted-foreground{Manage your plan, payment methods, and invoice history.}^button.btn.btn-sm.btn-primary{Upgrade Plan}^^div.grid.grid-cols-1.gap-6.md:grid-cols-2>div.card.p-6.border.border-border.rounded-xl.bg-card[data-slot=plan-card]>span.text-xs.text-muted-foreground{Current Plan}+h3.text-xl.font-semibold.pt-2{Pro Team Plan}+p.text-xs.text-muted-foreground{Renews on Nov 1, 2026}^div.card.p-6.border.border-border.rounded-xl.bg-card[data-slot=payment-card]>span.text-xs.text-muted-foreground{Payment Method}+h3.text-lg.font-semibold.pt-2{Visa ending in 4242}+button.btn.btn-xs.btn-outline.mt-2{Update}^^div[data-slot=invoice-table]"
+          "emmet": "div.flex.flex-1.flex-col.gap-6.p-6[data-role=canvas][data-macro=canvas][data-block=billing]>div.flex.items-center.justify-between.gap-4[data-slot=header]>div.flex.flex-col.gap-2>h2.text-xl.font-semibold{Billing & Subscription}+p.text-xs.text-muted-foreground{Manage your plan, payment methods, and invoice history.}^button.btn[data-size=sm][data-variant=default]{Upgrade Plan}^^div.grid.grid-cols-1.gap-6.md:grid-cols-2>div.card.p-6.rounded-xl.bg-card[data-slot=plan-card]>span.text-xs.text-muted-foreground{Current Plan}+h3.text-xl.font-semibold.pt-2{Pro Team Plan}+p.text-xs.text-muted-foreground{Renews on Nov 1, 2026}^div.card.p-6.rounded-xl.bg-card[data-slot=payment-card]>span.text-xs.text-muted-foreground{Payment Method}+h3.text-lg.font-semibold.pt-2{Visa ending in 4242}+button.btn.mt-2[data-size=xs][data-variant=outline]{Update}^^div[data-slot=invoice-table]"
         }
       ],
       "mounts": [],
@@ -1467,7 +1467,7 @@
       ],
       "ruleRefs": [],
       "dependencyRefs": [
-        "9fd839dafa3ad90f5eb8223898c1d0d7b69a68bb16af66c595b6977c2d9db8ad"
+        "db45a24f13e84af839dc7b844af7841da2133f56931bcb0326f33afd8efa5a81"
       ],
       "layout": {
         "frameRef": "content-frame"
@@ -1482,7 +1482,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "81a3941e6d578051e01a68c1015cd8d811855fa49b19946612d68e270f36f075": {
+    "1d35bf5085aee2cc9a42545ea6b99296420bbb344471cc7e9b98b1790ad644c8": {
       "schemaVersion": 1,
       "id": "dashboard-06",
       "role": "dashboard",
@@ -1579,7 +1579,7 @@
       ],
       "ruleRefs": [],
       "dependencyRefs": [
-        "9fd839dafa3ad90f5eb8223898c1d0d7b69a68bb16af66c595b6977c2d9db8ad"
+        "db45a24f13e84af839dc7b844af7841da2133f56931bcb0326f33afd8efa5a81"
       ],
       "layout": {
         "frameRef": "content-frame"
@@ -2002,7 +2002,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "0287630e74fce36efbc25d7019a39962eae1849b74ba66429ace7fdc4ca322f5": {
+    "264e567c5e4b8b24fa27216a89e96a5d6e249cb67a9975ddb71d87ea17b2b555": {
       "schemaVersion": 1,
       "id": "form-field-group",
       "role": "form",
@@ -2019,11 +2019,11 @@
       "fragments": [
         {
           "id": "form-root",
-          "emmet": "form.flex.flex-col.gap-6.rounded-xl.border.border-border.bg-card.p-6.text-card-foreground.shadow-sm[data-component=form-field-group][data-fsm-recipe=form-flow][data-fsm-state=idle][data-slot=form-host]>(div.flex.flex-col.gap-2>h2.text-lg.font-semibold[data-slot=form-title]{Account Details}+p.text-xs.text-muted-foreground[data-slot=form-desc]{Update your profile and notification preferences.})+div[data-slot=form-fields]+(div.flex.items-center.justify-end.gap-4.pt-2[data-slot=actions]>button.btn.btn-sm.btn-ghost[type=button]{Cancel}+button.btn.btn-sm.btn-primary[type=submit][data-state=idle]>svg[aria-hidden=true].size-4+span{Save Changes})"
+          "emmet": "form.flex.flex-col.gap-6.rounded-xl.border.border-border.bg-card.p-6.text-card-foreground.shadow-sm[data-component=form-field-group][data-fsm-recipe=form-flow][data-fsm-state=idle][data-slot=form-host]>(div.flex.flex-col.gap-2>h2.text-lg.font-semibold[data-slot=form-title]{Account Details}+p.text-xs.text-muted-foreground[data-slot=form-desc]{Update your profile and notification preferences.})+div[data-slot=form-fields]+(div.flex.items-center.justify-end.gap-4.pt-2[data-slot=actions]>button.btn[data-size=sm][data-variant=ghost][type=button]{Cancel}+button.btn[data-size=sm][data-variant=default][type=submit][data-state=idle]>svg[aria-hidden=true].size-4+span{Save Changes})"
         },
         {
           "id": "form-fields",
-          "emmet": "div.flex.flex-col.gap-4[data-slot=fields]>(div.flex.flex-col.gap-2[data-slot=field-name]>label.text-xs.font-medium[for=name]{Full Name}+input.input.input-sm#name[type=text][placeholder='Jane Doe'][required][data-state=valid]+p.text-xs.text-muted-foreground{Displayed on your public profile.})+(div.flex.flex-col.gap-2[data-slot=field-email]>label.text-xs.font-medium[for=email]{Email Address}+input.input.input-sm#email[type=email][placeholder='jane@example.com'][required][data-state=valid]+p.text-xs.text-destructive[data-state=invalid]{Please enter a valid email address.})+(div.flex.flex-col.gap-2[data-slot=field-bio]>label.text-xs.font-medium[for=bio]{Bio}+textarea.textarea.textarea-sm#bio[placeholder='Brief description...'][rows=3]+p.text-xs.text-muted-foreground{Max 250 characters.})"
+          "emmet": "div.flex.flex-col.gap-4[data-slot=fields]>(div.flex.flex-col.gap-2[data-slot=field-name]>label.text-xs.font-medium[for=name]{Full Name}+input.input.h-8#name[type=text][placeholder='Jane Doe'][required][data-state=valid]+p.text-xs.text-muted-foreground{Displayed on your public profile.})+(div.flex.flex-col.gap-2[data-slot=field-email]>label.text-xs.font-medium[for=email]{Email Address}+input.input.h-8#email[type=email][placeholder='jane@example.com'][required][data-state=valid]+p.text-xs.text-destructive[data-state=invalid]{Please enter a valid email address.})+(div.flex.flex-col.gap-2[data-slot=field-bio]>label.text-xs.font-medium[for=bio]{Bio}+textarea.textarea.textarea-sm#bio[placeholder='Brief description...'][rows=3]+p.text-xs.text-muted-foreground{Max 250 characters.})"
         }
       ],
       "mounts": [
@@ -2104,7 +2104,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "efa0b835fb0696279d6b7f8c23ba985e5b5f5dfe7855c169dc86c4837a3118a2": {
+    "e62455ac1eff389e821b2a5aea5924db1d909de1af213d5c9709dae06156021d": {
       "schemaVersion": 1,
       "id": "forms",
       "role": "form",
@@ -2120,11 +2120,11 @@
       "fragments": [
         {
           "id": "forms-root",
-          "emmet": "section.flex.flex-col.gap-6.rounded-xl.border.border-border.bg-card.p-6.text-card-foreground.shadow-sm[data-component=forms][data-slot=form-container]>(header.flex.flex-col.gap-2>h2.text-lg.font-semibold{Profile Settings}+p.text-xs.text-muted-foreground{Configure how your personal information is shown})+div[data-slot=form-body]+(div.flex.items-center.justify-end.gap-4.pt-2>button.btn.btn-sm.btn-ghost{Reset}+button.btn.btn-sm.btn-primary{Save Changes})"
+          "emmet": "section.flex.flex-col.gap-6.rounded-xl.border.border-border.bg-card.p-6.text-card-foreground.shadow-sm[data-component=forms][data-slot=form-container]>(header.flex.flex-col.gap-2>h2.text-lg.font-semibold{Profile Settings}+p.text-xs.text-muted-foreground{Configure how your personal information is shown})+div[data-slot=form-body]+(div.flex.items-center.justify-end.gap-4.pt-2>button.btn[data-size=sm][data-variant=ghost]{Reset}+button.btn[data-size=sm][data-variant=default]{Save Changes})"
         },
         {
           "id": "forms-body",
-          "emmet": "div.flex.flex-col.gap-4[data-slot=form-body]>(div.flex.flex-col.gap-2>label.text-xs.font-medium[for=usr]{Username}+input.input.input-sm#usr[placeholder='shadcn'][required][data-state=valid]+p.text-xs.text-muted-foreground{Public display name.})+(div.flex.flex-col.gap-2>label.text-xs.font-medium[for=pref-lang]{Language}+select.select.select-sm#pref-lang[data-state=valid]>option{English}+option{Lithuanian}+option{French}^p.text-xs.text-muted-foreground{Preferred interface language.})+(div.flex.items-center.justify-between.rounded-lg.border.border-border.p-4>div.flex.flex-col.gap-2>span.text-xs.font-medium{Marketing Emails}+span.text-xs.text-muted-foreground{Receive updates about new features.}^input.switch.switch-sm[type=checkbox][data-state=checked])"
+          "emmet": "div.flex.flex-col.gap-4[data-slot=form-body]>(div.flex.flex-col.gap-2>label.text-xs.font-medium[for=usr]{Username}+input.input.h-8#usr[placeholder='shadcn'][required][data-state=valid]+p.text-xs.text-muted-foreground{Public display name.})+(div.flex.flex-col.gap-2>label.text-xs.font-medium[for=pref-lang]{Language}+select.select.select-sm#pref-lang[data-state=valid]>option{English}+option{Lithuanian}+option{French}^p.text-xs.text-muted-foreground{Preferred interface language.})+(div.flex.items-center.justify-between.rounded-lg.border.border-border.p-4>div.flex.flex-col.gap-2>span.text-xs.font-medium{Marketing Emails}+span.text-xs.text-muted-foreground{Receive updates about new features.}^input.switch.switch-sm[type=checkbox][data-state=checked])"
         }
       ],
       "mounts": [
@@ -2160,7 +2160,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "71e93ca895449af69e8be53cd0f0acdcbd520eae9dd4ae2d11768f9ade0196c7": {
+    "35e56469a28927fc9809602a5dc00a7d61f81645ccfdb339fef109347eee91ae": {
       "schemaVersion": 1,
       "id": "login-01",
       "role": "page",
@@ -2176,7 +2176,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.flex.min-h-screen.w-full.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.w-full.max-w-sm.rounded-xl.border.border-border.bg-card.p-6.text-card-foreground.shadow-md[data-component=auth-card][data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Login}+p.text-xs.text-muted-foreground{Enter your credentials to login})+form.flex.flex-col.gap-4.pt-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium[for=login-01-email]{Email}+input.input.input-sm#login-01-email[type=email][placeholder='m@example.com'][required])+(div.flex.flex-col.gap-2>div.flex.items-center.justify-between>label.text-xs.font-medium[for=login-01-password]{Password}+a.text-xs.text-muted-foreground.hover:underline[href='#forgot']{Forgot?}^input.input.input-sm#login-01-password[type=password][required])+button.btn.btn-sm.btn-primary.w-full[type=submit]{Login}+(footer.text-center.text-xs.text-muted-foreground.pt-2>a.text-primary.font-medium.hover:underline[href='#signup']{Sign up})"
+          "emmet": "main.flex.min-h-screen.w-full.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.w-full.max-w-sm.rounded-xl.bg-card.p-6.text-card-foreground.shadow-md[data-component=auth-card][data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Login}+p.text-xs.text-muted-foreground{Enter your credentials to login})+form.flex.flex-col.gap-4.pt-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium[for=login-01-email]{Email}+input.input.h-8#login-01-email[type=email][placeholder='m@example.com'][required])+(div.flex.flex-col.gap-2>div.flex.items-center.justify-between>label.text-xs.font-medium[for=login-01-password]{Password}+a.text-xs.text-muted-foreground.hover:underline[href='#forgot']{Forgot?}^input.input.h-8#login-01-password[type=password][required])+button.btn.w-full[data-size=sm][data-variant=default][type=submit]{Login}+(footer.text-center.text-xs.text-muted-foreground.pt-2>a.text-primary.font-medium.hover:underline[href='#signup']{Sign up})"
         }
       ],
       "mounts": [],
@@ -2206,7 +2206,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "2c0210a2c074ef345ef1be76c49633f5f6ded79536a770a33c92f097a7db9520": {
+    "aaa4d2158d8b1c35fc078dd84688e5c63f36bb4c7f10cd0502c5b623dca48f3f": {
       "schemaVersion": 1,
       "id": "login-02",
       "role": "page",
@@ -2222,7 +2222,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.grid.min-h-screen.grid-cols-1.lg:grid-cols-2[data-slot=auth-page]>(div.relative.hidden.h-full.flex-col.justify-between.bg-muted.p-12.lg:flex>div.flex.items-center.gap-2.text-lg.font-medium>div.size-6.rounded.bg-primary+span{Acme Corp}^blockquote.space-y-2>p.text-lg{\"Saved me countless hours.\"}+footer.text-sm.text-muted-foreground{Sofia Davis})+div.flex.items-center.justify-center.p-6>div.mx-auto.flex.w-full.max-w-sm.flex-col.gap-6[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Login}+p.text-xs.text-muted-foreground{Enter your credentials})+form.flex.flex-col.gap-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.input-sm[type=email][required])+(div.flex.flex-col.gap-2>div.flex.items-center.justify-between>label.text-xs.font-medium{Password}+a.text-xs.hover:underline{Forgot?}^input.input.input-sm[type=password][required])+button.btn.btn-sm.btn-primary.w-full[type=submit]{Sign In}"
+          "emmet": "main.grid.min-h-screen.grid-cols-1.lg:grid-cols-2[data-slot=auth-page]>(div.relative.hidden.h-full.flex-col.justify-between.bg-muted.p-12.lg:flex>div.flex.items-center.gap-2.text-lg.font-medium>div.size-6.rounded.bg-primary+span{Acme Corp}^blockquote.space-y-2>p.text-lg{\"Saved me countless hours.\"}+footer.text-sm.text-muted-foreground{Sofia Davis})+div.flex.items-center.justify-center.p-6>div.mx-auto.flex.w-full.max-w-sm.flex-col.gap-6[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Login}+p.text-xs.text-muted-foreground{Enter your credentials})+form.flex.flex-col.gap-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.h-8[type=email][required])+(div.flex.flex-col.gap-2>div.flex.items-center.justify-between>label.text-xs.font-medium{Password}+a.text-xs.hover:underline{Forgot?}^input.input.h-8[type=password][required])+button.btn.w-full[data-size=sm][data-variant=default][type=submit]{Sign In}"
         }
       ],
       "mounts": [],
@@ -2252,7 +2252,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "c9d28a4fbdc2f7fbd6ece60769494a0909d3f719a656443b322f9ce0bd3ae642": {
+    "0eb1df8ba8029b15625db3b244316b61ebd7f5ce3f461dd5efd71cb2ce7a5fd7": {
       "schemaVersion": 1,
       "id": "login-03",
       "role": "page",
@@ -2268,7 +2268,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.flex.min-h-screen.items-center.justify-center.bg-muted.p-6[data-slot=auth-page]>div.card.w-full.max-w-md.rounded-xl.border.border-border.bg-card.p-8.shadow-lg[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Welcome Back}+p.text-xs.text-muted-foreground{Enter your credentials to continue})+form.flex.flex-col.gap-4.pt-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.input-sm[type=email][placeholder='m@example.com'][required])+(div.flex.flex-col.gap-2>div.flex.items-center.justify-between>label.text-xs.font-medium{Password}+a.text-xs.hover:underline{Forgot?}^input.input.input-sm[type=password][required])+button.btn.btn-sm.btn-primary.w-full[type=submit]{Sign In}+div.text-center.text-xs.text-muted-foreground>a.hover:underline[href='#signup']{Don't have an account? Sign up}"
+          "emmet": "main.flex.min-h-screen.items-center.justify-center.bg-muted.p-6[data-slot=auth-page]>div.card.w-full.max-w-md.rounded-xl.bg-card.p-8.shadow-lg[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Welcome Back}+p.text-xs.text-muted-foreground{Enter your credentials to continue})+form.flex.flex-col.gap-4.pt-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.h-8[type=email][placeholder='m@example.com'][required])+(div.flex.flex-col.gap-2>div.flex.items-center.justify-between>label.text-xs.font-medium{Password}+a.text-xs.hover:underline{Forgot?}^input.input.h-8[type=password][required])+button.btn.w-full[data-size=sm][data-variant=default][type=submit]{Sign In}+div.text-center.text-xs.text-muted-foreground>a.hover:underline[href='#signup']{Don't have an account? Sign up}"
         }
       ],
       "mounts": [],
@@ -2298,7 +2298,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "cd79a8f4b76e9752fbc708e0a9971ec1d9d6aceee16c806754d78e975a3ad824": {
+    "1d808ad5bcbd2b56ce437ad34dff901adee34b04e394ae44e9d0f9daca508ac4": {
       "schemaVersion": 1,
       "id": "login-04",
       "role": "page",
@@ -2314,7 +2314,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.grid.w-full.max-w-3xl.grid-cols-1.overflow-hidden.rounded-xl.border.border-border.bg-card.shadow-xl.md:grid-cols-2[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(div.p-8.flex.flex-col.justify-between>(header.flex.flex-col.gap-2>h1.text-2xl.font-semibold{Welcome back}+p.text-xs.text-muted-foreground{Sign in to access your dashboard})+form.flex.flex-col.gap-4.py-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.input-sm[type=email][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Password}+input.input.input-sm[type=password][required])+button.btn.btn-sm.btn-primary.w-full[type=submit]{Login})+footer.text-xs.text-muted-foreground>a.underline{Terms & Privacy})^div.hidden.bg-muted.p-8.flex.flex-col.justify-between.md:flex>span.text-sm.font-semibold{Acme Platform}+p.text-xs.text-muted-foreground{Fast, secure enterprise design system.}"
+          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.grid.w-full.max-w-3xl.grid-cols-1.overflow-hidden.rounded-xl.bg-card.shadow-xl.md:grid-cols-2[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(div.p-8.flex.flex-col.justify-between>(header.flex.flex-col.gap-2>h1.text-2xl.font-semibold{Welcome back}+p.text-xs.text-muted-foreground{Sign in to access your dashboard})+form.flex.flex-col.gap-4.py-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.h-8[type=email][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Password}+input.input.h-8[type=password][required])+button.btn.w-full[data-size=sm][data-variant=default][type=submit]{Login})+footer.text-xs.text-muted-foreground>a.underline{Terms & Privacy})^div.hidden.bg-muted.p-8.flex.flex-col.justify-between.md:flex>span.text-sm.font-semibold{Acme Platform}+p.text-xs.text-muted-foreground{Fast, secure enterprise design system.}"
         }
       ],
       "mounts": [],
@@ -2344,7 +2344,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "cbbc681a255a88f09f2b4ee3dc21afaa846eedbcaed2f4879d11bb65e530c163": {
+    "877612019c842bf2046e1e27e1129fc0799c6a3c8ad2e25d18f31cc445eb1d77": {
       "schemaVersion": 1,
       "id": "login-05",
       "role": "page",
@@ -2360,7 +2360,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.w-full.max-w-sm.rounded-xl.border.border-border.bg-card.p-6.shadow-md[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Magic Link Login}+p.text-xs.text-muted-foreground{Enter your work email and we'll send you a login link})+form.flex.flex-col.gap-4.pt-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Work Email}+input.input.input-sm[type=email][placeholder='you@company.com'][required])+button.btn.btn-sm.btn-primary.w-full[type=submit]{Send Magic Link}+(footer.text-center.text-xs.text-muted-foreground.pt-2>a.hover:underline[href='#sso']{Sign in with Enterprise SSO})"
+          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.w-full.max-w-sm.rounded-xl.bg-card.p-6.shadow-md[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Magic Link Login}+p.text-xs.text-muted-foreground{Enter your work email and we'll send you a login link})+form.flex.flex-col.gap-4.pt-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Work Email}+input.input.h-8[type=email][placeholder='you@company.com'][required])+button.btn.w-full[data-size=sm][data-variant=default][type=submit]{Send Magic Link}+(footer.text-center.text-xs.text-muted-foreground.pt-2>a.hover:underline[href='#sso']{Sign in with Enterprise SSO})"
         }
       ],
       "mounts": [],
@@ -2390,7 +2390,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "fce7ef64d5f208c14b12f0b69f2a3ba51387032aa87f19134d6f200c45bb64ae": {
+    "df47a7ea0a69290d4f4cecd5be48aa8932086bfe55b7f613e0d4ab4293a702ea": {
       "schemaVersion": 1,
       "id": "mail",
       "role": "workspace",
@@ -2410,15 +2410,15 @@
         },
         {
           "id": "mail-nav",
-          "emmet": "nav.w-64.flex.flex-col.gap-2.p-4[data-slot=mail-nav]>div.flex.items-center.gap-2.pb-2>button.btn.btn-sm.btn-primary.w-full{Compose}^div.flex.flex-col.gap-2>a.btn.btn-ghost.btn-sm.justify-start.w-full[data-state=active]{Inbox}+a.btn.btn-ghost.btn-sm.justify-start.w-full{Drafts}+a.btn.btn-ghost.btn-sm.justify-start.w-full{Sent}+a.btn.btn-ghost.btn-sm.justify-start.w-full{Trash}"
+          "emmet": "nav.w-64.flex.flex-col.gap-2.p-4[data-slot=mail-nav]>div.flex.items-center.gap-2.pb-2>button.btn.w-full[data-size=sm][data-variant=default]{Compose}^div.flex.flex-col.gap-2>a.btn.justify-start.w-full[data-variant=ghost][data-size=sm][data-state=active]{Inbox}+a.btn.justify-start.w-full[data-variant=ghost][data-size=sm]{Drafts}+a.btn.justify-start.w-full[data-variant=ghost][data-size=sm]{Sent}+a.btn.justify-start.w-full[data-variant=ghost][data-size=sm]{Trash}"
         },
         {
           "id": "mail-list",
-          "emmet": "div.w-96.flex.flex-col.gap-2.p-4[data-slot=mail-list]>input.input.input-sm[type=search][placeholder='Search messages...']+div.flex.flex-col.gap-2.overflow-auto>div.flex.flex-col.gap-2.rounded-lg.border.border-border.p-4.hover:bg-muted[data-state=active]*2>div.flex.items-center.justify-between>span.text-xs.font-semibold{Alice}+span.text-xs.text-muted-foreground{10:42 AM}^span.text-xs.font-medium{Project Update}+p.text-xs.text-muted-foreground{Summary of deliverables...}"
+          "emmet": "div.w-96.flex.flex-col.gap-2.p-4[data-slot=mail-list]>input.input.h-8[type=search][placeholder='Search messages...']+div.flex.flex-col.gap-2.overflow-auto>div.flex.flex-col.gap-2.rounded-lg.border.border-border.p-4.hover:bg-muted[data-state=active]*2>div.flex.items-center.justify-between>span.text-xs.font-semibold{Alice}+span.text-xs.text-muted-foreground{10:42 AM}^span.text-xs.font-medium{Project Update}+p.text-xs.text-muted-foreground{Summary of deliverables...}"
         },
         {
           "id": "mail-reading-pane",
-          "emmet": "section.flex.flex-1.flex-col.gap-4.p-6[data-slot=mail-reading-pane]>header.flex.items-center.justify-between.border-b.border-border.pb-4>div.flex.items-center.gap-2>div.size-8.rounded-full.bg-muted+div.flex.flex-col>span.text-sm.font-semibold{Alice}+span.text-xs.text-muted-foreground{alice@example.com}^^span.text-xs.text-muted-foreground{Oct 14, 2026}^div.flex-1.text-sm.leading-relaxed{Hi team, please find attached the reviewed milestones...}+footer.flex.items-center.gap-2.pt-4.border-t.border-border>button.btn.btn-sm.btn-outline{Reply}+button.btn.btn-sm.btn-outline{Forward}"
+          "emmet": "section.flex.flex-1.flex-col.gap-4.p-6[data-slot=mail-reading-pane]>header.flex.items-center.justify-between.border-b.border-border.pb-4>div.flex.items-center.gap-2>div.size-8.rounded-full.bg-muted+div.flex.flex-col>span.text-sm.font-semibold{Alice}+span.text-xs.text-muted-foreground{alice@example.com}^^span.text-xs.text-muted-foreground{Oct 14, 2026}^div.flex-1.text-sm.leading-relaxed{Hi team, please find attached the reviewed milestones...}+footer.flex.items-center.gap-2.pt-4.border-t.border-border>button.btn[data-size=sm][data-variant=outline]{Reply}+button.btn[data-size=sm][data-variant=outline]{Forward}"
         }
       ],
       "mounts": [
@@ -2583,7 +2583,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "805de39d820786a5d33ddca505e125c08ee0b8ce56a2fcaf6d0af1f2e2a0ecdb": {
+    "219cfa460fbec42b5bf12bacaf12a7350558f990db731e4c0ab16783751d4a64": {
       "schemaVersion": 1,
       "id": "dashboard-05",
       "role": "dashboard",
@@ -2668,7 +2668,7 @@
       "ruleRefs": [],
       "dependencyRefs": [
         "bb9894899b8d66b96ecf5b7e20c6ec6b50fa4ba6b73d87558c04642025df6d00",
-        "9fd839dafa3ad90f5eb8223898c1d0d7b69a68bb16af66c595b6977c2d9db8ad"
+        "db45a24f13e84af839dc7b844af7841da2133f56931bcb0326f33afd8efa5a81"
       ],
       "layout": {
         "frameRef": "content-frame"
@@ -2725,7 +2725,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "8a791d5e2cfe60227c9ce8b8952797116f3725349b909671299bd6e787b9f219": {
+    "60464a30486bed45fa82eb0d4e482e51f14e56460015b121ce4efeee2d4f7c83": {
       "schemaVersion": 1,
       "id": "otp-01",
       "role": "page",
@@ -2742,7 +2742,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.w-full.max-w-sm.rounded-xl.border.border-border.bg-card.p-6.text-center.shadow-md[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2>h1.text-2xl.font-semibold{Two-Factor Auth}+p.text-xs.text-muted-foreground{Enter the 6-digit code sent to your device})+form.flex.flex-col.gap-6.pt-4>(div.flex.justify-center.gap-2>input.input.input-sm.size-10.text-center.font-mono.text-lg[type=text][maxlength=1][required]*6)+button.btn.btn-sm.btn-primary.w-full[type=submit]{Verify Code}+(footer.flex.flex-col.gap-2.text-xs.text-muted-foreground.pt-2>span{Didn't receive code?}+button.btn.btn-ghost.btn-xs{Resend code (0:59)})"
+          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.w-full.max-w-sm.rounded-xl.bg-card.p-6.text-center.shadow-md[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2>h1.text-2xl.font-semibold{Two-Factor Auth}+p.text-xs.text-muted-foreground{Enter the 6-digit code sent to your device})+form.flex.flex-col.gap-6.pt-4>(div.flex.justify-center.gap-2>input.input.h-8.size-10.text-center.font-mono.text-lg[type=text][maxlength=1][required]*6)+button.btn.w-full[data-size=sm][data-variant=default][type=submit]{Verify Code}+(footer.flex.flex-col.gap-2.text-xs.text-muted-foreground.pt-2>span{Didn't receive code?}+button.btn[data-variant=ghost][data-size=xs]{Resend code (0:59)})"
         }
       ],
       "mounts": [],
@@ -2769,7 +2769,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "6f179fb5930f384c423d5baa51244c967ef8cffc38869689eed0dd887b18edec": {
+    "d21dc5726b13aa937abc713b32a3fd609bd7231a2b89d82535a24c78428549d3": {
       "schemaVersion": 1,
       "id": "otp-02",
       "role": "page",
@@ -2785,7 +2785,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.grid.min-h-screen.grid-cols-1.lg:grid-cols-2[data-slot=auth-page]>(div.relative.hidden.h-full.flex-col.justify-between.bg-muted.p-12.text-foreground.lg:flex>div.flex.items-center.gap-2.text-lg.font-medium>div.size-6.rounded.bg-primary+span{Security Check}^p.text-sm.text-muted-foreground{Protecting your workspace with hardware-backed encryption.})+div.flex.items-center.justify-center.p-6>div.mx-auto.flex.w-full.max-w-sm.flex-col.gap-6[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Enter OTP Code}+p.text-xs.text-muted-foreground{Open your authenticator app to view your code})+form.flex.flex-col.gap-4>(div.flex.justify-center.gap-2>input.input.input-sm.size-10.text-center.font-mono.text-lg[type=text][maxlength=1]*6)+button.btn.btn-sm.btn-primary.w-full[type=submit]{Verify Identity}+div.text-center.text-xs>a.text-primary.hover:underline[href='#recovery']{Use emergency backup code}"
+          "emmet": "main.grid.min-h-screen.grid-cols-1.lg:grid-cols-2[data-slot=auth-page]>(div.relative.hidden.h-full.flex-col.justify-between.bg-muted.p-12.text-foreground.lg:flex>div.flex.items-center.gap-2.text-lg.font-medium>div.size-6.rounded.bg-primary+span{Security Check}^p.text-sm.text-muted-foreground{Protecting your workspace with hardware-backed encryption.})+div.flex.items-center.justify-center.p-6>div.mx-auto.flex.w-full.max-w-sm.flex-col.gap-6[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Enter OTP Code}+p.text-xs.text-muted-foreground{Open your authenticator app to view your code})+form.flex.flex-col.gap-4>(div.flex.justify-center.gap-2>input.input.h-8.size-10.text-center.font-mono.text-lg[type=text][maxlength=1]*6)+button.btn.w-full[data-size=sm][data-variant=default][type=submit]{Verify Identity}+div.text-center.text-xs>a.text-primary.hover:underline[href='#recovery']{Use emergency backup code}"
         }
       ],
       "mounts": [],
@@ -2812,7 +2812,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "d2778d5b254f722b3f805cfc6187b81109a3877abe61911270bd3bbc1d45cc52": {
+    "32d736d353eecd3797f33795a3496db928edd9e6df3455503c621980ef878528": {
       "schemaVersion": 1,
       "id": "otp-03",
       "role": "page",
@@ -2828,7 +2828,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.flex.min-h-screen.items-center.justify-center.bg-muted.p-6[data-slot=auth-page]>div.card.w-full.max-w-sm.rounded-xl.border.border-border.bg-card.p-6.shadow-md[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-xl.font-semibold{Verification Required}+p.text-xs.text-muted-foreground{Code expires in 5 minutes})+form.flex.flex-col.gap-4.pt-4>(div.flex.justify-center.gap-2>input.input.input-sm.size-10.text-center.font-mono.text-lg[type=text][maxlength=1]*6)+button.btn.btn-sm.btn-primary.w-full[type=submit]{Confirm}+div.text-center.text-xs.text-muted-foreground>a.hover:underline{Need help? Contact support}"
+          "emmet": "main.flex.min-h-screen.items-center.justify-center.bg-muted.p-6[data-slot=auth-page]>div.card.w-full.max-w-sm.rounded-xl.bg-card.p-6.shadow-md[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-xl.font-semibold{Verification Required}+p.text-xs.text-muted-foreground{Code expires in 5 minutes})+form.flex.flex-col.gap-4.pt-4>(div.flex.justify-center.gap-2>input.input.h-8.size-10.text-center.font-mono.text-lg[type=text][maxlength=1]*6)+button.btn.w-full[data-size=sm][data-variant=default][type=submit]{Confirm}+div.text-center.text-xs.text-muted-foreground>a.hover:underline{Need help? Contact support}"
         }
       ],
       "mounts": [],
@@ -2855,7 +2855,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "c98a24b064d9b2bc3c8c83a293a5b7540aa1eecfaa19c14b00e2f0c7c0678f65": {
+    "dd1b168e95daa32d1dd66fad366cad26f1c54817e7c31a4d04d9d30d1c4e9620": {
       "schemaVersion": 1,
       "id": "otp-04",
       "role": "page",
@@ -2871,7 +2871,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted-80[data-slot=auth-page]>div.card.w-full.max-w-md.rounded-xl.border.border-border.bg-card.p-6.shadow-2xl[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2>h2.text-lg.font-semibold{Confirm High-Risk Action}+p.text-xs.text-muted-foreground{Please enter your one-time code to authorize this transfer.})+form.flex.flex-col.gap-4.pt-4>(div.flex.justify-center.gap-2>input.input.input-sm.size-10.text-center.font-mono.text-lg[type=text][maxlength=1]*6)+(div.flex.justify-end.gap-2.pt-2>button.btn.btn-sm.btn-ghost[type=button]{Cancel}+button.btn.btn-sm.btn-primary[type=submit]{Authorize})"
+          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted-80[data-slot=auth-page]>div.card.w-full.max-w-md.rounded-xl.bg-card.p-6.shadow-2xl[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2>h2.text-lg.font-semibold{Confirm High-Risk Action}+p.text-xs.text-muted-foreground{Please enter your one-time code to authorize this transfer.})+form.flex.flex-col.gap-4.pt-4>(div.flex.justify-center.gap-2>input.input.h-8.size-10.text-center.font-mono.text-lg[type=text][maxlength=1]*6)+(div.flex.justify-end.gap-2.pt-2>button.btn[data-size=sm][data-variant=ghost][type=button]{Cancel}+button.btn[data-size=sm][data-variant=default][type=submit]{Authorize})"
         }
       ],
       "mounts": [],
@@ -2898,7 +2898,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "1042dd1403b046675f5bd4ac5aeead10ec72065ac4ba475ea5c21c9aa52f0b0c": {
+    "24ef5115cdacd01ad3993b92f473f16b29c243248471d996440f8ac15681d5f0": {
       "schemaVersion": 1,
       "id": "otp-05",
       "role": "page",
@@ -2914,7 +2914,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.flex.min-h-screen.flex-col.justify-between.p-6.bg-background[data-slot=auth-page]>(header.flex.flex-col.gap-2.pt-6.text-center>h1.text-2xl.font-semibold{Enter SMS Code}+p.text-xs.text-muted-foreground{Sent to +1 (555) ***-4829})+form.flex.flex-col.gap-6.py-6>(div.flex.justify-center.gap-2>input.input.input-sm.size-12.text-center.font-mono.text-xl[type=text][maxlength=1]*4)+button.btn.btn-sm.btn-primary.w-full[type=submit]{Verify}+div.text-center.text-xs.text-muted-foreground>span{Resend available in 30s})"
+          "emmet": "main.flex.min-h-screen.flex-col.justify-between.p-6.bg-background[data-slot=auth-page]>(header.flex.flex-col.gap-2.pt-6.text-center>h1.text-2xl.font-semibold{Enter SMS Code}+p.text-xs.text-muted-foreground{Sent to +1 (555) ***-4829})+form.flex.flex-col.gap-6.py-6>(div.flex.justify-center.gap-2>input.input.h-8.size-12.text-center.font-mono.text-xl[type=text][maxlength=1]*4)+button.btn.w-full[data-size=sm][data-variant=default][type=submit]{Verify}+div.text-center.text-xs.text-muted-foreground>span{Resend available in 30s})"
         }
       ],
       "mounts": [],
@@ -2941,7 +2941,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "a3e401eda6136789ae31b411ada1ef977bd5f2b665471460ff0a9db93aacd1aa": {
+    "490a28d75fd138583c0d5ea0d3dcac005d019f3e8f5ec20cd9850bbb02ab1b37": {
       "schemaVersion": 1,
       "id": "page-header",
       "role": "header",
@@ -2955,7 +2955,7 @@
       "fragments": [
         {
           "id": "content-frame",
-          "emmet": "header.flex.h-12.items-center.justify-between.gap-2.border-b.border-border.px-4.lg:px-6[data-slot=header][data-height=3rem][data-gutter=1rem][data-responsive=wrap-below-md]>div.flex.items-center.gap-2>button.btn.btn-ghost.size-7[data-slot=sidebar-trigger][aria-label='Toggle Sidebar']+div.w-px.h-4.bg-border[role=none]+h1.text-base.font-medium[data-slot=title]{Documents}^div.flex.items-center.gap-2[data-slot=actions]"
+          "emmet": "header.flex.h-12.items-center.justify-between.gap-2.border-b.border-border.px-4.lg:px-6[data-slot=header][data-height=3rem][data-gutter=1rem][data-responsive=wrap-below-md]>div.flex.items-center.gap-2>button.btn.size-7[data-variant=ghost][data-slot=sidebar-trigger][aria-label='Toggle Sidebar']+div.w-px.h-4.bg-border[role=none]+h1.text-base.font-medium[data-slot=title]{Documents}^div.flex.items-center.gap-2[data-slot=actions]"
         }
       ],
       "mounts": [],
@@ -3167,7 +3167,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "c76675674dba379b4864ea5da747988c298df5490253cb7cb4ab21802932c593": {
+    "f36a702928b7d648328d6ad430ca551b42a55d2a011020a7be0c296bccfaaa9d": {
       "schemaVersion": 1,
       "id": "products",
       "role": "workspace",
@@ -3184,7 +3184,7 @@
       "fragments": [
         {
           "id": "content-frame",
-          "emmet": "div.flex.flex-1.flex-col.gap-6.p-6[data-role=canvas][data-macro=canvas][data-block=products]>div.flex.items-center.justify-between.gap-4[data-slot=header]>div.flex.flex-col.gap-2>h2.text-xl.font-semibold{Products}+p.text-xs.text-muted-foreground{Manage catalog items, pricing, and stock status.}^button.btn.btn-sm.btn-primary{+ Add Product}^^div[data-slot=table]"
+          "emmet": "div.flex.flex-1.flex-col.gap-6.p-6[data-role=canvas][data-macro=canvas][data-block=products]>div.flex.items-center.justify-between.gap-4[data-slot=header]>div.flex.flex-col.gap-2>h2.text-xl.font-semibold{Products}+p.text-xs.text-muted-foreground{Manage catalog items, pricing, and stock status.}^button.btn[data-size=sm][data-variant=default]{+ Add Product}^^div[data-slot=table]"
         }
       ],
       "mounts": [],
@@ -3226,7 +3226,7 @@
       ],
       "ruleRefs": [],
       "dependencyRefs": [
-        "9fd839dafa3ad90f5eb8223898c1d0d7b69a68bb16af66c595b6977c2d9db8ad"
+        "db45a24f13e84af839dc7b844af7841da2133f56931bcb0326f33afd8efa5a81"
       ],
       "layout": {
         "frameRef": "content-frame"
@@ -3441,7 +3441,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "4225bb065f122ea46c09063f49e78dbb8dc4a70ecfd6a0034d0e5d4daebe6d0d": {
+    "8f0c4fc78bdbecf077e350d154d4fa065431834f8c4f8b25fff5ef5b733d1e9f": {
       "schemaVersion": 1,
       "id": "sidebar-01",
       "role": "navigation",
@@ -3458,7 +3458,7 @@
       "fragments": [
         {
           "id": "nav-root",
-          "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-2>(div.flex.flex-col.gap-2>div.flex.items-center.gap-2.p-2.text-sm.font-semibold[data-slot=workspace-switcher]{Acme Corp}+details.group[open]>summary.flex.items-center.justify-between.p-2.text-xs.font-medium.cursor-pointer.hover:bg-muted{Getting Started+span{▾}}+div.flex.flex-col.gap-2.pl-4>a.btn.btn-ghost.btn-sm.justify-start[data-state=active][aria-current=page]{Installation}+a.btn.btn-ghost.btn-sm.justify-start{Structure}^details.group[open]>summary.flex.items-center.justify-between.p-2.text-xs.font-medium.cursor-pointer.hover:bg-muted{Building Apps+span{▾}}+div.flex.flex-col.gap-2.pl-4>a.btn.btn-ghost.btn-sm.justify-start{Routing}+a.btn.btn-ghost.btn-sm.justify-start{Fetching})+(div.mt-auto.p-2.border-t.border-border[data-slot=user-footer]>div.flex.items-center.gap-2>div.size-8.rounded.bg-muted+div.text-xs>span.font-medium{shadcn})"
+          "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-2>(div.flex.flex-col.gap-2>div.flex.items-center.gap-2.p-2.text-sm.font-semibold[data-slot=workspace-switcher]{Acme Corp}+details.group[open]>summary.flex.items-center.justify-between.p-2.text-xs.font-medium.cursor-pointer.hover:bg-muted{Getting Started+span{▾}}+div.flex.flex-col.gap-2.pl-4>a.btn.justify-start[data-state=active][aria-current=page][data-variant=ghost][data-size=sm]{Installation}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Structure}^details.group[open]>summary.flex.items-center.justify-between.p-2.text-xs.font-medium.cursor-pointer.hover:bg-muted{Building Apps+span{▾}}+div.flex.flex-col.gap-2.pl-4>a.btn.justify-start[data-variant=ghost][data-size=sm]{Routing}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Fetching})+(div.mt-auto.p-2.border-t.border-border[data-slot=user-footer]>div.flex.items-center.gap-2>div.size-8.rounded.bg-muted+div.text-xs>span.font-medium{shadcn})"
         }
       ],
       "mounts": [],
@@ -3524,7 +3524,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "792526c86416d4077d8a3699e0a9a60f9ca0533463e2d74aee9dfca0116e572f": {
+    "d76d6a7e733bbaa82a7de2817aa22dda2bb26f30c1e4b74ec74a740087285885": {
       "schemaVersion": 1,
       "id": "sidebar-02",
       "role": "navigation",
@@ -3540,7 +3540,7 @@
       "fragments": [
         {
           "id": "nav-root",
-          "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-2>(div.flex.flex-col.gap-4>div.flex.items-center.justify-between.rounded-lg.border.border-border.p-2.text-sm.font-semibold[data-slot=workspace-switcher]>div.flex.items-center.gap-2>div.size-6.rounded.bg-primary+span{Workspace}^button.btn.btn-ghost.btn-xs{↕}^section.flex.flex-col.gap-2>span.px-2.text-xs.text-muted-foreground{Platform}+details.group[open]>summary.flex.items-center.justify-between.p-2.text-xs.cursor-pointer.hover:bg-muted{Playground+span{▾}}+div.flex.flex-col.gap-2.pl-4>a.btn.btn-ghost.btn-sm.justify-start[aria-current=page]{History}+a.btn.btn-ghost.btn-sm.justify-start{Starred}^^section.flex.flex-col.gap-2>span.px-2.text-xs.text-muted-foreground{Projects}+a.btn.btn-ghost.btn-sm.justify-start{Design}+a.btn.btn-ghost.btn-sm.justify-start{Sales})+(div.mt-auto.p-2.border-t.border-border[data-slot=user-footer]>div.flex.items-center.gap-2>div.size-8.rounded.bg-muted+div.text-xs>span.font-medium{User})"
+          "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-2>(div.flex.flex-col.gap-4>div.flex.items-center.justify-between.rounded-lg.border.border-border.p-2.text-sm.font-semibold[data-slot=workspace-switcher]>div.flex.items-center.gap-2>div.size-6.rounded.bg-primary+span{Workspace}^button.btn[data-variant=ghost][data-size=xs]{↕}^section.flex.flex-col.gap-2>span.px-2.text-xs{Platform}+details.group[open]>summary.flex.items-center.justify-between.p-2.text-xs.cursor-pointer.hover:bg-muted{Playground+span{▾}}+div.flex.flex-col.gap-2.pl-4>a.btn.justify-start[aria-current=page][data-variant=ghost][data-size=sm]{History}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Starred}^^section.flex.flex-col.gap-2>span.px-2.text-xs{Projects}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Design}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Sales})+(div.mt-auto.p-2.border-t.border-border[data-slot=user-footer]>div.flex.items-center.gap-2>div.size-8.rounded.bg-muted+div.text-xs>span.font-medium{User})"
         }
       ],
       "mounts": [],
@@ -3606,7 +3606,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "10f76adb0b956c1612b069d988d39f42bd3c08586d74d845ed1074594abdacbf": {
+    "728419810c2395253e4922a5d7dc76ba360a67a2c10879ec3ca272b3edf4dad3": {
       "schemaVersion": 1,
       "id": "sidebar-03",
       "role": "navigation",
@@ -3622,7 +3622,7 @@
       "fragments": [
         {
           "id": "nav-root",
-          "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-2>(div.flex.flex-col.gap-4>div.p-2.text-sm.font-semibold[data-slot=header]{Documentation}+div.flex.flex-col.gap-2[data-slot=nav-tree]>div.flex.flex-col.gap-2>span.px-2.text-xs.font-semibold{Core Concepts}+a.btn.btn-ghost.btn-sm.justify-start.pl-4[data-state=active][aria-current=page]{Overview}+div.flex.flex-col.gap-2.pl-6>a.text-xs.text-muted-foreground.hover:underline{Architecture}+a.text-xs.text-muted-foreground.hover:underline{Rendering}^a.btn.btn-ghost.btn-sm.justify-start.pl-4{State Machines}+div.flex.flex-col.gap-2.pl-6>a.text-xs.text-muted-foreground.hover:underline{FSM Patterns}+a.text-xs.text-muted-foreground.hover:underline{Transitions}})+(div.mt-auto.p-2.border-t.border-border[data-slot=user-footer]>a.btn.btn-ghost.btn-sm.w-full.justify-start{Support})"
+          "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-2>(div.flex.flex-col.gap-4>div.p-2.text-sm.font-semibold[data-slot=header]{Documentation}+div.flex.flex-col.gap-2[data-slot=nav-tree]>div.flex.flex-col.gap-2>span.px-2.text-xs.font-semibold{Core Concepts}+a.btn.justify-start.pl-4[data-state=active][aria-current=page][data-variant=ghost][data-size=sm]{Overview}+div.flex.flex-col.gap-2.pl-6>a.text-xs.text-muted-foreground.hover:underline{Architecture}+a.text-xs.text-muted-foreground.hover:underline{Rendering}^a.btn.justify-start.pl-4[data-variant=ghost][data-size=sm]{State Machines}+div.flex.flex-col.gap-2.pl-6>a.text-xs.text-muted-foreground.hover:underline{FSM Patterns}+a.text-xs.text-muted-foreground.hover:underline{Transitions}})+(div.mt-auto.p-2.border-t.border-border[data-slot=user-footer]>a.btn.w-full.justify-start[data-variant=ghost][data-size=sm]{Support})"
         }
       ],
       "mounts": [],
@@ -3689,7 +3689,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "aa3440a16d2fa19abb766246c3b42b4f1a07ac71ce0c88349710da5b8ec823ef": {
+    "d336d806e5a8db75cf68de82dd80da073a91d4e10034ec023f0d8d269dea337e": {
       "schemaVersion": 1,
       "id": "sidebar-04",
       "role": "navigation",
@@ -3705,7 +3705,7 @@
       "fragments": [
         {
           "id": "nav-root",
-          "emmet": "aside.sidebar.p-4.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-variant=floating][data-side=left]>div.card.flex.h-full.w-64.flex-col.justify-between.rounded-xl.border.border-border.bg-card.p-4.shadow-md>div.flex.flex-col.gap-4>(div.flex.items-center.gap-2.p-2.text-sm.font-semibold[data-slot=workspace-switcher]>div.size-6.rounded.bg-primary+span{Acme Inc})+nav.flex.flex-col.gap-2[aria-label=FloatingNav]>a.btn.btn-ghost.btn-sm.justify-start[data-state=active][aria-current=page]{Dashboard}+a.btn.btn-ghost.btn-sm.justify-start{Analytics}+a.btn.btn-ghost.btn-sm.justify-start{Projects}+a.btn.btn-ghost.btn-sm.justify-start{Settings}^div.mt-auto.flex.flex-col.gap-2.border-t.border-border.pt-2[data-slot=user-footer]>div.flex.items-center.gap-2.p-2>div.size-8.rounded-full.bg-muted+div.flex-1.text-xs>span.font-medium{Alex}+span.text-muted-foreground{alex@acme.inc}"
+          "emmet": "aside.sidebar.p-4.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-variant=floating][data-side=left]>div.card.flex.h-full.w-64.flex-col.justify-between.rounded-xl.bg-card.p-4.shadow-md>div.flex.flex-col.gap-4>(div.flex.items-center.gap-2.p-2.text-sm.font-semibold[data-slot=workspace-switcher]>div.size-6.rounded.bg-primary+span{Acme Inc})+nav.flex.flex-col.gap-2[aria-label=FloatingNav]>a.btn.justify-start[data-state=active][aria-current=page][data-variant=ghost][data-size=sm]{Dashboard}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Analytics}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Projects}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Settings}^div.mt-auto.flex.flex-col.gap-2.border-t.border-border.pt-2[data-slot=user-footer]>div.flex.items-center.gap-2.p-2>div.size-8.rounded-full.bg-muted+div.flex-1.text-xs>span.font-medium{Alex}+span.text-muted-foreground{alex@acme.inc}"
         }
       ],
       "mounts": [],
@@ -3772,7 +3772,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "56b8e1bab30d1b1b6486f9a600efae13db2d334a2b9629e31f91e756270e879b": {
+    "d7ef4f65c410e84d98c339d5f8bf0c87e8bc053f67fea29b3120bb624400f2e0": {
       "schemaVersion": 1,
       "id": "sidebar-05",
       "role": "navigation",
@@ -3788,7 +3788,7 @@
       "fragments": [
         {
           "id": "nav-root",
-          "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-2>(div.flex.flex-col.gap-2>div.p-2.text-sm.font-semibold[data-slot=brand]{Enterprise App}+div.flex.flex-col.gap-2[data-slot=menu-tree]>details.group[open]>summary.flex.items-center.justify-between.p-2.text-xs.font-medium.cursor-pointer.hover:bg-muted{Analytics+span{▾}}+div.flex.flex-col.gap-2.pl-4>a.btn.btn-ghost.btn-sm.justify-start.border-l-2.border-primary.pl-2[data-state=active][aria-current=page]{Realtime}+a.btn.btn-ghost.btn-sm.justify-start.pl-2{Conversions}^details.group>summary.flex.items-center.justify-between.p-2.text-xs.font-medium.cursor-pointer.hover:bg-muted{Reports+span{▾}}+div.flex.flex-col.gap-2.pl-4>a.btn.btn-ghost.btn-sm.justify-start.pl-2{Scheduled}+a.btn.btn-ghost.btn-sm.justify-start.pl-2{Custom})+(div.mt-auto.p-2.border-t.border-border[data-slot=user-footer]>span.text-xs.text-muted-foreground{v2.4.0-stable})"
+          "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-2>(div.flex.flex-col.gap-2>div.p-2.text-sm.font-semibold[data-slot=brand]{Enterprise App}+div.flex.flex-col.gap-2[data-slot=menu-tree]>details.group[open]>summary.flex.items-center.justify-between.p-2.text-xs.font-medium.cursor-pointer.hover:bg-muted{Analytics+span{▾}}+div.flex.flex-col.gap-2.pl-4>a.btn.justify-start.border-l-2.border-primary.pl-2[data-state=active][aria-current=page][data-variant=ghost][data-size=sm]{Realtime}+a.btn.justify-start.pl-2[data-variant=ghost][data-size=sm]{Conversions}^details.group>summary.flex.items-center.justify-between.p-2.text-xs.font-medium.cursor-pointer.hover:bg-muted{Reports+span{▾}}+div.flex.flex-col.gap-2.pl-4>a.btn.justify-start.pl-2[data-variant=ghost][data-size=sm]{Scheduled}+a.btn.justify-start.pl-2[data-variant=ghost][data-size=sm]{Custom})+(div.mt-auto.p-2.border-t.border-border[data-slot=user-footer]>span.text-xs.text-muted-foreground{v2.4.0-stable})"
         }
       ],
       "mounts": [],
@@ -3854,7 +3854,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "5468f3bf84e72f7bfcedb947d30860a58ff3bcfa8d96be061a74b0ba21729134": {
+    "b2d8b50ce015d23d64bd0d86424a2e50497ddc065a120689b78416be3c65181f": {
       "schemaVersion": 1,
       "id": "sidebar-06",
       "role": "navigation",
@@ -3871,7 +3871,7 @@
       "fragments": [
         {
           "id": "nav-root",
-          "emmet": "aside.sidebar.w-56.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-variant=compact][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-2>(div.flex.flex-col.gap-2>div.flex.items-center.gap-2.p-2[data-slot=header]>div.size-6.rounded.bg-primary+span.text-sm.font-semibold{SaaS Kit}+div.flex.flex-col.gap-2[data-slot=nav-items]>div.relative>button.btn.btn-ghost.btn-sm.w-full.justify-between[data-slot=menu-trigger][aria-haspopup=menu][aria-current=page]{Workspace+span{▸}}+div.relative>button.btn.btn-ghost.btn-sm.w-full.justify-between[data-slot=menu-trigger][aria-haspopup=menu]{Billing+span{▸}}+div.relative>button.btn.btn-ghost.btn-sm.w-full.justify-between[data-slot=menu-trigger][aria-haspopup=menu]{Integrations+span{▸}})+(div.mt-auto.p-2.border-t.border-border[data-slot=user-footer]>button.btn.btn-ghost.btn-sm.w-full.justify-start{Settings})"
+          "emmet": "aside.sidebar.w-56.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-variant=compact][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-2>(div.flex.flex-col.gap-2>div.flex.items-center.gap-2.p-2[data-slot=header]>div.size-6.rounded.bg-primary+span.text-sm.font-semibold{SaaS Kit}+div.flex.flex-col.gap-2[data-slot=nav-items]>div.relative>button.btn.w-full.justify-between[data-slot=menu-trigger][aria-haspopup=menu][aria-current=page][data-variant=ghost][data-size=sm]{Workspace+span{▸}}+div.relative>button.btn.w-full.justify-between[data-slot=menu-trigger][aria-haspopup=menu][data-variant=ghost][data-size=sm]{Billing+span{▸}}+div.relative>button.btn.w-full.justify-between[data-slot=menu-trigger][aria-haspopup=menu][data-variant=ghost][data-size=sm]{Integrations+span{▸}})+(div.mt-auto.p-2.border-t.border-border[data-slot=user-footer]>button.btn.w-full.justify-start[data-variant=ghost][data-size=sm]{Settings})"
         }
       ],
       "mounts": [],
@@ -3937,7 +3937,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "b1f0f8a0ef746a52ba7c11e00e72ef5321d7728a3bfdc7e466b63761a89ec3d5": {
+    "1f4acbe0a4637b3493f825460d3decff6b630dc978a50815570c82959752781a": {
       "schemaVersion": 1,
       "id": "sidebar-07",
       "role": "navigation",
@@ -3953,7 +3953,7 @@
       "fragments": [
         {
           "id": "nav-root",
-          "emmet": "aside.sidebar.w-16.border-e.border-border.bg-background.flex.flex-col.items-center.py-4.gap-4.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-collapsible=icon][data-side=left]>(button.btn.btn-ghost.size-10.rounded-lg[data-slot=workspace-switcher][aria-label=Home]>div.size-6.rounded.bg-primary)+nav.flex.flex-col.gap-2.flex-1.items-center[aria-label=IconNav]>button.btn.btn-ghost.size-10.rounded-lg[data-state=active][aria-current=page][aria-label=Dashboard]>span{D}^button.btn.btn-ghost.size-10.rounded-lg.relative[aria-label=Notifications]>span{N}+span.badge.size-4.rounded-full.p-0.text-xs{3}^button.btn.btn-ghost.size-10.rounded-lg[aria-label=Analytics]>span{A}^button.btn.btn-ghost.size-10.rounded-lg[aria-label=Settings]>span{S}^div.mt-auto.flex.flex-col.gap-2.items-center[data-slot=user-footer]>div.size-8.rounded-full.bg-muted[aria-label=User]"
+          "emmet": "aside.sidebar.w-16.border-e.border-border.bg-background.flex.flex-col.items-center.py-4.gap-4.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-collapsible=icon][data-side=left]>(button.btn.size-10.rounded-lg[data-slot=workspace-switcher][aria-label=Home][data-variant=ghost]>div.size-6.rounded.bg-primary)+nav.flex.flex-col.gap-2.flex-1.items-center[aria-label=IconNav]>button.btn.size-10.rounded-lg[data-state=active][aria-current=page][aria-label=Dashboard][data-variant=ghost]>span{D}^button.btn.size-10.rounded-lg.relative[aria-label=Notifications][data-variant=ghost]>span{N}+span.badge.size-4.rounded-full.p-0.text-xs{3}^button.btn.size-10.rounded-lg[aria-label=Analytics][data-variant=ghost]>span{A}^button.btn.size-10.rounded-lg[aria-label=Settings][data-variant=ghost]>span{S}^div.mt-auto.flex.flex-col.gap-2.items-center[data-slot=user-footer]>div.size-8.rounded-full.bg-muted[aria-label=User]"
         }
       ],
       "mounts": [],
@@ -4019,7 +4019,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "94f7c3fd20620f6e2e17fe2ff224ee6f3a77df9a23f2e559e922ad2a6f72c321": {
+    "52ae1218d2c7ab9147b430fd28d48bb76ac83ddc2cf385c0659fdfaa3d4aeebc": {
       "schemaVersion": 1,
       "id": "sidebar-08",
       "role": "application-shell",
@@ -4035,7 +4035,7 @@
       "fragments": [
         {
           "id": "shell-root",
-          "emmet": "div.flex.min-h-screen.w-full.bg-muted[data-slot=shell-root][data-component=sidebar][data-variant=inset]>aside.sidebar.w-64.bg-muted.p-4[data-slot=navigation][data-side=left]>div.flex.flex-col.gap-4>div.p-2.text-sm.font-semibold{Acme Inset}+nav.flex.flex-col.gap-2>a.btn.btn-ghost.btn-sm.justify-start[data-state=active][aria-current=page]{Dashboard}+a.btn.btn-ghost.btn-sm.justify-start{Documents}+a.btn.btn-ghost.btn-sm.justify-start{Settings}^div.mt-auto.pt-4{User}^^div.flex.flex-1.flex-col.p-2>div.flex.flex-1.flex-col.rounded-xl.border.border-border.bg-background.shadow-sm[data-slot=inset-canvas]>header.flex.h-12.items-center.justify-between.border-b.border-border.px-4[data-slot=header]>span.text-sm.font-medium{Overview}^main.flex-1.overflow-auto.p-6[data-slot=content]"
+          "emmet": "div.flex.min-h-screen.w-full.bg-muted[data-slot=shell-root][data-component=sidebar][data-variant=inset]>aside.sidebar.w-64.bg-muted.p-4[data-slot=navigation][data-side=left]>div.flex.flex-col.gap-4>div.p-2.text-sm.font-semibold{Acme Inset}+nav.flex.flex-col.gap-2>a.btn.justify-start[data-state=active][aria-current=page][data-variant=ghost][data-size=sm]{Dashboard}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Documents}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Settings}^div.mt-auto.pt-4{User}^^div.flex.flex-1.flex-col.p-2>div.flex.flex-1.flex-col.rounded-xl.border.border-border.bg-background.shadow-sm[data-slot=inset-canvas]>header.flex.h-12.items-center.justify-between.border-b.border-border.px-4[data-slot=header]>span.text-sm.font-medium{Overview}^main.flex-1.overflow-auto.p-6[data-slot=content]"
         }
       ],
       "mounts": [],
@@ -4119,7 +4119,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "4008d8eed4dc19355cafdd124e96b39fe853212ad93dc67d878bbc6501fa2cc0": {
+    "aa17be94e784d607062626b5488c306e072672248fbfcf222abf87f43ba71f95": {
       "schemaVersion": 1,
       "id": "sidebar-09",
       "role": "navigation",
@@ -4136,7 +4136,7 @@
       "fragments": [
         {
           "id": "nav-root",
-          "emmet": "div.flex.h-screen.border-e.border-border[data-slot=sidebar-host][data-component=sidebar]>(aside.w-16.border-e.border-border.bg-muted.flex.flex-col.items-center.py-4.gap-4[data-slot=rail]>button.btn.btn-ghost.size-10.rounded-lg[data-state=active][aria-current=page]{M}+button.btn.btn-ghost.size-10.rounded-lg{F}+button.btn.btn-ghost.size-10.rounded-lg{T}+div.mt-auto>div.size-8.rounded-full.bg-muted)+aside.w-64.bg-background.flex.flex-col.justify-between.p-4[data-slot=secondary-pane]>(div.flex.flex-col.gap-4>div.flex.items-center.justify-between>span.text-sm.font-semibold{Mailboxes}+button.btn.btn-ghost.btn-xs{+}^nav.flex.flex-col.gap-2>a.btn.btn-ghost.btn-sm.justify-start[data-state=active]{All Inboxes}+a.btn.btn-ghost.btn-sm.justify-start{Primary}+a.btn.btn-ghost.btn-sm.justify-start{Promotions}+a.btn.btn-ghost.btn-sm.justify-start{Updates}+a.btn.btn-ghost.btn-sm.justify-start{Spam})+(div.mt-auto.border-t.border-border.pt-2>span.text-xs.text-muted-foreground{Storage: 12GB of 15GB})"
+          "emmet": "div.flex.h-screen.border-e.border-border[data-slot=sidebar-host][data-component=sidebar]>(aside.w-16.border-e.border-border.bg-muted.flex.flex-col.items-center.py-4.gap-4[data-slot=rail]>button.btn.size-10.rounded-lg[data-state=active][aria-current=page][data-variant=ghost]{M}+button.btn.size-10.rounded-lg[data-variant=ghost]{F}+button.btn.size-10.rounded-lg[data-variant=ghost]{T}+div.mt-auto>div.size-8.rounded-full.bg-muted)+aside.w-64.bg-background.flex.flex-col.justify-between.p-4[data-slot=secondary-pane]>(div.flex.flex-col.gap-4>div.flex.items-center.justify-between>span.text-sm.font-semibold{Mailboxes}+button.btn[data-variant=ghost][data-size=xs]{+}^nav.flex.flex-col.gap-2>a.btn.justify-start[data-state=active][data-variant=ghost][data-size=sm]{All Inboxes}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Primary}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Promotions}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Updates}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Spam})+(div.mt-auto.border-t.border-border.pt-2>span.text-xs.text-muted-foreground{Storage: 12GB of 15GB})"
         }
       ],
       "mounts": [],
@@ -4202,7 +4202,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "b8d3af086334cf0166f8833aa54c9c14c8e00319e46eaa471b752f4417d27e4f": {
+    "72cc44da44a269c529374af4198c21b7b06d4df2b36164e1c43ffd2a6f974255": {
       "schemaVersion": 1,
       "id": "sidebar-10",
       "role": "navigation",
@@ -4219,7 +4219,7 @@
       "fragments": [
         {
           "id": "nav-root",
-          "emmet": "div[data-slot=sidebar-host][data-component=sidebar]>(div.flex.items-center.gap-2.p-4.border-b.border-border>button.btn.btn-sm.btn-outline[data-slot=toggle-btn]{Toggle Navigation}+span.text-sm.font-semibold{Project Space})+aside.fixed.inset-y-0.left-0.z-40.w-72.border-e.border-border.bg-background.p-4.shadow-xl.flex.flex-col.justify-between[data-slot=popover-sidebar][data-state=open]>(div.flex.flex-col.gap-4>div.flex.items-center.justify-between>span.text-sm.font-semibold{Quick Nav}+button.btn.btn-ghost.btn-xs{✕}^nav.flex.flex-col.gap-2>a.btn.btn-ghost.btn-sm.justify-start[aria-current=page]{Recent Files}+a.btn.btn-ghost.btn-sm.justify-start{Shared With Me}+a.btn.btn-ghost.btn-sm.justify-start{Archived})+(div.mt-auto.border-t.border-border.pt-2>span.text-xs.text-muted-foreground{Press Esc to close})"
+          "emmet": "div[data-slot=sidebar-host][data-component=sidebar]>(div.flex.items-center.gap-2.p-4.border-b.border-border>button.btn[data-slot=toggle-btn][data-size=sm][data-variant=outline]{Toggle Navigation}+span.text-sm.font-semibold{Project Space})+aside.fixed.inset-y-0.left-0.z-40.w-72.border-e.border-border.bg-background.p-4.shadow-xl.flex.flex-col.justify-between[data-slot=popover-sidebar][data-state=open]>(div.flex.flex-col.gap-4>div.flex.items-center.justify-between>span.text-sm.font-semibold{Quick Nav}+button.btn[data-variant=ghost][data-size=xs]{x}^nav.flex.flex-col.gap-2>a.btn.justify-start[aria-current=page][data-variant=ghost][data-size=sm]{Recent Files}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Shared With Me}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Archived})+(div.mt-auto.border-t.border-border.pt-2>span.text-xs.text-muted-foreground{Press Esc to close})"
         }
       ],
       "mounts": [],
@@ -4285,7 +4285,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "1a638b96cc184493249461f0c3ce0f3d27b7ba09781d92e1a533f124e0fff200": {
+    "323500876eaa82eacde586e398be956bd69e853ced40c29dc671c49acaaea82b": {
       "schemaVersion": 1,
       "id": "sidebar-11",
       "role": "navigation",
@@ -4302,7 +4302,7 @@
       "fragments": [
         {
           "id": "nav-root",
-          "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=FileExplorer][data-slot=sidebar-host][data-component=sidebar][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-2>(div.flex.flex-col.gap-2>div.flex.items-center.justify-between.p-2>span.text-xs.font-semibold.uppercase.text-muted-foreground{Explorer}+button.btn.btn-ghost.btn-xs{+}^div.flex.flex-col.gap-2[role=tree][aria-label=Files]>details.group[open]>summary.flex.items-center.gap-2.p-2.text-xs.cursor-pointer.hover:bg-muted{📁+span{src}+span{▾}}+div.flex.flex-col.gap-2.pl-4>details.group[open]>summary.flex.items-center.gap-2.p-2.text-xs.cursor-pointer.hover:bg-muted{📁+span{ui}}+div.flex.flex-col.gap-2.pl-4>a.flex.items-center.gap-2.p-2.text-xs.hover:bg-muted[data-state=active][aria-current=page]{📄+button.tsx}^a.flex.items-center.gap-2.p-2.text-xs.hover:bg-muted{📄+index.ts}^a.flex.items-center.gap-2.p-2.text-xs.hover:bg-muted{📄+package.json})+(div.mt-auto.p-2.border-t.border-border>span.text-xs.text-muted-foreground{main})"
+          "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=FileExplorer][data-slot=sidebar-host][data-component=sidebar][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-2>(div.flex.flex-col.gap-2>div.flex.items-center.justify-between.p-2>span.text-xs.font-semibold.uppercase.text-muted-foreground{Explorer}+button.btn[data-variant=ghost][data-size=xs]{+}^div.flex.flex-col.gap-2[role=tree][aria-label=Files]>details.group[open]>summary.flex.items-center.gap-2.p-2.text-xs.cursor-pointer.hover:bg-muted{src/}+div.flex.flex-col.gap-2.pl-4>details.group[open]>summary.flex.items-center.gap-2.p-2.text-xs.cursor-pointer.hover:bg-muted{ui/}+div.flex.flex-col.gap-2.pl-4>a.flex.items-center.gap-2.p-2.text-xs.hover:bg-muted[data-state=active][aria-current=page]{button.tsx}^a.flex.items-center.gap-2.p-2.text-xs.hover:bg-muted{index.ts}^a.flex.items-center.gap-2.p-2.text-xs.hover:bg-muted{package.json})+(div.mt-auto.p-2.border-t.border-border>span.text-xs.text-muted-foreground{main})"
         }
       ],
       "mounts": [],
@@ -4356,7 +4356,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "a3a7aea2c11d0f253e0751387c7bd6627992dccb08b39e4a7d98c1fc6e428031": {
+    "d9c966279955eadeadfc85ff77e35bd8ae4bff003da4cafdd151b9f16f132841": {
       "schemaVersion": 1,
       "id": "sidebar-12",
       "role": "navigation",
@@ -4373,7 +4373,7 @@
       "fragments": [
         {
           "id": "nav-root",
-          "emmet": "aside.sidebar.w-72.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=CalendarSidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-4>(div.flex.flex-col.gap-4>div.flex.items-center.justify-between>span.text-sm.font-semibold{Schedule}+button.btn.btn-sm.btn-primary[aria-current=page]{+ Event}^div.rounded-lg.border.border-border.p-2[data-slot=calendar-widget]>div.flex.items-center.justify-between.p-2.text-xs.font-semibold{<span>Oct 2026</span>+div.flex.gap-2>button.btn.btn-ghost.btn-xs{‹}+button.btn.btn-ghost.btn-xs{›}}^div.grid.grid-cols-7.gap-2.text-center.text-xs>span.text-muted-foreground*7{D}+span.p-2.hover:bg-muted*14{$}^^div.flex.flex-col.gap-2[data-slot=upcoming-events]>span.text-xs.font-semibold.text-muted-foreground{Upcoming}+div.flex.flex-col.gap-2.rounded-lg.border.border-border.p-2.text-xs>strong{Sprint Review}+span.text-muted-foreground{10:00 AM})+(div.mt-auto.pt-2.border-t.border-border>span.text-xs.text-muted-foreground{UTC+3})"
+          "emmet": "aside.sidebar.w-72.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=CalendarSidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left]>nav.flex.h-full.flex-col.justify-between.p-4>(div.flex.flex-col.gap-4>div.flex.items-center.justify-between>span.text-sm.font-semibold{Schedule}+button.btn[aria-current=page][data-size=sm][data-variant=default]{+ Event}^div.rounded-lg.border.border-border.p-2[data-slot=calendar-widget]>div.flex.items-center.justify-between.p-2.text-xs.font-semibold{<span>Oct 2026</span>+div.flex.gap-2>button.btn[data-variant=ghost][data-size=xs]{‹}+button.btn[data-variant=ghost][data-size=xs]{›}}^div.grid.grid-cols-7.gap-2.text-center.text-xs>span.text-muted-foreground*7{D}+span.p-2.hover:bg-muted*14{$}^^div.flex.flex-col.gap-2[data-slot=upcoming-events]>span.text-xs.font-semibold.text-muted-foreground{Upcoming}+div.flex.flex-col.gap-2.rounded-lg.border.border-border.p-2.text-xs>strong{Sprint Review}+span.text-muted-foreground{10:00 AM})+(div.mt-auto.pt-2.border-t.border-border>span.text-xs.text-muted-foreground{UTC+3})"
         }
       ],
       "mounts": [],
@@ -4439,7 +4439,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "887c415b3274f6198360c7f6fe55e9230336e40da3ad7e9fb58d2563236b2b55": {
+    "34ded196d5c83c7b97490e656b8920bbd1508e0f64e7437dd9a40a354fc31cfe": {
       "schemaVersion": 1,
       "id": "sidebar-13",
       "role": "details",
@@ -4456,7 +4456,7 @@
       "fragments": [
         {
           "id": "dialog-root",
-          "emmet": "div.card.flex.w-full.max-w-4xl.overflow-hidden.rounded-xl.border.border-border.bg-card.shadow-2xl[data-slot=settings-dialog][data-component=sidebar]>(aside.w-48.border-e.border-border.bg-muted.p-4.flex.flex-col.justify-between[data-slot=settings-nav]>div.flex.flex-col.gap-2>span.text-xs.font-semibold.uppercase.text-muted-foreground.px-2{Settings}+a.btn.btn-ghost.btn-sm.justify-start[data-state=active][aria-current=page]{General}+a.btn.btn-ghost.btn-sm.justify-start{Account}+a.btn.btn-ghost.btn-sm.justify-start{Billing}^div.mt-auto>button.btn.btn-ghost.btn-xs.w-full.justify-start{Log Out})+section.flex.flex-1.flex-col.gap-4.p-6[data-slot=settings-content]>(header.flex.flex-col.gap-2.border-b.border-border.pb-4>h2.text-lg.font-semibold{General Settings}+p.text-xs.text-muted-foreground{Manage workspace details.})+div.flex.flex-col.gap-4[data-slot=settings-fields]>div.flex.flex-col.gap-2>label.text-xs.font-medium{Workspace Name}+input.input.input-sm[value='Acme Labs']^footer.mt-auto.flex.justify-end.gap-2.pt-4.border-t.border-border>button.btn.btn-sm.btn-ghost{Cancel}+button.btn.btn-sm.btn-primary{Save Changes})"
+          "emmet": "div.card.flex.w-full.max-w-4xl.overflow-hidden.rounded-xl.bg-card.shadow-2xl[data-slot=settings-dialog][data-component=sidebar]>(aside.w-48.border-e.border-border.bg-muted.p-4.flex.flex-col.justify-between[data-slot=settings-nav]>div.flex.flex-col.gap-2>span.text-xs.font-semibold.uppercase.text-muted-foreground.px-2{Settings}+a.btn.justify-start[data-state=active][aria-current=page][data-variant=ghost][data-size=sm]{General}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Account}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Billing}^div.mt-auto>button.btn.w-full.justify-start[data-variant=ghost][data-size=xs]{Log Out})+section.flex.flex-1.flex-col.gap-4.p-6[data-slot=settings-content]>(header.flex.flex-col.gap-2.border-b.border-border.pb-4>h2.text-lg.font-semibold{General Settings}+p.text-xs.text-muted-foreground{Workspace details.})+div.flex.flex-col.gap-4[data-slot=settings-fields]>div.flex.flex-col.gap-2>label.text-xs.font-medium{Workspace Name}+input.input.h-8[value='Acme Labs']^footer.mt-auto.flex.justify-end.gap-2.pt-4.border-t.border-border>button.btn[data-size=sm][data-variant=ghost]{Cancel}+button.btn[data-size=sm][data-variant=default]{Save Changes})"
         }
       ],
       "mounts": [],
@@ -4510,7 +4510,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "f620a2cd6f8120775221bb5b929aee713bbfe6671a43a89f0376b570591e1ed4": {
+    "bee9f4aebb82fe832387dead9a82651031265b27c5e52268d60b3538afe3e450": {
       "schemaVersion": 1,
       "id": "sidebar-14",
       "role": "navigation",
@@ -4527,7 +4527,7 @@
       "fragments": [
         {
           "id": "nav-root",
-          "emmet": "aside.sidebar.w-72.border-s.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Inspector][data-slot=sidebar-host][data-component=sidebar][data-side=right]>div.flex.h-full.flex-col.justify-between.p-4>(div.flex.flex-col.gap-4>div.flex.items-center.justify-between.border-b.border-border.pb-2>span.text-sm.font-semibold{Inspector}+button.btn.btn-ghost.btn-xs{✕}^nav.flex.flex-col.gap-4[data-slot=inspector-properties][aria-label=InspectorProperties]>div.flex.flex-col.gap-2>label.text-xs.font-medium{Component ID}+input.input.input-sm[value='hero-card'][readonly]^^div.flex.flex-col.gap-2>label.text-xs.font-medium{Layout}+select.select.select-sm>option{Center}+option{Left}+option{Right}^^div.flex.flex-col.gap-2>span.text-xs.font-semibold.text-muted-foreground{Metadata}+div.flex.justify-between.text-xs>span.text-muted-foreground{Modified}+span{2 mins ago})+(div.mt-auto.flex.flex-col.gap-2.pt-4.border-t.border-border>button.btn.btn-sm.btn-primary.w-full[aria-current=page]{Apply}+button.btn.btn-sm.btn-outline.w-full{Revert})"
+          "emmet": "aside.sidebar.w-72.border-s.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Inspector][data-slot=sidebar-host][data-component=sidebar][data-side=right]>div.flex.h-full.flex-col.justify-between.p-4>(div.flex.flex-col.gap-4>div.flex.items-center.justify-between.border-b.border-border.pb-2>span.text-sm.font-semibold{Inspector}+button.btn[data-variant=ghost][data-size=xs]{x}^nav.flex.flex-col.gap-4[data-slot=inspector-properties][aria-label=InspectorProperties]>div.flex.flex-col.gap-2>label.text-xs.font-medium{Component ID}+input.input.h-8[value='hero-card'][readonly]^^div.flex.flex-col.gap-2>label.text-xs.font-medium{Layout}+select.select.select-sm>option{Center}+option{Left}+option{Right}^^div.flex.flex-col.gap-2>span.text-xs.font-semibold.text-muted-foreground{Metadata}+div.flex.justify-between.text-xs>span.text-muted-foreground{Modified}+span{2 mins ago})+(div.mt-auto.flex.flex-col.gap-2.pt-4.border-t.border-border>button.btn.w-full[aria-current=page][data-size=sm][data-variant=default]{Apply}+button.btn.w-full[data-size=sm][data-variant=outline]{Revert})"
         }
       ],
       "mounts": [],
@@ -4584,7 +4584,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "9a4fac4d7e3985f86026cd53da83b0b3474c059dcdbd708a5e6e561d514d1349": {
+    "4f08c65bbfe83c0d1146c1296f859dfc799b093f56bf59e801979a9cfe352ecd": {
       "schemaVersion": 1,
       "id": "sidebar-15",
       "role": "application-shell",
@@ -4601,7 +4601,7 @@
       "fragments": [
         {
           "id": "shell-root",
-          "emmet": "div.flex.min-h-screen.w-full[data-slot=shell-root][data-component=sidebar]>(aside.sidebar.w-64.border-e.border-border.bg-background.p-4[data-slot=nav-left][data-side=left]>div.flex.flex-col.gap-4>span.text-sm.font-semibold{Left Nav}+nav.flex.flex-col.gap-2>a.btn.btn-ghost.btn-sm.justify-start[aria-current=page]{Files}+a.btn.btn-ghost.btn-sm.justify-start{Assets})+div.flex.flex-1.flex-col.min-w-0>header.flex.h-12.items-center.border-b.border-border.px-4[data-slot=header]>span.text-sm.font-medium{Editor Workspace}^main.flex-1.overflow-auto.p-6[data-slot=content]^^aside.sidebar.w-64.border-s.border-border.bg-background.p-4[data-slot=nav-right][data-side=right]>div.flex.flex-col.gap-4>span.text-sm.font-semibold{Right Panel}+div.flex.flex-col.gap-2>span.text-xs.text-muted-foreground{Properties}"
+          "emmet": "div.flex.min-h-screen.w-full[data-slot=shell-root][data-component=sidebar]>(aside.sidebar.w-64.border-e.border-border.bg-background.p-4[data-slot=nav-left][data-side=left]>div.flex.flex-col.gap-4>span.text-sm.font-semibold{Left Nav}+nav.flex.flex-col.gap-2>a.btn.justify-start[aria-current=page][data-variant=ghost][data-size=sm]{Files}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Assets})+div.flex.flex-1.flex-col.min-w-0>header.flex.h-12.items-center.border-b.border-border.px-4[data-slot=header]>span.text-sm.font-medium{Editor Workspace}^main.flex-1.overflow-auto.p-6[data-slot=content]^^aside.sidebar.w-64.border-s.border-border.bg-background.p-4[data-slot=nav-right][data-side=right]>div.flex.flex-col.gap-4>span.text-sm.font-semibold{Right Panel}+div.flex.flex-col.gap-2>span.text-xs.text-muted-foreground{Properties}"
         }
       ],
       "mounts": [],
@@ -4697,7 +4697,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "9efb84e947efa5de3bb6c1e07ae3fd4fc03a2649209b52c2082a4ec575b7d200": {
+    "408b5d72d86bbfb22f81e2b473670394d511c5255ac9aadcf6271c177bd59069": {
       "schemaVersion": 1,
       "id": "sidebar-16",
       "role": "application-shell",
@@ -4713,7 +4713,7 @@
       "fragments": [
         {
           "id": "shell-root",
-          "emmet": "div.flex.min-h-screen.flex-col.w-full[data-slot=shell-root][data-component=sidebar]>(header.sticky.top-0.z-30.flex.h-12.items-center.justify-between.border-b.border-border.bg-background.px-4[data-slot=top-header]>div.flex.items-center.gap-2>button.btn.btn-ghost.btn-xs[data-slot=sidebar-toggle]{☰}+span.text-sm.font-semibold{Global Platform}^div.flex.items-center.gap-2>div.size-8.rounded-full.bg-muted)+div.flex.flex-1.min-h-0>aside.sidebar.w-64.border-e.border-border.bg-background.p-4[data-slot=navigation][data-side=left]>nav.flex.flex-col.gap-2>a.btn.btn-ghost.btn-sm.justify-start[data-state=active][aria-current=page]{Dashboard}+a.btn.btn-ghost.btn-sm.justify-start{Settings}^^main.flex-1.overflow-auto.p-6[data-slot=content]"
+          "emmet": "div.flex.min-h-screen.flex-col.w-full[data-slot=shell-root][data-component=sidebar]>(header.sticky.top-0.z-30.flex.h-12.items-center.justify-between.border-b.border-border.bg-background.px-4[data-slot=top-header]>div.flex.items-center.gap-2>button.btn[data-slot=sidebar-toggle][data-variant=ghost][data-size=xs]{Menu}+span.text-sm.font-semibold{Global Platform}^div.flex.items-center.gap-2>div.size-8.rounded-full.bg-muted)+div.flex.flex-1.min-h-0>aside.sidebar.w-64.border-e.border-border.bg-background.p-4[data-slot=navigation][data-side=left]>nav.flex.flex-col.gap-2>a.btn.justify-start[data-state=active][aria-current=page][data-variant=ghost][data-size=sm]{Dashboard}+a.btn.justify-start[data-variant=ghost][data-size=sm]{Settings}^^main.flex-1.overflow-auto.p-6[data-slot=content]"
         }
       ],
       "mounts": [],
@@ -4876,7 +4876,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "72804bd89e0100488d25d1610c25cf18499e14acaceda5c4061b8e3bb7762a92": {
+    "6eb9c0d30a87b05fa5af5b7ce37aa1157eca13a64a4c95088daa6c9fd1c1c7c8": {
       "schemaVersion": 1,
       "id": "sidebar-dashboard-shell",
       "role": "navigation",
@@ -4892,7 +4892,7 @@
       "fragments": [
         {
           "id": "nav-root",
-          "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left][data-mobile-breakpoint=md][data-focus=return-on-close][data-mobile-policy=flyout-inert]>nav.flex.h-full.flex-col.justify-between.p-2[data-gutter=0.5rem]>(div.flex.flex-col.gap-2>div.flex.items-center.gap-2.p-2.text-sm[data-slot=workspace-switcher]{Acme Inc}+div.flex.gap-2.px-2>button.btn.btn-sm.flex-1[data-slot=quick-create]{+ Create}+button.btn.btn-sm.size-8[data-slot=inbox]{✉}^section.flex.flex-col.gap-2[data-slot=nav-home]>a.btn.btn-ghost.btn-sm.w-full{Home}^section.flex.flex-col.gap-2[data-slot=nav-documents]>h3.px-2.text-xs{Documents}+a.btn.btn-ghost.btn-sm.w-full{Docs}^section.flex.flex-col.gap-2[data-slot=nav-more]>h3.px-2.text-xs.font-medium.text-muted-foreground{More}+a.btn.btn-ghost.btn-sm.w-full{More})+(div.mt-auto.flex.flex-col.gap-2.pt-2[data-slot=user-footer]>div.flex.gap-2.px-2[data-slot=footer-controls]>a.btn.btn-ghost.btn-sm{Help}^div.flex.items-center.gap-2.rounded-lg.p-2[data-slot=user-profile]>div.size-8.rounded-lg.bg-muted+div.flex-1.text-xs>span{shadcn}+span{m@example.com}^span{⋮})"
+          "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left][data-mobile-breakpoint=md][data-focus=return-on-close][data-mobile-policy=flyout-inert]>nav.flex.h-full.flex-col.justify-between.p-2[data-gutter=0.5rem]>(div.flex.flex-col.gap-2>div.flex.items-center.gap-2.p-2.text-sm[data-slot=workspace-switcher]{Acme Inc}+div.flex.gap-2.px-2>button.btn.flex-1[data-slot=quick-create][data-size=sm]{+ Create}+button.btn.size-8[data-slot=inbox][data-size=sm]{Mail}^section.flex.flex-col.gap-2[data-slot=nav-home]>a.btn.w-full[data-variant=ghost]{Home}^section.flex.flex-col.gap-2[data-slot=nav-documents]>h3.px-2.text-xs{Documents}+a.btn.w-full[data-variant=ghost]{Docs}^section.flex.flex-col.gap-2[data-slot=nav-more]>h3.px-2.text-xs{More}+a.btn.w-full[data-variant=ghost]{More})+(div.mt-auto.flex.flex-col.gap-2.pt-2[data-slot=user-footer]>div.flex.gap-2.px-2[data-slot=footer-controls]>a.btn[data-variant=ghost]{Help}^div.flex.items-center.gap-2.rounded-lg.p-2[data-slot=user-profile]>div.size-8.rounded-lg.bg-muted+div.flex-1.text-xs>span{shadcn}+span{m@example.com}^span{⋮})"
         }
       ],
       "mounts": [],
@@ -5210,7 +5210,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "ba254c56be1b5b63dc6080c0114379fd09ecad1d33c5a8a06e2abb4b75aa599f": {
+    "2ba3e1e1df0ced91d1ff0ed6f5d62fd894e7fab311019704965483ed905ac29e": {
       "schemaVersion": 1,
       "id": "signup-01",
       "role": "page",
@@ -5226,7 +5226,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.w-full.max-w-sm.rounded-xl.border.border-border.bg-card.p-6.shadow-md[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Create an account}+p.text-xs.text-muted-foreground{Enter your email below to create your account})+form.flex.flex-col.gap-4.pt-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.input-sm[type=email][placeholder='m@example.com'][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Password}+input.input.input-sm[type=password][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Confirm Password}+input.input.input-sm[type=password][required])+button.btn.btn-sm.btn-primary.w-full[type=submit]{Sign Up}+(footer.text-center.text-xs.text-muted-foreground.pt-2>span{Already have an account? }+a.text-primary.font-medium.hover:underline[href='#login']{Sign in})"
+          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.w-full.max-w-sm.rounded-xl.bg-card.p-6.shadow-md[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Create an account}+p.text-xs.text-muted-foreground{Enter your email below to create your account})+form.flex.flex-col.gap-4.pt-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.h-8[type=email][placeholder='m@example.com'][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Password}+input.input.h-8[type=password][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Confirm Password}+input.input.h-8[type=password][required])+button.btn.w-full[type=submit][data-size=sm][data-variant=default]{Sign Up}+(footer.text-center.text-xs.text-muted-foreground.pt-2>span{Already have an account? }+a.text-primary.font-medium.hover:underline[href='#login']{Sign in})"
         }
       ],
       "mounts": [],
@@ -5257,7 +5257,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "5752d5d30c794584203b4187958d2428731da53b962c119b51735445096f040c": {
+    "a49f8dd9bf02c8438d889d539aff06add1da7635e435b5e09d91ce3a04ecc8ae": {
       "schemaVersion": 1,
       "id": "signup-02",
       "role": "page",
@@ -5273,7 +5273,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.grid.min-h-screen.grid-cols-1.lg:grid-cols-2[data-slot=auth-page]>(div.relative.hidden.h-full.flex-col.justify-between.bg-muted.p-12.lg:flex>div.flex.items-center.gap-2.text-lg.font-medium>div.size-6.rounded.bg-primary+span{Acme Corp}^blockquote.space-y-2>p.text-lg{\"Join thousands of teams.\"}+footer.text-sm.text-muted-foreground{Sofia Davis})+div.flex.items-center.justify-center.p-6>div.mx-auto.flex.w-full.max-w-sm.flex-col.gap-6[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Create account}+p.text-xs.text-muted-foreground{Start your 14-day trial})+form.flex.flex-col.gap-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Name}+input.input.input-sm[required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.input-sm[type=email][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Password}+input.input.input-sm[type=password][required])+button.btn.btn-sm.btn-primary.w-full[type=submit]{Create Account}"
+          "emmet": "main.grid.min-h-screen.grid-cols-1.lg:grid-cols-2[data-slot=auth-page]>(div.relative.hidden.h-full.flex-col.justify-between.bg-muted.p-12.lg:flex>div.flex.items-center.gap-2.text-lg.font-medium>div.size-6.rounded.bg-primary+span{Acme Corp}^blockquote.space-y-2>p.text-lg{\"Join thousands of teams.\"}+footer.text-sm.text-muted-foreground{Sofia Davis})+div.flex.items-center.justify-center.p-6>div.mx-auto.flex.w-full.max-w-sm.flex-col.gap-6[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Create account}+p.text-xs.text-muted-foreground{Start your 14-day trial})+form.flex.flex-col.gap-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Name}+input.input.h-8[required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.h-8[type=email][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Password}+input.input.h-8[type=password][required])+button.btn.w-full[type=submit][data-size=sm][data-variant=default]{Create Account}"
         }
       ],
       "mounts": [],
@@ -5304,7 +5304,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "50f123c77cdd20b24e812c4f92148dbd8c169de799342ed1208efe540ad593b2": {
+    "0c7ebae29cad492a712e3feb347e38c45a4a066a3879b52b9f383fbd27d2b7c2": {
       "schemaVersion": 1,
       "id": "signup-03",
       "role": "page",
@@ -5320,7 +5320,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.flex.min-h-screen.items-center.justify-center.bg-muted.p-6[data-slot=auth-page]>div.card.w-full.max-w-md.rounded-xl.border.border-border.bg-card.p-8.shadow-lg[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Sign Up for Acme}+p.text-xs.text-muted-foreground{Choose your preferred sign up method})+(div.grid.grid-cols-2.gap-4.pt-4>button.btn.btn-sm.btn-outline.w-full{GitHub}+button.btn.btn-sm.btn-outline.w-full{Google})+(div.relative.flex.items-center.justify-center.py-2>hr.w-full.border-border+span.bg-card.px-2.text-xs.text-muted-foreground{or})+form.flex.flex-col.gap-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.input-sm[type=email][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Password}+input.input.input-sm[type=password][required])+button.btn.btn-sm.btn-primary.w-full[type=submit]{Continue with Email}"
+          "emmet": "main.flex.min-h-screen.items-center.justify-center.bg-muted.p-6[data-slot=auth-page]>div.card.w-full.max-w-md.rounded-xl.bg-card.p-8.shadow-lg[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Sign Up for Acme}+p.text-xs.text-muted-foreground{Choose your preferred sign up method})+(div.grid.grid-cols-2.gap-4.pt-4>button.btn.w-full[data-size=sm][data-variant=outline]{GitHub}+button.btn.w-full[data-size=sm][data-variant=outline]{Google})+(div.relative.flex.items-center.justify-center.py-2>hr.w-full.border-border+span.bg-card.px-2.text-xs.text-muted-foreground{or})+form.flex.flex-col.gap-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.h-8[type=email][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Password}+input.input.h-8[type=password][required])+button.btn.w-full[type=submit][data-size=sm][data-variant=default]{Continue with Email}"
         }
       ],
       "mounts": [],
@@ -5351,7 +5351,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "3c3ecf08f5ac030e4a69a80c665e3e8661f3b03cff859bfef2ad3df962df7c41": {
+    "5e3c7ca78b6882ba97396ee979196ad3fead094a8c4e586dfca2d4f9d25a08e4": {
       "schemaVersion": 1,
       "id": "signup-04",
       "role": "page",
@@ -5367,7 +5367,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.grid.w-full.max-w-3xl.grid-cols-1.overflow-hidden.rounded-xl.border.border-border.bg-card.shadow-xl.md:grid-cols-2[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(div.p-8.flex.flex-col.justify-between>(header.flex.flex-col.gap-2>h1.text-2xl.font-semibold{Start building}+p.text-xs.text-muted-foreground{Create your free account today})+form.flex.flex-col.gap-4.py-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.input-sm[type=email][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Password}+input.input.input-sm[type=password][required])+button.btn.btn-sm.btn-primary.w-full[type=submit]{Register})+footer.text-xs.text-muted-foreground>span{By signing up you agree to our Terms.})^div.hidden.bg-muted.p-8.flex.flex-col.justify-between.md:flex>span.text-sm.font-semibold{Starter Plan Included}+p.text-xs.text-muted-foreground{Unlimited sandbox projects and free deployments.}"
+          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.grid.w-full.max-w-3xl.grid-cols-1.overflow-hidden.rounded-xl.bg-card.shadow-xl.md:grid-cols-2[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(div.p-8.flex.flex-col.justify-between>(header.flex.flex-col.gap-2>h1.text-2xl.font-semibold{Start building}+p.text-xs.text-muted-foreground{Create your free account today})+form.flex.flex-col.gap-4.py-4>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Email}+input.input.h-8[type=email][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Password}+input.input.h-8[type=password][required])+button.btn.w-full[type=submit][data-size=sm][data-variant=default]{Register})+footer.text-xs.text-muted-foreground>span{By signing up you agree to our Terms.})^div.hidden.bg-muted.p-8.flex.flex-col.justify-between.md:flex>span.text-sm.font-semibold{Starter Plan Included}+p.text-xs.text-muted-foreground{Unlimited sandbox projects and free deployments.}"
         }
       ],
       "mounts": [],
@@ -5398,7 +5398,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "3723bfddfd290bc3546e56995036328711d7ef41e71f61d9dd983da2b2d5e940": {
+    "ab62c14af25f37e1bfb1d3417ead6733ead7876481768d3bd3cf9b35df7aa023": {
       "schemaVersion": 1,
       "id": "signup-05",
       "role": "page",
@@ -5414,7 +5414,7 @@
       "fragments": [
         {
           "id": "auth-root",
-          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.w-full.max-w-md.rounded-xl.border.border-border.bg-card.p-6.shadow-md[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Create your account}+p.text-xs.text-muted-foreground{Start your 30-day trial})+(div.grid.grid-cols-2.gap-4.pt-2>button.btn.btn-sm.btn-outline.w-full{GitHub}+button.btn.btn-sm.btn-outline.w-full{Google})+form.flex.flex-col.gap-4.pt-2>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Full Name}+input.input.input-sm[placeholder='Jane Doe'][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Work Email}+input.input.input-sm[type=email][placeholder='jane@company.com'][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Password}+input.input.input-sm[type=password][required]+div.flex.gap-2.pt-2>div.h-2.flex-1.rounded.bg-primary*3)+button.btn.btn-sm.btn-primary.w-full[type=submit]{Create Account}"
+          "emmet": "main.flex.min-h-screen.items-center.justify-center.p-6.bg-muted[data-slot=auth-page]>div.card.w-full.max-w-md.rounded-xl.bg-card.p-6.shadow-md[data-fsm-recipe=auth-flow][data-fsm-state=idle]>(header.flex.flex-col.gap-2.text-center>h1.text-2xl.font-semibold{Create your account}+p.text-xs.text-muted-foreground{Start your 30-day trial})+(div.grid.grid-cols-2.gap-4.pt-2>button.btn.w-full[data-size=sm][data-variant=outline]{GitHub}+button.btn.w-full[data-size=sm][data-variant=outline]{Google})+form.flex.flex-col.gap-4.pt-2>(div.flex.flex-col.gap-2>label.text-xs.font-medium{Full Name}+input.input.h-8[placeholder='Jane Doe'][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Work Email}+input.input.h-8[type=email][placeholder='jane@company.com'][required])+(div.flex.flex-col.gap-2>label.text-xs.font-medium{Password}+input.input.h-8[type=password][required]+div.flex.gap-2.pt-2>div.h-2.flex-1.rounded.bg-primary*3)+button.btn.w-full[type=submit][data-size=sm][data-variant=default]{Create Account}"
         }
       ],
       "mounts": [],
@@ -5613,7 +5613,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "9a1e22f49a26fcc2e0f1fecd0a1e5fdf6dafde569e593cd17125707f85a0a26e": {
+    "03ea84ed5a7553e22ba119fb956fb1d28c8d52b4ed01e76bf1f6e433927d68a0": {
       "schemaVersion": 1,
       "id": "dashboard-01",
       "role": "dashboard",
@@ -5631,11 +5631,11 @@
       "fragments": [
         {
           "id": "content-frame",
-          "emmet": "div.flex.flex-1.flex-col[data-role=canvas][data-macro=canvas][data-block=dashboard-01]>header.flex.h-14.items-center.justify-between.border-b.border-border.px-6[data-slot=topbar]>(nav[aria-label=Breadcrumb].breadcrumb.flex.items-center.gap-2.text-sm>ol.flex.items-center.gap-2>li>a{Dashboard}+span{/}+li>span.font-medium{Overview})+(div.flex.items-center.gap-4>div.relative>input.input.input-sm[placeholder=Search][data-slot=search]^^button.btn.btn-ghost.btn-sm[aria-label=Notifications]{Alerts}+div.dropdown[data-slot=avatar-dropdown]>button.size-8.rounded-full.bg-muted[data-slot=avatar][aria-label=User-menu])^^^main.max-w-7xl.mx-auto.w-full.px-6.py-8.flex.flex-col.gap-6>(section.grid.grid-cols-1.gap-4.sm:grid-cols-2.lg:grid-cols-4[data-slot=kpi])+section.grid.grid-cols-1.gap-6.lg:grid-cols-7>(div.lg:col-span-4[data-slot=chart][data-chart-id=area-interactive]+div.card.p-6.lg:col-span-3[data-slot=recent-sales])"
+          "emmet": "div.flex.flex-1.flex-col[data-role=canvas][data-macro=canvas][data-block=dashboard-01]>header.flex.h-14.items-center.justify-between.border-b.border-border.px-6[data-slot=topbar]>(nav[aria-label=Breadcrumb].breadcrumb.flex.items-center.gap-2.text-sm>ol.flex.items-center.gap-2>li>a{Dashboard}+span{/}+li>span.font-medium{Overview})+(div.flex.items-center.gap-4>div.relative>input.input.h-8[placeholder=Search][data-slot=search]^^button.btn[data-variant=ghost][data-size=sm][aria-label=Notifications]{Alerts}+div.dropdown[data-slot=avatar-dropdown]>button.size-8.rounded-full.bg-muted[data-slot=avatar][aria-label=User-menu])^^^main.max-w-7xl.mx-auto.w-full.px-6.py-8.flex.flex-col.gap-6>(section.grid.grid-cols-1.gap-4.sm:grid-cols-2.lg:grid-cols-4[data-slot=kpi])+section.grid.grid-cols-1.gap-6.lg:grid-cols-7>(div.lg:col-span-4[data-slot=chart][data-chart-id=area-interactive]+div.card.p-6.lg:col-span-3[data-slot=recent-sales])"
         },
         {
           "id": "kpi-cards",
-          "emmet": "(div.card.p-4>div.flex.items-center.justify-between>span.text-xs.text-muted-foreground{Total Revenue}+span.icon{💵}^strong.text-2xl.font-semibold{$45,231.89}+span.badge{+20.1%})+(div.card.p-4>div.flex.items-center.justify-between>span.text-xs.text-muted-foreground{Subscriptions}+span.icon{👥}^strong.text-2xl.font-semibold{+2,350}+span.badge{+180.1%})+(div.card.p-4>div.flex.items-center.justify-between>span.text-xs.text-muted-foreground{Sales}+span.icon{💳}^strong.text-2xl.font-semibold{+12,234}+span.badge{+19%})+(div.card.p-4>div.flex.items-center.justify-between>span.text-xs.text-muted-foreground{Active Now}+span.icon{⚡}^strong.text-2xl.font-semibold{+573}+span.badge{+201})"
+          "emmet": "(div.card.p-4>div.flex.items-center.justify-between>span.text-xs.text-muted-foreground{Total Revenue}+span.icon{USD}^strong.text-2xl.font-semibold{$45,231.89}+span.badge{+20.1%})+(div.card.p-4>div.flex.items-center.justify-between>span.text-xs.text-muted-foreground{Subscriptions}+span.icon{Users}^strong.text-2xl.font-semibold{+2,350}+span.badge{+180.1%})+(div.card.p-4>div.flex.items-center.justify-between>span.text-xs.text-muted-foreground{Sales}+span.icon{Card}^strong.text-2xl.font-semibold{+12,234}+span.badge{+19%})+(div.card.p-4>div.flex.items-center.justify-between>span.text-xs.text-muted-foreground{Active Now}+span.icon{Live}^strong.text-2xl.font-semibold{+573}+span.badge{+201})"
         },
         {
           "id": "overview-chart",
@@ -5766,7 +5766,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "bbdf1d0413c73b33f9e92c09fe8f225ddba04da2f5ee622c7ed9c0046ba8bb24": {
+    "44e5351c37c3103ef0b07afddf938bdb81ac7b6af76da5f23ef929a353aa1b77": {
       "schemaVersion": 1,
       "id": "dashboard-02",
       "role": "dashboard",
@@ -5879,7 +5879,7 @@
       "dependencyRefs": [
         "bb9894899b8d66b96ecf5b7e20c6ec6b50fa4ba6b73d87558c04642025df6d00",
         "e786ef4df23aef0a8a961f18050952659b8126fb94cedd6ee3841bced8a6c066",
-        "9fd839dafa3ad90f5eb8223898c1d0d7b69a68bb16af66c595b6977c2d9db8ad"
+        "db45a24f13e84af839dc7b844af7841da2133f56931bcb0326f33afd8efa5a81"
       ],
       "layout": {
         "frameRef": "content-frame"
@@ -5978,7 +5978,7 @@
         "mappingVersion": "1.0.0"
       }
     },
-    "32844e61382361ac6a12cc6a5493226cf3acb053f09bbdd1332d268678b57ab1": {
+    "b9eb3a5a10f434d330042a74ef368b3a7e641b58690b5181dda32755948f3b21": {
       "schemaVersion": 1,
       "id": "tasks",
       "role": "workspace",
@@ -5994,7 +5994,7 @@
       "fragments": [
         {
           "id": "tasks-root",
-          "emmet": "div.flex.flex-1.flex-col.gap-6.p-6[data-role=canvas][data-macro=canvas][data-block=tasks]>div.flex.items-center.justify-between.gap-4[data-slot=tasks-header]>div.flex.flex-col.gap-2>h2.text-xl.font-semibold{Tasks}+p.text-xs.text-muted-foreground{Here is a list of your tasks for this month!}^button.btn.btn-sm.btn-primary{+ New Task}^^div[data-slot=table]"
+          "emmet": "div.flex.flex-1.flex-col.gap-6.p-6[data-role=canvas][data-macro=canvas][data-block=tasks]>div.flex.items-center.justify-between.gap-4[data-slot=tasks-header]>div.flex.flex-col.gap-2>h2.text-xl.font-semibold{Tasks}+p.text-xs.text-muted-foreground{Here is a list of your tasks for this month!}^button.btn[data-size=sm][data-variant=default]{+ New Task}^^div[data-slot=table]"
         }
       ],
       "mounts": [],
@@ -6035,7 +6035,7 @@
       ],
       "ruleRefs": [],
       "dependencyRefs": [
-        "9fd839dafa3ad90f5eb8223898c1d0d7b69a68bb16af66c595b6977c2d9db8ad"
+        "db45a24f13e84af839dc7b844af7841da2133f56931bcb0326f33afd8efa5a81"
       ],
       "layout": {
         "frameRef": "tasks-root"
@@ -6172,7 +6172,7 @@
     }
   },
   "recipes": {
-    "d97d2b499758eef66f8aa9bd3dd599a0a582d9abc7a5019adf0ac313eb87f34c": {
+    "0a46a422407cecbcf3bcb0409ec4f6f4d52d46ba0eb1118eb2187a7ca8f30bee": {
       "schemaVersion": 1,
       "id": "analytics-workspace",
       "kind": "page",
@@ -6181,7 +6181,7 @@
         {
           "id": "analytics",
           "route": "/workspace/analytics",
-          "recipe": "d97d2b499758eef66f8aa9bd3dd599a0a582d9abc7a5019adf0ac313eb87f34c",
+          "recipe": "0a46a422407cecbcf3bcb0409ec4f6f4d52d46ba0eb1118eb2187a7ca8f30bee",
           "root": "shell",
           "nodes": {
             "shell": {
@@ -6191,7 +6191,7 @@
             },
             "nav": {
               "id": "nav",
-              "block": "72804bd89e0100488d25d1610c25cf18499e14acaceda5c4061b8e3bb7762a92",
+              "block": "6eb9c0d30a87b05fa5af5b7ce37aa1157eca13a64a4c95088daa6c9fd1c1c7c8",
               "parent": {
                 "node": "shell",
                 "slot": "navigation",
@@ -6201,7 +6201,7 @@
             },
             "header": {
               "id": "header",
-              "block": "a3e401eda6136789ae31b411ada1ef977bd5f2b665471460ff0a9db93aacd1aa",
+              "block": "490a28d75fd138583c0d5ea0d3dcac005d019f3e8f5ec20cd9850bbb02ab1b37",
               "parent": {
                 "node": "shell",
                 "slot": "header",
@@ -6211,7 +6211,7 @@
             },
             "canvas": {
               "id": "canvas",
-              "block": "9a1e22f49a26fcc2e0f1fecd0a1e5fdf6dafde569e593cd17125707f85a0a26e",
+              "block": "03ea84ed5a7553e22ba119fb956fb1d28c8d52b4ed01e76bf1f6e433927d68a0",
               "parent": {
                 "node": "shell",
                 "slot": "content",
@@ -6241,7 +6241,7 @@
             },
             "table": {
               "id": "table",
-              "block": "9fd839dafa3ad90f5eb8223898c1d0d7b69a68bb16af66c595b6977c2d9db8ad",
+              "block": "db45a24f13e84af839dc7b844af7841da2133f56931bcb0326f33afd8efa5a81",
               "parent": {
                 "node": "canvas",
                 "slot": "table",
@@ -6529,7 +6529,7 @@
         }
       ]
     },
-    "90200d4832214c0348cee75a1cf703b1edef0a4c8a18303904fc1a380891299a": {
+    "4977299946d26d61d92af3755fb75dad13140b29f41e12fa464744ed805c2740": {
       "schemaVersion": 1,
       "id": "data-records",
       "kind": "page",
@@ -6538,7 +6538,7 @@
         {
           "id": "records",
           "route": "/data",
-          "recipe": "90200d4832214c0348cee75a1cf703b1edef0a4c8a18303904fc1a380891299a",
+          "recipe": "4977299946d26d61d92af3755fb75dad13140b29f41e12fa464744ed805c2740",
           "root": "shell",
           "nodes": {
             "shell": {
@@ -6558,7 +6558,7 @@
             },
             "header": {
               "id": "header",
-              "block": "a3e401eda6136789ae31b411ada1ef977bd5f2b665471460ff0a9db93aacd1aa",
+              "block": "490a28d75fd138583c0d5ea0d3dcac005d019f3e8f5ec20cd9850bbb02ab1b37",
               "parent": {
                 "node": "shell",
                 "slot": "header",
@@ -6703,7 +6703,7 @@
       "entryPage": "records",
       "routeLinks": []
     },
-    "e948f7d53d089e2cca21779142bd4c25504f51af73c4bc019f5b3c7a614063d6": {
+    "c2ce9839f0fef8bcc3c278515729752ec0bd3d1ef2aac2da8dc085e9fb0c7890": {
       "schemaVersion": 1,
       "id": "ecommerce-overview",
       "kind": "page",
@@ -6712,7 +6712,7 @@
         {
           "id": "overview",
           "route": "/dashboard/ecommerce",
-          "recipe": "e948f7d53d089e2cca21779142bd4c25504f51af73c4bc019f5b3c7a614063d6",
+          "recipe": "c2ce9839f0fef8bcc3c278515729752ec0bd3d1ef2aac2da8dc085e9fb0c7890",
           "root": "shell",
           "nodes": {
             "shell": {
@@ -6722,7 +6722,7 @@
             },
             "nav": {
               "id": "nav",
-              "block": "72804bd89e0100488d25d1610c25cf18499e14acaceda5c4061b8e3bb7762a92",
+              "block": "6eb9c0d30a87b05fa5af5b7ce37aa1157eca13a64a4c95088daa6c9fd1c1c7c8",
               "parent": {
                 "node": "shell",
                 "slot": "navigation",
@@ -6732,7 +6732,7 @@
             },
             "header": {
               "id": "header",
-              "block": "a3e401eda6136789ae31b411ada1ef977bd5f2b665471460ff0a9db93aacd1aa",
+              "block": "490a28d75fd138583c0d5ea0d3dcac005d019f3e8f5ec20cd9850bbb02ab1b37",
               "parent": {
                 "node": "shell",
                 "slot": "header",
@@ -6742,7 +6742,7 @@
             },
             "canvas": {
               "id": "canvas",
-              "block": "bbdf1d0413c73b33f9e92c09fe8f225ddba04da2f5ee622c7ed9c0046ba8bb24",
+              "block": "44e5351c37c3103ef0b07afddf938bdb81ac7b6af76da5f23ef929a353aa1b77",
               "parent": {
                 "node": "shell",
                 "slot": "content",
@@ -6772,7 +6772,7 @@
             },
             "orders": {
               "id": "orders",
-              "block": "9fd839dafa3ad90f5eb8223898c1d0d7b69a68bb16af66c595b6977c2d9db8ad",
+              "block": "db45a24f13e84af839dc7b844af7841da2133f56931bcb0326f33afd8efa5a81",
               "parent": {
                 "node": "canvas",
                 "slot": "recent-orders",
@@ -6844,7 +6844,7 @@
       "entryPage": "overview",
       "routeLinks": []
     },
-    "c99944fb47accea505246c8737d76acf45146519079310b5a6e53cc170e27b86": {
+    "30973f848e6046593071e3cc9b2381962b0e93bdedccccb6e02952ebd113ebe7": {
       "schemaVersion": 1,
       "id": "mail-workspace",
       "kind": "page",
@@ -6853,7 +6853,7 @@
         {
           "id": "mail",
           "route": "/workspace/mail",
-          "recipe": "c99944fb47accea505246c8737d76acf45146519079310b5a6e53cc170e27b86",
+          "recipe": "30973f848e6046593071e3cc9b2381962b0e93bdedccccb6e02952ebd113ebe7",
           "root": "shell",
           "nodes": {
             "shell": {
@@ -6863,7 +6863,7 @@
             },
             "nav": {
               "id": "nav",
-              "block": "72804bd89e0100488d25d1610c25cf18499e14acaceda5c4061b8e3bb7762a92",
+              "block": "6eb9c0d30a87b05fa5af5b7ce37aa1157eca13a64a4c95088daa6c9fd1c1c7c8",
               "parent": {
                 "node": "shell",
                 "slot": "navigation",
@@ -6873,7 +6873,7 @@
             },
             "header": {
               "id": "header",
-              "block": "a3e401eda6136789ae31b411ada1ef977bd5f2b665471460ff0a9db93aacd1aa",
+              "block": "490a28d75fd138583c0d5ea0d3dcac005d019f3e8f5ec20cd9850bbb02ab1b37",
               "parent": {
                 "node": "shell",
                 "slot": "header",
@@ -6883,7 +6883,7 @@
             },
             "canvas": {
               "id": "canvas",
-              "block": "fce7ef64d5f208c14b12f0b69f2a3ba51387032aa87f19134d6f200c45bb64ae",
+              "block": "df47a7ea0a69290d4f4cecd5be48aa8932086bfe55b7f613e0d4ab4293a702ea",
               "parent": {
                 "node": "shell",
                 "slot": "content",
@@ -6984,7 +6984,7 @@
       "entryPage": "pricing",
       "routeLinks": []
     },
-    "9b9a0ee2699bdd6be171d2cd24a114bf1cd25c30e73fbf8252dd5e2eb6633a1a": {
+    "0bfebb0934ff616ddfb032e25c753efb7e239b9769a64aba5d3f1d737b2919fd": {
       "schemaVersion": 1,
       "id": "tasks-table-workspace",
       "kind": "page",
@@ -6993,7 +6993,7 @@
         {
           "id": "tasks",
           "route": "/workspace/tasks",
-          "recipe": "9b9a0ee2699bdd6be171d2cd24a114bf1cd25c30e73fbf8252dd5e2eb6633a1a",
+          "recipe": "0bfebb0934ff616ddfb032e25c753efb7e239b9769a64aba5d3f1d737b2919fd",
           "root": "shell",
           "nodes": {
             "shell": {
@@ -7003,7 +7003,7 @@
             },
             "nav": {
               "id": "nav",
-              "block": "72804bd89e0100488d25d1610c25cf18499e14acaceda5c4061b8e3bb7762a92",
+              "block": "6eb9c0d30a87b05fa5af5b7ce37aa1157eca13a64a4c95088daa6c9fd1c1c7c8",
               "parent": {
                 "node": "shell",
                 "slot": "navigation",
@@ -7013,7 +7013,7 @@
             },
             "header": {
               "id": "header",
-              "block": "a3e401eda6136789ae31b411ada1ef977bd5f2b665471460ff0a9db93aacd1aa",
+              "block": "490a28d75fd138583c0d5ea0d3dcac005d019f3e8f5ec20cd9850bbb02ab1b37",
               "parent": {
                 "node": "shell",
                 "slot": "header",
@@ -7023,7 +7023,7 @@
             },
             "canvas": {
               "id": "canvas",
-              "block": "32844e61382361ac6a12cc6a5493226cf3acb053f09bbdd1332d268678b57ab1",
+              "block": "b9eb3a5a10f434d330042a74ef368b3a7e641b58690b5181dda32755948f3b21",
               "parent": {
                 "node": "shell",
                 "slot": "content",
@@ -7033,7 +7033,7 @@
             },
             "table": {
               "id": "table",
-              "block": "9fd839dafa3ad90f5eb8223898c1d0d7b69a68bb16af66c595b6977c2d9db8ad",
+              "block": "db45a24f13e84af839dc7b844af7841da2133f56931bcb0326f33afd8efa5a81",
               "parent": {
                 "node": "canvas",
                 "slot": "table",
@@ -7105,7 +7105,7 @@
       "entryPage": "tasks",
       "routeLinks": []
     },
-    "d29f36affe7b69c3e293b5ca739ee454ec9b3db916bae7ee399317d778c52846": {
+    "d014cc190af0c3d409d12d3ffc6125f6369f95ad93b8a2010913ef7f686af162": {
       "schemaVersion": 1,
       "id": "workspace-dashboard",
       "kind": "page",
@@ -7114,7 +7114,7 @@
         {
           "id": "dashboard",
           "route": "/workspace",
-          "recipe": "d29f36affe7b69c3e293b5ca739ee454ec9b3db916bae7ee399317d778c52846",
+          "recipe": "d014cc190af0c3d409d12d3ffc6125f6369f95ad93b8a2010913ef7f686af162",
           "root": "shell",
           "nodes": {
             "shell": {
@@ -7124,7 +7124,7 @@
             },
             "nav": {
               "id": "nav",
-              "block": "72804bd89e0100488d25d1610c25cf18499e14acaceda5c4061b8e3bb7762a92",
+              "block": "6eb9c0d30a87b05fa5af5b7ce37aa1157eca13a64a4c95088daa6c9fd1c1c7c8",
               "parent": {
                 "node": "shell",
                 "slot": "navigation",
@@ -7134,7 +7134,7 @@
             },
             "header": {
               "id": "header",
-              "block": "a3e401eda6136789ae31b411ada1ef977bd5f2b665471460ff0a9db93aacd1aa",
+              "block": "490a28d75fd138583c0d5ea0d3dcac005d019f3e8f5ec20cd9850bbb02ab1b37",
               "parent": {
                 "node": "shell",
                 "slot": "header",
@@ -7396,7 +7396,7 @@
       "entryPage": "dashboard",
       "routeLinks": []
     },
-    "075a58d1482369192acbd834b2ce4871a592817fdb8a020e57f8b7ab7802ec5b": {
+    "7940848799308bb837305186f95b438ecc79996e1d7809cc8e7b989199cbdefd": {
       "schemaVersion": 1,
       "id": "workspace-detail",
       "kind": "page",
@@ -7405,7 +7405,7 @@
         {
           "id": "detail",
           "route": "/workspace/detail",
-          "recipe": "075a58d1482369192acbd834b2ce4871a592817fdb8a020e57f8b7ab7802ec5b",
+          "recipe": "7940848799308bb837305186f95b438ecc79996e1d7809cc8e7b989199cbdefd",
           "root": "shell",
           "nodes": {
             "shell": {
@@ -7415,7 +7415,7 @@
             },
             "nav": {
               "id": "nav",
-              "block": "72804bd89e0100488d25d1610c25cf18499e14acaceda5c4061b8e3bb7762a92",
+              "block": "6eb9c0d30a87b05fa5af5b7ce37aa1157eca13a64a4c95088daa6c9fd1c1c7c8",
               "parent": {
                 "node": "shell",
                 "slot": "navigation",
@@ -7425,7 +7425,7 @@
             },
             "header": {
               "id": "header",
-              "block": "a3e401eda6136789ae31b411ada1ef977bd5f2b665471460ff0a9db93aacd1aa",
+              "block": "490a28d75fd138583c0d5ea0d3dcac005d019f3e8f5ec20cd9850bbb02ab1b37",
               "parent": {
                 "node": "shell",
                 "slot": "header",
@@ -7602,7 +7602,7 @@
       "entryPage": "detail",
       "routeLinks": []
     },
-    "474439550f64d8fc1c2e4d246cc378053ddc22dbf644359968ee2cdea8b38cbf": {
+    "965416f7c759ee80e2331bf6b419c3f703714b6c495c9afdfc199babc9e89e32": {
       "schemaVersion": 1,
       "id": "workspace-settings",
       "kind": "page",
@@ -7611,7 +7611,7 @@
         {
           "id": "settings",
           "route": "/settings",
-          "recipe": "474439550f64d8fc1c2e4d246cc378053ddc22dbf644359968ee2cdea8b38cbf",
+          "recipe": "965416f7c759ee80e2331bf6b419c3f703714b6c495c9afdfc199babc9e89e32",
           "root": "shell",
           "nodes": {
             "shell": {
@@ -7621,7 +7621,7 @@
             },
             "nav": {
               "id": "nav",
-              "block": "72804bd89e0100488d25d1610c25cf18499e14acaceda5c4061b8e3bb7762a92",
+              "block": "6eb9c0d30a87b05fa5af5b7ce37aa1157eca13a64a4c95088daa6c9fd1c1c7c8",
               "parent": {
                 "node": "shell",
                 "slot": "navigation",
@@ -7631,7 +7631,7 @@
             },
             "header": {
               "id": "header",
-              "block": "a3e401eda6136789ae31b411ada1ef977bd5f2b665471460ff0a9db93aacd1aa",
+              "block": "490a28d75fd138583c0d5ea0d3dcac005d019f3e8f5ec20cd9850bbb02ab1b37",
               "parent": {
                 "node": "shell",
                 "slot": "header",
@@ -7798,7 +7798,7 @@
     "auth-sign-in": "2707e4a25d2f99437d380b9ac7a44636882a812d8ba2b34494a9f369169d88c4",
     "auth-sign-up": "6fec7f17de2d2c7e3f69e52109b87b0255d948f881a5e33a6f9f61be1d36a8f3",
     "auth-split-screen": "01b514d6afe398f6f3baf4fa2dee37baffdbec3051e684602ed0f05d48573d69",
-    "authentication": "4d58154ba01762c95b2fd5e7fa91c167dc4716c9c748346da4b4a362ef8bc186",
+    "authentication": "12dc4281a1a527d68f442716204e390c57e24bd148cb1f182f0ae757220bb7ca",
     "dashboard-03": "6e45a7940e427a07117c1d51b4efbeb00018824b115dfe5e9d27dd96cab9a64b",
     "dashboard-04": "a6ee9e863dd469252923f2e446cae0aafd17dbaf81dc9f6b65aeb0d20a530540",
     "dashboard-07": "162697c6992e035d3abcb4f2ffad5b30f14bca8fb59c50d5407d6bbf66d5e38c",
@@ -7810,82 +7810,82 @@
     "data-filters": "7b8a12c860ba038232b4973d25051b98867ca278cd0761541603f8516958265c",
     "data-pager": "8db430e806c397ae4259c221b7030e80e783f34c1f1c5002702020e1041a9296",
     "data-table": "2ea00445a26e83d13d2346abcc6adc570445def46468eb924334e26bf5271e9f",
-    "data-table-rich": "9fd839dafa3ad90f5eb8223898c1d0d7b69a68bb16af66c595b6977c2d9db8ad",
-    "billing": "e20d37b026f92976d606c358b347970a9ab029d77149ccd3643629381f8f3095",
-    "dashboard-06": "81a3941e6d578051e01a68c1015cd8d811855fa49b19946612d68e270f36f075",
+    "data-table-rich": "db45a24f13e84af839dc7b844af7841da2133f56931bcb0326f33afd8efa5a81",
+    "billing": "64177680923e794e66b7ad574a6c7c241ca5d275f0d1d385c468bd60d106f443",
+    "dashboard-06": "1d35bf5085aee2cc9a42545ea6b99296420bbb344471cc7e9b98b1790ad644c8",
     "data-workspace": "fd464e595da290c7aeba1144598a7ebbf3f298d7192a4a60a9a6110bda6ed5a0",
     "detail-drawer-panel": "1cb011c6a62e6e6c82caddc5015ba58ceba8217f226a2bfcd6b587467083cb8b",
     "data-table-detail-layout": "a042a4239ba7f727d14425cfa4e42115808826c1decc810b93259afd4095c0ec",
     "empty-state": "b7c5de3a1cf828bda14e337119258c8613505b36c167633b347d1551367d10f5",
     "error-boundary": "47f6bc0a357930337589b78f8eb83051c2979498475f4154a38a8f9bb81764f7",
-    "form-field-group": "0287630e74fce36efbc25d7019a39962eae1849b74ba66429ace7fdc4ca322f5",
+    "form-field-group": "264e567c5e4b8b24fa27216a89e96a5d6e249cb67a9975ddb71d87ea17b2b555",
     "form-section": "db0f381548cf79f10b2eb645ee1a4586b5eca810b8aa670849767271debd6bc3",
-    "forms": "efa0b835fb0696279d6b7f8c23ba985e5b5f5dfe7855c169dc86c4837a3118a2",
-    "login-01": "71e93ca895449af69e8be53cd0f0acdcbd520eae9dd4ae2d11768f9ade0196c7",
-    "login-02": "2c0210a2c074ef345ef1be76c49633f5f6ded79536a770a33c92f097a7db9520",
-    "login-03": "c9d28a4fbdc2f7fbd6ece60769494a0909d3f719a656443b322f9ce0bd3ae642",
-    "login-04": "cd79a8f4b76e9752fbc708e0a9971ec1d9d6aceee16c806754d78e975a3ad824",
-    "login-05": "cbbc681a255a88f09f2b4ee3dc21afaa846eedbcaed2f4879d11bb65e530c163",
-    "mail": "fce7ef64d5f208c14b12f0b69f2a3ba51387032aa87f19134d6f200c45bb64ae",
+    "forms": "e62455ac1eff389e821b2a5aea5924db1d909de1af213d5c9709dae06156021d",
+    "login-01": "35e56469a28927fc9809602a5dc00a7d61f81645ccfdb339fef109347eee91ae",
+    "login-02": "aaa4d2158d8b1c35fc078dd84688e5c63f36bb4c7f10cd0502c5b623dca48f3f",
+    "login-03": "0eb1df8ba8029b15625db3b244316b61ebd7f5ce3f461dd5efd71cb2ce7a5fd7",
+    "login-04": "1d808ad5bcbd2b56ce437ad34dff901adee34b04e394ae44e9d0f9daca508ac4",
+    "login-05": "877612019c842bf2046e1e27e1129fc0799c6a3c8ad2e25d18f31cc445eb1d77",
+    "mail": "df47a7ea0a69290d4f4cecd5be48aa8932086bfe55b7f613e0d4ab4293a702ea",
     "metrics-summary": "bb9894899b8d66b96ecf5b7e20c6ec6b50fa4ba6b73d87558c04642025df6d00",
-    "dashboard-05": "805de39d820786a5d33ddca505e125c08ee0b8ce56a2fcaf6d0af1f2e2a0ecdb",
+    "dashboard-05": "219cfa460fbec42b5bf12bacaf12a7350558f990db731e4c0ab16783751d4a64",
     "newsletter-waitlist": "57a13cd223e2a23e2c4c7ec875cfba5eb5030f6bf587bd1170dbec4db33989e9",
-    "otp-01": "8a791d5e2cfe60227c9ce8b8952797116f3725349b909671299bd6e787b9f219",
-    "otp-02": "6f179fb5930f384c423d5baa51244c967ef8cffc38869689eed0dd887b18edec",
-    "otp-03": "d2778d5b254f722b3f805cfc6187b81109a3877abe61911270bd3bbc1d45cc52",
-    "otp-04": "c98a24b064d9b2bc3c8c83a293a5b7540aa1eecfaa19c14b00e2f0c7c0678f65",
-    "otp-05": "1042dd1403b046675f5bd4ac5aeead10ec72065ac4ba475ea5c21c9aa52f0b0c",
-    "page-header": "a3e401eda6136789ae31b411ada1ef977bd5f2b665471460ff0a9db93aacd1aa",
+    "otp-01": "60464a30486bed45fa82eb0d4e482e51f14e56460015b121ce4efeee2d4f7c83",
+    "otp-02": "d21dc5726b13aa937abc713b32a3fd609bd7231a2b89d82535a24c78428549d3",
+    "otp-03": "32d736d353eecd3797f33795a3496db928edd9e6df3455503c621980ef878528",
+    "otp-04": "dd1b168e95daa32d1dd66fad366cad26f1c54817e7c31a4d04d9d30d1c4e9620",
+    "otp-05": "24ef5115cdacd01ad3993b92f473f16b29c243248471d996440f8ac15681d5f0",
+    "page-header": "490a28d75fd138583c0d5ea0d3dcac005d019f3e8f5ec20cd9850bbb02ab1b37",
     "pricing-tiers": "5857b53433f74071b407f98b96554ac99c6515031ff21a63f252cc9f3874cd96",
     "product-detail-layout": "1274d7167afc432e06f100a16c8f31d9173a3bd11ea2a21ca673752be3637054",
-    "products": "c76675674dba379b4864ea5da747988c298df5490253cb7cb4ab21802932c593",
+    "products": "f36a702928b7d648328d6ad430ca551b42a55d2a011020a7be0c296bccfaaa9d",
     "segmented-toggle": "aa973b7c26d26f157693ad3a693e98375230fa704481d4853814c7d021d223c1",
     "settings": "6f76fd377664b66591fb77567f111f07eaaa460a413f07429ab84594cbf86e8f",
     "settings-workspace": "5307b337028dfb9f6fe1ece8975ad6a6857d3fe9fc1b41d1df2c28c709dc8cc8",
-    "sidebar-01": "4225bb065f122ea46c09063f49e78dbb8dc4a70ecfd6a0034d0e5d4daebe6d0d",
-    "sidebar-02": "792526c86416d4077d8a3699e0a9a60f9ca0533463e2d74aee9dfca0116e572f",
-    "sidebar-03": "10f76adb0b956c1612b069d988d39f42bd3c08586d74d845ed1074594abdacbf",
-    "sidebar-04": "aa3440a16d2fa19abb766246c3b42b4f1a07ac71ce0c88349710da5b8ec823ef",
-    "sidebar-05": "56b8e1bab30d1b1b6486f9a600efae13db2d334a2b9629e31f91e756270e879b",
-    "sidebar-06": "5468f3bf84e72f7bfcedb947d30860a58ff3bcfa8d96be061a74b0ba21729134",
-    "sidebar-07": "b1f0f8a0ef746a52ba7c11e00e72ef5321d7728a3bfdc7e466b63761a89ec3d5",
-    "sidebar-08": "94f7c3fd20620f6e2e17fe2ff224ee6f3a77df9a23f2e559e922ad2a6f72c321",
-    "sidebar-09": "4008d8eed4dc19355cafdd124e96b39fe853212ad93dc67d878bbc6501fa2cc0",
-    "sidebar-10": "b8d3af086334cf0166f8833aa54c9c14c8e00319e46eaa471b752f4417d27e4f",
-    "sidebar-11": "1a638b96cc184493249461f0c3ce0f3d27b7ba09781d92e1a533f124e0fff200",
-    "sidebar-12": "a3a7aea2c11d0f253e0751387c7bd6627992dccb08b39e4a7d98c1fc6e428031",
-    "sidebar-13": "887c415b3274f6198360c7f6fe55e9230336e40da3ad7e9fb58d2563236b2b55",
-    "sidebar-14": "f620a2cd6f8120775221bb5b929aee713bbfe6671a43a89f0376b570591e1ed4",
-    "sidebar-15": "9a4fac4d7e3985f86026cd53da83b0b3474c059dcdbd708a5e6e561d514d1349",
-    "sidebar-16": "9efb84e947efa5de3bb6c1e07ae3fd4fc03a2649209b52c2082a4ec575b7d200",
+    "sidebar-01": "8f0c4fc78bdbecf077e350d154d4fa065431834f8c4f8b25fff5ef5b733d1e9f",
+    "sidebar-02": "d76d6a7e733bbaa82a7de2817aa22dda2bb26f30c1e4b74ec74a740087285885",
+    "sidebar-03": "728419810c2395253e4922a5d7dc76ba360a67a2c10879ec3ca272b3edf4dad3",
+    "sidebar-04": "d336d806e5a8db75cf68de82dd80da073a91d4e10034ec023f0d8d269dea337e",
+    "sidebar-05": "d7ef4f65c410e84d98c339d5f8bf0c87e8bc053f67fea29b3120bb624400f2e0",
+    "sidebar-06": "b2d8b50ce015d23d64bd0d86424a2e50497ddc065a120689b78416be3c65181f",
+    "sidebar-07": "1f4acbe0a4637b3493f825460d3decff6b630dc978a50815570c82959752781a",
+    "sidebar-08": "52ae1218d2c7ab9147b430fd28d48bb76ac83ddc2cf385c0659fdfaa3d4aeebc",
+    "sidebar-09": "aa17be94e784d607062626b5488c306e072672248fbfcf222abf87f43ba71f95",
+    "sidebar-10": "72cc44da44a269c529374af4198c21b7b06d4df2b36164e1c43ffd2a6f974255",
+    "sidebar-11": "323500876eaa82eacde586e398be956bd69e853ced40c29dc671c49acaaea82b",
+    "sidebar-12": "d9c966279955eadeadfc85ff77e35bd8ae4bff003da4cafdd151b9f16f132841",
+    "sidebar-13": "34ded196d5c83c7b97490e656b8920bbd1508e0f64e7437dd9a40a354fc31cfe",
+    "sidebar-14": "bee9f4aebb82fe832387dead9a82651031265b27c5e52268d60b3538afe3e450",
+    "sidebar-15": "4f08c65bbfe83c0d1146c1296f859dfc799b093f56bf59e801979a9cfe352ecd",
+    "sidebar-16": "408b5d72d86bbfb22f81e2b473670394d511c5255ac9aadcf6271c177bd59069",
     "sidebar-collapsible-icon": "8a79b7ec1e26b7522a1d32d85d3d5c0a924b1ab21c32252b5d3207eefd0e5274",
-    "sidebar-dashboard-shell": "72804bd89e0100488d25d1610c25cf18499e14acaceda5c4061b8e3bb7762a92",
+    "sidebar-dashboard-shell": "6eb9c0d30a87b05fa5af5b7ce37aa1157eca13a64a4c95088daa6c9fd1c1c7c8",
     "sidebar-inset-shell": "036d12c586a0dacff01c67cc745856d2eb02092f9ce096c44336f3034a8fe71d",
     "sidebar-mobile-flyout": "b2f95030c433acc594d2dd8ce1a1bdf20f2410e9e646a83803103d17806d85fb",
     "sidebar-nav": "9625532a4f0d2a345eb368fbf7fa3fc77337782d5c6340c28f0d5df2d525ecd3",
-    "signup-01": "ba254c56be1b5b63dc6080c0114379fd09ecad1d33c5a8a06e2abb4b75aa599f",
-    "signup-02": "5752d5d30c794584203b4187958d2428731da53b962c119b51735445096f040c",
-    "signup-03": "50f123c77cdd20b24e812c4f92148dbd8c169de799342ed1208efe540ad593b2",
-    "signup-04": "3c3ecf08f5ac030e4a69a80c665e3e8661f3b03cff859bfef2ad3df962df7c41",
-    "signup-05": "3723bfddfd290bc3546e56995036328711d7ef41e71f61d9dd983da2b2d5e940",
+    "signup-01": "2ba3e1e1df0ced91d1ff0ed6f5d62fd894e7fab311019704965483ed905ac29e",
+    "signup-02": "a49f8dd9bf02c8438d889d539aff06add1da7635e435b5e09d91ce3a04ecc8ae",
+    "signup-03": "0c7ebae29cad492a712e3feb347e38c45a4a066a3879b52b9f383fbd27d2b7c2",
+    "signup-04": "5e3c7ca78b6882ba97396ee979196ad3fead094a8c4e586dfca2d4f9d25a08e4",
+    "signup-05": "ab62c14af25f37e1bfb1d3417ead6733ead7876481768d3bd3cf9b35df7aa023",
     "svg-area-chart": "e786ef4df23aef0a8a961f18050952659b8126fb94cedd6ee3841bced8a6c066",
     "analytics": "d3e41e3ae29ec6577bed2b977e8031fb5ef5c55e96390261e3ec17d77c4da87f",
-    "dashboard-01": "9a1e22f49a26fcc2e0f1fecd0a1e5fdf6dafde569e593cd17125707f85a0a26e",
-    "dashboard-02": "bbdf1d0413c73b33f9e92c09fe8f225ddba04da2f5ee622c7ed9c0046ba8bb24",
+    "dashboard-01": "03ea84ed5a7553e22ba119fb956fb1d28c8d52b4ed01e76bf1f6e433927d68a0",
+    "dashboard-02": "44e5351c37c3103ef0b07afddf938bdb81ac7b6af76da5f23ef929a353aa1b77",
     "dashboard-activity": "13be7facca3a0967667187251aec175271de8de21d3da8e3eb9d388cb1783121",
-    "tasks": "32844e61382361ac6a12cc6a5493226cf3acb053f09bbdd1332d268678b57ab1",
+    "tasks": "b9eb3a5a10f434d330042a74ef368b3a7e641b58690b5181dda32755948f3b21",
     "topbar-nav": "b35d8b3cac346f8036359903ae96b06608b28747a38f8ea835083281de2c0c6f",
     "topbar-shell": "73094237dc12a88c4ea33ff78c32157694afcf74998993acbdc933f823abcad0",
-    "analytics-workspace": "d97d2b499758eef66f8aa9bd3dd599a0a582d9abc7a5019adf0ac313eb87f34c",
+    "analytics-workspace": "0a46a422407cecbcf3bcb0409ec4f6f4d52d46ba0eb1118eb2187a7ca8f30bee",
     "auth-flow": "9bf7cdd02ccaa4b26cfa92274aeeb6be1b1583793f349c97ebe5fa96baebd528",
     "auth-split-flow": "d929b9d4d54a7db7284e7478f596db39e8bbe05d7240555409b24eba33347b58",
-    "data-records": "90200d4832214c0348cee75a1cf703b1edef0a4c8a18303904fc1a380891299a",
-    "ecommerce-overview": "e948f7d53d089e2cca21779142bd4c25504f51af73c4bc019f5b3c7a614063d6",
-    "mail-workspace": "c99944fb47accea505246c8737d76acf45146519079310b5a6e53cc170e27b86",
+    "data-records": "4977299946d26d61d92af3755fb75dad13140b29f41e12fa464744ed805c2740",
+    "ecommerce-overview": "c2ce9839f0fef8bcc3c278515729752ec0bd3d1ef2aac2da8dc085e9fb0c7890",
+    "mail-workspace": "30973f848e6046593071e3cc9b2381962b0e93bdedccccb6e02952ebd113ebe7",
     "marketing-pricing": "190c51eac23911ad817903da7f9390216eaf783c13737cef654a3096cc54aa56",
-    "tasks-table-workspace": "9b9a0ee2699bdd6be171d2cd24a114bf1cd25c30e73fbf8252dd5e2eb6633a1a",
-    "workspace-dashboard": "d29f36affe7b69c3e293b5ca739ee454ec9b3db916bae7ee399317d778c52846",
-    "workspace-detail": "075a58d1482369192acbd834b2ce4871a592817fdb8a020e57f8b7ab7802ec5b",
-    "workspace-settings": "474439550f64d8fc1c2e4d246cc378053ddc22dbf644359968ee2cdea8b38cbf"
+    "tasks-table-workspace": "0bfebb0934ff616ddfb032e25c753efb7e239b9769a64aba5d3f1d737b2919fd",
+    "workspace-dashboard": "d014cc190af0c3d409d12d3ffc6125f6369f95ad93b8a2010913ef7f686af162",
+    "workspace-detail": "7940848799308bb837305186f95b438ecc79996e1d7809cc8e7b989199cbdefd",
+    "workspace-settings": "965416f7c759ee80e2331bf6b419c3f703714b6c495c9afdfc199babc9e89e32"
   }
 }

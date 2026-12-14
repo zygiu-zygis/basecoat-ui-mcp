@@ -4,7 +4,13 @@
   "role": "workspace",
   "family": "data",
   "description": "Complex product detail presentation layout featuring a header, stats, media gallery, and specification tabs.",
-  "tags": ["data", "workspace", "product", "detail", "dashboard"],
+  "tags": [
+    "data",
+    "workspace",
+    "product",
+    "detail",
+    "dashboard"
+  ],
   "root": "detail-frame",
   "fragments": [
     {
@@ -16,36 +22,61 @@
   "slots": [
     {
       "id": "header",
-      "at": { "fragment": "detail-frame", "name": "header" },
-      "accepts": ["header"],
+      "at": {
+        "fragment": "detail-frame",
+        "name": "header"
+      },
+      "accepts": [
+        "header"
+      ],
       "min": 1,
       "max": 1
     },
     {
       "id": "media",
-      "at": { "fragment": "detail-frame", "name": "media" },
-      "accepts": ["media"],
+      "at": {
+        "fragment": "detail-frame",
+        "name": "media"
+      },
+      "accepts": [
+        "media"
+      ],
       "min": 1,
       "max": 1
     },
     {
       "id": "tabs",
-      "at": { "fragment": "detail-frame", "name": "tabs" },
-      "accepts": ["tabs"],
+      "at": {
+        "fragment": "detail-frame",
+        "name": "tabs"
+      },
+      "accepts": [
+        "tabs"
+      ],
       "min": 1,
       "max": 1
     },
     {
       "id": "actions",
-      "at": { "fragment": "detail-frame", "name": "actions" },
-      "accepts": ["actions"],
+      "at": {
+        "fragment": "detail-frame",
+        "name": "actions"
+      },
+      "accepts": [
+        "actions"
+      ],
       "min": 1,
       "max": 1
     },
     {
       "id": "stats",
-      "at": { "fragment": "detail-frame", "name": "stats" },
-      "accepts": ["stats"],
+      "at": {
+        "fragment": "detail-frame",
+        "name": "stats"
+      },
+      "accepts": [
+        "stats"
+      ],
       "min": 1,
       "max": 1
     }
@@ -53,7 +84,10 @@
   "ports": [
     {
       "id": "main-in",
-      "at": { "fragment": "detail-frame", "name": "detail-frame" },
+      "at": {
+        "fragment": "detail-frame",
+        "name": "detail-frame"
+      },
       "direction": "in",
       "kind": "region",
       "contract": "main",
@@ -62,11 +96,20 @@
       "scope": "shell"
     }
   ],
-  "componentRefs": ["tabs", "card", "button"],
+  "componentRefs": [
+    "tabs",
+    "card",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "detail-frame" },
-  "landmarks": { "main": 1, "primaryHeading": 0 },
+  "layout": {
+    "frameRef": "detail-frame"
+  },
+  "landmarks": {
+    "main": 1,
+    "primaryHeading": 0
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

@@ -4,7 +4,12 @@
   "role": "range-control",
   "family": "workspace",
   "description": "Radio-group-backed pill segmented control for dashboard date ranges.",
-  "tags": ["dashboard", "radio", "segmented", "date-range"],
+  "tags": [
+    "dashboard",
+    "radio",
+    "segmented",
+    "date-range"
+  ],
   "root": "toggle-root",
   "fragments": [
     {
@@ -15,12 +20,37 @@
   "mounts": [],
   "slots": [],
   "ports": [
-    { "id": "range-out", "at": { "fragment": "toggle-root", "name": "toggle-root" }, "direction": "out", "kind": "data", "contract": "date-range", "minLinks": 0, "maxLinks": 2, "scope": "page" }
+    {
+      "id": "range-out",
+      "at": {
+        "fragment": "toggle-root",
+        "name": "toggle-root"
+      },
+      "direction": "out",
+      "kind": "data",
+      "contract": "date-range",
+      "minLinks": 0,
+      "maxLinks": 2,
+      "scope": "page"
+    }
   ],
-  "componentRefs": ["segmented-toggle", "radio-group", "button"],
+  "componentRefs": [
+    "segmented-toggle",
+    "radio-group",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "toggle-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
-  "provenance": { "origin": "authored", "sourceHashes": {}, "mappingVersion": "1.0.0" }
+  "layout": {
+    "frameRef": "toggle-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
+  "provenance": {
+    "origin": "authored",
+    "sourceHashes": {},
+    "mappingVersion": "1.0.0"
+  }
 }

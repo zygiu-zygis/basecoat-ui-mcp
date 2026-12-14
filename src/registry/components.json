@@ -3234,8 +3234,8 @@
         ],
         "js": []
       },
-      "markup_template": "<div class=\"p-4 rounded-lg bg-card text-card-foreground shadow-xs w-fit\">\n  <div class=\"flex items-center justify-between gap-4 mb-4\">\n    <h3 class=\"text-sm font-semibold\">February 2026</h3>\n    <div class=\"flex items-center gap-2\">\n      <button type=\"button\" class=\"btn\" data-variant=\"ghost\" aria-label=\"Previous month\">&lt;</button>\n      <button type=\"button\" class=\"btn\" data-variant=\"ghost\" aria-label=\"Next month\">&gt;</button>\n    </div>\n  </div>\n  <div class=\"grid grid-cols-7 gap-2 text-center text-xs text-muted-foreground\">\n    <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>\n  </div>\n  <div class=\"grid grid-cols-7 gap-2 mt-2 text-center text-sm\">\n    <button type=\"button\" class=\"btn\" data-variant=\"outline\" aria-label=\"Day 1\">1</button>\n    <button type=\"button\" class=\"btn\" data-variant=\"ghost\" aria-label=\"Day 2\">2</button>\n    <button type=\"button\" class=\"btn\" data-variant=\"ghost\" aria-label=\"Day 3\">3</button>\n  </div>\n</div>",
-      "composition_rules": "Render monthly date grids using 7-column CSS grid. Day action buttons must declare aria-label for accessibility. Date selection and range states are managed by host logic."
+      "markup_template": "<div class=\"calendar rounded-lg bg-card p-4 text-card-foreground shadow-xs\" data-calendar>\n  <input type=\"text\" class=\"sr-only\" aria-label=\"Select date\" data-calendar-input />\n</div>",
+      "composition_rules": "Basecoat .calendar styles Flatpickr grids via --cell-size. For SSR crawlable event/article calendars, render a semantic server HTML grid/table styled with --cell-size tokens instead of client-only Flatpickr."
     },
     "card": {
       "dependencies": {
@@ -3257,7 +3257,7 @@
           "basecoat-css/carousel"
         ]
       },
-      "markup_template": "<div class=\"carousel w-full max-w-xs\" role=\"region\" aria-roledescription=\"carousel\" aria-label=\"Featured items\">\n  <ul role=\"list\" class=\"scrollbar gap-4\" tabindex=\"0\" aria-label=\"Slides\">\n    <li><div class=\"card p-6\"><span class=\"text-2xl font-semibold\">1</span></div></li>\n    <li><div class=\"card p-6\"><span class=\"text-2xl font-semibold\">2</span></div></li>\n  </ul>\n  <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"icon-sm\" aria-label=\"Previous slide\" hidden>&lt;</button>\n  <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"icon-sm\" aria-label=\"Next slide\" hidden>&gt;</button>\n</div>",
+      "markup_template": "<div class=\"carousel w-full max-w-xs\" role=\"region\" aria-roledescription=\"carousel\" aria-label=\"Featured items\">\n  <ul role=\"list\" class=\"scrollbar gap-4\" tabindex=\"0\" aria-label=\"Slides\">\n    <li><div class=\"card p-6\"><span class=\"text-2xl font-semibold tabular-nums\">1</span></div></li>\n    <li><div class=\"card p-6\"><span class=\"text-2xl font-semibold tabular-nums\">2</span></div></li>\n  </ul>\n  <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"icon-sm\" aria-label=\"Previous slide\" hidden>&lt;</button>\n  <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"icon-sm\" aria-label=\"Next slide\" hidden>&gt;</button>\n</div>",
       "composition_rules": "Use .carousel root with direct child ul.scrollbar[role=list][tabindex=0][aria-label] and optional Previous/Next buttons kept hidden until basecoat-css/carousel initializes. Use data-orientation=vertical for vertical carousels."
     },
     "chart": {
@@ -3421,7 +3421,7 @@
         ],
         "js": []
       },
-      "markup_template": "<div role=\"group\" class=\"field-group flex flex-col gap-6\" data-orientation=\"vertical\">\n  <fieldset class=\"fieldset space-y-4\">\n    <legend class=\"field-legend text-sm font-medium leading-none\">Profile Settings</legend>\n    <div class=\"field grid gap-2\" data-orientation=\"vertical\">\n      <label class=\"label text-sm font-medium\" for=\"profile-name\">Name</label>\n      <input class=\"input\" id=\"profile-name\" type=\"text\" placeholder=\"Your name\" aria-describedby=\"profile-name-description\">\n      <p id=\"profile-name-description\" class=\"field-description text-sm text-muted-foreground\">Displayed on your public profile.</p>\n    </div>\n    <div class=\"field grid gap-2\" data-orientation=\"vertical\">\n      <label class=\"label text-sm font-medium\" for=\"profile-email\">Email</label>\n      <input class=\"input\" id=\"profile-email\" type=\"email\" placeholder=\"you@example.com\" aria-describedby=\"profile-email-error\" aria-invalid=\"true\">\n      <p id=\"profile-email-error\" class=\"field-error text-sm font-medium text-destructive\" role=\"alert\">Please enter a valid email address.</p>\n    </div>\n  </fieldset>\n</div>",
+      "markup_template": "<div role=\"group\" class=\"field-group flex flex-col gap-6\" data-orientation=\"vertical\">\n  <fieldset class=\"fieldset flex flex-col gap-4\">\n    <legend class=\"field-legend text-sm font-medium leading-none\">Profile Settings</legend>\n    <div class=\"field grid gap-2\" data-orientation=\"vertical\">\n      <label class=\"label text-sm font-medium\" for=\"profile-name\">Name</label>\n      <input class=\"input\" id=\"profile-name\" type=\"text\" placeholder=\"Your name\" aria-describedby=\"profile-name-description\">\n      <p id=\"profile-name-description\" class=\"field-description text-sm text-muted-foreground\">Displayed on your public profile.</p>\n    </div>\n    <div class=\"field grid gap-2\" data-orientation=\"vertical\">\n      <label class=\"label text-sm font-medium\" for=\"profile-email\">Email</label>\n      <input class=\"input\" id=\"profile-email\" type=\"email\" placeholder=\"you@example.com\" aria-describedby=\"profile-email-error\" aria-invalid=\"true\">\n      <p id=\"profile-email-error\" class=\"field-error text-sm font-medium text-destructive\" role=\"alert\">Please enter a valid email address.</p>\n    </div>\n  </fieldset>\n</div>",
       "composition_rules": "Group related fields in field-group with semantic fieldset and field-legend. Support data-orientation=\"vertical\"|\"horizontal\"|\"inline\". Dual data-invalid and aria-invalid on validation errors."
     },
     "form": {
@@ -3431,7 +3431,7 @@
         ],
         "js": []
       },
-      "markup_template": "<form class=\"w-full max-w-md space-y-4\">\n  <div class=\"grid gap-2\">\n    <label for=\"username\" class=\"text-sm font-medium leading-none\">Username</label>\n    <input id=\"username\" type=\"text\" class=\"input w-full\" placeholder=\"Enter username\" />\n    <p class=\"text-xs text-muted-foreground\">This is your public display name.</p>\n  </div>\n  <button type=\"submit\" class=\"btn\" data-variant=\"default\">Submit</button>\n</form>",
+      "markup_template": "<form class=\"w-full max-w-md flex flex-col gap-4\">\n  <div class=\"grid gap-2\">\n    <label for=\"username\" class=\"text-sm font-medium leading-none\">Username</label>\n    <input id=\"username\" type=\"text\" class=\"input w-full\" placeholder=\"Enter username\" />\n    <p class=\"text-xs text-muted-foreground\">This is your public display name.</p>\n  </div>\n  <button type=\"submit\" class=\"btn\" data-variant=\"default\">Submit</button>\n</form>",
       "composition_rules": "Structure forms with explicit labels, descriptive helper text, and single primary submit actions."
     },
     "hover-card": {
@@ -3441,8 +3441,8 @@
         ],
         "js": []
       },
-      "markup_template": "<div class=\"relative inline-block\">\n  <a href=\"#profile\" class=\"text-sm font-medium underline underline-offset-4\">@basecoat</a>\n  <div class=\"absolute top-full left-0 z-50 mt-2 w-80 rounded-md border border-border bg-popover p-4 text-popover-foreground shadow-md\">\n    <div class=\"flex gap-4\">\n      <div class=\"size-10 rounded-full bg-muted flex items-center justify-center font-semibold text-xs\">BC</div>\n      <div class=\"space-y-2\">\n        <h4 class=\"text-sm font-semibold\">Basecoat UI</h4>\n        <p class=\"text-xs text-muted-foreground\">Minimalist UI primitives built with Tailwind CSS v4.</p>\n      </div>\n    </div>\n  </div>\n</div>",
-      "composition_rules": "Hover cards provide rich secondary previews on pointer hover. Ensure interactive content remains reachable via focus."
+      "markup_template": "<div class=\"hover-card\">\n  <a href=\"#profile\" class=\"btn\" data-variant=\"link\">@basecoat</a>\n  <div data-popover data-side=\"bottom\" data-align=\"start\" class=\"w-72 rounded-lg bg-popover p-4 text-popover-foreground shadow-md\">\n    <div class=\"flex flex-col gap-2\">\n      <h4 class=\"text-sm font-semibold\">Basecoat UI</h4>\n      <p class=\"text-xs text-muted-foreground\">Pure CSS hover preview; set data-side and data-align near viewport edges.</p>\n    </div>\n  </div>\n</div>",
+      "composition_rules": "Use .hover-card with trigger first-child and [data-popover] panel. Load popover.css before hover-card.css; pure CSS :hover/:focus-visible has no JS collision flip, so set data-side and data-align explicitly."
     },
     "input": {
       "dependencies": {
@@ -3517,7 +3517,7 @@
           "basecoat-css/menubar"
         ]
       },
-      "markup_template": "<div class=\"menubar\" role=\"menubar\" aria-label=\"Editor\">\n  <div role=\"none\">\n    <button type=\"button\" role=\"menuitem\" id=\"mb-edit\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"mb-edit-menu\">Edit</button>\n    <div id=\"mb-edit-menu\" role=\"menu\" aria-labelledby=\"mb-edit\" data-popover aria-hidden=\"true\" inert>\n      <div role=\"menuitem\">Undo</div>\n      <div role=\"menuitem\">Redo</div>\n    </div>\n  </div>\n  <div role=\"none\">\n    <button type=\"button\" role=\"menuitem\" tabindex=\"-1\" id=\"mb-help\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"mb-help-menu\">Help</button>\n    <div id=\"mb-help-menu\" role=\"menu\" aria-labelledby=\"mb-help\" data-popover aria-hidden=\"true\" inert>\n      <a role=\"menuitem\" tabindex=\"-1\" href=\"#docs\">Docs</a>\n    </div>\n  </div>\n</div>",
+      "markup_template": "<nav class=\"menubar\" role=\"menubar\" aria-label=\"Editor\">\n  <div role=\"none\">\n    <button type=\"button\" role=\"menuitem\" id=\"mb-edit\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"mb-edit-menu\">Edit</button>\n    <div id=\"mb-edit-menu\" role=\"menu\" aria-labelledby=\"mb-edit\" data-popover aria-hidden=\"true\" inert>\n      <div role=\"menuitem\">Undo</div>\n      <div role=\"menuitem\">Redo</div>\n    </div>\n  </div>\n  <div role=\"none\">\n    <button type=\"button\" role=\"menuitem\" tabindex=\"-1\" id=\"mb-help\" aria-haspopup=\"menu\" aria-expanded=\"false\" aria-controls=\"mb-help-menu\">Help</button>\n    <div id=\"mb-help-menu\" role=\"menu\" aria-labelledby=\"mb-help\" data-popover aria-hidden=\"true\" inert>\n      <a role=\"menuitem\" tabindex=\"-1\" href=\"#docs\">Docs</a>\n    </div>\n  </div>\n</nav>",
       "composition_rules": "Use .menubar[role=menubar][aria-label] with div[role=none] children pairing a menuitem trigger button and role=menu[data-popover][aria-hidden=true][inert] panel. Load basecoat-css/menubar."
     },
     "native-select": {
@@ -3639,7 +3639,7 @@
         ],
         "js": []
       },
-      "markup_template": "<div class=\"w-full max-w-md space-y-4\">\n  <div class=\"space-y-2\">\n    <h4 class=\"text-sm font-medium leading-none\">Basecoat UI</h4>\n    <p class=\"text-sm text-muted-foreground\">Minimalist primitives for web applications.</p>\n  </div>\n  <div class=\"h-px w-full bg-border\" role=\"separator\"></div>\n  <div class=\"flex items-center gap-4 text-sm\">\n    <span>Docs</span>\n    <div class=\"h-4 w-px bg-border\" role=\"separator\" aria-orientation=\"vertical\"></div>\n    <span>Source</span>\n  </div>\n</div>",
+      "markup_template": "<div class=\"w-full max-w-md flex flex-col gap-4\">\n  <div class=\"flex flex-col gap-2\">\n    <h4 class=\"text-sm font-medium leading-none\">Basecoat UI</h4>\n    <p class=\"text-sm text-muted-foreground\">Minimalist primitives for web applications.</p>\n  </div>\n  <div class=\"h-px w-full bg-border\" role=\"separator\"></div>\n  <div class=\"flex items-center gap-4 text-sm\">\n    <span>Docs</span>\n    <div class=\"h-4 w-px bg-border\" role=\"separator\" aria-orientation=\"vertical\"></div>\n    <span>Source</span>\n  </div>\n</div>",
       "composition_rules": "Separators provide visual division between elements. Declare role=\"separator\" and aria-orientation=\"vertical\" when dividing horizontally."
     },
     "sheet": {
@@ -3698,7 +3698,7 @@
         ],
         "js": []
       },
-      "markup_template": "<div class=\"flex flex-col gap-2 w-full max-w-sm\" role=\"region\" aria-label=\"Notifications\">\n  <div class=\"flex items-center justify-between gap-4 rounded-lg border border-border bg-background p-4 shadow-lg text-sm\" role=\"status\">\n    <div class=\"space-y-2\">\n      <p class=\"font-medium\">Event created</p>\n      <p class=\"text-xs text-muted-foreground\">Monday, February 16, 2026 at 9:00 AM</p>\n    </div>\n    <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"sm\">Undo</button>\n  </div>\n</div>",
+      "markup_template": "<div class=\"flex flex-col gap-2 w-full max-w-sm\" role=\"region\" aria-label=\"Notifications\">\n  <div class=\"flex items-center justify-between gap-4 rounded-lg border border-border bg-background p-4 shadow-lg text-sm\" role=\"status\">\n    <div class=\"flex flex-col gap-2\">\n      <p class=\"font-medium\">Event created</p>\n      <p class=\"text-xs text-muted-foreground\">Monday, February 16, 2026 at 9:00 AM</p>\n    </div>\n    <button type=\"button\" class=\"btn\" data-variant=\"outline\" data-size=\"sm\">Undo</button>\n  </div>\n</div>",
       "composition_rules": "Render toast notifications inside an accessible status region. Include concise message and optional single action."
     },
     "spinner": {

@@ -2,6 +2,28 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 2.3.1 - 2026-12-14
+
+### Security
+- **Symlink & Pre-Read Size Hardening (`src/server/index.ts`, `src/server/stdio.ts`, `src/tools/validate.ts`)**:
+  - Enforced `realpath` root containment, `lstat` symlink refusal, pre-read size bounds, and `O_NOFOLLOW | O_NONBLOCK` file descriptors across `resolveEffectiveRoot`, `resolveSourceInput`, and batch `filePaths` reads while preserving symlinked workspace roots (`@github/...`).
+- **Public Repository Privacy & Community Hygiene (`.gitignore`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`)**:
+  - Untracked workstation-only `.claude/settings.json`, `.mcp.json`, and `.openviking/config.json`, added `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md`, and removed obsolete scratch/planning docs.
+
+### Fixed
+- **Authentic `hover-card` & `calendar` + 71/71 Component `100/100` Self-Audit (`src/registry/components.json`, `src/tools/component-syntax.ts`, `src/tools/setup-config.ts`)**:
+  - Replaced legacy `hover-card` and `calendar` mockups with Basecoat 1.4.5 `.hover-card > [data-popover]` and `.calendar` contracts, eliminated `space-y-*` and `fsm-data-state-missing` across `dialog`/`alert-dialog`/`drawer`/`sheet`/`date-picker`/`popover`/`field-group`/`form`/`separator`/`sonner`/`carousel`/`menubar`, omitted non-existent `alert-dialog.css`/`spinner.css`, and auto-included `popover.css` / `dialog.css` granular CSS co-dependencies.
+- **Dynamic Tag Interpolation in JS/TS SSR Builders (`src/tools/html.ts`)**:
+  - Added `<${tag} ...>...</${tag}>` dynamic tag resolution in `extractJsHtmlChunks` and `parseHtmlWithDiagnostics` so TypeScript/JS SSR HTML builders with computed tag names score `100` without `html-parser-invalid-tag-name` warnings.
+- **8px-Aligned Directional Column Offsets & Editorial Guidance (`src/tools/validate.ts`, `src/tools/creative-director.ts`)**:
+  - Allowed `16`, `20`, `24`, `56`, and `80` on directional `[mp][selr]-*` offsets (`pl-20` etc.) and separated editorial portal layout guidance (`48rem`, day/topic `.card` groups) from SaaS hairline workspaces (`64rem`).
+- **Basecoat 1.4.5 Migration Across All 84 Macro Blocks (`src/macros/authoring/blocks/*.json`, `src/macros/registry.snapshot.json`)**:
+  - Migrated all legacy `btn-*`, `badge-*`, `input-sm`, `.card.border`, and emoji tokens to Basecoat 1.4.5 attributes, enforced by `verify-catalog-counts.mjs`.
+
+### Changed
+- **58%+ Leaner npm Package (`charts-catalog.json`, `tsconfig.json`, `package.json`)**:
+  - Removed redundant `svgFrameworks` duplication (-2.24 MB), dropped duplicate `dist/` JSON copies and orphaned `src/macros/generated/registry.snapshot.json`, and tightened `package.json` `files` to ship runtime JSON snapshots/catalogs only.
+
 ## 2.3.0 - 2026-12-14
 
 ### Added

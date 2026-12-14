@@ -4,7 +4,12 @@
   "role": "navigation",
   "family": "layout",
   "description": "Mobile drawer flyout navigation sheet with backdrop overlay, close trigger, and grouped menu items.",
-  "tags": ["navigation", "sidebar", "drawer", "mobile-flyout"],
+  "tags": [
+    "navigation",
+    "sidebar",
+    "drawer",
+    "mobile-flyout"
+  ],
   "root": "flyout-root",
   "fragments": [
     {
@@ -16,15 +21,25 @@
   "slots": [
     {
       "id": "close-trigger",
-      "at": { "fragment": "flyout-root", "name": "close-trigger" },
-      "accepts": ["action"],
+      "at": {
+        "fragment": "flyout-root",
+        "name": "close-trigger"
+      },
+      "accepts": [
+        "action"
+      ],
       "min": 0,
       "max": 1
     },
     {
       "id": "user-footer",
-      "at": { "fragment": "flyout-root", "name": "user-footer" },
-      "accepts": ["action"],
+      "at": {
+        "fragment": "flyout-root",
+        "name": "user-footer"
+      },
+      "accepts": [
+        "action"
+      ],
       "min": 0,
       "max": 1
     }
@@ -32,7 +47,10 @@
   "ports": [
     {
       "id": "nav-toggle-in",
-      "at": { "fragment": "flyout-root", "name": "flyout-root" },
+      "at": {
+        "fragment": "flyout-root",
+        "name": "flyout-root"
+      },
       "direction": "in",
       "kind": "control",
       "contract": "nav-toggle",
@@ -41,11 +59,19 @@
       "scope": "shell"
     }
   ],
-  "componentRefs": ["drawer", "button"],
+  "componentRefs": [
+    "drawer",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "flyout-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
+  "layout": {
+    "frameRef": "flyout-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

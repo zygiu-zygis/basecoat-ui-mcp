@@ -4,7 +4,10 @@
   "role": "page",
   "family": "auth",
   "description": "Password reset form with confirmation field.",
-  "tags": ["auth", "reset"],
+  "tags": [
+    "auth",
+    "reset"
+  ],
   "root": "reset-root",
   "fragments": [
     {
@@ -15,11 +18,22 @@
   "mounts": [],
   "slots": [],
   "ports": [],
-  "componentRefs": ["card", "field", "input", "label", "button"],
+  "componentRefs": [
+    "card",
+    "field",
+    "input",
+    "label",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "reset-root" },
-  "landmarks": { "main": 1, "primaryHeading": 1 },
+  "layout": {
+    "frameRef": "reset-root"
+  },
+  "landmarks": {
+    "main": 1,
+    "primaryHeading": 1
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

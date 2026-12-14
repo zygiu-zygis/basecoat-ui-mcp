@@ -4,7 +4,14 @@
   "role": "activity",
   "family": "workspace",
   "description": "Reference activity contract: 24rem chart panel, 3-month default range, mobile and desktop series, visible legend and tooltip hooks, and loading/empty/error states. Controls wrap below md.",
-  "tags": ["dashboard", "chart", "activity", "responsive", "states", "offline"],
+  "tags": [
+    "dashboard",
+    "chart",
+    "activity",
+    "responsive",
+    "states",
+    "offline"
+  ],
   "root": "activity-root",
   "fragments": [
     {
@@ -14,16 +21,64 @@
   ],
   "mounts": [],
   "slots": [
-    { "id": "range", "at": { "fragment": "activity-root", "name": "range" }, "accepts": ["range-control"], "min": 0, "max": 1 },
-    { "id": "chart", "at": { "fragment": "activity-root", "name": "chart" }, "accepts": ["chart"], "min": 0, "max": 1 }
+    {
+      "id": "range",
+      "at": {
+        "fragment": "activity-root",
+        "name": "range"
+      },
+      "accepts": [
+        "range-control"
+      ],
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "chart",
+      "at": {
+        "fragment": "activity-root",
+        "name": "chart"
+      },
+      "accepts": [
+        "chart"
+      ],
+      "min": 0,
+      "max": 1
+    }
   ],
   "ports": [
-    { "id": "activity-in", "at": { "fragment": "activity-root", "name": "activity-root" }, "direction": "in", "kind": "region", "contract": "activity", "minLinks": 0, "maxLinks": 1, "scope": "page" }
+    {
+      "id": "activity-in",
+      "at": {
+        "fragment": "activity-root",
+        "name": "activity-root"
+      },
+      "direction": "in",
+      "kind": "region",
+      "contract": "activity",
+      "minLinks": 0,
+      "maxLinks": 1,
+      "scope": "page"
+    }
   ],
-  "componentRefs": ["chart"],
+  "componentRefs": [
+    "chart"
+  ],
   "ruleRefs": [],
-  "dependencyBlockIds": ["segmented-toggle", "svg-area-chart"],
-  "layout": { "frameRef": "activity-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
-  "provenance": { "origin": "authored", "sourceHashes": {}, "mappingVersion": "1.0.0" }
+  "dependencyBlockIds": [
+    "segmented-toggle",
+    "svg-area-chart"
+  ],
+  "layout": {
+    "frameRef": "activity-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
+  "provenance": {
+    "origin": "authored",
+    "sourceHashes": {},
+    "mappingVersion": "1.0.0"
+  }
 }

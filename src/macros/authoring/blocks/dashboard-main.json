@@ -4,7 +4,14 @@
   "role": "metrics",
   "family": "workspace",
   "description": "Reference KPI contract: four equal cards, 1/2/4 columns at base/md/xl, 1rem grid gap, 8rem minimum card height.",
-  "tags": ["dashboard", "cards", "metrics", "kpi", "responsive", "states"],
+  "tags": [
+    "dashboard",
+    "cards",
+    "metrics",
+    "kpi",
+    "responsive",
+    "states"
+  ],
   "root": "content-frame",
   "fragments": [
     {
@@ -14,20 +21,112 @@
   ],
   "mounts": [],
   "slots": [
-    { "id": "card-1", "at": { "fragment": "content-frame", "name": "card-1" }, "accepts": ["kpi"], "min": 0, "max": 1 },
-    { "id": "card-2", "at": { "fragment": "content-frame", "name": "card-2" }, "accepts": ["kpi"], "min": 0, "max": 1 },
-    { "id": "card-3", "at": { "fragment": "content-frame", "name": "card-3" }, "accepts": ["kpi"], "min": 0, "max": 1 },
-    { "id": "card-4", "at": { "fragment": "content-frame", "name": "card-4" }, "accepts": ["kpi"], "min": 0, "max": 1 },
-    { "id": "overview", "at": { "fragment": "content-frame", "name": "overview" }, "accepts": ["activity", "chart"], "min": 0, "max": 1 },
-    { "id": "recent-sales", "at": { "fragment": "content-frame", "name": "recent-sales" }, "accepts": ["workspace", "list"], "min": 0, "max": 1 }
+    {
+      "id": "card-1",
+      "at": {
+        "fragment": "content-frame",
+        "name": "card-1"
+      },
+      "accepts": [
+        "kpi"
+      ],
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "card-2",
+      "at": {
+        "fragment": "content-frame",
+        "name": "card-2"
+      },
+      "accepts": [
+        "kpi"
+      ],
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "card-3",
+      "at": {
+        "fragment": "content-frame",
+        "name": "card-3"
+      },
+      "accepts": [
+        "kpi"
+      ],
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "card-4",
+      "at": {
+        "fragment": "content-frame",
+        "name": "card-4"
+      },
+      "accepts": [
+        "kpi"
+      ],
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "overview",
+      "at": {
+        "fragment": "content-frame",
+        "name": "overview"
+      },
+      "accepts": [
+        "activity",
+        "chart"
+      ],
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "recent-sales",
+      "at": {
+        "fragment": "content-frame",
+        "name": "recent-sales"
+      },
+      "accepts": [
+        "workspace",
+        "list"
+      ],
+      "min": 0,
+      "max": 1
+    }
   ],
   "ports": [
-    { "id": "metrics-in", "at": { "fragment": "content-frame", "name": "content-frame" }, "direction": "in", "kind": "region", "contract": "metrics", "minLinks": 0, "maxLinks": 1, "scope": "page" }
+    {
+      "id": "metrics-in",
+      "at": {
+        "fragment": "content-frame",
+        "name": "content-frame"
+      },
+      "direction": "in",
+      "kind": "region",
+      "contract": "metrics",
+      "minLinks": 0,
+      "maxLinks": 1,
+      "scope": "page"
+    }
   ],
-  "componentRefs": ["card", "button"],
+  "componentRefs": [
+    "card",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "content-frame" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
-  "provenance": { "origin": "authored", "sourceHashes": {}, "mappingVersion": "1.0.0" }
+  "layout": {
+    "frameRef": "content-frame"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
+  "provenance": {
+    "origin": "authored",
+    "sourceHashes": {},
+    "mappingVersion": "1.0.0"
+  }
 }

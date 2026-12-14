@@ -3,23 +3,25 @@ import { z } from 'zod';
 import { resolveComponentId } from './component-id.js';
 
 const CSS_COMPONENT_FILES = new Set([
-  'accordion', 'alert', 'alert-dialog', 'attachment', 'avatar', 'badge', 'breadcrumb',
+  'accordion', 'alert', 'attachment', 'avatar', 'badge', 'breadcrumb',
   'bubble', 'button', 'button-group', 'calendar', 'card', 'carousel', 'chart', 'checkbox',
   'code-block', 'collapsible', 'combobox', 'command', 'context-menu', 'dialog', 'drawer',
   'dropdown-menu', 'empty', 'field', 'form', 'hover-card', 'input', 'input-group',
   'input-otp', 'item', 'kbd', 'label', 'marker', 'menubar', 'message', 'native-select',
   'navigation-menu', 'popover', 'progress', 'questionnaire', 'radio', 'range', 'resizable',
-  'scrollbar', 'select', 'sheet', 'shimmer', 'sidebar', 'skeleton', 'spinner', 'switch',
+  'scrollbar', 'select', 'sheet', 'shimmer', 'sidebar', 'skeleton', 'switch',
   'table', 'tabs', 'textarea', 'toast', 'tooltip', 'trace',
 ]);
 
 const COMPONENT_TO_CSS_FILE: Record<string, string[]> = {
+  'alert-dialog': ['dialog'],
   'radio-group': ['radio'],
   slider: ['range'],
   'field-group': ['field'],
   'data-table': ['table'],
   'date-picker': ['calendar', 'popover'],
   sonner: ['toast'],
+  spinner: [],
   'theme-switcher': ['button'],
   toggle: ['button'],
   'message-scroller': ['scrollbar'],
@@ -28,17 +30,38 @@ const COMPONENT_TO_CSS_FILE: Record<string, string[]> = {
   'svg-area-chart': ['card'],
 };
 
-function resolveGranularCssComponents(components: readonly string[]): string[] {
+const CSS_COMPONENT_CODEPS: Record<string, readonly string[]> = {
+  'hover-card': ['popover'],
+  'dropdown-menu': ['popover'],
+  combobox: ['popover'],
+  select: ['popover'],
+  'navigation-menu': ['popover'],
+  menubar: ['popover'],
+  'date-picker': ['popover'],
+};
+
+export function resolveGranularCssComponents(components: readonly string[]): string[] {
   const files = new Set<string>();
+  const addWithCodeps = (fileId: string) => {
+    files.add(fileId);
+    const codeps = CSS_COMPONENT_CODEPS[fileId];
+    if (codeps) {
+      for (const dep of codeps) files.add(dep);
+    }
+  };
   for (const raw of components) {
     const id = resolveComponentId(raw.trim().toLowerCase());
     if (CSS_COMPONENT_FILES.has(id)) {
-      files.add(id);
+      addWithCodeps(id);
       continue;
     }
     const mapped = COMPONENT_TO_CSS_FILE[id];
     if (mapped) {
-      for (const item of mapped) files.add(item);
+      for (const item of mapped) addWithCodeps(item);
+    }
+    const directCodeps = CSS_COMPONENT_CODEPS[id];
+    if (directCodeps) {
+      for (const dep of directCodeps) files.add(dep);
     }
   }
   return [...files].sort();

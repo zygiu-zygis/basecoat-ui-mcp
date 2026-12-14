@@ -4,7 +4,12 @@
   "role": "navigation",
   "family": "layout",
   "description": "Icon-collapsed rail sidebar navigation with badge indicators, tooltip-ready targets, and workspace switcher.",
-  "tags": ["navigation", "sidebar", "collapsible-icon", "rail"],
+  "tags": [
+    "navigation",
+    "sidebar",
+    "collapsible-icon",
+    "rail"
+  ],
   "root": "rail-root",
   "fragments": [
     {
@@ -16,15 +21,25 @@
   "slots": [
     {
       "id": "workspace-switcher",
-      "at": { "fragment": "rail-root", "name": "workspace-switcher" },
-      "accepts": ["action"],
+      "at": {
+        "fragment": "rail-root",
+        "name": "workspace-switcher"
+      },
+      "accepts": [
+        "action"
+      ],
       "min": 0,
       "max": 1
     },
     {
       "id": "user-footer",
-      "at": { "fragment": "rail-root", "name": "user-footer" },
-      "accepts": ["action"],
+      "at": {
+        "fragment": "rail-root",
+        "name": "user-footer"
+      },
+      "accepts": [
+        "action"
+      ],
       "min": 0,
       "max": 1
     }
@@ -32,7 +47,10 @@
   "ports": [
     {
       "id": "nav-toggle-in",
-      "at": { "fragment": "rail-root", "name": "rail-root" },
+      "at": {
+        "fragment": "rail-root",
+        "name": "rail-root"
+      },
       "direction": "in",
       "kind": "control",
       "contract": "nav-toggle",
@@ -41,11 +59,20 @@
       "scope": "shell"
     }
   ],
-  "componentRefs": ["sidebar", "button", "badge"],
+  "componentRefs": [
+    "sidebar",
+    "button",
+    "badge"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "rail-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
+  "layout": {
+    "frameRef": "rail-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

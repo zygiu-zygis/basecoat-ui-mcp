@@ -4,28 +4,101 @@
   "role": "navigation",
   "family": "layout",
   "description": "Reference dashboard sidebar contract: 16rem wide desktop frame with 1rem inner gutter, grouped navigation including More.",
-  "tags": ["navigation", "sidebar", "dashboard", "collapsible-nav"],
+  "tags": [
+    "navigation",
+    "sidebar",
+    "dashboard",
+    "collapsible-nav"
+  ],
   "root": "nav-root",
   "fragments": [
     {
       "id": "nav-root",
-      "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left][data-mobile-breakpoint=md][data-focus=return-on-close][data-mobile-policy=flyout-inert]>nav.flex.h-full.flex-col.justify-between.p-2[data-gutter=0.5rem]>(div.flex.flex-col.gap-2>div.flex.items-center.gap-2.p-2.text-sm[data-slot=workspace-switcher]{Acme Inc}+div.flex.gap-2.px-2>button.btn.btn-sm.flex-1[data-slot=quick-create]{+ Create}+button.btn.btn-sm.size-8[data-slot=inbox]{✉}^section.flex.flex-col.gap-2[data-slot=nav-home]>a.btn.btn-ghost.btn-sm.w-full{Home}^section.flex.flex-col.gap-2[data-slot=nav-documents]>h3.px-2.text-xs{Documents}+a.btn.btn-ghost.btn-sm.w-full{Docs}^section.flex.flex-col.gap-2[data-slot=nav-more]>h3.px-2.text-xs.font-medium.text-muted-foreground{More}+a.btn.btn-ghost.btn-sm.w-full{More})+(div.mt-auto.flex.flex-col.gap-2.pt-2[data-slot=user-footer]>div.flex.gap-2.px-2[data-slot=footer-controls]>a.btn.btn-ghost.btn-sm{Help}^div.flex.items-center.gap-2.rounded-lg.p-2[data-slot=user-profile]>div.size-8.rounded-lg.bg-muted+div.flex-1.text-xs>span{shadcn}+span{m@example.com}^span{⋮})"
+      "emmet": "aside.sidebar.w-64.border-e.border-border.bg-background.md:sticky.md:top-0.md:h-screen[aria-label=Sidebar][data-slot=sidebar-host][data-component=sidebar][data-side=left][data-mobile-breakpoint=md][data-focus=return-on-close][data-mobile-policy=flyout-inert]>nav.flex.h-full.flex-col.justify-between.p-2[data-gutter=0.5rem]>(div.flex.flex-col.gap-2>div.flex.items-center.gap-2.p-2.text-sm[data-slot=workspace-switcher]{Acme Inc}+div.flex.gap-2.px-2>button.btn.flex-1[data-slot=quick-create][data-size=sm]{+ Create}+button.btn.size-8[data-slot=inbox][data-size=sm]{Mail}^section.flex.flex-col.gap-2[data-slot=nav-home]>a.btn.w-full[data-variant=ghost]{Home}^section.flex.flex-col.gap-2[data-slot=nav-documents]>h3.px-2.text-xs{Documents}+a.btn.w-full[data-variant=ghost]{Docs}^section.flex.flex-col.gap-2[data-slot=nav-more]>h3.px-2.text-xs{More}+a.btn.w-full[data-variant=ghost]{More})+(div.mt-auto.flex.flex-col.gap-2.pt-2[data-slot=user-footer]>div.flex.gap-2.px-2[data-slot=footer-controls]>a.btn[data-variant=ghost]{Help}^div.flex.items-center.gap-2.rounded-lg.p-2[data-slot=user-profile]>div.size-8.rounded-lg.bg-muted+div.flex-1.text-xs>span{shadcn}+span{m@example.com}^span{⋮})"
     }
   ],
   "mounts": [],
   "slots": [
-    { "id": "workspace-switcher", "at": { "fragment": "nav-root", "name": "workspace-switcher" }, "accepts": ["action"], "min": 0, "max": 1 },
-    { "id": "nav-home", "at": { "fragment": "nav-root", "name": "nav-home" }, "accepts": ["nav-group"], "min": 0, "max": 1 },
-    { "id": "nav-documents", "at": { "fragment": "nav-root", "name": "nav-documents" }, "accepts": ["nav-group"], "min": 0, "max": 1 },
-    { "id": "user-footer", "at": { "fragment": "nav-root", "name": "user-footer" }, "accepts": ["action"], "min": 0, "max": 1 }
+    {
+      "id": "workspace-switcher",
+      "at": {
+        "fragment": "nav-root",
+        "name": "workspace-switcher"
+      },
+      "accepts": [
+        "action"
+      ],
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "nav-home",
+      "at": {
+        "fragment": "nav-root",
+        "name": "nav-home"
+      },
+      "accepts": [
+        "nav-group"
+      ],
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "nav-documents",
+      "at": {
+        "fragment": "nav-root",
+        "name": "nav-documents"
+      },
+      "accepts": [
+        "nav-group"
+      ],
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "user-footer",
+      "at": {
+        "fragment": "nav-root",
+        "name": "user-footer"
+      },
+      "accepts": [
+        "action"
+      ],
+      "min": 0,
+      "max": 1
+    }
   ],
   "ports": [
-    { "id": "nav-toggle-in", "at": { "fragment": "nav-root", "name": "nav-root" }, "direction": "in", "kind": "control", "contract": "nav-toggle", "minLinks": 0, "maxLinks": 1, "scope": "shell" }
+    {
+      "id": "nav-toggle-in",
+      "at": {
+        "fragment": "nav-root",
+        "name": "nav-root"
+      },
+      "direction": "in",
+      "kind": "control",
+      "contract": "nav-toggle",
+      "minLinks": 0,
+      "maxLinks": 1,
+      "scope": "shell"
+    }
   ],
-  "componentRefs": ["sidebar", "button"],
+  "componentRefs": [
+    "sidebar",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "nav-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
-  "provenance": { "origin": "authored", "sourceHashes": {}, "mappingVersion": "1.0.0" }
+  "layout": {
+    "frameRef": "nav-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
+  "provenance": {
+    "origin": "authored",
+    "sourceHashes": {},
+    "mappingVersion": "1.0.0"
+  }
 }

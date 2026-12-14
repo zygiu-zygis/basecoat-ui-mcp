@@ -4,7 +4,12 @@
   "role": "page",
   "family": "auth",
   "description": "Sign-in card with social OAuth providers, email/password fields, recovery link, and FSM auth recipe bindings.",
-  "tags": ["auth", "sign-in", "login", "oauth"],
+  "tags": [
+    "auth",
+    "sign-in",
+    "login",
+    "oauth"
+  ],
   "root": "sign-in-root",
   "fragments": [
     {
@@ -15,11 +20,22 @@
   "mounts": [],
   "slots": [],
   "ports": [],
-  "componentRefs": ["card", "field", "input", "label", "button"],
+  "componentRefs": [
+    "card",
+    "field",
+    "input",
+    "label",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "sign-in-root" },
-  "landmarks": { "main": 1, "primaryHeading": 1 },
+  "layout": {
+    "frameRef": "sign-in-root"
+  },
+  "landmarks": {
+    "main": 1,
+    "primaryHeading": 1
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

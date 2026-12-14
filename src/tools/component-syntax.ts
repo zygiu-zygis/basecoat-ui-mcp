@@ -7,6 +7,7 @@ import { defaultSemanticsStore } from '../semantics/index.js';
 import { assertDetailBudget, DEFAULT_STAGE_MAX_BYTES, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
 import { resolveComponentId, suggestComponentId } from './component-id.js';
 import { stacksCatalog } from './compose-stack.js';
+import { resolveGranularCssComponents } from './setup-config.js';
 
 export const COMPONENT_STATES = [
   'default',
@@ -107,6 +108,7 @@ const COMPONENT_TO_FSM_RECIPE: Record<string, string> = {
   popover: 'collapsible-navigation',
   select: 'collapsible-navigation',
   combobox: 'collapsible-navigation',
+  'date-picker': 'collapsible-navigation',
   tabs: 'tabs',
   sidebar: 'navigation',
   'sidebar-shell': 'navigation',
@@ -227,8 +229,17 @@ export function applyStateVariant(
   variant?: string,
   size?: ComponentSize,
 ): string {
-  let result = markup.replace(/^(\s*<([a-zA-Z][a-zA-Z0-9-]*)\b)([^>]*)(>)/, (_match, prefix: string, tagName: string, attrs: string, close: string) => {
-    const tag = tagName.toLowerCase();
+  const hasDialog = /<dialog\b/i.test(markup);
+  const hasNestedPopover = !hasDialog && /<div\b[^>]*\bclass=["'][^"']*\bpopover\b[^"']*["']/i.test(markup);
+  const tagPattern = hasDialog
+    ? /(<dialog\b)([^>]*)(>)/i
+    : hasNestedPopover
+      ? /(<div\b[^>]*\bclass=["'][^"']*\bpopover\b[^"']*["'])([^>]*)(>)/i
+      : /^(\s*<[a-zA-Z][a-zA-Z0-9-]*\b)([^>]*)(>)/;
+
+  let result = markup.replace(tagPattern, (_match, prefix: string, attrs: string, close: string) => {
+    const tagMatch = /^\s*<([a-zA-Z][a-zA-Z0-9-]*)\b/.exec(prefix);
+    const tag = (tagMatch?.[1] ?? 'div').toLowerCase();
     let updatedAttrs = attrs;
 
     const setAttr = (name: string, value: string) => {
@@ -375,7 +386,7 @@ function getFieldGroupMarkupTemplate(orientation: 'vertical' | 'horizontal' | 'i
   if (orientation === 'horizontal') {
     return isInvalid
       ? `<div role="group" class="field-group flex flex-col gap-6" data-orientation="horizontal" data-invalid="true">
-  <fieldset class="fieldset space-y-4">
+  <fieldset class="fieldset flex flex-col gap-4">
     <legend class="field-legend text-sm font-medium leading-none">Account Settings</legend>
     <div class="field grid grid-cols-2 items-center gap-4" data-orientation="horizontal" data-invalid="true">
       <label class="label text-sm font-medium" for="account-name">Account Name</label>
@@ -388,7 +399,7 @@ function getFieldGroupMarkupTemplate(orientation: 'vertical' | 'horizontal' | 'i
   </fieldset>
 </div>`
       : `<div role="group" class="field-group flex flex-col gap-6" data-orientation="horizontal">
-  <fieldset class="fieldset space-y-4">
+  <fieldset class="fieldset flex flex-col gap-4">
     <legend class="field-legend text-sm font-medium leading-none">Account Settings</legend>
     <div class="field grid grid-cols-2 items-center gap-4" data-orientation="horizontal">
       <label class="label text-sm font-medium" for="account-name">Account Name</label>
@@ -403,7 +414,7 @@ function getFieldGroupMarkupTemplate(orientation: 'vertical' | 'horizontal' | 'i
   if (orientation === 'inline') {
     return isInvalid
       ? `<div role="group" class="field-group flex flex-wrap gap-4" data-orientation="inline" data-invalid="true">
-  <fieldset class="fieldset space-y-4">
+  <fieldset class="fieldset flex flex-col gap-4">
     <legend class="field-legend text-sm font-medium leading-none">Notifications</legend>
     <div class="field flex items-start gap-2" data-orientation="inline" data-invalid="true">
       <input class="checkbox" id="pref-email" type="checkbox" aria-describedby="pref-email-desc pref-email-error" aria-invalid="true">
@@ -416,7 +427,7 @@ function getFieldGroupMarkupTemplate(orientation: 'vertical' | 'horizontal' | 'i
   </fieldset>
 </div>`
       : `<div role="group" class="field-group flex flex-wrap gap-4" data-orientation="inline">
-  <fieldset class="fieldset space-y-4">
+  <fieldset class="fieldset flex flex-col gap-4">
     <legend class="field-legend text-sm font-medium leading-none">Notifications</legend>
     <div class="field flex items-center gap-2" data-orientation="inline">
       <input class="checkbox" id="pref-email" type="checkbox" aria-describedby="pref-email-desc">
@@ -430,7 +441,7 @@ function getFieldGroupMarkupTemplate(orientation: 'vertical' | 'horizontal' | 'i
   }
   return isInvalid
     ? `<div role="group" class="field-group flex flex-col gap-6" data-orientation="vertical" data-invalid="true">
-  <fieldset class="fieldset space-y-4">
+  <fieldset class="fieldset flex flex-col gap-4">
     <legend class="field-legend text-sm font-medium leading-none">Profile Settings</legend>
     <div class="field grid gap-2" data-orientation="vertical" data-invalid="true">
       <label class="label text-sm font-medium" for="profile-name">Name</label>
@@ -441,7 +452,7 @@ function getFieldGroupMarkupTemplate(orientation: 'vertical' | 'horizontal' | 'i
   </fieldset>
 </div>`
     : `<div role="group" class="field-group flex flex-col gap-6" data-orientation="vertical">
-  <fieldset class="fieldset space-y-4">
+  <fieldset class="fieldset flex flex-col gap-4">
     <legend class="field-legend text-sm font-medium leading-none">Profile Settings</legend>
     <div class="field grid gap-2" data-orientation="vertical">
       <label class="label text-sm font-medium" for="profile-name">Name</label>
@@ -631,6 +642,14 @@ export function runComponentSyntax(
       ? { mira: 'xs:20px sm:24px default:28px lg:32px (form-bar:h-9=36px)', vega: 'sm:32px default:36px lg:40px' }
       : undefined;
 
+  const granularCss = resolveGranularCssComponents([id]);
+  const dependencies = {
+    css: granularCss.length > 0
+      ? ['basecoat-css/base', ...granularCss.map(c => `basecoat-css/components/${c}.css`)]
+      : entry.dependencies.css,
+    js: entry.dependencies.js,
+  };
+
   const fullResult = {
     stage: '3-component-syntax',
     id,
@@ -652,7 +671,7 @@ export function runComponentSyntax(
       : {}),
     ...(iconSvg ? { icon: input.icon, iconSvg } : {}),
     markup,
-    dependencies: entry.dependencies,
+    dependencies,
     composition_rules: entry.composition_rules,
     skillUri,
     nextStep: 'Audit assembled page/component markup with basecoat_quality_inspector.',
@@ -672,7 +691,7 @@ export function runComponentSyntax(
     ...(fsmRecipe ? { fsm: { recipe: fsmRecipe.id, state: fsmState } } : {}),
     ...(iconSvg ? { icon: input.icon, iconSvg } : {}),
     markup,
-    dependencies: entry.dependencies,
+    dependencies,
     composition_rules: entry.composition_rules,
     skillUri,
   };

@@ -11,18 +11,18 @@ MCP client --stdio--> dist/server/stdio.js -> dist/server/index.js
                                                 |- tools/tool-input.js + suggest.js -> strict Did-You-Mean validation
                                                 |- tools/setup-config.js -> boilerplate + 8 style packs
                                                 |- tools/page-architect.js -> recipe + macro scaffolds
-                                                |- tools/compose-stack.js -> 45 stacks + canonical shells
+                                                |- tools/compose-stack.js -> 62 stacks + 24 canonical shells
                                                 |- tools/rules-enforcer.js -> TW4 / FSM / a11y rules
                                                 |- tools/creative-director.js -> Kanso rhythm / density
                                                 |- tools/component-syntax.js -> FSM states + skillUri + SVG icons
                                                 |- tools/charts.js -> 56 SVG Bezier & ApexCharts blueprints
-                                                |- tools/quality-inspector.js -> audit score + auto-fix suggestions
+                                                |- tools/quality-inspector.js -> HTML/Astro/JS/TS/XML audit + auto-fix
                                                 |- tools/search.js -> registry.index (71 components)
                                                 |- tools/details.js -> registry.details[id] (<= 1,999 bytes)
                                                 |- tools/validate.js -> HTML/script lexer + TW4/a11y/compat checks
                                                 |- macros/* -> design sessions + 84 block blueprints + 11 recipes
-                                                |- semantics/* -> rhythm profiles + 20+ FSM recipes
-                                                `- resources -> 3-pillar Skill Vault (105+ files) + design
+                                                |- semantics/* -> rhythm profiles + 22 FSM recipes
+                                                `- resources -> 3-pillar Skill Vault (109 files) + design
 
 Maintainer only: scripts/sync.ts --HTTPS--> Basecoat GitHub (explicit commit SHA)
                               `- validate -> atomic components.json replacement
@@ -76,7 +76,7 @@ The package-facing commands are:
 | `apply_design_patch` | Macro Graph | Applies atomic graph mutations with `expectedRevision` and idempotent `operationId` | Mutation (idempotent) |
 | `validate_design` | Macro Graph | Validates draft or complete design graphs, returning diagnostic totals and paginated issues | Read-only |
 | `get_rhythm_rules` | Semantics & Tokens | Reads effective semantic rhythm profiles and approved utilities by family, supporting project-local overrides | Read-only |
-| `get_fsm_recipe` | Semantics & State | Reads finite state machine interaction states, events, transitions, guards, and actions across 20+ recipes | Read-only |
+| `get_fsm_recipe` | Semantics & State | Reads finite state machine interaction states, events, transitions, guards, and actions across 22 recipes | Read-only |
 
 ### MCP Prompts (3 Prompts)
 
@@ -91,10 +91,10 @@ The package-facing commands are:
 | Resource / Template URI | Category | Description | MIME Type |
 | --- | --- | --- | --- |
 | `basecoat://skills/components/{id}` | Skill Template | Dynamic component guide lookup across all 71 Basecoat 1.4.5 components | `text/markdown` |
-| `basecoat://skills/files/{path}` | Skill Template | Dynamic lookup across the 105+ markdown files in the 3-pillar Skill Vault | `text/markdown` |
+| `basecoat://skills/files/{path}` | Skill Template | Dynamic lookup across the 109 markdown files in the 3-pillar Skill Vault | `text/markdown` |
 | `basecoat://skills/{id}` | Skill Template | Top-level pillar lookup (`core`, `dashboard`, `charts`) | `text/markdown` |
 | `basecoat://design/{topic}` | Design Template | Design contract lookup (`rhythm`, `theming`, `frameworks`, `context`) | `text/markdown` / `application/json` |
-| `basecoat://catalog/{name}` | Catalog Template | Read-only catalog summaries (`components`, `stacks`, `charts`, `rules`) | `application/json` |
+| `basecoat://catalog/{name}` | Catalog Template | Read-only catalog summaries (`components`, `stacks`, `charts`, `rules`, `pages`, `principles`) | `application/json` |
 | `basecoat://skills/core` | Skill Vault | Core Basecoat UI design philosophy, Kanso minimalism, and 71-component reference | `text/markdown` |
 | `basecoat://skills/dashboard` | Skill Vault | Dashboard architecture, layout patterns, page types, sidebar configurations, and audit checklists | `text/markdown` |
 | `basecoat://skills/charts` | Skill Vault | Theme-aware chart blueprints, CSS token mapping (`--chart-1..5`), and multi-framework integration | `text/markdown` |
@@ -113,7 +113,7 @@ by MCP itself. Design sessions persist under
 
 ## Semantic boundaries and compilation
 
-The semantic registry provides compiled rhythm profiles and 20+ FSM recipes from `src/semantics/semantics.snapshot.json`. Runtime startup reads this packaged snapshot from the source package layout, including when execution begins in `dist/`. It never creates or rewrites package files. Only the explicit `compile:semantics` authoring command writes the snapshot.
+The semantic registry provides compiled rhythm profiles and 22 FSM recipes from `src/semantics/semantics.snapshot.json`. Runtime startup reads this packaged snapshot from the source package layout, including when execution begins in `dist/`. It never creates or rewrites package files. Only the explicit `compile:semantics` authoring command writes the snapshot.
 
 Rhythm profiles keep a semantic ID separate from its approved Tailwind utility. The ID is design metadata; the utility is executable class text. FSM recipes define states, events, transitions, guards, and metadata-only actions. They are not runtime implementations. The packaged semantic snapshot covers Basecoat 1.4.5 interactive controllers including `dialog`, `alert-dialog`, `drawer`, `sheet`, `navigation` (alias `collapsible-navigation`), `auth-flow`, `tabs`, `dropdown-menu`, `popover`, `select`, `combobox`, `command`, `toast`, `accordion`, `slider`, `carousel`, `context-menu`, `menubar`, `navigation-menu`, `resizable`, and `input-otp`.
 
@@ -123,7 +123,7 @@ Both semantic tools use content-addressed refs, bounded pagination, and immutabl
 
 Git omits generated `dist/`. Published npm tarballs include prebuilt `dist/`
 because `prepack` runs `npm run build`, the `basecoat-ui-mcp` bin points at
-`dist/server/stdio.js` (`0o755`), and `exports` exposes `"."` (`./dist/server/index.js`) and `"./package.json"`. The `files` allowlist ships `dist`, `src`, `skills`, `assets/logo.svg`, `templates`, `.claude/rules/basecoat.md`, `.cursor-plugin`, `.claude-plugin`, documentation, and `server.json`. Cloned checkouts must run `npm run build` before `npm start`.
+`dist/server/stdio.js` (`0o755`), and `exports` exposes `"."` (`./dist/server/index.js`) and `"./package.json"`. The `files` allowlist ships `dist`, `src/data/catalog`, `src/registry/components.json`, `src/macros/registry.snapshot.json`, `src/semantics/semantics.snapshot.json`, `skills`, `assets/logo.svg`, `templates`, `.claude/rules/basecoat.md`, `.cursor-plugin`, `.claude-plugin`, documentation, and `server.json`. Cloned checkouts must run `npm run build` before `npm start`.
 
 The package contract test runs after the suite build, creates and extracts an
 actual npm tarball, copies the already-installed production dependency closure,
@@ -160,12 +160,13 @@ The registry ships **71 curated components** aligned with Basecoat 1.4.5: all 57
 ### Authoritative Catalog Counts
 
 - **71 Curated Components**: 57 `shadcn/ui` new-york-v4 primitives, 5 Basecoat/MCP extensions, and 9 Basecoat 1.4.5 chat/trace primitives with verified HTML/Astro markup templates, zero React bundling requirements, and FSM contracts.
+- **211 SaaS & Editorial Page Blueprints**: Page scaffolds across container grid contracts, slot topology, and `antiSlopRequirements`.
 - **84 Macro Blocks & Aliases**: Layout blueprints covering `sidebar-01..16`, `dashboard-01..07`, `login-01..05`, `signup-01..05`, `otp-01..05`, `mail`, `tasks`, `forms`, `products`, `analytics`, `billing`, and `settings`.
 - **11 Page Recipes**: End-to-end multi-page layout graphs (`workspace-dashboard`, `ecommerce-overview`, `analytics-workspace`, `workspace-settings`, `workspace-detail`, `tasks-table-workspace`, `mail-workspace`, `auth-flow`, `auth-split-flow`, `data-records`, `marketing-pricing`).
-- **45 Composable Component Stacks**: Composable stacks across 7 categories (`shell-stacks`, `header-stacks`, `kpi-stacks`, `chart-stacks`, `table-stacks`, `overlay-stacks`, `form-stacks`) with slot hydration into canonical shells.
+- **62 Composable Component Stacks & 24 Canonical Shells**: Composable stacks across 9 categories (`shell-stacks`, `header-stacks`, `kpi-stacks`, `chart-stacks`, `table-stacks`, `overlay-stacks`, `form-stacks`, `saas-workspace-stacks`, `ai-agent-stacks`) covering 71/71 Basecoat components with slot hydration.
 - **56 Theme-Aware Chart Blueprints**: Visualizations across 7 categories (`area`, `bar`, `line`, `pie`, `radar`, `radial`, `tooltip`) mapped to CSS tokens (`var(--chart-1)` through `var(--chart-5)`) with mounts for 5 frameworks (`vanilla`, `astro`, `react`, `vue`, `svelte`).
-- **20+ FSM Recipes**: Deterministic state machines covering Basecoat 1.4.5 interactive controllers (`dialog`, `alert-dialog`, `drawer`, `sheet`, `navigation`, `collapsible-navigation`, `auth-flow`, `tabs`, `dropdown-menu`, `popover`, `select`, `combobox`, `command`, `toast`, `accordion`, `slider`, `carousel`, `context-menu`, `menubar`, `navigation-menu`, `resizable`, `input-otp`).
-- **105+ Markdown Files across the 3-Pillar Skill Vault**: Distributed across `skills/basecoat` (core foundations and component guides), `skills/basecoat-dashboard` (dashboard architecture, block patterns, and audit checklist), and `skills/basecoat-charts` (ApexCharts blueprints and token mapping).
+- **22 FSM Recipes**: Deterministic state machines covering Basecoat 1.4.5 interactive controllers (`dialog`, `alert-dialog`, `drawer`, `sheet`, `navigation`, `collapsible-navigation`, `auth-flow`, `tabs`, `dropdown-menu`, `popover`, `select`, `combobox`, `command`, `toast`, `accordion`, `slider`, `carousel`, `context-menu`, `menubar`, `navigation-menu`, `resizable`, `input-otp`).
+- **109 Markdown Files across the 3-Pillar Skill Vault**: Distributed across `skills/basecoat` (core foundations and component guides), `skills/basecoat-dashboard` (dashboard architecture, block patterns, and audit checklist), and `skills/basecoat-charts` (ApexCharts blueprints and token mapping).
 
 New upstream components are not auto-promoted into `index` or `details`. Sync updates `upstream.components`, variants, classes, and hashes while preserving curated templates. Promotion requires:
 
@@ -220,11 +221,7 @@ Consumer rule templates: `templates/cursor/basecoat-designer.mdc` and `.claude/r
 
 ## Host project context
 
-Project root comes from `--project-root`, then `BASECOAT_PROJECT_ROOT`, then
-the launch directory. Only `DESIGN.md` in that exact directory is read; there
-is no parent traversal. Symlinks and non-regular files are refused. Each
-resource request re-reads the file so edits are visible immediately. Content is
-labeled untrusted design data.
+Project root comes from `--project-root`, then `BASECOAT_PROJECT_ROOT`, then the launch directory (or enclosing `.git`/`pnpm-workspace.yaml`/`package.json` root for explicit `filePath`/`filePaths` audits when `projectRoot` is omitted). `DESIGN.md`, `.basecoat/rhythm.json`, and explicit `filePath`/`filePaths` audit reads (`<= 256 KiB` for `validate_composition`, `<= 512 KiB` for `basecoat_quality_inspector`) enforce `realpath` containment inside `effectiveRoot`, refuse symlinks (`O_NOFOLLOW`), and check file size before reading. Each `DESIGN.md` resource request re-reads the file so edits are visible immediately, and content is labeled untrusted design data.
 
 The server writes only its own `.basecoat/designer/` store. Immutable publication
 fsyncs the temporary file and directory before linking the final name, then

@@ -1,5 +1,5 @@
 // Copyright Žygimantas Jasiulionis / Intellmedia.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
   extractTopLevelClassBranches,
@@ -67,7 +67,13 @@ function addDomHookClasses(source: string, classes: Set<string>): void {
 
 function buildProjectCache(projectRoot?: string): ProjectDiscoveryCacheEntry | null {
   if (!projectRoot) return null;
-  const rootAbs = resolve(projectRoot);
+  const resolved = resolve(projectRoot);
+  let rootAbs = resolved;
+  try {
+    if (existsSync(resolved)) rootAbs = realpathSync(resolved);
+  } catch {
+    rootAbs = resolved;
+  }
   const now = Date.now();
   const cached = PROJECT_CSS_CACHE.get(rootAbs);
   if (cached && cached.expiresAt > now) {
@@ -1147,7 +1153,7 @@ export function validateComposition(code: string, options: ValidationOptions = {
           MICRO_SPACING.has(value!);
         const sidebarOffsetAllowed =
           !negative &&
-          ['60', '64', '72'].includes(value!) &&
+          ['16', '20', '24', '56', '60', '64', '72', '80'].includes(value!) &&
           /^[mp][selr]$/.test(family!);
         const hairlineOverlapAllowed =
           negative === '-' &&

@@ -4,7 +4,12 @@
   "role": "pricing",
   "family": "marketing",
   "description": "Three-tier pricing table featuring Free, Pro (popular), and Enterprise plans with feature checklists and CTAs.",
-  "tags": ["pricing", "marketing", "tiers", "subscription"],
+  "tags": [
+    "pricing",
+    "marketing",
+    "tiers",
+    "subscription"
+  ],
   "root": "pricing-root",
   "fragments": [
     {
@@ -15,11 +20,20 @@
   "mounts": [],
   "slots": [],
   "ports": [],
-  "componentRefs": ["card", "badge", "button"],
+  "componentRefs": [
+    "card",
+    "badge",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "pricing-root" },
-  "landmarks": { "main": 1, "primaryHeading": 1 },
+  "layout": {
+    "frameRef": "pricing-root"
+  },
+  "landmarks": {
+    "main": 1,
+    "primaryHeading": 1
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

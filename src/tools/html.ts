@@ -625,8 +625,17 @@ export interface ParseHtmlOptions {
   fragment?: boolean;
 }
 
-const HTML_FRAGMENT_TAG_RE = /<[a-zA-Z][\w:.-]*(?=[\s/>]|$)|<\/[a-zA-Z][\w:-]*\s*>/;
+const HTML_FRAGMENT_TAG_RE = /<(?:[a-zA-Z][\w:.-]*|\$\{[^}]+\})(?=[\s/>]|$)|<\/(?:[a-zA-Z][\w:-]*|\$\{[^}]+\})\s*>/;
 const CLASS_NAME_ASSIGN_RE = /\b([A-Za-z_$][\w$]*)\.className\s*=\s*(?:(['"`])([\s\S]*?)|([A-Za-z_$][\w$]*)\s*(?=[;\n\r},)]))/y;
+
+function resolveDynamicTagName(expr: string, consts: ReadonlyMap<string, string[]>, fallback: string): string {
+  const branches = extractStringBranchesFromExpr(expr, consts);
+  for (const branch of branches) {
+    const first = branch.trim().split(/\s+/)[0] ?? '';
+    if (/^[a-zA-Z][\w:-]*$/.test(first)) return first.toLowerCase();
+  }
+  return fallback;
+}
 
 function findTemplateExprEnd(source: string, exprStart: number): number {
   let i = exprStart;
@@ -763,7 +772,12 @@ function extractJsHtmlChunks(
             const exprEnd = Math.min(closeIdx, findTemplateExprEnd(source, exprStart));
             const expr = source.slice(exprStart, exprEnd);
             const rawExprSlice = source.slice(k, exprEnd < closeIdx ? exprEnd + 1 : exprEnd);
-            if (inTag && attrQuote) {
+            const isDynTagName =
+              inTag &&
+              !attrQuote &&
+              k > i + 1 &&
+              (source[k - 1] === '<' || (source[k - 1] === '/' && source[k - 2] === '<'));
+            if (isDynTagName || (inTag && attrQuote)) {
               out += rawExprSlice;
             } else if (HTML_FRAGMENT_TAG_RE.test(expr) || expr.includes('`')) {
               out += preserveNewlinesAsSpaces(rawExprSlice);
@@ -781,9 +795,17 @@ function extractJsHtmlChunks(
             k += 2;
             continue;
           }
-          if (!inTag && tc === '<' && /[a-zA-Z/!]/.test(source[k + 1] ?? '')) {
-            inTag = true;
-            hasHtml = true;
+          if (!inTag && tc === '<') {
+            if (/[a-zA-Z/!]/.test(source[k + 1] ?? '')) {
+              inTag = true;
+              hasHtml = true;
+            } else if (source[k + 1] === '$' && source[k + 2] === '{') {
+              const exprEnd = Math.min(closeIdx, findTemplateExprEnd(source, k + 3));
+              if (/[\s/>]/.test(source[exprEnd + 1] ?? '')) {
+                inTag = true;
+                hasHtml = true;
+              }
+            }
           } else if (inTag) {
             if (attrQuote) {
               if (tc === attrQuote) attrQuote = '';
@@ -978,9 +1000,17 @@ export function parseHtmlWithDiagnostics(
     }
     const raw = code.slice(start + 1, end);
     cursor = end + 1;
-    const closing = /^\s*\/\s*([\w:-]+)/.exec(raw);
+    const closing = /^\s*\/\s*(?:([\w:-]+)|\$\{([\s\S]+)\})/.exec(raw);
     if (closing) {
-      const tag = closing[1]!.toLowerCase();
+      let tag: string;
+      if (closing[1]) {
+        tag = closing[1].toLowerCase();
+      } else {
+        const rawExpr = closing[2]!;
+        const exprEnd = findTemplateExprEnd(rawExpr, 0);
+        const fallback = stack.length > 0 ? nodes[stack[stack.length - 1]!]!.tag : 'x-dynamic';
+        tag = resolveDynamicTagName(rawExpr.slice(0, exprEnd), frontmatterConsts, fallback);
+      }
       let found = false;
       for (let i = stack.length - 1; i >= 0; i--) {
         if (nodes[stack[i]!]!.tag === tag) {
@@ -1006,17 +1036,28 @@ export function parseHtmlWithDiagnostics(
       }
       continue;
     }
-    const opening = /^\s*([a-zA-Z][\w:.-]*)/.exec(raw);
-    if (!opening) {
-      addDiagnostic('invalid-tag-name', 'warning', 'Invalid or malformed tag name', start);
-      continue;
-    }
-    const tag = opening[1]!.toLowerCase();
-    const attrs: Record<string, string> = Object.create(null) as Record<string, string>;
+    let tag: string;
+    let at: number;
     let dynamic = false;
+    const opening = /^\s*([a-zA-Z][\w:.-]*)/.exec(raw);
+    if (opening) {
+      tag = opening[1]!.toLowerCase();
+      at = opening[0].length;
+    } else {
+      const dynOpen = /^\s*\$\{/.exec(raw);
+      if (!dynOpen) {
+        addDiagnostic('invalid-tag-name', 'warning', 'Invalid or malformed tag name', start);
+        continue;
+      }
+      const exprStart = dynOpen[0].length;
+      const exprEnd = findTemplateExprEnd(raw, exprStart);
+      tag = resolveDynamicTagName(raw.slice(exprStart, exprEnd), frontmatterConsts, 'div');
+      dynamic = true;
+      at = exprEnd < raw.length ? exprEnd + 1 : exprEnd;
+    }
+    const attrs: Record<string, string> = Object.create(null) as Record<string, string>;
     let resolvedDynamicClassBranches: string[] = [];
     let resolvedClassListBranches: string[] = [];
-    let at = opening[0].length;
     while (at < raw.length) {
       while (/\s|\//.test(raw[at] ?? '') && at < raw.length) at++;
       if (at >= raw.length) break;

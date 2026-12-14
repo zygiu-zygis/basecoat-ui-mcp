@@ -4,7 +4,12 @@
   "role": "empty",
   "family": "workspace",
   "description": "Empty state placeholder container with title, explanatory description, and primary creation CTA.",
-  "tags": ["empty", "placeholder", "zero-state", "workspace"],
+  "tags": [
+    "empty",
+    "placeholder",
+    "zero-state",
+    "workspace"
+  ],
   "root": "empty-root",
   "fragments": [
     {
@@ -16,18 +21,31 @@
   "slots": [
     {
       "id": "create-action",
-      "at": { "fragment": "empty-root", "name": "create-action" },
-      "accepts": ["action"],
+      "at": {
+        "fragment": "empty-root",
+        "name": "create-action"
+      },
+      "accepts": [
+        "action"
+      ],
       "min": 0,
       "max": 1
     }
   ],
   "ports": [],
-  "componentRefs": ["empty", "button"],
+  "componentRefs": [
+    "empty",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "empty-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
+  "layout": {
+    "frameRef": "empty-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

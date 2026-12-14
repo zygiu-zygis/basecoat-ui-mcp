@@ -3075,7 +3075,7 @@
       ],
       "context_specific_content_examples": [
         "Calendar Schedule View: Use a concrete identity or value such as “Europe/Istanbul week view”, not an anonymous placeholder.",
-        "Calendar Schedule View: Show operational context with “Design review 10:00–10:45”, so scale and recency are obvious.",
+        "Calendar Schedule View: Show operational context with “Design review 10:00-10:45”, so scale and recency are obvious.",
         "Calendar Schedule View: Write a realistic status or action such as “room conflict at 14:00”. Use the same labels and units as the interface."
       ],
       "responsive_behavior": [
@@ -7188,7 +7188,7 @@
         "In the first meaningful view of Error 404 Page, help visitors recover orientation after a missing or mistyped route. Do not blame them for the broken path.",
         "For Error 404 Page, make clear not-found message, attempted path when safe, and recovery destinations understandable without requiring users to infer missing definitions or scope.",
         "On Error 404 Page, provide an evidence-based path to return home, search, revisit a safe parent, or report a bad link. Keep search or support option available when it affects the decision.",
-        "Change the dead end into recovery. Explain that the address does not resolve. Keep the requested context when safe. Provide search, home, previous location, and 3–5 relevant destinations.",
+        "Change the dead end into recovery. Explain that the address does not resolve. Keep the requested context when safe. Provide search, home, previous location, and 3-5 relevant destinations.",
         "Avoid jokes that obscure the error.",
         "Add typed query, suggested correction, logged-in workspace route, and reporting a broken link."
       ],
@@ -7340,7 +7340,7 @@
       ],
       "context_specific_content_examples": [
         "Event Conference Landing: Use a specific identity or value such as “Build Systems 2026”. Do not use an anonymous placeholder.",
-        "Event Conference Landing: Show operational context with “14–16 October in Berlin”. Make the scale and recency clear.",
+        "Event Conference Landing: Show operational context with “14-16 October in Berlin”. Make the scale and recency clear.",
         "Event Conference Landing: Write a realistic status or action such as “48 sessions”. Use the same labels and units as the interface."
       ],
       "responsive_behavior": [
@@ -7586,7 +7586,7 @@
         "In the first meaningful view, help executives who review organizational performance and strategic risk. In the same view, show if the business is on plan and where leadership attention is required.",
         "Make strategic KPI scorecard, target and variance, and trend and forecast easy to understand. Do not require users to infer missing definitions or scope.",
         "Provide an evidence-based path to drill into a KPI, change period, or assign a follow-up. Keep narrative drivers, risks, and owners available when they affect the decision.",
-        "Limit the first view to 3–4 outcome metrics tied to strategic goals, each with target, comparison, trend, freshness, confidence, and owner.",
+        "Limit the first view to 3-4 outcome metrics tied to strategic goals, each with target, comparison, trend, freshness, confidence, and owner.",
         "Then, show drivers, exceptions, forecast, and decisions due. Do not add more KPIs.",
         "Add time/business-unit scope, annotations, drill-down, share/export, and narrative summary."
       ],
@@ -7721,7 +7721,7 @@
       ],
       "context_specific_content_examples": [
         "Experiment Analytics Dashboard: Use a specific identity or value such as “Checkout copy B +3.8% conversion”. Do not use an anonymous placeholder.",
-        "Experiment Analytics Dashboard: Show operational context with “95% CI +1.1–6.4”. Make the scale and recency clear.",
+        "Experiment Analytics Dashboard: Show operational context with “95% CI +1.1-6.4”. Make the scale and recency clear.",
         "Experiment Analytics Dashboard: Write a realistic status or action such as “refunds unchanged”. Use the same labels and units as the interface."
       ],
       "responsive_behavior": [
@@ -8733,9 +8733,9 @@
         "Cover missing actuals, stale assumptions, circular dependency, conflicting edits, rejected plan, outlier, and incomplete department."
       ],
       "context_specific_content_examples": [
-        "Forecast Planning Dashboard: Use a concrete identity or value such as “Base case Q3–Q1”, not an anonymous placeholder.",
+        "Forecast Planning Dashboard: Use a concrete identity or value such as “Base case Q3-Q1”, not an anonymous placeholder.",
         "Forecast Planning Dashboard: Show operational context with “headcount +12”. Make the scale and recency clear.",
-        "Forecast Planning Dashboard: Write a realistic status or action such as “revenue range €8.2–9.0M”. Use the interface labels and units."
+        "Forecast Planning Dashboard: Write a realistic status or action such as “revenue range €8.2-9.0M”. Use the interface labels and units."
       ],
       "responsive_behavior": [
         "On compact layouts, put navigation and expanded filters in a drawer. Keep scope, freshness, active filters, and the highest-priority exception visible.",
@@ -8743,7 +8743,7 @@
         "Stack supporting panels after the actionable driver inputs queue and restore focus and scroll position after drill-down."
       ],
       "anti_slop_requirements": [
-        "Use page-specific facts such as “Base case Q3–Q1”. Do not use anonymous claims or interchangeable placeholder metrics.",
+        "Use page-specific facts such as “Base case Q3-Q1”. Do not use anonymous claims or interchangeable placeholder metrics.",
         "Do not fill Forecast Planning Dashboard with vanity stats or unrelated chart types. Each visualization needs a named decision, unit, period, and comparison.",
         "Vary section scale according to importance. Forecast horizon and version should lead. Scenario comparison, confidence, and approvals should support decisions without becoming visual wallpaper.",
         "Use mostly base surfaces on Forecast Planning Dashboard. Reserve primary color for the single highest-priority action. Apply semantic status colors only when text carries the same meaning."
@@ -10671,7 +10671,7 @@
       "context_specific_content_examples": [
         "Job Board Listings: Use a concrete identity or value such as “Senior Frontend Engineer”, not an anonymous placeholder.",
         "Job Board Listings: Show operational context with “Remote EMEA”, so scale and recency are obvious.",
-        "Job Board Listings: Write a realistic status or action like “€85K–105K”, using the same labels and units that appear in the interface."
+        "Job Board Listings: Write a realistic status or action like “€85K-105K”, using the same labels and units that appear in the interface."
       ],
       "responsive_behavior": [
         "On compact layouts, keep query, result count, active filters, and reset above search and role count. Put expanded filters in a drawer or disclosure.",
@@ -10774,7 +10774,7 @@
       "context_specific_content_examples": [
         "Job Detail: Use a concrete identity or value such as “Staff Product Designer”, not an anonymous placeholder.",
         "Job Detail: Show operational context with “Istanbul hybrid”, so scale and recency are obvious.",
-        "Job Detail: Write a realistic status or action like “€92K–110K”, using the same labels and units that appear in the interface."
+        "Job Detail: Write a realistic status or action like “€92K-110K”, using the same labels and units that appear in the interface."
       ],
       "responsive_behavior": [
         "On compact layouts, put persistent navigation and secondary controls in a drawer or disclosure. Keep identity, role identity and location, and the primary action visible.",
@@ -12462,7 +12462,7 @@
         "In the first meaningful view, help mobile users who learn about an app outside the store. Show how the app operates on-device and if it supports their platform.",
         "Make mobile value proposition, phone-based product story, and key features clear. Do not require users to infer missing definitions or scope.",
         "Provide an evidence-based path to download from a store, scan a QR code, or explore features. Show relevant ratings, privacy, compatibility, and store links at the decision point.",
-        "Base the story on everyday context: user moment, immediate outcome, and a 3–5 screenshot sequence that shows a real task. Add platform-specific capability and privacy/offline/accessibility. Add social proof only when supplied, and add install CTA.",
+        "Base the story on everyday context: user moment, immediate outcome, and a 3-5 screenshot sequence that shows a real task. Add platform-specific capability and privacy/offline/accessibility. Add social proof only when supplied, and add install CTA.",
         "Add OS detection that does not trap users. Add QR handoff, screenshot lightbox, and store/deep-link fallbacks."
       ],
       "information_architecture": [
@@ -14046,7 +14046,7 @@
       "context_specific_content_examples": [
         "Package Registry Detail: Use a specific identity or value such as “@northstar/events 3.4.1”. Do not use an anonymous placeholder.",
         "Package Registry Detail: Show operational context with “npm i command”. Make the scale and recency clear.",
-        "Package Registry Detail: Write a realistic status or action such as “Node ≥22”. Use the same labels and units as the interface."
+        "Package Registry Detail: Write a realistic status or action such as “Node >=22”. Use the same labels and units as the interface."
       ],
       "responsive_behavior": [
         "On compact layouts, move persistent navigation and secondary controls into a drawer or disclosure. Keep identity, package identity and status, and the primary action visible.",
@@ -14219,7 +14219,7 @@
         "In the first meaningful view, help clients, hiring teams, or collaborators who evaluate one person's work. In this view, help them understand the creator's specialty and quickly reach representative projects.",
         "Make distinct positioning, selected work, and capabilities and working approach easy to understand. Do not require users to infer missing definitions or scope.",
         "Provide an evidence-based path to open a project, read about the creator, or make contact. Keep biography, proof, and contact available when they affect the decision.",
-        "Replace the 23-component template with a memorable point of view. Show who the person is and the problems/work for which they are known. Show 2–4 decisive projects, capabilities evidenced by artifacts, brief background, and a specific contact path.",
+        "Replace the 23-component template with a memorable point of view. Show who the person is and the problems/work for which they are known. Show 2-4 decisive projects, capabilities evidenced by artifacts, brief background, and a specific contact path.",
         "Vary project presentation and use real imagery/captions.",
         "Add project navigation, resume download, availability/contact feedback, and accessible media."
       ],
@@ -14244,7 +14244,7 @@
         "services or skills",
         "career highlights",
         "contact CTA.",
-        "Include person identity/pronouns if supplied, discipline and positioning, location/availability, and a featured set of 3–5 supplied projects plus a broader browsable project archive.",
+        "Include person identity/pronouns if supplied, discipline and positioning, location/availability, and a featured set of 3-5 supplied projects plus a broader browsable project archive.",
         "Include project role, team and credits, date, client or confidentiality boundary, context, constraints, process, decisions, outcome, and reflection.",
         "Include supplied project media with caption, alt text, credit, permission, stable aspect ratio, and a reduced-motion alternative.",
         "Show capabilities with linked work, not with detached skill bars.",
@@ -14414,7 +14414,7 @@
         "Make usage needs and recommendation, comparable plan matrix, and price and billing cadence easy to understand. Do not require users to infer missing definitions or scope.",
         "Provide an evidence-based path to change cadence, choose a plan, enter payment, or continue with trial. Keep limits, trial, tax, and confirmation available when they affect the decision.",
         "Delay plan choice until the user has enough context.",
-        "Show use case/team size or expected usage. Then, show 2–3 relevant plans with total price, billing period, included limits, overages, trial terms, cancellation, and recommendation rationale.",
+        "Show use case/team size or expected usage. Then, show 2-3 relevant plans with total price, billing period, included limits, overages, trial terms, cancellation, and recommendation rationale.",
         "Add monthly/annual switch, compare details, coupon only when relevant, back, skip/free path, and confirmation."
       ],
       "information_architecture": [
@@ -14423,7 +14423,7 @@
         "Use the main body for price and billing cadence. Base headings on user questions, not on internal department names.",
         "Keep limits, trial, tax, and confirmation adjacent to the action or claim that they qualify. End with a clear way to change cadence, choose a plan, enter payment, or continue with trial. Do not add a second competing conclusion.",
         "Structure Plan Selection Onboarding as orientation → requirements → data entry or selection → validation → review → commitment → confirmation and recovery. Keep usage needs and recommendation visible while users work through comparable plan matrix.",
-        "Show all eligible plans. Feature 2–3 contextually recommended options first."
+        "Show all eligible plans. Feature 2-3 contextually recommended options first."
       ],
       "required_content_inventory": [
         "usage needs and recommendation",
@@ -14887,7 +14887,7 @@
         "In the first meaningful view, help buyers who compare subscription or service options understand the commercial model. Help them choose a plan without hidden conditions.",
         "Make pricing proposition, plan and price cards, and comparable features and limits easy to understand. Users do not need to infer missing definitions or scope.",
         "Provide an evidence-based path to change billing cadence, compare plans, start a trial, or contact sales. Keep billing notes, FAQ, and enterprise path available when they affect the decision.",
-        "Base the buying decision on audience/usage fit and 2–3 clear plans. Include recommendation logic, total cost drivers, included limits, overages, feature differences, security/support, trial/cancellation, and FAQ.",
+        "Base the buying decision on audience/usage fit and 2-3 clear plans. Include recommendation logic, total cost drivers, included limits, overages, feature differences, security/support, trial/cancellation, and FAQ.",
         "Put annual savings in exact terms, not deceptive discount emphasis."
       ],
       "information_architecture": [
@@ -15198,7 +15198,7 @@
         "Make selected product identities, price and availability, and aligned specification groups easy to understand. Users do not need to infer missing definitions or scope.",
         "Provide an evidence-based path to add or remove an item, highlight differences, inspect details, or buy. Keep ratings, tradeoffs, and purchase paths available when they affect the decision.",
         "Replace empty behavior with add/remove item, change criterion, show differences, highlight best fit, share/print, and a clear downstream action.",
-        "Start with comparison context and 3–5 decision criteria, then normalized facts, tradeoffs, total cost, compatibility, policies, and evidence sources."
+        "Start with comparison context and 3-5 decision criteria, then normalized facts, tradeoffs, total cost, compatibility, policies, and evidence sources."
       ],
       "information_architecture": [
         "Open Product Comparison Page with selected product identities. Give the minimum orientation needed to identify the audience, scope, and current state.",
@@ -15221,7 +15221,7 @@
         "strengths",
         "limitations",
         "recommendations",
-        "Include intended buyer/use case, compared product/variant/region identities, 3–5 prioritized criteria with definitions/units, and price/fees/total-cost horizon.",
+        "Include intended buyer/use case, compared product/variant/region identities, 3-5 prioritized criteria with definitions/units, and price/fees/total-cost horizon.",
         "Include data source and update date per fact, assumptions, rating source/count/scale, and sponsored/affiliate disclosure.",
         "Support adding, removing, and reordering compared products plus a differences-only mode and best-fit rationale tied to user-selected priorities."
       ],
@@ -15240,7 +15240,7 @@
       ],
       "context_specific_content_examples": [
         "Product Comparison Page: Use a specific identity or value such as “Trail One vs Ridge Pro vs City Lite”. Do not use an anonymous placeholder.",
-        "Product Comparison Page: Show operational context with “weight 11.2–14.8 kg”. Make the scale and recency clear.",
+        "Product Comparison Page: Show operational context with “weight 11.2-14.8 kg”. Make the scale and recency clear.",
         "Product Comparison Page: Write a realistic status or action such as “range up to 90 km”. Use the same labels and units as the interface."
       ],
       "responsive_behavior": [
@@ -16475,7 +16475,7 @@
         "In the first meaningful view, help users who evaluate a person's identity and activity in a community or product. Help them understand who the person is and what public contributions they made.",
         "Make avatar and identity, bio, location, and links, and reputation or expertise clear. Users do not have to infer missing definitions or scope.",
         "Provide an evidence-based path to follow, message, view work, or report the profile. Keep public activity, collections, and relationship state available when they affect the decision.",
-        "Clarify the profile’s domain—creator, professional, community member, or seller—so stats and content are meaningful.",
+        "Clarify the profile’s domain-creator, professional, community member, or seller-so stats and content are meaningful.",
         "Lead with identity, credibility/context, relationship action, and current activity; then featured work/content, about, links, and history.",
         "Add follow/contact/message, share, tabbed content, report/block, and privacy-aware states."
       ],
@@ -17264,7 +17264,7 @@
         "Referral Program Page: Show operational context with “3 of 5 rewards earned”, so scale and recency are obvious.",
         "Referral Program Page: Write a realistic status or action like “link expires when program ends”. Use the same labels and units that appear in the interface.",
         "Illustrative audience statement: “For support teams coordinating high-risk escalations across regions.”",
-        "Illustrative artifact: a populated workflow, case study excerpt, service gallery, or real deliverable—not an empty mockup.",
+        "Illustrative artifact: a populated workflow, case study excerpt, service gallery, or real deliverable-not an empty mockup.",
         "Illustrative CTA: “Review the workflow” followed later by the same “Start a guided trial” commitment.",
         "Illustrative proof placeholder: “[Customer, role, verified outcome, date]” until sourced evidence is supplied."
       ],
@@ -17383,7 +17383,7 @@
       ],
       "context_specific_content_examples": [
         "Religious Organization Landing Page: Use a concrete identity or value such as “Sunday gathering 10:30”, not an anonymous placeholder.",
-        "Religious Organization Landing Page: Show operational context with “children's program ages 4–12”, so scale and recency are obvious.",
+        "Religious Organization Landing Page: Show operational context with “children's program ages 4-12”, so scale and recency are obvious.",
         "Religious Organization Landing Page: Write a realistic status or action like “food pantry Wednesday”, using the same labels and units that appear in the interface."
       ],
       "responsive_behavior": [
@@ -18994,7 +18994,7 @@
       "context_specific_content_examples": [
         "Seller Storefront: Use a concrete identity or value such as “Anatolia Textiles”, not an anonymous placeholder.",
         "Seller Storefront: Show operational context with “4.9 from 3,120 sales”, so scale and recency are obvious.",
-        "Seller Storefront: Write a realistic status or action like “dispatches in 1–2 days”, using the same labels and units that appear in the interface."
+        "Seller Storefront: Write a realistic status or action like “dispatches in 1-2 days”, using the same labels and units that appear in the interface."
       ],
       "responsive_behavior": [
         "On compact Seller Storefront layouts, move persistent navigation and secondary controls into a drawer or disclosure. Keep identity, seller brand and rating, and the primary action visible.",
@@ -20944,7 +20944,7 @@
       ],
       "context_specific_content_examples": [
         "Use a concrete Travel Search Results identity or value, such as “IST to Lisbon”. Do not use an anonymous placeholder.",
-        "Show Travel Search Results operational context with “18–24 August”. Make scale and recency clear.",
+        "Show Travel Search Results operational context with “18-24 August”. Make scale and recency clear.",
         "Write a realistic Travel Search Results status or action, such as “2 adults”. Use the same interface labels and units."
       ],
       "responsive_behavior": [
@@ -21761,7 +21761,7 @@
       ],
       "context_specific_content_examples": [
         "Waitlist Prelaunch: Use a specific identity or value such as “Private beta in September”. Do not use an anonymous placeholder.",
-        "Waitlist Prelaunch: Show operational context with “teams of 5–50”. Make the scale and recency clear.",
+        "Waitlist Prelaunch: Show operational context with “teams of 5-50”. Make the scale and recency clear.",
         "Waitlist Prelaunch: Write a realistic status or action such as “position 1,842 after verification”. Use the same labels and units as the interface."
       ],
       "responsive_behavior": [
@@ -22085,9 +22085,9 @@
       ],
       "context_specific_content_examples": [
         "Wedding Service Page: Use a specific identity or value such as “Bosphorus garden venue”. Do not use an anonymous placeholder.",
-        "Wedding Service Page: Show operational context with “80–180 guests”. Make the scale and recency clear.",
+        "Wedding Service Page: Show operational context with “80-180 guests”. Make the scale and recency clear.",
         "Wedding Service Page: Write a realistic status or action such as “2027 Saturdays from €12,500”. Use the same labels and units as the interface.",
-        "Illustrative service: documentary wedding photography for celebrations of 40–140 guests.",
+        "Illustrative service: documentary wedding photography for celebrations of 40-140 guests.",
         "Illustrative availability: “Two September weekends remain in Istanbul; travel quoted separately.”",
         "Illustrative package: 10 hours, second photographer, edited gallery, and 30-image preview within 72 hours.",
         "Illustrative inquiry: 21 September · 96 guests · Büyükada · ceremony begins at 17:30."

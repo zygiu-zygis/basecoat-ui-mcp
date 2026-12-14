@@ -4,7 +4,12 @@
   "role": "call-to-action",
   "family": "marketing",
   "description": "Marketing call-to-action banner for newsletter subscription or product launch waitlist with inline input.",
-  "tags": ["newsletter", "waitlist", "marketing", "cta"],
+  "tags": [
+    "newsletter",
+    "waitlist",
+    "marketing",
+    "cta"
+  ],
   "root": "waitlist-root",
   "fragments": [
     {
@@ -15,11 +20,20 @@
   "mounts": [],
   "slots": [],
   "ports": [],
-  "componentRefs": ["card", "input", "button"],
+  "componentRefs": [
+    "card",
+    "input",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "waitlist-root" },
-  "landmarks": { "main": 0, "primaryHeading": 1 },
+  "layout": {
+    "frameRef": "waitlist-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 1
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

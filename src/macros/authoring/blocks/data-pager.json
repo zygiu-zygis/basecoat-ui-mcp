@@ -4,7 +4,10 @@
   "role": "pager",
   "family": "data",
   "description": "Result pager using button-group leaves (no curated pagination component).",
-  "tags": ["data", "pager"],
+  "tags": [
+    "data",
+    "pager"
+  ],
   "root": "pager-root",
   "fragments": [
     {
@@ -17,7 +20,10 @@
   "ports": [
     {
       "id": "dataset-in",
-      "at": { "fragment": "pager-root", "name": "pager-root" },
+      "at": {
+        "fragment": "pager-root",
+        "name": "pager-root"
+      },
       "direction": "in",
       "kind": "data",
       "contract": "dataset",
@@ -26,11 +32,19 @@
       "scope": "page"
     }
   ],
-  "componentRefs": ["button-group", "button"],
+  "componentRefs": [
+    "button-group",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "pager-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
+  "layout": {
+    "frameRef": "pager-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

@@ -4,7 +4,11 @@
   "role": "navigation",
   "family": "layout",
   "description": "Sidebar navigation leaf wrapping the curated sidebar component.",
-  "tags": ["navigation", "sidebar", "collapsible-nav"],
+  "tags": [
+    "navigation",
+    "sidebar",
+    "collapsible-nav"
+  ],
   "root": "nav-root",
   "fragments": [
     {
@@ -17,7 +21,10 @@
   "ports": [
     {
       "id": "nav-toggle-in",
-      "at": { "fragment": "nav-root", "name": "nav-root" },
+      "at": {
+        "fragment": "nav-root",
+        "name": "nav-root"
+      },
       "direction": "in",
       "kind": "control",
       "contract": "nav-toggle",
@@ -26,11 +33,18 @@
       "scope": "shell"
     }
   ],
-  "componentRefs": ["sidebar"],
+  "componentRefs": [
+    "sidebar"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "nav-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
+  "layout": {
+    "frameRef": "nav-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

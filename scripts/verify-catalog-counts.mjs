@@ -187,6 +187,16 @@ if (snapshot) {
   } else {
     ok(`registry.snapshot.json recipes count=${recipeKeys.length} (>= 11)`);
   }
+
+  const rawSnapshot = JSON.stringify(snapshot);
+  if (
+    /\b(?:btn-(?:primary|secondary|outline|ghost|destructive|link|xs|sm|lg|icon)|badge-(?:primary|secondary|outline|destructive)|input-(?:xs|sm|lg))\b/.test(rawSnapshot) ||
+    /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(rawSnapshot)
+  ) {
+    fail("registry.snapshot.json contains legacy pre-1.0 classes or Unicode emojis");
+  } else {
+    ok("registry.snapshot.json uses Basecoat 1.4.5 attributes with zero legacy classes or emojis");
+  }
 }
 
 // ---------------------------------------------------------------------------

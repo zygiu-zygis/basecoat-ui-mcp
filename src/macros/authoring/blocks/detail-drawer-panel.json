@@ -4,7 +4,12 @@
   "role": "details",
   "family": "data",
   "description": "Detail drawer panel modal for inspecting record properties, metadata, and status badges with close actions.",
-  "tags": ["details", "drawer", "modal", "inspector"],
+  "tags": [
+    "details",
+    "drawer",
+    "modal",
+    "inspector"
+  ],
   "root": "detail-root",
   "fragments": [
     {
@@ -16,8 +21,13 @@
   "slots": [
     {
       "id": "close-button",
-      "at": { "fragment": "detail-root", "name": "close-button" },
-      "accepts": ["action"],
+      "at": {
+        "fragment": "detail-root",
+        "name": "close-button"
+      },
+      "accepts": [
+        "action"
+      ],
       "min": 0,
       "max": 1
     }
@@ -25,7 +35,10 @@
   "ports": [
     {
       "id": "dataset-in",
-      "at": { "fragment": "detail-root", "name": "detail-root" },
+      "at": {
+        "fragment": "detail-root",
+        "name": "detail-root"
+      },
       "direction": "in",
       "kind": "data",
       "contract": "dataset",
@@ -34,11 +47,21 @@
       "scope": "page"
     }
   ],
-  "componentRefs": ["drawer", "card", "badge", "button"],
+  "componentRefs": [
+    "drawer",
+    "card",
+    "badge",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "detail-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
+  "layout": {
+    "frameRef": "detail-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

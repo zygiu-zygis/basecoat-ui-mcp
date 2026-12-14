@@ -4,7 +4,13 @@
   "role": "table",
   "family": "data",
   "description": "Reference table contract: compact density, readable typography, horizontal overflow below md, visible row separators, selectable rows, status badges, numeric alignment, reviewer column, trailing view/menu actions.",
-  "tags": ["data", "table", "row-actions", "selection", "responsive"],
+  "tags": [
+    "data",
+    "table",
+    "row-actions",
+    "selection",
+    "responsive"
+  ],
   "root": "table-root",
   "fragments": [
     {
@@ -14,15 +20,50 @@
   ],
   "mounts": [],
   "slots": [
-    { "id": "row-action", "at": { "fragment": "table-root", "name": "row-action" }, "accepts": ["row-action"], "min": 0, "max": 1 }
+    {
+      "id": "row-action",
+      "at": {
+        "fragment": "table-root",
+        "name": "row-action"
+      },
+      "accepts": [
+        "row-action"
+      ],
+      "min": 0,
+      "max": 1
+    }
   ],
   "ports": [
-    { "id": "dataset-in", "at": { "fragment": "table-root", "name": "table-root" }, "direction": "in", "kind": "data", "contract": "dataset", "minLinks": 1, "maxLinks": 1, "scope": "page" }
+    {
+      "id": "dataset-in",
+      "at": {
+        "fragment": "table-root",
+        "name": "table-root"
+      },
+      "direction": "in",
+      "kind": "data",
+      "contract": "dataset",
+      "minLinks": 1,
+      "maxLinks": 1,
+      "scope": "page"
+    }
   ],
-  "componentRefs": ["table"],
+  "componentRefs": [
+    "table"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "table-root", "scrollBoundary": "table-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
-  "provenance": { "origin": "authored", "sourceHashes": {}, "mappingVersion": "1.0.0" }
+  "layout": {
+    "frameRef": "table-root",
+    "scrollBoundary": "table-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
+  "provenance": {
+    "origin": "authored",
+    "sourceHashes": {},
+    "mappingVersion": "1.0.0"
+  }
 }

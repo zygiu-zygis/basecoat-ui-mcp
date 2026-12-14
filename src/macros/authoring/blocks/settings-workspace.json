@@ -4,7 +4,12 @@
   "role": "workspace",
   "family": "workspace",
   "description": "Settings workspace with tabbed navigation, form field cards, notification toggles, and save action footer.",
-  "tags": ["settings", "tabs", "form", "workspace"],
+  "tags": [
+    "settings",
+    "tabs",
+    "form",
+    "workspace"
+  ],
   "root": "content-frame",
   "fragments": [
     {
@@ -17,7 +22,10 @@
   "ports": [
     {
       "id": "main-in",
-      "at": { "fragment": "content-frame", "name": "content-frame" },
+      "at": {
+        "fragment": "content-frame",
+        "name": "content-frame"
+      },
       "direction": "in",
       "kind": "region",
       "contract": "main",
@@ -26,11 +34,24 @@
       "scope": "shell"
     }
   ],
-  "componentRefs": ["tabs", "card", "field", "input", "label", "switch", "button"],
+  "componentRefs": [
+    "tabs",
+    "card",
+    "field",
+    "input",
+    "label",
+    "switch",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "content-frame" },
-  "landmarks": { "main": 1, "primaryHeading": 0 },
+  "layout": {
+    "frameRef": "content-frame"
+  },
+  "landmarks": {
+    "main": 1,
+    "primaryHeading": 0
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

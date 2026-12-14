@@ -4,7 +4,12 @@
   "role": "tabs",
   "family": "workspace",
   "description": "Reference tabs contract: Outline, Past Performance, Key Personnel, Focus Documents; horizontal overflow below md.",
-  "tags": ["dashboard", "tabs", "responsive", "navigation"],
+  "tags": [
+    "dashboard",
+    "tabs",
+    "responsive",
+    "navigation"
+  ],
   "root": "tabs-root",
   "fragments": [
     {
@@ -14,16 +19,72 @@
   ],
   "mounts": [],
   "slots": [
-    { "id": "outline", "at": { "fragment": "tabs-root", "name": "outline" }, "accepts": ["tab-panel"], "min": 0, "max": 1 },
-    { "id": "past-performance", "at": { "fragment": "tabs-root", "name": "past-performance" }, "accepts": ["tab-panel"], "min": 0, "max": 1 },
-    { "id": "key-personnel", "at": { "fragment": "tabs-root", "name": "key-personnel" }, "accepts": ["tab-panel"], "min": 0, "max": 1 },
-    { "id": "focus-documents", "at": { "fragment": "tabs-root", "name": "focus-documents" }, "accepts": ["tab-panel"], "min": 0, "max": 1 }
+    {
+      "id": "outline",
+      "at": {
+        "fragment": "tabs-root",
+        "name": "outline"
+      },
+      "accepts": [
+        "tab-panel"
+      ],
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "past-performance",
+      "at": {
+        "fragment": "tabs-root",
+        "name": "past-performance"
+      },
+      "accepts": [
+        "tab-panel"
+      ],
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "key-personnel",
+      "at": {
+        "fragment": "tabs-root",
+        "name": "key-personnel"
+      },
+      "accepts": [
+        "tab-panel"
+      ],
+      "min": 0,
+      "max": 1
+    },
+    {
+      "id": "focus-documents",
+      "at": {
+        "fragment": "tabs-root",
+        "name": "focus-documents"
+      },
+      "accepts": [
+        "tab-panel"
+      ],
+      "min": 0,
+      "max": 1
+    }
   ],
   "ports": [],
-  "componentRefs": ["tabs", "button"],
+  "componentRefs": [
+    "tabs",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "tabs-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
-  "provenance": { "origin": "authored", "sourceHashes": {}, "mappingVersion": "1.0.0" }
+  "layout": {
+    "frameRef": "tabs-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
+  "provenance": {
+    "origin": "authored",
+    "sourceHashes": {},
+    "mappingVersion": "1.0.0"
+  }
 }

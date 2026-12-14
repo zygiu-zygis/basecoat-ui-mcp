@@ -4,7 +4,11 @@
   "role": "filters",
   "family": "data",
   "description": "Bulk actions bar for data tables, appearing when rows are selected.",
-  "tags": ["data", "actions", "bulk"],
+  "tags": [
+    "data",
+    "actions",
+    "bulk"
+  ],
   "root": "bulk-actions-root",
   "fragments": [
     {
@@ -16,15 +20,25 @@
   "slots": [
     {
       "id": "selection-info",
-      "at": { "fragment": "bulk-actions-root", "name": "selection-info" },
-      "accepts": ["text"],
+      "at": {
+        "fragment": "bulk-actions-root",
+        "name": "selection-info"
+      },
+      "accepts": [
+        "text"
+      ],
       "min": 1,
       "max": 1
     },
     {
       "id": "actions",
-      "at": { "fragment": "bulk-actions-root", "name": "actions" },
-      "accepts": ["button"],
+      "at": {
+        "fragment": "bulk-actions-root",
+        "name": "actions"
+      },
+      "accepts": [
+        "button"
+      ],
       "min": 1,
       "max": 5
     }
@@ -32,7 +46,10 @@
   "ports": [
     {
       "id": "actions-out",
-      "at": { "fragment": "bulk-actions-root", "name": "bulk-actions-root" },
+      "at": {
+        "fragment": "bulk-actions-root",
+        "name": "bulk-actions-root"
+      },
       "direction": "out",
       "kind": "data",
       "contract": "actions",
@@ -41,11 +58,19 @@
       "scope": "page"
     }
   ],
-  "componentRefs": ["button", "checkbox"],
+  "componentRefs": [
+    "button",
+    "checkbox"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "bulk-actions-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
+  "layout": {
+    "frameRef": "bulk-actions-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

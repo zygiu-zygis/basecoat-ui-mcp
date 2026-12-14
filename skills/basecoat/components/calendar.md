@@ -10,7 +10,7 @@ Date grid selector for single date or date range picking.
 
 ## Anatomy & DOM Structure
 ```html
-<div class="calendar p-3 rounded-xl border border-border bg-card text-card-foreground shadow-sm max-w-xs">
+<div class="calendar p-4 rounded-xl bg-card text-card-foreground shadow-xs max-w-xs" data-calendar>
   <header class="flex items-center justify-between pb-3">
     <button type="button" class="btn size-7" data-variant="ghost" aria-label="Previous month">
       <svg data-icon="inline-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -28,7 +28,8 @@ Date grid selector for single date or date range picking.
 ```
 
 ## Variants & Modifiers
-Single date selection, date range selection.
+- Basecoat `calendar.css` styles Flatpickr client-rendered grids via `--cell-size` (`date-picker`).
+- For SSR crawlable event/article calendars, render a semantic server HTML table/grid styled with `--cell-size` tokens instead of replacing DOM with Flatpickr.
 
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |
@@ -42,11 +43,11 @@ data-icon on month navigation buttons.
 
 ## Correct HTML Example
 ```html
-<div class="calendar p-3 rounded-xl border border-border bg-card text-card-foreground shadow-sm max-w-xs">
+<div class="calendar p-4 rounded-xl bg-card text-card-foreground shadow-xs max-w-xs">
   <header class="flex items-center justify-between pb-2">
-    <button type="button" class="btn size-7" data-variant="ghost" aria-label="Previous month">‹</button>
+    <button type="button" class="btn size-7" data-variant="ghost" aria-label="Previous month">&lt;</button>
     <span class="text-sm font-semibold">May 2026</span>
-    <button type="button" class="btn size-7" data-variant="ghost" aria-label="Next month">›</button>
+    <button type="button" class="btn size-7" data-variant="ghost" aria-label="Next month">&gt;</button>
   </header>
 </div>
 ```

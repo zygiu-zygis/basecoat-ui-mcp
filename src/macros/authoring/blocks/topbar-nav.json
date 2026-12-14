@@ -4,7 +4,11 @@
   "role": "header",
   "family": "navigation",
   "description": "Horizontal top-bar navigation header: brand logo, horizontal links, search, and user profile.",
-  "tags": ["navigation", "header", "top-bar"],
+  "tags": [
+    "navigation",
+    "header",
+    "top-bar"
+  ],
   "root": "nav-root",
   "fragments": [
     {
@@ -15,10 +19,22 @@
   "mounts": [],
   "slots": [],
   "ports": [],
-  "componentRefs": ["input", "avatar"],
+  "componentRefs": [
+    "input",
+    "avatar"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "nav-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
-  "provenance": { "origin": "authored", "sourceHashes": {}, "mappingVersion": "1.0.0" }
+  "layout": {
+    "frameRef": "nav-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
+  "provenance": {
+    "origin": "authored",
+    "sourceHashes": {},
+    "mappingVersion": "1.0.0"
+  }
 }

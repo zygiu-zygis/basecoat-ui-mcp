@@ -4,7 +4,13 @@
   "role": "workspace",
   "family": "data",
   "description": "Data workspace layout hosting filters, table, pager, and side drawer inspector panel.",
-  "tags": ["data", "workspace", "table", "drawer", "inspector"],
+  "tags": [
+    "data",
+    "workspace",
+    "table",
+    "drawer",
+    "inspector"
+  ],
   "root": "content-frame",
   "fragments": [
     {
@@ -16,29 +22,49 @@
   "slots": [
     {
       "id": "filters",
-      "at": { "fragment": "content-frame", "name": "filters" },
-      "accepts": ["filters"],
+      "at": {
+        "fragment": "content-frame",
+        "name": "filters"
+      },
+      "accepts": [
+        "filters"
+      ],
       "min": 1,
       "max": 1
     },
     {
       "id": "table",
-      "at": { "fragment": "content-frame", "name": "table" },
-      "accepts": ["table"],
+      "at": {
+        "fragment": "content-frame",
+        "name": "table"
+      },
+      "accepts": [
+        "table"
+      ],
       "min": 1,
       "max": 1
     },
     {
       "id": "pager",
-      "at": { "fragment": "content-frame", "name": "pager" },
-      "accepts": ["pager"],
+      "at": {
+        "fragment": "content-frame",
+        "name": "pager"
+      },
+      "accepts": [
+        "pager"
+      ],
       "min": 1,
       "max": 1
     },
     {
       "id": "detail",
-      "at": { "fragment": "content-frame", "name": "detail" },
-      "accepts": ["details"],
+      "at": {
+        "fragment": "content-frame",
+        "name": "detail"
+      },
+      "accepts": [
+        "details"
+      ],
       "min": 1,
       "max": 1
     }
@@ -46,7 +72,10 @@
   "ports": [
     {
       "id": "main-in",
-      "at": { "fragment": "content-frame", "name": "content-frame" },
+      "at": {
+        "fragment": "content-frame",
+        "name": "content-frame"
+      },
       "direction": "in",
       "kind": "region",
       "contract": "main",
@@ -57,9 +86,19 @@
   ],
   "componentRefs": [],
   "ruleRefs": [],
-  "dependencyBlockIds": ["data-filters", "data-table", "data-pager", "detail-drawer-panel"],
-  "layout": { "frameRef": "content-frame" },
-  "landmarks": { "main": 1, "primaryHeading": 0 },
+  "dependencyBlockIds": [
+    "data-filters",
+    "data-table",
+    "data-pager",
+    "detail-drawer-panel"
+  ],
+  "layout": {
+    "frameRef": "content-frame"
+  },
+  "landmarks": {
+    "main": 1,
+    "primaryHeading": 0
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

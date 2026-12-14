@@ -4,7 +4,12 @@
   "role": "page",
   "family": "auth",
   "description": "Sign-up card with name, email, password fields, terms agreement checkbox, social OAuth buttons, and login link.",
-  "tags": ["auth", "sign-up", "register", "oauth"],
+  "tags": [
+    "auth",
+    "sign-up",
+    "register",
+    "oauth"
+  ],
   "root": "sign-up-root",
   "fragments": [
     {
@@ -15,11 +20,23 @@
   "mounts": [],
   "slots": [],
   "ports": [],
-  "componentRefs": ["card", "field", "input", "label", "button", "checkbox"],
+  "componentRefs": [
+    "card",
+    "field",
+    "input",
+    "label",
+    "button",
+    "checkbox"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "sign-up-root" },
-  "landmarks": { "main": 1, "primaryHeading": 1 },
+  "layout": {
+    "frameRef": "sign-up-root"
+  },
+  "landmarks": {
+    "main": 1,
+    "primaryHeading": 1
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

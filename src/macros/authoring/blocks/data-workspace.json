@@ -4,7 +4,16 @@
   "role": "workspace",
   "family": "data",
   "description": "Reference records frame contract: tabs, filters, compact table, row actions, pager, and optional reviewer detail drawer. Region names must be tabs, filters, table, row-actions, pager, detail-drawer; records are {id,header,sectionType,status,target,limit,reviewer}; preserve selection, pagination, loading/empty/error states.",
-  "tags": ["data", "workspace", "table", "tabs", "row-actions", "drawer", "responsive", "states"],
+  "tags": [
+    "data",
+    "workspace",
+    "table",
+    "tabs",
+    "row-actions",
+    "drawer",
+    "responsive",
+    "states"
+  ],
   "root": "content-frame",
   "fragments": [
     {
@@ -16,43 +25,73 @@
   "slots": [
     {
       "id": "tabs",
-      "at": { "fragment": "content-frame", "name": "tabs" },
-      "accepts": ["tabs"],
+      "at": {
+        "fragment": "content-frame",
+        "name": "tabs"
+      },
+      "accepts": [
+        "tabs"
+      ],
       "min": 1,
       "max": 1
     },
     {
       "id": "filters",
-      "at": { "fragment": "content-frame", "name": "filters" },
-      "accepts": ["filters"],
+      "at": {
+        "fragment": "content-frame",
+        "name": "filters"
+      },
+      "accepts": [
+        "filters"
+      ],
       "min": 1,
       "max": 1
     },
     {
       "id": "table",
-      "at": { "fragment": "content-frame", "name": "table" },
-      "accepts": ["table"],
+      "at": {
+        "fragment": "content-frame",
+        "name": "table"
+      },
+      "accepts": [
+        "table"
+      ],
       "min": 1,
       "max": 1
     },
     {
       "id": "pager",
-      "at": { "fragment": "content-frame", "name": "pager" },
-      "accepts": ["pager"],
+      "at": {
+        "fragment": "content-frame",
+        "name": "pager"
+      },
+      "accepts": [
+        "pager"
+      ],
       "min": 1,
       "max": 1
     },
     {
       "id": "row-actions",
-      "at": { "fragment": "content-frame", "name": "row-actions" },
-      "accepts": ["row-action"],
+      "at": {
+        "fragment": "content-frame",
+        "name": "row-actions"
+      },
+      "accepts": [
+        "row-action"
+      ],
       "min": 0,
       "max": 1
     },
     {
       "id": "detail-drawer",
-      "at": { "fragment": "content-frame", "name": "detail-drawer" },
-      "accepts": ["details"],
+      "at": {
+        "fragment": "content-frame",
+        "name": "detail-drawer"
+      },
+      "accepts": [
+        "details"
+      ],
       "min": 0,
       "max": 1
     }
@@ -60,7 +99,10 @@
   "ports": [
     {
       "id": "main-in",
-      "at": { "fragment": "content-frame", "name": "content-frame" },
+      "at": {
+        "fragment": "content-frame",
+        "name": "content-frame"
+      },
       "direction": "in",
       "kind": "region",
       "contract": "main",
@@ -70,13 +112,22 @@
     }
   ],
   "componentRefs": [],
-  "ruleRefs": ["data-shared"],
-  "dependencyBlockIds": ["data-filters", "data-table", "data-pager"],
+  "ruleRefs": [
+    "data-shared"
+  ],
+  "dependencyBlockIds": [
+    "data-filters",
+    "data-table",
+    "data-pager"
+  ],
   "layout": {
     "frameRef": "content-frame",
     "scrollBoundary": "content-frame"
   },
-  "landmarks": { "main": 1, "primaryHeading": 0 },
+  "landmarks": {
+    "main": 1,
+    "primaryHeading": 0
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

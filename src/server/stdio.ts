@@ -2,7 +2,7 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { createServer, inferEnvironmentFromPath } from './index.js';
@@ -19,7 +19,13 @@ const USAGE = [
 const INSPECT_SKIP_DIRS = new Set(['node_modules', 'dist', '.astro', '.git', 'test-fixtures']);
 
 function findRepoMarkerUpwards(startPath: string): string | undefined {
-  let dir = existsSync(startPath) && statSync(startPath).isDirectory() ? startPath : dirname(startPath);
+  let base = startPath;
+  try {
+    base = realpathSync(startPath);
+  } catch {
+    base = resolve(startPath);
+  }
+  let dir = existsSync(base) && statSync(base).isDirectory() ? base : dirname(base);
   while (true) {
     if (existsSync(join(dir, '.git')) || existsSync(join(dir, 'pnpm-workspace.yaml'))) {
       return dir;
@@ -56,7 +62,7 @@ function collectInspectFiles(targets: readonly string[], includeScripts = false)
     }
   };
   for (const target of targets) {
-    const abs = resolve(target);
+    const abs = realpathSync(resolve(target));
     const st = statSync(abs);
     if (st.isDirectory()) {
       walk(abs);
@@ -207,7 +213,7 @@ async function main() {
         ? resolve(process.env.CLAUDE_PROJECT_DIR)
         : undefined;
 
-    const callProjectRoot = resolve(
+    const callProjectRootRaw = resolve(
       projectRootArg ??
         process.env.BASECOAT_PROJECT_ROOT ??
         argProjectRoot ??
@@ -217,15 +223,17 @@ async function main() {
         claudeProjectDir ??
         process.cwd(),
     );
-    if (!(await stat(callProjectRoot)).isDirectory()) throw new Error('Project root must be a directory.');
+    if (!(await stat(callProjectRootRaw)).isDirectory()) throw new Error('Project root must be a directory.');
+    const callProjectRoot = realpathSync(callProjectRootRaw);
     process.exitCode = await callOneShot(callProjectRoot, callToolName, parsedArgs);
     return;
   }
 
-  const projectRoot = resolve(
+  const projectRootRaw = resolve(
     projectRootArg ?? process.env.BASECOAT_PROJECT_ROOT ?? inferredInspectRoot ?? process.cwd(),
   );
-  if (!(await stat(projectRoot)).isDirectory()) throw new Error('Project root must be a directory.');
+  if (!(await stat(projectRootRaw)).isDirectory()) throw new Error('Project root must be a directory.');
+  const projectRoot = realpathSync(projectRootRaw);
 
   if (inspectTargets.length > 0) {
     if (inspectTargets.length === 1 && inspectTargets[0] === '-') {

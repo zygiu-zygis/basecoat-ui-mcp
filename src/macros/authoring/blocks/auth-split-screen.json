@@ -4,7 +4,12 @@
   "role": "auth-frame",
   "family": "auth",
   "description": "Split-screen auth layout featuring a form container pane on one side and a branded hero media pane on the other.",
-  "tags": ["auth", "split-screen", "hero", "layout"],
+  "tags": [
+    "auth",
+    "split-screen",
+    "hero",
+    "layout"
+  ],
   "root": "split-root",
   "fragments": [
     {
@@ -16,18 +21,32 @@
   "slots": [
     {
       "id": "form",
-      "at": { "fragment": "split-root", "name": "form" },
-      "accepts": ["page", "form"],
+      "at": {
+        "fragment": "split-root",
+        "name": "form"
+      },
+      "accepts": [
+        "page",
+        "form"
+      ],
       "min": 1,
       "max": 1
     }
   ],
   "ports": [],
-  "componentRefs": ["card", "button"],
+  "componentRefs": [
+    "card",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "split-root" },
-  "landmarks": { "main": 0, "primaryHeading": 0 },
+  "layout": {
+    "frameRef": "split-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 0
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

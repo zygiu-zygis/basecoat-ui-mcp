@@ -1497,7 +1497,6 @@ export function generateChartsCatalog() {
         html,
         apexHtml,
         frameworks: svgFrameworks,
-        svgFrameworks,
         apexFrameworks
       });
     }

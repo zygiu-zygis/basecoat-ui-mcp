@@ -4,7 +4,12 @@
   "role": "error",
   "family": "feedback",
   "description": "Error state display card for 404 not found or 500 runtime exceptions with navigation fallback actions.",
-  "tags": ["error", "404", "500", "feedback"],
+  "tags": [
+    "error",
+    "404",
+    "500",
+    "feedback"
+  ],
   "root": "error-root",
   "fragments": [
     {
@@ -15,11 +20,19 @@
   "mounts": [],
   "slots": [],
   "ports": [],
-  "componentRefs": ["alert", "button"],
+  "componentRefs": [
+    "alert",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "error-root" },
-  "landmarks": { "main": 0, "primaryHeading": 1 },
+  "layout": {
+    "frameRef": "error-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 1
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

@@ -4,7 +4,10 @@
   "role": "page",
   "family": "auth",
   "description": "Password recovery request form.",
-  "tags": ["auth", "recovery"],
+  "tags": [
+    "auth",
+    "recovery"
+  ],
   "root": "recovery-root",
   "fragments": [
     {
@@ -15,11 +18,22 @@
   "mounts": [],
   "slots": [],
   "ports": [],
-  "componentRefs": ["card", "field", "input", "label", "button"],
+  "componentRefs": [
+    "card",
+    "field",
+    "input",
+    "label",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "recovery-root" },
-  "landmarks": { "main": 1, "primaryHeading": 1 },
+  "layout": {
+    "frameRef": "recovery-root"
+  },
+  "landmarks": {
+    "main": 1,
+    "primaryHeading": 1
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

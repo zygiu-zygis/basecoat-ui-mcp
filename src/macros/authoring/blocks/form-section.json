@@ -4,7 +4,12 @@
   "role": "form",
   "family": "form",
   "description": "Multi-column form card with validation states, helper text, grid layout, fieldsets, and actions.",
-  "tags": ["form", "validation", "fields", "card"],
+  "tags": [
+    "form",
+    "validation",
+    "fields",
+    "card"
+  ],
   "root": "form-root",
   "fragments": [
     {
@@ -15,11 +20,23 @@
   "mounts": [],
   "slots": [],
   "ports": [],
-  "componentRefs": ["card", "field", "input", "label", "select", "button"],
+  "componentRefs": [
+    "card",
+    "field",
+    "input",
+    "label",
+    "select",
+    "button"
+  ],
   "ruleRefs": [],
   "dependencyBlockIds": [],
-  "layout": { "frameRef": "form-root" },
-  "landmarks": { "main": 0, "primaryHeading": 1 },
+  "layout": {
+    "frameRef": "form-root"
+  },
+  "landmarks": {
+    "main": 0,
+    "primaryHeading": 1
+  },
   "provenance": {
     "origin": "authored",
     "sourceHashes": {},

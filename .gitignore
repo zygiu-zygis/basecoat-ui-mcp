@@ -25,3 +25,9 @@ Thumbs.db
 
 # Scratch
 tmp/
+
+# Workstation-local agent and MCP configs
+.claude/settings.json
+.claude/settings.local.json
+.mcp.json
+.openviking/

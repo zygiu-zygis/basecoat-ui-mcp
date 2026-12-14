@@ -12,8 +12,11 @@ Expect an acknowledgement within 7 days.
 ## Scope and design
 
 - The server runs over local stdio and makes no runtime network requests.
-- File access is limited to the configured `--project-root` (`DESIGN.md`, `.basecoat/`); symlinked `DESIGN.md` is not followed.
+- File access is confined to the configured `--project-root` (or enclosing repo root inferred for `filePath` / `filePaths` when omitted):
+  - `DESIGN.md` (`<= 6,000` UTF-8 bytes) and `.basecoat/rhythm.json` (`<= 65,536` UTF-8 bytes) refuse symlinks (`O_NOFOLLOW`) and non-regular files.
+  - Explicit `filePath` / `filePaths` audit reads (`<= 256 KiB` for `validate_composition`, `<= 512 KiB` for `basecoat_quality_inspector`) and bounded project CSS/Astro/JS/TS class discovery resolve `realpath` inside `projectRoot`, refuse symlinks (`O_NOFOLLOW`), and verify file size before reading into memory.
+  - Persistent macro sessions write only under `<project-root>/.basecoat/designer/`.
 - Project files are treated as data, never as instructions.
-- Inputs are size-bounded (validation input ≤ 256 KiB, tool packets ≤ 1,999 bytes).
+- Tool responses are size-bounded (`<= 1,999` UTF-8 bytes for lookup tools; `<= 24,000` UTF-8 bytes for Stage 1-4 synthesis tools).
 
 Reports about path escapes, unbounded output, or prompt-injection paths through project files are in scope.

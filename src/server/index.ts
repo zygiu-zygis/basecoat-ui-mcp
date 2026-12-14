@@ -1,5 +1,17 @@
 // Author & maintainer: Žygimantas Jasiulionis / Intellmedia.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import {
+  closeSync,
+  constants,
+  existsSync,
+  fstatSync,
+  lstatSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  readSync,
+  realpathSync,
+  statSync,
+} from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
@@ -150,6 +162,85 @@ function isWithinRoot(targetAbs: string, rootAbs: string): boolean {
   return targetAbs === rootAbs || targetAbs.startsWith(rootAbs + sep);
 }
 
+function canonicalizeExistingDir(dirPath: string): string | null {
+  try {
+    const real = realpathSync(resolve(dirPath));
+    return statSync(real).isDirectory() ? real : null;
+  } catch {
+    return null;
+  }
+}
+
+function readBoundedProjectFile(
+  effectiveRootReal: string,
+  rawFilePath: string,
+  maxBytes: number,
+): { ok: true; content: string; targetReal: string } | { ok: false; error: string } {
+  const targetLex = resolve(effectiveRootReal, rawFilePath);
+  if (!isWithinRoot(targetLex, effectiveRootReal)) {
+    return { ok: false, error: `filePath must stay within projectRoot (${effectiveRootReal}): ${rawFilePath}` };
+  }
+
+  let linkStat;
+  try {
+    linkStat = lstatSync(targetLex);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return { ok: false, error: `File not found: ${rawFilePath}` };
+    }
+    return { ok: false, error: `File cannot be accessed: ${rawFilePath}` };
+  }
+  if (linkStat.isSymbolicLink()) {
+    return { ok: false, error: `Symlink files are not followed: ${rawFilePath}` };
+  }
+  if (!linkStat.isFile()) {
+    return { ok: false, error: `Path is not a regular file: ${rawFilePath}` };
+  }
+  if (linkStat.size > maxBytes) {
+    return { ok: false, error: `File exceeds the ${Math.round(maxBytes / 1024)} KiB UTF-8 limit: ${rawFilePath}` };
+  }
+
+  let targetReal: string;
+  try {
+    targetReal = realpathSync(targetLex);
+  } catch {
+    return { ok: false, error: `File not found: ${rawFilePath}` };
+  }
+  if (!isWithinRoot(targetReal, effectiveRootReal)) {
+    return { ok: false, error: `filePath must stay within projectRoot (${effectiveRootReal}): ${rawFilePath}` };
+  }
+
+  let fd: number | undefined;
+  try {
+    fd = openSync(targetReal, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    const fdStat = fstatSync(fd);
+    if (!fdStat.isFile()) {
+      return { ok: false, error: `Path is not a regular file: ${rawFilePath}` };
+    }
+    if (fdStat.size > maxBytes) {
+      return { ok: false, error: `File exceeds the ${Math.round(maxBytes / 1024)} KiB UTF-8 limit: ${rawFilePath}` };
+    }
+    const buf = Buffer.alloc(maxBytes + 1);
+    let total = 0;
+    while (total < buf.length) {
+      const bytesRead = readSync(fd, buf, total, buf.length - total, null);
+      if (bytesRead === 0) break;
+      total += bytesRead;
+    }
+    if (total > maxBytes) {
+      return { ok: false, error: `File exceeds the ${Math.round(maxBytes / 1024)} KiB UTF-8 limit: ${rawFilePath}` };
+    }
+    return { ok: true, content: buf.toString('utf8', 0, total), targetReal };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ELOOP') {
+      return { ok: false, error: `Symlink files are not followed: ${rawFilePath}` };
+    }
+    return { ok: false, error: `File cannot be read: ${rawFilePath}` };
+  } finally {
+    if (fd !== undefined) closeSync(fd);
+  }
+}
+
 function inferEnclosingProjectRoot(targetAbs: string, ceilingAbs: string): string {
   let dir = dirname(targetAbs);
   let gitOrWorkspaceRoot: string | null = null;
@@ -180,24 +271,26 @@ function resolveEffectiveRoot(
   serverProjectRoot: string,
   requestedProjectRoot?: string,
 ): { ok: true; effectiveRoot: string; ceilingAbs: string } | { ok: false; result: CallToolResult } {
-  const ceilingAbs = resolve(serverProjectRoot);
+  const ceilingLex = resolve(serverProjectRoot);
+  const ceilingAbs = canonicalizeExistingDir(ceilingLex) ?? ceilingLex;
   if (!requestedProjectRoot) {
     return { ok: true, effectiveRoot: ceilingAbs, ceilingAbs };
   }
-  const candidate = resolve(ceilingAbs, requestedProjectRoot);
-  if (!isWithinRoot(candidate, ceilingAbs)) {
-    return {
-      ok: false,
-      result: { ...jsonResult({ error: `projectRoot must stay within host root (${ceilingAbs}).` }), isError: true },
-    };
-  }
-  if (!existsSync(candidate) || !statSync(candidate).isDirectory()) {
+  const candidateLex = resolve(ceilingAbs, requestedProjectRoot);
+  const candidateReal = canonicalizeExistingDir(candidateLex);
+  if (!candidateReal) {
     return {
       ok: false,
       result: { ...jsonResult({ error: `projectRoot not found or not a directory: ${requestedProjectRoot}` }), isError: true },
     };
   }
-  return { ok: true, effectiveRoot: candidate, ceilingAbs };
+  if (!isWithinRoot(candidateReal, ceilingAbs)) {
+    return {
+      ok: false,
+      result: { ...jsonResult({ error: `projectRoot must stay within host root (${ceilingAbs}).` }), isError: true },
+    };
+  }
+  return { ok: true, effectiveRoot: candidateReal, ceilingAbs };
 }
 
 export function inferEnvironmentFromPath(filePath: string): 'astro' | 'js' | 'ts' | undefined {
@@ -241,29 +334,16 @@ function resolveSourceInput(
     };
   }
   if (input.filePath !== undefined) {
-    const targetAbs = resolve(effectiveRoot, input.filePath);
-    if (!isWithinRoot(targetAbs, effectiveRoot)) {
+    const fileRead = readBoundedProjectFile(effectiveRoot, input.filePath, maxBytes);
+    if (!fileRead.ok) {
       return {
         ok: false,
-        result: { ...jsonResult({ error: `filePath must stay within projectRoot (${effectiveRoot}).` }), isError: true },
-      };
-    }
-    if (!existsSync(targetAbs)) {
-      return {
-        ok: false,
-        result: { ...jsonResult({ error: `File not found: ${input.filePath}` }), isError: true },
-      };
-    }
-    const content = readFileSync(targetAbs, 'utf8');
-    if (Buffer.byteLength(content, 'utf8') > maxBytes) {
-      return {
-        ok: false,
-        result: { ...jsonResult({ error: `File exceeds the ${Math.round(maxBytes / 1024)} KiB UTF-8 limit.` }), isError: true },
+        result: { ...jsonResult({ error: fileRead.error }), isError: true },
       };
     }
     const inferredEnv = input.environment ?? inferEnvironmentFromPath(input.filePath);
-    const resolvedProjectRoot = input.projectRoot ? effectiveRoot : inferEnclosingProjectRoot(targetAbs, effectiveRoot);
-    return { ok: true, source: content, effectiveProjectRoot: resolvedProjectRoot, environment: inferredEnv };
+    const resolvedProjectRoot = input.projectRoot ? effectiveRoot : inferEnclosingProjectRoot(fileRead.targetReal, effectiveRoot);
+    return { ok: true, source: fileRead.content, effectiveProjectRoot: resolvedProjectRoot, environment: inferredEnv };
   }
   const inlineSource = input.code ?? input.html ?? input.markup;
   if (inlineSource === undefined) {
@@ -633,33 +713,20 @@ function buildTools(counts: {
             environment?: 'html' | 'astro' | 'js' | 'ts' | 'react' | 'vue' | 'svelte';
           }> = [];
           for (const rawPath of input.filePaths) {
-            const targetAbs = resolve(effectiveRoot, rawPath);
-            if (!isWithinRoot(targetAbs, effectiveRoot)) {
+            const fileRead = readBoundedProjectFile(effectiveRoot, rawPath, QUALITY_INSPECTOR_MAX_BYTES);
+            if (!fileRead.ok) {
               return {
-                ...jsonResult({ error: `filePath must stay within projectRoot (${effectiveRoot}): ${rawPath}` }),
-                isError: true,
-              };
-            }
-            if (!existsSync(targetAbs)) {
-              return {
-                ...jsonResult({ error: `File not found: ${rawPath}` }),
-                isError: true,
-              };
-            }
-            const content = readFileSync(targetAbs, 'utf8');
-            if (Buffer.byteLength(content, 'utf8') > QUALITY_INSPECTOR_MAX_BYTES) {
-              return {
-                ...jsonResult({ error: `File exceeds the ${Math.round(QUALITY_INSPECTOR_MAX_BYTES / 1024)} KiB UTF-8 limit: ${rawPath}` }),
+                ...jsonResult({ error: fileRead.error }),
                 isError: true,
               };
             }
             const inferredEnv = input.environment ?? inferEnvironmentFromPath(rawPath);
             const resolvedProjectRoot = input.projectRoot
               ? effectiveRoot
-              : inferEnclosingProjectRoot(targetAbs, effectiveRoot);
+              : inferEnclosingProjectRoot(fileRead.targetReal, effectiveRoot);
             batchItems.push({
               filePath: rawPath,
-              code: content,
+              code: fileRead.content,
               projectRoot: resolvedProjectRoot,
               environment: inferredEnv,
             });
