@@ -101,6 +101,15 @@ export function parseHtmlWithDiagnostics(code: string): ParseResult {
     if (start > cursor) {
       appendParentText(code.slice(cursor, start));
     }
+    if (code.startsWith('<>', start)) {
+      cursor = start + 2;
+      continue;
+    }
+    const closeFrag = /^<\s*\/\s*>/.exec(code.slice(start, start + 16));
+    if (closeFrag) {
+      cursor = start + closeFrag[0].length;
+      continue;
+    }
     if (!/^[a-zA-Z/!?]/.test(code[start + 1] ?? '') && !/^[^\s<>{};&|]+>/.test(code.slice(start + 1, start + 64))) {
       appendParentText('<');
       cursor = start + 1;
@@ -224,13 +233,18 @@ export function parseHtmlWithDiagnostics(code: string): ParseResult {
     };
     nodes.push(node);
     nodeOffsets.push(start);
+    const isSelfClosing = /\/\s*$/.test(raw);
     if (tag === 'script' || tag === 'style') {
-      const close = new RegExp('</\\s*' + tag + '\\s*>', 'ig');
-      close.lastIndex = cursor;
-      const match = close.exec(code);
-      node.content = code.slice(cursor, match?.index ?? code.length);
-      cursor = match ? close.lastIndex : code.length;
-    } else if (!VOID.has(tag) && !/\/\s*$/.test(raw)) stack.push(node.index);
+      if (isSelfClosing) {
+        node.content = '';
+      } else {
+        const close = new RegExp('</\\s*' + tag + '\\s*>', 'ig');
+        close.lastIndex = cursor;
+        const match = close.exec(code);
+        node.content = code.slice(cursor, match?.index ?? code.length);
+        cursor = match ? close.lastIndex : code.length;
+      }
+    } else if (!VOID.has(tag) && !isSelfClosing) stack.push(node.index);
   }
 
   // Report unclosed tags

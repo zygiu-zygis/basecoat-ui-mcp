@@ -38,9 +38,34 @@ export const getFsmRecipeInputShape = {
   componentId: idSchema.optional().describe('Alternative recipe identifier alias.'),
   name: idSchema.optional().describe('Alternative recipe identifier alias.'),
   environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment.'),
-  section: z.enum(['states', 'events', 'guards', 'actions', 'transitions']).optional().describe('Specific FSM recipe contract section to inspect ("states", "events", "guards", "actions", "transitions").'),
+  section: z.enum(['states', 'events', 'guards', 'actions', 'transitions', 'controller']).optional().describe('Specific FSM recipe contract section to inspect ("states", "events", "guards", "actions", "transitions", or "controller").'),
   limit: z.number().int().min(1).max(32).optional().describe('Maximum number of FSM entries to return per page (1-32, default 10).'),
   cursor: z.string().min(1).max(LIMITS.cursorMaxBytes).optional().describe('Pagination cursor for bounded continuation of FSM recipe details.'),
+};
+
+const FSM_CONTROLLER_MODULES: Record<string, { controllerImport: string | null; usageNote: string }> = {
+  dialog: { controllerImport: null, usageNote: 'Native <dialog class="dialog"> using showModal() and close() with aria-labelledby.' },
+  'alert-dialog': { controllerImport: null, usageNote: 'Native <dialog class="alert-dialog"> using showModal() and close() with Cancel/Confirm.' },
+  drawer: { controllerImport: 'basecoat-css/drawer', usageNote: 'Load "basecoat-css/basecoat" before "basecoat-css/drawer".' },
+  sheet: { controllerImport: 'basecoat-css/drawer', usageNote: 'Uses <dialog class="sheet" data-side="right"> with "basecoat-css/basecoat" + "basecoat-css/drawer".' },
+  tabs: { controllerImport: 'basecoat-css/tabs', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/tabs"; keep unique role="tab" aria-controls IDs.' },
+  navigation: { controllerImport: 'basecoat-css/sidebar', usageNote: 'Load "basecoat-css/basecoat" + "basecoat-css/sidebar"; sync aria-controls and inert on mobile.' },
+  'collapsible-navigation': { controllerImport: 'basecoat-css/sidebar', usageNote: 'Load "basecoat-css/basecoat" + "basecoat-css/sidebar"; toggle() owns aria-hidden and inert.' },
+  'dropdown-menu': { controllerImport: 'basecoat-css/dropdown-menu', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/dropdown-menu".' },
+  popover: { controllerImport: 'basecoat-css/popover', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/popover".' },
+  select: { controllerImport: 'basecoat-css/select', usageNote: 'Custom .select listbox uses "basecoat-css/basecoat" + "basecoat-css/select"; native <select class="select"> needs no JS.' },
+  combobox: { controllerImport: 'basecoat-css/combobox', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/combobox".' },
+  command: { controllerImport: 'basecoat-css/command', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/command" for Cmd/Ctrl+K palette.' },
+  toast: { controllerImport: 'basecoat-css/toast', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/toast" with one #toaster container.' },
+  accordion: { controllerImport: 'basecoat-css/accordion', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/accordion".' },
+  slider: { controllerImport: 'basecoat-css/range', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/range" for --range-fill updates.' },
+  carousel: { controllerImport: 'basecoat-css/carousel', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/carousel".' },
+  'context-menu': { controllerImport: 'basecoat-css/context-menu', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/context-menu".' },
+  menubar: { controllerImport: 'basecoat-css/menubar', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/menubar".' },
+  'navigation-menu': { controllerImport: 'basecoat-css/navigation-menu', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/navigation-menu".' },
+  resizable: { controllerImport: 'basecoat-css/resizable', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/resizable".' },
+  'input-otp': { controllerImport: 'basecoat-css/input-otp', usageNote: 'Load "basecoat-css/basecoat" then "basecoat-css/input-otp".' },
+  'auth-flow': { controllerImport: null, usageNote: 'Server/native form validation paired with .field and dual data-invalid/aria-invalid.' },
 };
 
 // --- Helper Types ---
@@ -271,6 +296,25 @@ export async function handleGetFsmRecipe(
     for (const [ref, recipe] of Object.entries(registry.fsmRecipes)) {
       if (recipeFilter && recipe.id !== recipeFilter) continue;
 
+      if (sectionFilter === 'controller') {
+        const mod = FSM_CONTROLLER_MODULES[recipe.id] ?? { controllerImport: null, usageNote: 'Consult basecoat://integration/frameworks.' };
+        allEntries.push({
+          recipeId: recipe.id,
+          recipeDescription: recipe.description,
+          recipeRef: ref,
+          section: 'controller',
+          item: {
+            id: recipe.id,
+            controllerImport: mod.controllerImport,
+            scriptSnippet: mod.controllerImport
+              ? `<script>\n  import "basecoat-css/basecoat";\n  import "${mod.controllerImport}";\n</script>`
+              : null,
+            usageNote: mod.usageNote,
+          },
+        });
+        continue;
+      }
+
       const sections = [
         { name: 'states', items: recipe.states },
         { name: 'events', items: recipe.events },
@@ -336,12 +380,14 @@ export async function handleGetFsmRecipe(
       registryRevision: registry.revision,
     });
 
+    const wiring = recipeFilter ? FSM_CONTROLLER_MODULES[recipeFilter] : undefined;
     const header = {
       v: 1 as const,
       fsmRecipe: {
         total: allEntries.length,
         registryRevision: registry.revision,
         ...(recipeFilter ? { recipeFilter } : {}),
+        ...(wiring ? { controllerImport: wiring.controllerImport, usageNote: wiring.usageNote } : {}),
         ...(sectionFilter ? { sectionFilter } : {}),
       },
     };

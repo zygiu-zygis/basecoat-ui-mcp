@@ -5,9 +5,9 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
 ## The 4-Stage Intent Workflow Tools
 
 1. **`basecoat_page_architect`** (alias: `get_page_architect`)
-   - **Intent**: Scaffolds complete page layouts (Workspace Dashboard, Auth Split-Screen, Data Table Detail, Workspace Settings, etc.).
-   - **Input**: `intent`, `recipe`, `block`, `density`.
-   - **Output**: Full HTML container scaffolds, grid declarations, and slotted child components.
+   - **Intent**: Scaffolds complete page layouts across 211 ported page blueprints (`editorial`, `marketing`, `auth`, `workspace`) plus workflow recipes and macro blocks.
+   - **Input**: `pageId`, `list`, `limit`, `offset`, `intent`, `query`, `recipe`, `block`, `density`.
+   - **Output**: Semantic Basecoat HTML container scaffolds, grid declarations, slot topology, and distilled `antiSlopRequirements`.
 
 2. **`basecoat_rules_enforcer`** (alias: `enforce_rules`)
    - **Intent**: Retrieves technical rules covering Tailwind CSS v4, FSM state contracts, semantic tokens, and HTML landmarks.
@@ -15,9 +15,9 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
    - **Output**: Technical rule statements, forbidden syntax, and required idioms.
 
 3. **`basecoat_creative_director`** (alias: `get_creative_direction`)
-   - **Intent**: Surfaces visual design intelligence: typography ladders, optical spacing rhythm, whitespace density, and style packs (`vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea`).
-   - **Input**: `topic` (accepts aliases: `spacing`, `rhythm`, `colors`, `theming`, `kanso`, `prose`), `intent`, `visitorJob` (`operate`, `persuade`, `read`, `experience`), `stylePack`, `density`.
-   - **Output**: Prescriptive design constraints, token maps, and layout ratios.
+   - **Intent**: Surfaces visual design intelligence across 11 creative groups: typography ladders, optical spacing rhythm, anti-slop originality evidence, composition, icons, images, motion, Swiss-minimalist trends, and style packs (`vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea`).
+   - **Input**: `topic` (`typography`, `whitespace`, `hierarchy`, `elevation`, `style-packs`, `content-strategy`, `density`, `anti-slop`, `composition`, `icons`, `images`, `motion`, `experience`, `design-trends`, `all` + aliases), `trend`, `intent`, `visitorJob`, `stylePack`, `density`.
+   - **Output**: Prescriptive design constraints, anti-slop rules, token maps, and layout ratios.
 
 4. **`basecoat_component_syntax`** (alias: `get_component_syntax`)
    - **Intent**: Provides copy-pasteable component markup across all 71 components with pre-configured FSM state variants (`default`, `active`, `loading`, `disabled`, `open`, `closed`, `invalid`).
@@ -25,7 +25,7 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
    - **Output**: Validated Basecoat markup, CSS/JS controller dependencies, and `skillUri` (`basecoat://skills/components/<id>`).
 
 5. **`basecoat_compose_stack`** (alias: `compose_stack`)
-   - **Intent**: Hydrates shell layout slots with modular dashboard/UI component stacks.
+   - **Intent**: Hydrates shell layout slots with modular dashboard/UI component stacks (supports `list: true` and `includeController: true` for deduped `#toaster` and granular `basecoat-css/*` `<script>` modules).
 
 6. **`basecoat_list_charts`** / **`basecoat_get_chart_blueprint`** (aliases: `list_charts`, `get_chart_blueprint`)
    - **Intent**: Discovers and retrieves ApexCharts / SVG chart blueprints mapped to `--chart-1..5`.

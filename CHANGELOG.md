@@ -2,6 +2,21 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 1.9.2 - 2026-12-14
+
+### Fixed
+- `src/server/stdio.ts`: Replaced `readFileSync(0, 'utf8')` with async `readStdinUtf8()` streaming for `--inspect -`, preventing Linux `EAGAIN` failures on >64 KB piped SSR pages.
+- `src/tools/html.ts`: Supported JSX/Astro fragments (`<>` / `</>`) and self-closing `<script ... />` / `<style ... />` tags without triggering false `unclosed-tag` or `invalid-tag-name` diagnostics.
+- `src/tools/validate.ts` & `src/tools/quality-inspector.ts`:
+  - Added cached `discoverProjectCssClasses(projectRoot)` auto-discovery so project CSS classes (e.g. `.calendar-day` in `global.css`) pass `invalid-basecoat-class` without manual `allowClasses`.
+  - Deduplicated `dynamic-attributes` to once per document in `validateComposition` and mapped it to `info` in `basecoat_quality_inspector` so clean `.astro` files score `100 A` instead of losing points to static template expressions.
+
+### Added
+- **211 Page Blueprints in `basecoat_page_architect` (`src/data/catalog/page-architectures.json`)**: Ported `daisyui-blueprint` page blueprints mapped cleanly to Basecoat 1.4.5 components and `shellKind` (`editorial`, `marketing`, `auth`, `workspace`), plus `pageId`, `list`, `limit`, `offset`, `antiSlopRequirements`, and non-sidebar editorial/marketing scaffolds within the 1999-byte budget.
+- **Expanded `basecoat_creative_director` (`src/data/catalog/creative-principles.json`)**: Ported 11 creative principle groups adding topics `anti-slop` (`originality_evidence`), `composition`, `icons`, `images`, `motion`, `experience`, `design-trends` (Swiss Style), and `trend: true`.
+- **Workflow Ergonomics (`compose_stack`, `get_fsm_recipe`, `apply_design_patch`)**: Added `list` and `includeController` (granular Basecoat `<script>` modules + `#toaster` dedupe + `chartBlueprints`) to `basecoat_compose_stack`; `section: "controller"` + wiring metadata to `get_fsm_recipe`; optional `expectedRevision`/`operationId` and cross-namespace hints to `apply_design_patch`.
+- Integrity checks in `scripts/verify-catalog-counts.mjs` and regression tests in `tests/kaizen-v192-blueprint.test.ts`.
+
 ## 1.9.1 - 2026-12-14
 
 ### Fixed

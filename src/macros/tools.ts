@@ -29,6 +29,8 @@ import {
   revisionSchema,
   scalarSchema,
 } from './schema.js';
+import { registry as componentRegistry } from '../registry/index.js';
+import { stacksCatalog } from '../tools/compose-stack.js';
 import {
   encodeDesignSnapshot,
   openFilesystemDesignStore,
@@ -283,13 +285,29 @@ function resolveAndValidateOps(
     }
     const op = soft.data;
     let candidate: unknown = op;
+    const resolveBlockOrHint = (rawBlock: string): Ref => {
+      try {
+        return resolveAlias(registry, rawBlock);
+      } catch (err) {
+        if (err instanceof MacroError && err.code === 'NOT_FOUND') {
+          const low = rawBlock.trim().toLowerCase();
+          if (stacksCatalog.stacks.some(s => s.id === low)) {
+            throw new MacroError('NOT_FOUND', `"${rawBlock}" is a stack ID, not a macro block. Use basecoat_compose_stack or search_macro_blocks.`);
+          }
+          if (componentRegistry.index.some(c => c.id === low)) {
+            throw new MacroError('NOT_FOUND', `"${rawBlock}" is a component ID, not a macro block. Use get_component_details or search_macro_blocks.`);
+          }
+        }
+        throw err;
+      }
+    };
     switch (op.op) {
       case 'instantiate_recipe':
         candidate = { ...op, recipe: resolveAlias(registry, op.recipe) };
         break;
       case 'attach_block':
       case 'replace_block':
-        candidate = { ...op, block: resolveAlias(registry, op.block) };
+        candidate = { ...op, block: resolveBlockOrHint(op.block) };
         break;
       case 'record_written': {
         const digest = SHA256_HEX.test(op.planDigest)
@@ -610,9 +628,9 @@ export async function handleGetDesignContext(
 
 export const applyDesignPatchInputShape = {
   designId: z.string().min(1).max(LIMITS.idMax).describe('Identifier of the design session to mutate.'),
-  expectedRevision: z.number().int().min(0).max(LIMITS.revisionMax).describe('Expected current revision of the session to guarantee optimistic concurrency.'),
-  operationId: z.string().min(1).max(LIMITS.idMax).describe('Idempotency key for this patch transaction.'),
-  operations: z.array(softPatchOpSchema).min(1).max(LIMITS.operationsMax).describe('Ordered array of patch operations (add_node, remove_node, move_node, connect, disconnect, set_decision, set_binding).'),
+  expectedRevision: z.number().int().min(0).max(LIMITS.revisionMax).optional().describe('Expected current revision for optimistic concurrency (defaults to latest session revision).'),
+  operationId: z.string().min(1).max(LIMITS.idMax).optional().describe('Idempotency key for this patch transaction (auto-generated if omitted).'),
+  operations: z.array(softPatchOpSchema).min(1).max(LIMITS.operationsMax).describe('Ordered array of patch operations (instantiate_recipe, attach_block, replace_block, remove_block, connect_ports, disconnect_ports, set_decision, record_written, mark_plan_ready).'),
 };
 
 export async function handleApplyDesignPatch(
@@ -621,8 +639,6 @@ export async function handleApplyDesignPatch(
 ): Promise<CallToolResult> {
   try {
     const designId = idSchema.parse(input.designId);
-    const operationId = idSchema.parse(input.operationId);
-    const expectedRevision = revisionSchema.parse(input.expectedRevision);
     const packaged = getCompiledRegistry();
     const store = await openStore(projectRoot, true);
 
@@ -635,6 +651,12 @@ export async function handleApplyDesignPatch(
     } catch (error) {
       if (!(error instanceof MacroError) || error.code !== 'NOT_FOUND') throw error;
     }
+
+    const expectedRevision = revisionSchema.parse(input.expectedRevision ?? currentRevision ?? 0);
+    const operationId = idSchema.parse(
+      input.operationId ??
+      `auto-${compactFingerprint([designId, String(expectedRevision), JSON.stringify(input.operations)]).slice(0, 20)}`,
+    );
 
     const operations = resolveAndValidateOps(registry, input.operations);
 

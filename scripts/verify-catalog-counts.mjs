@@ -492,6 +492,36 @@ if (principlesMatch) {
   fail("Could not find CREATIVE_PRINCIPLES export in src/tools/creative-director.ts");
 }
 
+const pageArchitectures = loadJson("src/data/catalog/page-architectures.json");
+if (pageArchitectures) {
+  const pageCount = Object.keys(pageArchitectures.pages || {}).length;
+  if (pageCount < 200) {
+    fail(`page-architectures.json: expected >= 200 pages, got ${pageCount}`);
+  } else {
+    const rawText = JSON.stringify(pageArchitectures);
+    if (/\b(?:btn-primary|modal-box|form-control|base-100|daisyui_)\b/.test(rawText)) {
+      fail("page-architectures.json: contains untranslated daisyUI class/tool leaks");
+    } else {
+      ok(`page-architectures.json pages=${pageCount} (>= 200) with zero daisyUI leaks`);
+    }
+  }
+}
+
+const creativePrinciples = loadJson("src/data/catalog/creative-principles.json");
+if (creativePrinciples) {
+  const groupCount = Object.keys(creativePrinciples.groups || {}).length;
+  if (groupCount < 10) {
+    fail(`creative-principles.json: expected >= 10 groups, got ${groupCount}`);
+  } else {
+    const rawText = JSON.stringify(creativePrinciples);
+    if (/\b(?:btn-primary|modal-box|form-control|base-100|daisyui_)\b/.test(rawText)) {
+      fail("creative-principles.json: contains untranslated daisyUI class/tool leaks");
+    } else {
+      ok(`creative-principles.json groups=${groupCount} (>= 10) with zero daisyUI leaks`);
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Exit gate
 // ---------------------------------------------------------------------------

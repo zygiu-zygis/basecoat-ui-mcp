@@ -1,4 +1,6 @@
 // Author & maintainer: Žygimantas Jasiulionis / Intellmedia.
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { RHYTHM } from '../design/rhythm.js';
 import { THEMING } from '../design/theming.js';
@@ -6,12 +8,49 @@ import { defaultSemanticsStore } from '../semantics/index.js';
 import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
 import { suggestIds } from './suggest.js';
 
+interface CreativeGroupEntry {
+  title?: string;
+  name?: string;
+  description?: string;
+  guidance?: string[];
+  originality_evidence?: Record<string, string>;
+  signature_elements?: string;
+  suggested_fonts?: string;
+  layout_priniciples?: string;
+  color_directions?: string;
+  typography_rules?: string;
+}
+
+interface CreativePrinciplesCatalog {
+  groups: Record<string, CreativeGroupEntry>;
+}
+
+function loadCreativeCatalog(): CreativePrinciplesCatalog {
+  const urlPath = fileURLToPath(new URL('../data/catalog/creative-principles.json', import.meta.url));
+  if (existsSync(urlPath)) {
+    return JSON.parse(readFileSync(urlPath, 'utf-8')) as CreativePrinciplesCatalog;
+  }
+  const altPath = urlPath.includes('/dist/')
+    ? urlPath.replace('/dist/', '/src/')
+    : urlPath.replace('/src/', '/dist/');
+  if (existsSync(altPath)) {
+    return JSON.parse(readFileSync(altPath, 'utf-8')) as CreativePrinciplesCatalog;
+  }
+  return JSON.parse(readFileSync(urlPath, 'utf-8')) as CreativePrinciplesCatalog;
+}
+
+const creativeCatalog: CreativePrinciplesCatalog = loadCreativeCatalog();
+
 export const creativeDirectorInputShape = {
   topic: z
     .string()
     .max(64)
     .optional()
-    .describe('Design topic or alias: "typography", "whitespace", "hierarchy", "elevation", "style-packs", "content-strategy", "density", or "all" (also accepts "spacing", "rhythm", "colors", "theming", "kanso").'),
+    .describe('Design topic or alias: "typography", "whitespace", "hierarchy", "elevation", "style-packs", "content-strategy", "density", "anti-slop", "composition", "icons", "images", "motion", "experience", "design-trends", or "all".'),
+  trend: z
+    .boolean()
+    .optional()
+    .describe('When true, include modern Swiss-minimalist design trend signature elements and typography/layout guidance.'),
   intent: z
     .string()
     .max(200)
@@ -126,8 +165,42 @@ const VISITOR_JOBS: Record<string, { density: 'compact' | 'comfortable'; guidanc
   },
 };
 
-export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRoot?: string) {
-  const KNOWN_TOPICS = ['all', 'typography', 'whitespace', 'hierarchy', 'elevation', 'style-packs', 'content-strategy', 'density'] as const;
+export interface CreativeDirectorResult {
+  stage: '2b-creative-director';
+  philosophy?: string;
+  topic?: string;
+  principlesCount: number;
+  guidance?: any;
+  typography?: unknown;
+  whitespace?: unknown;
+  hierarchy?: unknown;
+  contentStrategy?: unknown;
+  density?: unknown;
+  elevation?: unknown;
+  stylePack?: unknown;
+  trend?: unknown;
+  semanticTokens?: Record<string, string[]>;
+  nextStep: string;
+}
+
+export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRoot?: string): CreativeDirectorResult {
+  const KNOWN_TOPICS = [
+    'all',
+    'typography',
+    'whitespace',
+    'hierarchy',
+    'elevation',
+    'style-packs',
+    'content-strategy',
+    'density',
+    'anti-slop',
+    'composition',
+    'icons',
+    'images',
+    'motion',
+    'experience',
+    'design-trends',
+  ] as const;
   const TOPIC_ALIASES: Record<string, (typeof KNOWN_TOPICS)[number]> = Object.fromEntries([
     ['spacing', 'whitespace'],
     ['rhythm', 'whitespace'],
@@ -147,6 +220,16 @@ export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRo
     ['style', 'style-packs'],
     ['content', 'content-strategy'],
     ['copy', 'content-strategy'],
+    ['originality', 'anti-slop'],
+    ['slop', 'anti-slop'],
+    ['trends', 'design-trends'],
+    ['trend', 'design-trends'],
+    ['svg', 'icons'],
+    ['icon', 'icons'],
+    ['media', 'images'],
+    ['image', 'images'],
+    ['animation', 'motion'],
+    ['transitions', 'motion'],
   ]);
 
   let resolvedTopic: (typeof KNOWN_TOPICS)[number] | undefined;
@@ -250,6 +333,41 @@ export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRo
     },
   };
 
+  const groupGuide = (groupKey: string, cap = 5) => {
+    const g = creativeCatalog.groups[groupKey];
+    if (!g) return undefined;
+    return {
+      title: g.title ?? g.name ?? groupKey,
+      description: g.description ?? '',
+      guidance: (g.guidance ?? []).slice(0, cap).map(s => (s.length <= 160 ? s : s.slice(0, 157) + '...')),
+    };
+  };
+
+  const trendGroup = creativeCatalog.groups['creative/design-trends'];
+  const trendSummary = trendGroup
+    ? {
+        name: trendGroup.name ?? 'Swiss Style',
+        signatureElements: (trendGroup.signature_elements ?? '').slice(0, 220),
+        suggestedFonts: trendGroup.suggested_fonts ?? '',
+        layoutPrinciples: (trendGroup.layout_priniciples ?? '').slice(0, 220),
+      }
+    : undefined;
+
+  const originalityGroup = creativeCatalog.groups['creative/originality'];
+
+  const extraSections = {
+    'anti-slop': {
+      ...(groupGuide('creative/originality', 6) ?? {}),
+      ...(originalityGroup?.originality_evidence ? { evidenceChecklist: originalityGroup.originality_evidence } : {}),
+    },
+    composition: groupGuide('creative/composition', 6),
+    icons: groupGuide('creative/icons', 6),
+    images: groupGuide('creative/images', 6),
+    motion: groupGuide('creative/motion', 6),
+    experience: groupGuide('creative/experience', 6),
+    'design-trends': trendSummary,
+  };
+
   const topicGuidance =
     topic === 'content-strategy'
       ? sections.contentStrategy
@@ -257,27 +375,31 @@ export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRo
         ? sections.density
         : topic === 'style-packs'
           ? { selected: sections.stylePack, allPacks: STYLE_PACKS }
-          : topic !== 'all'
-            ? sections[topic]
-            : undefined;
+          : topic in extraSections
+            ? extraSections[topic as keyof typeof extraSections]
+            : topic !== 'all'
+              ? sections[topic as keyof typeof sections]
+              : undefined;
 
   const payload =
     topic === 'all'
       ? {
-          stage: '2b-creative-director',
+          stage: '2b-creative-director' as const,
           philosophy: 'Kanso minimalism + Shadcn New York v4 precision',
           principlesCount: CREATIVE_PRINCIPLES.length,
           ...sections,
+          ...(input.trend && trendSummary ? { trend: trendSummary } : {}),
           semanticTokens,
-          nextStep: 'Fetch exact state-bound component HTML via basecoat_component_syntax.',
+          nextStep: 'Retrieve exact state-bound component HTML via basecoat_component_syntax.',
         }
       : {
-          stage: '2b-creative-director',
+          stage: '2b-creative-director' as const,
           topic,
           principlesCount: CREATIVE_PRINCIPLES.length,
           guidance: topicGuidance,
+          ...(input.trend && topic !== 'design-trends' && trendSummary ? { trend: trendSummary } : {}),
           semanticTokens,
-          nextStep: 'Fetch exact state-bound component HTML via basecoat_component_syntax.',
+          nextStep: 'Retrieve exact state-bound component HTML via basecoat_component_syntax.',
         };
 
   if (responseBytes(payload) <= MAX_DETAIL_BYTES) {
@@ -289,8 +411,26 @@ export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRo
     return withoutTokens;
   }
 
+  if (topic !== 'all' && topicGuidance) {
+    const trimmedTopic = {
+      stage: '2b-creative-director' as const,
+      topic,
+      principlesCount: CREATIVE_PRINCIPLES.length,
+      guidance: Array.isArray((topicGuidance as { guidance?: unknown[] }).guidance)
+        ? {
+            ...(topicGuidance as Record<string, unknown>),
+            guidance: ((topicGuidance as { guidance: string[] }).guidance).slice(0, 3).map(s => s.slice(0, 120)),
+          }
+        : topicGuidance,
+      nextStep: 'Retrieve exact HTML via basecoat_component_syntax.',
+    };
+    if (responseBytes(trimmedTopic) <= MAX_DETAIL_BYTES) {
+      return trimmedTopic;
+    }
+  }
+
   const compact = {
-    stage: '2b-creative-director',
+    stage: '2b-creative-director' as const,
     philosophy: 'Kanso minimalism + Shadcn New York v4 precision',
     principlesCount: CREATIVE_PRINCIPLES.length,
     typography: sections.typography.ladder.slice(0, 4),

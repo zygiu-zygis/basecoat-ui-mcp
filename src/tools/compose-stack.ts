@@ -95,11 +95,20 @@ export const composeStackInputShape = {
     .enum(['compact', 'standard', 'comfortable'])
     .optional()
     .describe('Optical spacing density mode. Defaults to standard.'),
+  includeController: z
+    .boolean()
+    .optional()
+    .describe('When true, append canonical Basecoat <script> imports (basecoat-css/basecoat + granular modules), expose controllerScript, and deduplicate #toaster.'),
+  list: z
+    .boolean()
+    .optional()
+    .describe('When true, return compact catalog summary of shells and stacks by category with a one-shot example call.'),
 };
 
 export type ComposeStackInput = z.infer<z.ZodObject<typeof composeStackInputShape>>;
 
 export interface ComposeStackOutput {
+  list?: boolean;
   shellId: string;
   headerId?: string;
   appliedStacks: string[];
@@ -108,8 +117,23 @@ export interface ComposeStackOutput {
   componentsUsed: string[];
   fsmContracts: string[];
   dependencies: { js: string[]; css?: string[] };
+  controllerScript?: string;
+  chartBlueprints?: Array<{ dataChart: string; chartId: string }>;
   html: string;
   availableStacksByCategory: Record<string, string[]>;
+  nextStep: string;
+}
+
+export interface ComposeStackListOutput {
+  list: true;
+  totalStacks: number;
+  shells: string[];
+  stacksByCategory: Record<string, string[]>;
+  exampleCall: {
+    shellId: string;
+    stacks: string[];
+    includeController: boolean;
+  };
   nextStep: string;
 }
 
@@ -295,7 +319,83 @@ function insertInsideSlot(
   return { html, inserted: false };
 }
 
-export function runComposeStack(input: ComposeStackInput): ComposeStackOutput {
+function deduplicateToaster(html: string): string {
+  let seen = false;
+  return html.replace(/<div\b[^>]*\bid=["']toaster["'][^>]*>[\s\S]*?<\/div>\s*/gi, match => {
+    if (!seen) {
+      seen = true;
+      return match;
+    }
+    return '';
+  });
+}
+
+function extractChartBlueprints(html: string, stacks: readonly string[]): Array<{ dataChart: string; chartId: string }> {
+  const hints: Array<{ dataChart: string; chartId: string }> = [];
+  const seen = new Set<string>();
+  const chartType = (raw: string): string => {
+    const low = raw.toLowerCase();
+    if (low.includes('pie') || low.includes('donut')) return 'pie-donut-text';
+    if (low.includes('bar')) return 'bar-multiple';
+    if (low.includes('line')) return 'line-multiple';
+    if (low.includes('radial') || low.includes('gauge')) return 'radial-text';
+    return 'area-gradient';
+  };
+  for (const m of html.matchAll(/data-chart=["']([^"']+)["']/gi)) {
+    const mount = m[1]!;
+    if (!seen.has(mount)) {
+      seen.add(mount);
+      hints.push({ dataChart: mount, chartId: chartType(mount) });
+    }
+  }
+  if (hints.length === 0 && stacks.some(id => id.includes('chart') || id.includes('area-') || id.includes('bar-') || id.includes('radial-'))) {
+    const sample = stacks.find(id => id.includes('chart') || id.includes('area-') || id.includes('bar-') || id.includes('radial-'))!;
+    hints.push({ dataChart: sample, chartId: chartType(sample) });
+  }
+  return hints;
+}
+
+function buildControllerScript(jsDeps: readonly string[], environment: string): string | undefined {
+  const modules = new Set<string>();
+  for (const dep of jsDeps) {
+    const bare = dep.replace(/^basecoat-css\//, '').replace(/\.min\.js$|\.js$/, '');
+    if (bare && bare !== 'basecoat' && bare !== 'all') {
+      modules.add(`basecoat-css/${bare}`);
+    }
+  }
+  if (jsDeps.length === 0 && modules.size === 0) return undefined;
+  const imports = ['import "basecoat-css/basecoat";', ...[...modules].sort().map(m => `import "${m}";`)];
+  if (environment === 'react') {
+    return `// Mount once client-side in effect:\n${imports.join('\n')}`;
+  }
+  return `<script>\n${imports.map(line => `  ${line}`).join('\n')}\n</script>`;
+}
+
+export function runComposeStack(input: ComposeStackInput & { list: true }): ComposeStackListOutput;
+export function runComposeStack(input: ComposeStackInput): ComposeStackOutput;
+export function runComposeStack(input: ComposeStackInput): ComposeStackOutput | ComposeStackListOutput {
+  const availableStacksByCategory: Record<string, string[]> = {};
+  for (const cat of stacksCatalog.categories) {
+    availableStacksByCategory[cat] = stacksCatalog.stacks
+      .filter(s => s.category === cat)
+      .map(s => s.id);
+  }
+
+  if (input.list) {
+    return {
+      list: true,
+      totalStacks: stacksCatalog.totalStacks,
+      shells: availableStacksByCategory['shell-stacks'] ?? [],
+      stacksByCategory: availableStacksByCategory,
+      exampleCall: {
+        shellId: 'inset-shell',
+        stacks: ['kpi-4-col-delta', 'area-revenue-stack', 'data-table-full-crud'],
+        includeController: true,
+      },
+      nextStep: 'Pass shellId and stacks[] (with includeController: true) to generate composed HTML.',
+    };
+  }
+
   const shellStacks = stacksCatalog.stacks.filter(s => s.category === 'shell-stacks');
   const validShellIds = shellStacks.map(s => s.id);
 
@@ -464,7 +564,8 @@ export function runComposeStack(input: ComposeStackInput): ComposeStackOutput {
     }
   }
 
-  // Apply optical density adjustments
+  // Apply optical density adjustments & deduplicate #toaster across stacks
+  composedHtml = deduplicateToaster(composedHtml);
   const density = input.density ?? 'standard';
   if (density === 'compact') {
     composedHtml = composedHtml
@@ -478,15 +579,13 @@ export function runComposeStack(input: ComposeStackInput): ComposeStackOutput {
       .replace(/\bgap-6\b/g, 'gap-8');
   }
 
-  // Prepare catalog categorization overview
-  const availableStacksByCategory: Record<string, string[]> = {};
-  for (const cat of stacksCatalog.categories) {
-    availableStacksByCategory[cat] = stacksCatalog.stacks
-      .filter(s => s.category === cat)
-      .map(s => s.id);
-  }
-
   const environment = input.environment ?? 'html';
+  const sortedJs = Array.from(jsDependencies).sort();
+  const controllerScript = input.includeController ? buildControllerScript(sortedJs, environment) : undefined;
+  if (controllerScript && environment !== 'react') {
+    composedHtml = `${composedHtml}\n${controllerScript}`;
+  }
+  const chartBlueprints = extractChartBlueprints(composedHtml, appliedStacks);
 
   return {
     shellId: shell.id,
@@ -497,8 +596,10 @@ export function runComposeStack(input: ComposeStackInput): ComposeStackOutput {
     componentsUsed: Array.from(componentsUsed).sort(),
     fsmContracts: Array.from(fsmContracts).sort(),
     dependencies: {
-      js: Array.from(jsDependencies).sort(),
+      js: sortedJs,
     },
+    ...(controllerScript ? { controllerScript } : {}),
+    ...(chartBlueprints.length > 0 ? { chartBlueprints } : {}),
     html: composedHtml,
     availableStacksByCategory,
     nextStep:

@@ -1,7 +1,7 @@
 {
   "name": "basecoat-ui-mcp",
   "displayName": "Basecoat UI MCP",
-  "version": "1.9.1",
+  "version": "1.9.2",
   "description": "Offline MCP server for Basecoat UI 1.4.5 (shadcn/ui look without React): 71 components, 84 macro blocks, 45 stacks, 56 SVG/ApexCharts, 20+ FSM recipes, MCP prompts, and WCAG 2.1/APCA quality inspection.",
   "author": {
     "name": "Žygimantas Jasiulionis / Intellmedia",

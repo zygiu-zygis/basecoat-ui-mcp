@@ -1,8 +1,65 @@
 // Copyright Žygimantas Jasiulionis / Intellmedia.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { parseHtmlWithDiagnostics, scriptImports, type HtmlNode } from './html.js';
 import { registry } from '../registry/index.js';
 import { defaultSemanticsStore } from '../semantics/index.js';
 import type { Id } from '../semantics/types.js';
+
+const PROJECT_CSS_CACHE = new Map<string, { expiresAt: number; classes: Set<string> }>();
+const PROJECT_CSS_CACHE_TTL_MS = 5000;
+const PROJECT_CSS_SKIP_DIRS = new Set(['node_modules', 'dist', '.astro', '.git']);
+
+function scanCssFilesInDir(dirPath: string, depth: number, collected: string[]): void {
+  if (collected.length >= 12 || !existsSync(dirPath)) return;
+  let entries;
+  try {
+    entries = readdirSync(dirPath, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    if (collected.length >= 12) break;
+    if (entry.isDirectory()) {
+      if (depth < 1 && !PROJECT_CSS_SKIP_DIRS.has(entry.name)) {
+        scanCssFilesInDir(join(dirPath, entry.name), depth + 1, collected);
+      }
+    } else if (entry.isFile() && entry.name.endsWith('.css')) {
+      collected.push(join(dirPath, entry.name));
+    }
+  }
+}
+
+/** Auto-discover custom project CSS classes under projectRoot (cached 5s). */
+export function discoverProjectCssClasses(projectRoot?: string): Set<string> {
+  if (!projectRoot) return new Set();
+  const rootAbs = resolve(projectRoot);
+  const now = Date.now();
+  const cached = PROJECT_CSS_CACHE.get(rootAbs);
+  if (cached && cached.expiresAt > now) {
+    return cached.classes;
+  }
+  const files: string[] = [];
+  for (const relDir of ['src/styles', 'apps/web/src/styles', 'styles', 'app', 'src']) {
+    if (files.length >= 12) break;
+    scanCssFilesInDir(join(rootAbs, relDir), 0, files);
+  }
+  const classes = new Set<string>();
+  for (const file of files) {
+    try {
+      const st = statSync(file);
+      if (st.size > 262_144) continue;
+      const css = readFileSync(file, 'utf8');
+      for (const match of css.matchAll(/\.([a-z][a-z0-9_-]*)\b/g)) {
+        classes.add(match[1]!);
+      }
+    } catch {
+      // Ignore unreadable files
+    }
+  }
+  PROJECT_CSS_CACHE.set(rootAbs, { expiresAt: now + PROJECT_CSS_CACHE_TTL_MS, classes });
+  return classes;
+}
 
 export interface CompositionIssue {
   rule: string;
@@ -519,7 +576,10 @@ export function validateComposition(code: string, options: ValidationOptions = {
   const hasCompatImport = nodes.some(
     node => node.tag === 'style' && /@import\s+['"]basecoat-css\/compat(?:\.css)?['"]/.test(node.content ?? ''),
   );
-  const localStyleClasses = new Set<string>(options.allowClasses ?? []);
+  const localStyleClasses = new Set<string>([
+    ...(options.allowClasses ?? []),
+    ...discoverProjectCssClasses(options.projectRoot),
+  ]);
   for (const styleNode of nodes) {
     if (styleNode.tag !== 'style') continue;
     const css = styleNode.content ?? '';
@@ -602,8 +662,12 @@ export function validateComposition(code: string, options: ValidationOptions = {
     }
   }
 
+  let reportedDynamicAttributes = false;
   for (const node of nodes) {
-    if (node.dynamic) report('dynamic-attributes', 'warning', 'Dynamic attributes cannot be checked completely; inspect their rendered classes and states.', node.line);
+    if (node.dynamic && !reportedDynamicAttributes) {
+      reportedDynamicAttributes = true;
+      report('dynamic-attributes', 'warning', 'Dynamic attributes cannot be checked completely; inspect their rendered classes and states.', node.line);
+    }
     const classes = node.classes.map(utility);
     for (const cls of classes) {
       if (TW3_DEPRECATED_UTILITY.test(cls)) {

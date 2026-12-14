@@ -256,9 +256,12 @@ export function runQualityInspector(
       }
     }
   }
-  const errors = allIssues.filter(i => i.severity === 'error').length;
-  const warnings = allIssues.filter(i => i.severity === 'warning').length;
-  const info = allIssues.filter(i => i.severity === 'info').length;
+  const reportableIssues = allIssues.filter(i => i.rule !== 'dynamic-attributes');
+  const errors = reportableIssues.filter(i => i.severity === 'error').length;
+  const warnings = reportableIssues.filter(i => i.severity === 'warning').length;
+  const info =
+    reportableIssues.filter(i => i.severity === 'info').length +
+    (allIssues.some(i => i.rule === 'dynamic-attributes') ? 1 : 0);
 
   const rawScore = 100 - errors * 15 - warnings * 5;
   const score = Math.max(0, Math.min(100, rawScore));
@@ -268,7 +271,7 @@ export function runQualityInspector(
 
   const seenSyntax = new Set<string>();
   const syntaxViolationsRaw: Array<{ line: number; severity: 'error' | 'warning'; rule: string; message: string }> = [];
-  for (const i of allIssues) {
+  for (const i of reportableIssues) {
     if (i.severity !== 'info' && !A11Y_RULE_PREFIX.test(i.rule)) {
       if (!seenSyntax.has(i.rule)) {
         seenSyntax.add(i.rule);
@@ -284,7 +287,7 @@ export function runQualityInspector(
 
   const seenA11y = new Set<string>();
   const accessibilityOmissionsRaw: Array<{ line: number; severity: 'error' | 'warning'; rule: string; message: string }> = [];
-  for (const i of allIssues) {
+  for (const i of reportableIssues) {
     if (i.severity !== 'info' && A11Y_RULE_PREFIX.test(i.rule)) {
       if (!seenA11y.has(i.rule)) {
         seenA11y.add(i.rule);
@@ -298,7 +301,7 @@ export function runQualityInspector(
     }
   }
 
-  const autoFixSuggestionsRaw = allIssues
+  const autoFixSuggestionsRaw = reportableIssues
     .filter(i => i.severity !== 'info')
     .map(i => ({
       line: i.line,

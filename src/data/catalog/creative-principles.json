@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "source": "daisyui-blueprint-port",
+  "groups": {
+    "creative/content": {
+      "title": "Content Direction",
+      "description": "Instructions for realistic labels, sample data, states, and microcopy.",
+      "guidance": [
+        "Use domain-specific nouns, actions, data, states, and policies.",
+        "Use specific labels and short button text that describes the action.",
+        "Explain the cause of each empty or error state. Give users a useful next action.",
+        "Use meaningful dates, owners, prices, statuses, and records where the interface needs sample data.",
+        "Do not use lorem ipsum, vague placeholders, generic company names, or repeated card copy. Do not use `Learn more` when a specific action exists.",
+        "Identify invented business data as sample content when it appears to be a real claim."
+      ]
+    },
+    "creative/originality": {
+      "title": "Originality",
+      "description": "Instructions to create an original design.",
+      "originality_evidence": {
+        "concept": "State the one product-specific point of view that directs the complete design.",
+        "domainAnchor": "State the unique product, organization, or subject feature that the interface makes visible.",
+        "signatureElement": "State one unexpected but relevant visual or interaction choice.",
+        "compositionRule": "State the layout, type, scale, or rhythm rule that prevents a predictable section sequence."
+      },
+      "guidance": [
+        "Make each design intentional and confident. The result must meet the quality standard of a top design award. Do not accept a mediocre or generic result.",
+        "Start with one clear point of view. Do not combine several familiar styles into an average design. Original work makes one clear decision.",
+        "Remove each element that does not strengthen the central concept. Simplicity must reveal the identity. It must not remove the identity.",
+        "Ask if the same visual direction describes most competitors. If it does, select a more creative direction.",
+        "Identify the core feature that makes the product, organization, or subject unique. Use that feature in the interface.",
+        "Use limitations as creative material. Make constraints, imperfections, or unusual requirements into recognizable design features.",
+        "Do not add personality through decoration alone. Use content, interactions, typography, layout, and behavior to express the same character.",
+        "Include at least one unexpected design choice that clearly belongs to the product. Make it memorable because it is relevant, not because it is strange.",
+        "If the tone is informal, use one appropriate human touch. Use an SVG marker to highlight a heading keyword. Use a hand-drawn arrow to identify important content. Use a handwriting font once when it fits the page.",
+        "For a creative interface, build the complete page around one strong concept. Do not treat each section as a separate design exercise.",
+        "Use typography as a primary visual element. Use scale, typeface, spacing, and composition to carry part of the identity. Do not depend only on images and decoration.",
+        "Treat the layout as an editorial composition. Use asymmetry, contrast, overlap, unusual scale, and intentional empty space. Do not use predictable section patterns.",
+        "Direct each layer as part of the same world. Make imagery, copy, color, typography, layout, interaction, and animation express one consistent character.",
+        "In the rendered UI, verify one clear focal point, recognition without the logo, a visible domain connection, one relevant signature element, intentional section rhythm, preservation of the concept on mobile, and a clear purpose for each decoration.",
+        "Ask if the complete composition could fit many unrelated products without meaningful changes. If it could, strengthen the domain-specific structure, content, imagery, typography, or behavior."
+      ]
+    },
+    "creative/design-trends": {
+      "name": "Swiss Style",
+      "description": "Swiss Style, also called the International Typographic Style, is a systematic visual communication method that developed in postwar Zurich and Basel. It uses a rational grid, asymmetric balance, disciplined sans-serif typography, flush-left and ragged-right text, structural white space, limited color, direct photography, and little ornament. The result can be sparse or dense. It is Swiss Style only when alignment, hierarchy, and spacing relationships are deliberate and repeatable. Strict grids, large whitespace, sans-serif typography, asymmetry, and objective information hierarchy.",
+      "signature_elements": "Make the information system visible through repeated alignment, type roles, spacing, and image ratios. A modular column grid and baseline rhythm define the structure. The style uses asymmetric composition, one strong sans-serif, large scale contrast, flush-left ragged-right text, thin rules, limited color, and direct photography. Do not add these marks only as decoration. Modular grid. Grotesque sans-serif. Large whitespace. Objective hierarchy. Flush-left alignment.",
+      "suggested_fonts": "Archivo, Inter, Work Sans, Libre Franklin, IBM Plex Sans, Archivo Narrow, Helvetica, Univers",
+      "usecase": [
+        "editorial and publishing",
+        "education and knowledge",
+        "portfolios and agencies",
+        "dashboards and enterprise"
+      ],
+      "tags": [
+        "creative",
+        "clean",
+        "typographic",
+        "geometric",
+        "minimal",
+        "editorial"
+      ],
+      "layout_priniciples": "Keep alignment relationships, spacing rhythm, and reading sequence. Use asymmetric balance, shared baselines, disciplined spacing, and decisive scale contrast.",
+      "color_directions": "Begin with a high-contrast neutral system: black or near-black text, white or off-white surfaces, and a small gray range. Add one strong accent only when it marks brand, priority, action, selection, or category. Red is historically common and remains effective in Swiss public systems. It is not mandatory. Let photography carry additional color while the interface stays limited. Define light and dark schemes by role, and verify every text, rule, control, focus, and state combination independently. Use white, black, and gray as the primary colors. Add one direct accent, such as signal red, cobalt, or yellow. Use the accent as information, not decoration.",
+      "imagery_directions": "Prefer direct photography to ornamental illustration. Black-and-white, duotone, grain, and hard crops can strengthen the system.",
+      "content_density": "Swiss Style is not automatically spacious. Use deliberate white space between groups, not large empty gaps everywhere.",
+      "animation_directions": "Keep motion functional, brief, and tied to the grid. Constant parallax, elastic distortion, and decorative scroll motion weaken the objective character. Provide a reduced-motion path that removes nonessential travel, scale, depth, and distortion.",
+      "shape_language": "Let the grid determine proportions and repeated image ratios. Do not use decorative blobs, heavy shadows, glass effects, and unrelated corner values. Typography can act as shape. Text must remain readable and complete. Use rules, bars, circles, and rectangles as functional alignment or labeling devices. Keep corners sharp and geometry exact.",
+      "typography_rules": "Use one neutral grotesque or neo-grotesque sans-serif family for most interface roles. Historical fidelity points to Helvetica, Univers, and Akzidenz-Grotesk. For current screens, select a family with readable small text, useful weights, tabular figures, required scripts, and stable web rendering. Helvetica Now and Neue Haas Grotesk are strong commercial choices. Inter, Archivo, Archivo Narrow, and IBM Plex Sans are practical open options. It must not become decorative texture. Use typography as the primary hierarchy. Use clear differences in size, weight, width, and position. Set body text flush left and ragged right. Keep the system across scripts. Do not force Latin letterform behavior onto each language. Set a grotesque sans-serif on a strict scale. Align type flush left with a ragged right edge. Use weight, size, and spacing to express an objective hierarchy."
+    },
+    "creative/colors": {
+      "title": "Color and Theme Direction",
+      "description": "Instructions to select a limited semantic color palette.",
+      "guidance": [
+        "Select a color palette that supports the product. Configure one custom theme by default. Configure light and dark themes only when the request or product requires both. Follow `basecoat_setup_config` > `setup/themes` for the selected strategy.",
+        "Use `base` colors for most surfaces and one clear anchor hue for focal actions or identity.",
+        "Select the palette from the product domain, audience, and requested mood. Do not use fashionable defaults.",
+        "Use `primary`, `secondary`, and `accent` only when necessary. Do not apply a color variant to each component. For a conventional palette, use primary styling only for one or two important actions or identity anchors. In a monochromatic, tone-on-tone, or material palette, repeat the anchor hue across surfaces. Keep the hierarchy clear.",
+        "Use semantic state colors only when color helps users identify the state.",
+        "Use `neutral` only as an intentional dark treatment. Do not use it as a default.",
+        "Keep charts and external brand marks visually distinct. Do not add unnecessary colors to the interface palette. For a single data set, use `text-foreground`."
+      ]
+    },
+    "creative/components": {
+      "title": "Component Selection Direction",
+      "description": "Instructions to select components for each purpose.",
+      "guidance": [
+        "Match the component to its behavior and information structure. Do not select it only because of the prompt noun.",
+        "Combine components when one component does not support the complete workflow.",
+        "Use drawer and menu for side navigation. Select their behavior for each viewport size.",
+        "Use tabs for content panels. Use filters to filter content. Use join for controls that form one group.",
+        "Use status for indicators, badge for labels, and alert for important messages."
+      ]
+    },
+    "creative/composition": {
+      "title": "Composition Direction",
+      "description": "Instructions for visual hierarchy, rhythm, density, and specific composition.",
+      "guidance": [
+        "Let content and user priorities determine the main structure.",
+        "Create hierarchy with spacing, type scale, density, alignment, and composition. Add decoration only after the hierarchy is clear.",
+        "Change section rhythm to match the content. Do not repeat one template.",
+        "Do not use nested cards, fully centered layouts, or generic SaaS shells when the domain requires a different model.",
+        "In the rendered UI, check whether repeated card grids, centering, gradients, rounded containers, and pills support the content. Keep repeated structures for comparable records, centered table values, and pill status badges when they help the user. Change a treatment when it weakens hierarchy or hides a difference between content groups.",
+        "Name and order sections from the product domain. Do not use a routine Features, How it works, Testimonials, and Pricing sequence when the user task needs a different narrative.",
+        "Do not use decorative gradients, blurred orbs, glassmorphism, neon glows, thick side stripes, or oversized icon tiles. Use them only when the brief or `basecoat_creative_director.design-trends` requires them.",
+        "Give each screen or section one dominant action. Make competing actions secondary."
+      ]
+    },
+    "creative/experience": {
+      "title": "Product Experience Direction",
+      "description": "Instructions for task flow, behavior, states, and responsive priority.",
+      "guidance": [
+        "Select a dense or spacious layout from the product function. Use dense layouts for dashboards that show much information. Use more space and larger gaps on landing pages that focus on one section at a time.",
+        "Make the primary task and next safe action obvious in the first relevant viewport.",
+        "Keep context, controls, feedback, and recovery actions near the related action.",
+        "Match information density to task frequency, risk, and scan requirements.",
+        "Design the necessary loading, empty, error, success, disabled, and permission states.",
+        "Keep user context when users open details or secondary actions.",
+        "On mobile, prioritize the main task before secondary navigation and supporting content.",
+        "Use familiar interaction models. Use a different behavior only when it gives users a clear benefit."
+      ]
+    },
+    "creative/icons": {
+      "title": "Iconography Direction",
+      "description": "Instructions for useful and consistent icons.",
+      "guidance": [
+        "Use one consistent icon family with the same stroke, fill, optical size, and visual weight.",
+        "Use icons as a normal part of the interface hierarchy, not as rare decoration.",
+        "Provide meaningful icon coverage for applicable navigation, familiar actions, search and filter controls, inputs, statuses, metadata, feature lists, and empty states. Do not stop after one or two token icons.",
+        "Pair icons with concise visible labels for routine navigation and actions. Use icon-only controls only for actions that all users know. Give each icon-only control an accessible name. Add a tooltip when its meaning is not clear.",
+        "Use icons as visual anchors that improve scanning and recognition. Keep labels and content primary.",
+        "Do not attach icons to prose or unfamiliar concepts. Do not replace useful content with repeated generic icon tiles.",
+        "Do not mix icon families. Do not use emoji as interface controls.",
+        "Use one small, consistent size system. Use one size for most icons. Use larger icons only for occasional emphasis."
+      ]
+    },
+    "creative/images": {
+      "title": "Image Direction",
+      "description": "Instructions for meaningful, domain-specific images.",
+      "guidance": [
+        "Use real photographs before you generate a new image. Use Unsplash when you can verify the image URL. A page in isolation is not a reason to reject verified remote photography.",
+        "Treat images as content with a clear role, not as filler.",
+        "Use project assets and credible domain-specific photographs or product images.",
+        "Match subject, crop, lighting, and composition to the page's decision point.",
+        "Use a scrim only when text over an image needs contrast.",
+        "Do not use generic flat people, blob characters, stock-like atmosphere, or symmetrical AI illustrations. Use credible images of products, places, or work instead.",
+        "Use each image only once. For a card group, use a different image on each card.",
+        "Use black-and-white images for an artistic or formal style.",
+        "For landing pages, make images part of the layout. Do not put all images in predictable rectangles. When the concept supports them, use extreme crops, large details, cut-out subjects, overlapping layers, irregular masks, or off-screen extensions.",
+        "For landing pages, use one distinctive image treatment that fits the project. For example, use duotone photographs, halftone textures, high-contrast monochrome, selective color, scan effects, collage, or grain. Use consistent cinematic color grading as another option. Do not mix unrelated visual styles.",
+        "For landing pages, use image sequences to show a narrative and motion. Use a scroll-driven frame sequence, contact sheet, progressive crop, parallax composition, or before-and-after transition. These techniques make images part of the experience instead of a static background."
+      ]
+    },
+    "creative/typography": {
+      "title": "Typography Direction",
+      "description": "Instructions for font choice, hierarchy, readability, and product voice.",
+      "guidance": [
+        "Select a typeface that matches the product voice. Do not use a category stereotype.",
+        "Select a distinctive and confident font for the `h1`. Make sure the font fits the brand character.",
+        "For a new product without a type system, select a distinctive display family for primary headings.",
+        "Keep body copy, labels, controls, and dense data in a highly readable sans or system stack.",
+        "Limit expressive typography to the hierarchy levels where it strengthens identity.",
+        "Create easy scanning with weight, size, line height, and line length. Add decoration only after the text is readable. If you use extra-bold weights, make sure all text remains readable.",
+        "Use a type scale that fits the content hierarchy.",
+        "Do not add eyebrow text (small text directly above a headline).",
+        "Reduce large font sizes on small screens so all text fits.",
+        "Use `tabular-nums` class for prices, timers, metrics, and aligned numeric data.",
+        "Use `font-mono` to display code. Also use it for text smaller than `0.75rem`."
+      ]
+    },
+    "creative/motion": {
+      "title": "Motion",
+      "description": "Instructions for the use of motion and animation.",
+      "guidance": [
+        "Use motion to reinforce the concept and guide attention. Make transitions, scrolling, and interactions specific to the product. Do not add generic effects.",
+        "Keep animations subtle and consistent.",
+        "Do not use an animation if it distracts from an important element. For example, a hero animation loop distracts users from the primary action.",
+        "For landing pages, use Tailwind's `sticky` utility only when it helps the content. For example, keep one column visible while its content describes items in a second column.",
+        "On a landing page, use one or two subtle reveal animations. Move or scale elements by approximately `1rem` or 1 percent. Increase opacity at the same time.",
+        "You can use scroll-driven animation to reveal important sections. Do not use it frequently.",
+        "For landing pages, use a mask to reveal images when they enter the screen.",
+        "For landing pages, put each word of the hero `h1` in a separate `span`. Reveal the words with a mask when the page loads.",
+        "For landing pages, put each word of the hero heading in a separate `span`. Reveal the words with a mask when the page loads.",
+        "Define one motion language for the complete page. Reuse a small set of durations, easing curves, directions, and reveal styles. Do not give each element a different effect.",
+        "Arrange related animations in a sequence. Reveal the most important element first. Reveal supporting elements after short, intentional delays.",
+        "Give each major animation a clear final state. Make the interface still at regular intervals. Give users time to read, understand, and interact."
+      ]
+    }
+  }
+}

@@ -1,10 +1,74 @@
 // Author & maintainer: Žygimantas Jasiulionis / Intellmedia.
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { getBlock, getCompiledRegistry } from '../macros/registry.js';
 import type { CompiledMacroRegistry, MacroBlock, Recipe } from '../macros/types.js';
 import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
+import { suggestIds } from './suggest.js';
+
+export interface PageBlueprintEntry {
+  id: string;
+  title?: string;
+  description?: string;
+  intro?: string;
+  shellKind?: 'editorial' | 'marketing' | 'auth' | 'workspace';
+  primary_goal?: string[];
+  information_architecture?: string[];
+  required_content_inventory?: string[];
+  controls_and_interactions?: string[];
+  states_and_edge_cases?: string[];
+  responsive_behavior?: string[];
+  anti_slop_requirements?: string[];
+  suggested_component_ids?: string[];
+}
+
+interface PageArchitecturesCatalog {
+  schemaVersion: number;
+  source: string;
+  totalPages: number;
+  pages: Record<string, PageBlueprintEntry>;
+}
+
+function loadPageBlueprints(): PageArchitecturesCatalog {
+  const urlPath = fileURLToPath(new URL('../data/catalog/page-architectures.json', import.meta.url));
+  if (existsSync(urlPath)) {
+    return JSON.parse(readFileSync(urlPath, 'utf-8')) as PageArchitecturesCatalog;
+  }
+  const altPath = urlPath.includes('/dist/')
+    ? urlPath.replace('/dist/', '/src/')
+    : urlPath.replace('/src/', '/dist/');
+  if (existsSync(altPath)) {
+    return JSON.parse(readFileSync(altPath, 'utf-8')) as PageArchitecturesCatalog;
+  }
+  return JSON.parse(readFileSync(urlPath, 'utf-8')) as PageArchitecturesCatalog;
+}
+
+export const pageBlueprintsCatalog: PageArchitecturesCatalog = loadPageBlueprints();
 
 export const pageArchitectInputShape = {
+  pageId: z
+    .string()
+    .max(120)
+    .optional()
+    .describe('Blueprint page ID from the 211-page catalog (e.g. "news-article", "analytics-dashboard", "about-company-page").'),
+  list: z
+    .boolean()
+    .optional()
+    .describe('When true, list matching page blueprint IDs (filter with query/intent, paginate with limit/offset).'),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(60)
+    .optional()
+    .describe('Maximum blueprint IDs returned when list=true (default 35).'),
+  offset: z
+    .number()
+    .int()
+    .min(0)
+    .optional()
+    .describe('Pagination offset when list=true (default 0).'),
   intent: z
     .string()
     .max(200)
@@ -402,27 +466,262 @@ function buildBlockResult(
   return minimalBlockResult;
 }
 
-export function runPageArchitect(input: PageArchitectInput = {}) {
+function buildBlueprintScaffold(
+  entry: PageBlueprintEntry,
+  density: 'comfortable' | 'compact',
+): string {
+  const kind = entry.shellKind ?? 'workspace';
+  const pad = density === 'compact' ? 'p-4 gap-4' : 'p-4 md:p-6 gap-6';
+  const hdr = density === 'compact' ? 'h-12 px-4' : 'h-14 px-4 md:px-6';
+  const label = entry.title ?? entry.id;
+  if (kind === 'editorial') {
+    return `<header class="flex ${hdr} items-center justify-between border-b border-border/60" data-slot="header"><nav aria-label="Primary navigation" class="flex items-center gap-4 text-sm"><!-- SLOT: nav --></nav></header><main id="main-content" class="mx-auto flex max-w-5xl flex-col ${pad}"><article class="typeset max-w-prose flex flex-col gap-4"><h1 class="text-3xl font-semibold tracking-tight">${label}</h1><!-- SLOT: content --></article><aside aria-label="Related context" class="card p-4" data-slot="related"><!-- SLOT: related --></aside></main><footer class="border-t border-border/60 px-4 py-6 text-sm text-muted-foreground"><!-- SLOT: footer --></footer>`;
+  }
+  if (kind === 'marketing') {
+    return `<header class="flex ${hdr} items-center justify-between border-b border-border/60" data-slot="header"><nav aria-label="Primary navigation" class="flex items-center gap-4 text-sm"><!-- SLOT: nav --></nav></header><main id="main-content" class="mx-auto flex max-w-6xl flex-col ${pad}"><section class="flex flex-col gap-4" data-slot="hero"><h1 class="text-3xl font-semibold tracking-tight">${label}</h1><!-- SLOT: hero --></section><section class="grid grid-cols-1 md:grid-cols-12 gap-4" data-slot="content"><!-- SLOT: content --></section></main><footer class="border-t border-border/60 px-4 py-6 text-sm text-muted-foreground"><!-- SLOT: footer --></footer>`;
+  }
+  if (kind === 'auth') {
+    return `<main id="main-content" class="grid min-h-dvh grid-cols-1 lg:grid-cols-2 bg-background text-foreground"><section class="flex items-center justify-center ${pad}" data-slot="form"><div class="card w-full max-w-md p-6"><h1 class="text-2xl font-semibold tracking-tight">${label}</h1><!-- SLOT: form --></div></section><aside class="hidden lg:flex bg-muted/50 ${pad}" aria-label="Brand showcase" data-slot="hero"><!-- SLOT: hero --></aside></main>`;
+  }
+  return `<div class="min-h-dvh bg-background text-foreground flex"><aside class="sidebar group/sidebar" data-state="expanded" data-collapsible="tooltip" data-fsm-recipe="navigation" data-fsm-state="expanded" aria-label="Primary navigation" data-slot="nav"><!-- SLOT: nav --></aside><div class="flex-1 min-w-0"><header class="flex ${hdr} items-center justify-between border-b border-border/60" data-slot="header"><h1 class="text-xl font-semibold tracking-tight">${label}</h1><!-- SLOT: actions --></header><main id="main-content" class="grid grid-cols-1 md:grid-cols-12 ${pad}" data-slot="content"><!-- SLOT: content --></main></div></div>`;
+}
+
+function resolvePageBlueprint(query: string): PageBlueprintEntry | undefined {
+  const clean = query.trim().toLowerCase().replace(/^pages\//, '');
+  if (!clean) return undefined;
+  const direct = pageBlueprintsCatalog.pages[clean];
+  if (direct) return direct;
+
+  const queryParts = tokenize(clean);
+  if (queryParts.length === 0) return undefined;
+
+  let best: { entry: PageBlueprintEntry; score: number } | undefined;
+  for (const entry of Object.values(pageBlueprintsCatalog.pages)) {
+    const idParts = tokenize(entry.id);
+    const titleParts = tokenize(entry.title ?? '');
+    const descParts = tokenize(entry.description ?? '');
+    let score = 0;
+    for (const part of queryParts) {
+      if (entry.id === part) score += 12;
+      else if (idParts.includes(part)) score += 7;
+      else if (entry.id.includes(part)) score += 4;
+      if (titleParts.includes(part)) score += 5;
+      if (descParts.includes(part)) score += 2;
+    }
+    if (score > 0 && (!best || score > best.score)) {
+      best = { entry, score };
+    }
+  }
+  return best && best.score >= 5 ? best.entry : undefined;
+}
+
+function buildBlueprintResult(
+  entry: PageBlueprintEntry,
+  density: 'comfortable' | 'compact',
+) {
+  const kind = entry.shellKind ?? 'workspace';
+  const scaffoldHtml = buildBlueprintScaffold(entry, density);
+  const clipList = (items: string[] | undefined, maxItems: number, maxLen: number) =>
+    (items ?? []).slice(0, maxItems).map(s => (s.length <= maxLen ? s : s.slice(0, maxLen - 3) + '...'));
+
+  const slotTopology = kind === 'auth'
+    ? [{ node: 'form', block: entry.id, slot: 'content' }, { node: 'hero', block: entry.id, slot: 'aside' }]
+    : kind === 'workspace'
+      ? [{ node: 'nav', block: 'sidebar', slot: 'nav' }, { node: 'main', block: entry.id, slot: 'content' }]
+      : [{ node: 'header', block: entry.id, slot: 'header' }, { node: 'main', block: entry.id, slot: 'content' }, { node: 'footer', block: entry.id, slot: 'footer' }];
+
+  const containerContract = {
+    frame: kind === 'workspace' ? 'app-frame' : `${kind}-frame`,
+    shellKind: kind,
+    gutter: density === 'compact' ? 'px-4 py-3 gap-4' : 'px-4 md:px-6 py-6 gap-6',
+    landmarks: kind === 'editorial' || kind === 'marketing'
+      ? { header: 1, main: 1, footer: 1, h1: 1 }
+      : { main: 1, h1: 1 },
+  };
+
+  for (const [goalCap, iaCap, edgeCap, slopCap, compCap, strCap] of [
+    [2, 3, 2, 3, 6, 110],
+    [1, 2, 1, 2, 4, 80],
+    [1, 1, 0, 2, 3, 60],
+    [0, 0, 0, 1, 2, 45],
+  ] as const) {
+    const candidate = {
+      stage: '1-page-architect' as const,
+      matched: true as const,
+      recipe: entry.id,
+      pageId: entry.id,
+      title: entry.title ?? entry.id,
+      shellKind: kind,
+      density,
+      containerContract,
+      scaffoldHtml,
+      slotTopology,
+      blueprint: {
+        ...(goalCap > 0 ? { primaryGoal: clipList(entry.primary_goal, goalCap, strCap) } : {}),
+        ...(iaCap > 0 ? { informationArchitecture: clipList(entry.information_architecture, iaCap, strCap) } : {}),
+        ...(edgeCap > 0 ? { statesAndEdgeCases: clipList(entry.states_and_edge_cases, edgeCap, strCap) } : {}),
+        ...(slopCap > 0 ? { antiSlopRequirements: clipList(entry.anti_slop_requirements, slopCap, strCap) } : {}),
+        suggestedComponents: (entry.suggested_component_ids ?? []).slice(0, compCap),
+      },
+      nextStep: 'Call basecoat_rules_enforcer and basecoat_creative_director before writing markup.',
+    };
+    if (responseBytes(candidate) <= MAX_DETAIL_BYTES) {
+      return candidate;
+    }
+  }
+
+  const minimal = {
+    stage: '1-page-architect' as const,
+    matched: true as const,
+    recipe: entry.id,
+    pageId: entry.id,
+    shellKind: kind,
+    density,
+    scaffoldHtml,
+    slotTopology,
+    blueprint: {
+      antiSlopRequirements: clipList(entry.anti_slop_requirements, 1, 50),
+      suggestedComponents: (entry.suggested_component_ids ?? []).slice(0, 3),
+    },
+    nextStep: 'Call basecoat_rules_enforcer.',
+  };
+  assertDetailBudget(minimal);
+  return minimal;
+}
+
+export interface PageArchitectListResult {
+  stage: '1-page-architect';
+  list: true;
+  total: number;
+  offset: number;
+  limit: number;
+  pageIds: string[];
+  nextStep: string;
+}
+
+export interface PageArchitectResult {
+  stage: '1-page-architect';
+  matched: boolean;
+  recipe: string | null;
+  pageId?: string;
+  title?: string;
+  shellKind?: 'editorial' | 'marketing' | 'auth' | 'workspace';
+  block?: string;
+  label?: string;
+  kind?: string;
+  role?: string;
+  family?: string;
+  route?: string;
+  density?: 'comfortable' | 'compact';
+  containerContract: Record<string, unknown>;
+  scaffoldHtml: string;
+  rootEmmet?: string;
+  emmet?: string;
+  slotTopology: Array<Record<string, unknown>>;
+  slots?: Array<{ id: string; accepts: string[] }>;
+  components?: string[];
+  leafComponents?: string[];
+  landmarks?: unknown;
+  totalNodes?: number;
+  blueprint: {
+    primaryGoal?: string[];
+    informationArchitecture?: string[];
+    statesAndEdgeCases?: string[];
+    antiSlopRequirements?: string[];
+    suggestedComponents: string[];
+  };
+  availableScaffolds: Array<Record<string, unknown>>;
+  blueprintCount?: number;
+  blockCount?: number;
+  usage?: string;
+  nextStep: string;
+}
+
+export function runPageArchitect(input: PageArchitectInput & { list: true }): PageArchitectListResult;
+export function runPageArchitect(input?: PageArchitectInput): PageArchitectResult;
+export function runPageArchitect(input: PageArchitectInput = {}): PageArchitectResult | PageArchitectListResult {
+  const result = runPageArchitectImpl(input);
+  return result as PageArchitectResult | PageArchitectListResult;
+}
+
+function runPageArchitectImpl(input: PageArchitectInput = {}) {
   const registry = getCompiledRegistry();
   const requestedDensity = input.density ?? 'comfortable';
   const effectiveIntent = input.intent ?? input.query;
   const identifier = input.id ?? input.componentId ?? input.name;
-  const targetBlock = input.block ?? (!input.recipe ? identifier : undefined);
-  const targetRecipe = input.recipe ?? (input.block ? undefined : identifier);
+  const targetBlock = input.block ?? (!input.recipe && !input.pageId ? identifier : undefined);
+  const targetRecipe = input.recipe ?? (input.block || input.pageId ? undefined : identifier);
+
+  if (input.list) {
+    const allIds = Object.keys(pageBlueprintsCatalog.pages).sort();
+    const filter = (effectiveIntent ?? '').trim().toLowerCase().replace(/^pages\//, '');
+    const filtered = filter
+      ? allIds.filter(id => id.includes(filter) || (pageBlueprintsCatalog.pages[id]?.title ?? '').toLowerCase().includes(filter))
+      : allIds;
+    const offset = input.offset ?? 0;
+    let limit = input.limit ?? 35;
+    while (limit >= 5) {
+      const candidate = {
+        stage: '1-page-architect' as const,
+        list: true as const,
+        total: filtered.length,
+        offset,
+        limit,
+        pageIds: filtered.slice(offset, offset + limit),
+        nextStep: 'Call basecoat_page_architect with pageId="<id>" for scaffold and anti-slop requirements.',
+      };
+      if (responseBytes(candidate) <= MAX_DETAIL_BYTES) return candidate;
+      limit = Math.floor(limit * 0.7);
+    }
+    const minList = {
+      stage: '1-page-architect' as const,
+      list: true as const,
+      total: filtered.length,
+      offset,
+      limit: 5,
+      pageIds: filtered.slice(offset, offset + 5),
+      nextStep: 'Pass pageId="<id>" for details.',
+    };
+    assertDetailBudget(minList);
+    return minList;
+  }
+
+  if (input.pageId && input.pageId.trim().length > 0) {
+    const normalized = input.pageId.trim().toLowerCase().replace(/^pages\//, '');
+    const exact = pageBlueprintsCatalog.pages[normalized];
+    if (exact) {
+      return buildBlueprintResult(exact, requestedDensity);
+    }
+    const suggestions = suggestIds(normalized, Object.keys(pageBlueprintsCatalog.pages), 3);
+    const hint = suggestions.length > 0 ? ` Did you mean "${suggestions[0]}"?` : '';
+    throw new Error(`Unknown pageId "${input.pageId}".${hint} Pass list=true to browse all ${pageBlueprintsCatalog.totalPages} page blueprints.`);
+  }
 
   if (targetBlock && targetBlock.trim().length > 0) {
-    const block = resolveBlockByQuery(registry, targetBlock);
-    if (block) {
-      return buildBlockResult(block, requestedDensity);
+    const exactBlock = safeGetBlock(registry, targetBlock.trim().toLowerCase());
+    if (exactBlock) {
+      return buildBlockResult(exactBlock, requestedDensity);
+    }
+    const resolvedBlock = resolveBlockByQuery(registry, targetBlock);
+    if (resolvedBlock && !resolvePageBlueprint(targetBlock)) {
+      return buildBlockResult(resolvedBlock, requestedDensity);
     }
   }
 
   const matched = resolveRecipe(registry, targetRecipe, effectiveIntent);
 
   if (!matched) {
-    const fallbackBlockQuery = targetRecipe ?? effectiveIntent ?? identifier;
-    if (fallbackBlockQuery && fallbackBlockQuery.trim().length > 0) {
-      const block = resolveBlockByQuery(registry, fallbackBlockQuery);
+    const fallbackQuery = targetRecipe ?? effectiveIntent ?? identifier;
+    if (fallbackQuery && fallbackQuery.trim().length > 0) {
+      const exactBlock = safeGetBlock(registry, fallbackQuery.trim().toLowerCase());
+      if (exactBlock) {
+        return buildBlockResult(exactBlock, requestedDensity);
+      }
+      const blueprint = resolvePageBlueprint(fallbackQuery);
+      if (blueprint) {
+        return buildBlueprintResult(blueprint, requestedDensity);
+      }
+      const block = resolveBlockByQuery(registry, fallbackQuery);
       if (block) {
         return buildBlockResult(block, requestedDensity);
       }
@@ -443,8 +742,9 @@ export function runPageArchitect(input: PageArchitectInput = {}) {
       matched: false as const,
       recipe: null,
       availableScaffolds: catalog,
+      blueprintCount: pageBlueprintsCatalog.totalPages,
       blockCount: Object.keys(registry.blocks).length,
-      usage: 'Pass recipe (e.g. "workspace-dashboard"), block, or intent.',
+      usage: 'Pass recipe, pageId (or list=true for 211 page blueprints), block, or intent.',
     };
     if (responseBytes(overview) > MAX_DETAIL_BYTES) {
       for (const cap of [12, 10, 8, 7]) {
