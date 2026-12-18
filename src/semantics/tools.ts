@@ -161,9 +161,11 @@ export async function handleGetRhythmRules(
       rhea: 'default',
     };
     const identifier = input.id ?? input.componentId ?? input.name;
+    let rawRequested = input.profile ?? input.profileId ?? input.density ?? input.densityProfile;
     if (identifier) {
       const idLower = identifier.toLowerCase();
       if (!profileFilter && (Object.values(registry.rhythmProfiles).some(p => p.id === identifier) || RHYTHM_PROFILE_ALIASES[idLower])) {
+        rawRequested = rawRequested ?? identifier;
         profileFilter = RHYTHM_PROFILE_ALIASES[idLower] ?? identifier;
       } else if (!familyFilter) {
         familyFilter = identifier;
@@ -172,6 +174,14 @@ export async function handleGetRhythmRules(
     if (profileFilter && RHYTHM_PROFILE_ALIASES[profileFilter.toLowerCase()]) {
       profileFilter = RHYTHM_PROFILE_ALIASES[profileFilter.toLowerCase()];
     }
+    const rawLower = rawRequested?.toLowerCase();
+    const aliasMapped = Boolean(rawLower && RHYTHM_PROFILE_ALIASES[rawLower] && rawLower !== profileFilter);
+    const resolvedDensity: 'compact' | 'comfortable' =
+      rawLower && ['compact', 'mira', 'lyra'].includes(rawLower) ? 'compact' : 'comfortable';
+    const approvedSpacingSteps =
+      resolvedDensity === 'compact'
+        ? ['0', '1', '1.5', '2', '2.5', '3', '4', '5', '6', '8', '12']
+        : ['0', '2', '4', '6', '8', '12'];
     const FAMILY_ALIASES: Record<string, string> = {
       surface: 'surfaces',
       border: 'borders',
@@ -271,6 +281,8 @@ export async function handleGetRhythmRules(
         registryRevision: registry.revision,
         effectiveRevision,
         ...(profileFilter ? { profileFilter } : {}),
+        ...(aliasMapped && rawRequested ? { requestedProfile: rawRequested, resolvedDensity } : {}),
+        ...(start === 0 && (aliasMapped || familyFilter === 'spacing') ? { approvedSpacingSteps } : {}),
         ...(familyFilter ? { familyFilter } : {}),
         ...(start === 0 ? { descriptions } : {}),
       },

@@ -69,15 +69,15 @@ export function resolveGranularCssComponents(components: readonly string[]): str
 
 export const setupConfigInputShape = {
   framework: z
-    .enum(['astro', 'vanilla', 'nextjs', 'sveltekit', 'vite', 'htmx'])
+    .enum(['astro', 'vanilla', 'nextjs', 'sveltekit', 'vite', 'htmx', 'php', 'wordpress'])
     .optional()
     .describe(
-      'Target framework or environment for setup instructions and boilerplate (astro, vanilla, nextjs, sveltekit, vite, htmx). Defaults to astro.',
+      'Target framework or environment for setup instructions and boilerplate (astro, vanilla, nextjs, sveltekit, vite, htmx, php, wordpress). Defaults to astro.',
     ),
   environment: z
-    .enum(['html', 'astro', 'react', 'vue', 'svelte'])
+    .enum(['html', 'astro', 'react', 'vue', 'svelte', 'php'])
     .optional()
-    .describe('Target environment alias (html, astro, react, vue, svelte).'),
+    .describe('Target environment alias (html, astro, react, vue, svelte, php).'),
   id: z.string().optional().describe('Framework or style pack identifier alias.'),
   componentId: z.string().optional().describe('Framework or style pack identifier alias.'),
   name: z.string().optional().describe('Framework or style pack identifier alias.'),
@@ -109,10 +109,11 @@ export const setupConfigInputShape = {
 export type SetupConfigInput = z.infer<z.ZodObject<typeof setupConfigInputShape>>;
 
 export interface SetupConfigOutput {
-  framework: 'astro' | 'vanilla' | 'nextjs' | 'sveltekit' | 'vite' | 'htmx';
+  framework: 'astro' | 'vanilla' | 'nextjs' | 'sveltekit' | 'vite' | 'htmx' | 'php' | 'wordpress';
   stylePack: 'vega' | 'nova' | 'maia' | 'lyra' | 'mira' | 'luma' | 'sera' | 'rhea';
   cssImports: string;
   granularComponents?: string[];
+  bundleTip?: string;
   themeInline: string;
   oklchVariables: string;
   themeBootstrapScript: string;
@@ -279,7 +280,7 @@ const THEME_BOOTSTRAP_SCRIPT = `<script>
 </script>`;
 
 function getFrameworkSetup(
-  framework: 'astro' | 'vanilla' | 'nextjs' | 'sveltekit' | 'vite' | 'htmx',
+  framework: 'astro' | 'vanilla' | 'nextjs' | 'sveltekit' | 'vite' | 'htmx' | 'php' | 'wordpress',
   stylePack: string,
 ): string {
   switch (framework) {
@@ -482,6 +483,39 @@ npx @tailwindcss/cli -i src/input.css -o public/assets/basecoat.css --minify
 </html>
 \`\`\``;
 
+    case 'php':
+    case 'wordpress':
+      return `### ${framework === 'wordpress' ? 'WordPress Theme/Plugin' : 'PHP'} Static Tailwind v4 + Basecoat 1.4.5 Setup
+
+1. **Install Dev Build Dependencies (zero Node runtime in production)**:
+\`\`\`bash
+npm install -D tailwindcss@4 @tailwindcss/cli@4 basecoat-css@1.4.5
+\`\`\`
+
+2. **Author \`src/input.css\` with \`@source\` template scanning**:
+\`\`\`css
+/* Paste cssImports + @theme inline + :root tokens here */
+@source "../**/*.php";
+\`\`\`
+
+3. **Compile Minified Static CSS**:
+\`\`\`bash
+npx @tailwindcss/cli -i src/input.css -o assets/app.css --minify
+\`\`\`
+
+4. **Enqueue / Link in PHP** (with \`filemtime()\` cache busting):
+\`\`\`php
+wp_enqueue_style( 'app-basecoat', get_stylesheet_directory_uri() . '/assets/app.css', array(), (string) filemtime( get_stylesheet_directory() . '/assets/app.css' ) );
+\`\`\`
+\`\`\`html
+<script>
+  try {
+    var m = localStorage.getItem('themeMode');
+    document.documentElement.classList.toggle('dark', m === 'dark' || (!m && window.matchMedia('(prefers-color-scheme: dark)').matches));
+  } catch (e) {}
+</script>
+\`\`\``;
+
     case 'vanilla':
     default:
       return `### Vanilla HTML Setup (Basecoat 1.4.5)
@@ -512,10 +546,10 @@ npm install basecoat-css@1.4.5 tailwindcss@4 @tailwindcss/vite@4
 
 export function runSetupConfig(input: SetupConfigInput = {}): SetupConfigOutput {
   const identifier = (input.id ?? input.componentId ?? input.name ?? '').toLowerCase();
-  const KNOWN_FRAMEWORKS = ['astro', 'vanilla', 'nextjs', 'sveltekit', 'vite', 'htmx'] as const;
+  const KNOWN_FRAMEWORKS = ['astro', 'vanilla', 'nextjs', 'sveltekit', 'vite', 'htmx', 'php', 'wordpress'] as const;
   const KNOWN_STYLE_PACKS = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] as const;
 
-  let framework: 'astro' | 'vanilla' | 'nextjs' | 'sveltekit' | 'vite' | 'htmx' = input.framework ?? 'astro';
+  let framework: 'astro' | 'vanilla' | 'nextjs' | 'sveltekit' | 'vite' | 'htmx' | 'php' | 'wordpress' = input.framework ?? 'astro';
   if (!input.framework) {
     if (identifier && (KNOWN_FRAMEWORKS as readonly string[]).includes(identifier)) {
       framework = identifier as typeof framework;
@@ -523,6 +557,7 @@ export function runSetupConfig(input: SetupConfigInput = {}): SetupConfigOutput 
       if (input.environment === 'react') framework = 'nextjs';
       else if (input.environment === 'svelte') framework = 'sveltekit';
       else if (input.environment === 'html') framework = 'vanilla';
+      else if (input.environment === 'php') framework = 'php';
       else if (input.environment === 'astro') framework = 'astro';
       else framework = 'vite';
     }
@@ -537,6 +572,9 @@ export function runSetupConfig(input: SetupConfigInput = {}): SetupConfigOutput 
   const typesetImport = input.includeTypeset ? `\n@import "basecoat-css/typeset";` : '';
   const granularComponents = input.components?.length
     ? resolveGranularCssComponents(input.components)
+    : undefined;
+  const bundleTip = granularComponents?.length
+    ? `For ultra-lean (< 20 KB) public/CMS CSS bundles, basecoat-css/styles/${stylePack} (~42 KB raw @layer components) can optionally be trimmed to only the component sections listed in granularComponents.`
     : undefined;
 
   const cssImports = granularComponents?.length
@@ -556,6 +594,7 @@ export function runSetupConfig(input: SetupConfigInput = {}): SetupConfigOutput 
     stylePack,
     cssImports,
     ...(granularComponents?.length ? { granularComponents } : {}),
+    ...(bundleTip ? { bundleTip } : {}),
     themeInline: THEME_INLINE_BLOCK,
     oklchVariables: OKLCH_VARIABLES_BLOCK,
     themeBootstrapScript,

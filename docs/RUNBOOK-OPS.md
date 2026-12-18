@@ -50,7 +50,7 @@ Check against the existing snapshot without writing using `--check`. Sync valida
 ## 4. Runtime & Host Project Troubleshooting
 
 - **Project root precedence**: `--project-root` CLI flag > `BASECOAT_PROJECT_ROOT` env var > enclosing `.git`/`pnpm-workspace.yaml`/`package.json` root inferred from explicit `filePath`/`filePaths` > process launch directory (`process.cwd()`).
-- **Host files**: `DESIGN.md` (read-only, max 6,000 UTF-8 bytes), optional `.basecoat/rhythm.json` (read-only, max 65,536 UTF-8 bytes), and explicit `filePath`/`filePaths` audit targets (`<= 256 KiB` for `validate_composition`, `<= 512 KiB` for `basecoat_quality_inspector`) enforce `realpath` containment inside the resolved root and refuse symlinks (`O_NOFOLLOW`) and oversized or non-regular files.
+- **Host files**: `DESIGN.md` (read-only, max 6,000 UTF-8 bytes), optional `.basecoat/rhythm.json` (read-only, max 65,536 UTF-8 bytes), and explicit `filePath`/`filePaths` audit targets (`<= 256 KiB` for `validate_composition`, `<= 512 KiB` for `basecoat_quality_inspector`) enforce `realpath` containment inside the resolved root (with workspace-root `ceilingAbs` fallback and sanctioned Antigravity `brain/*/scratch/` support) and refuse symlinks (`O_NOFOLLOW`), `..` traversal, and oversized or non-regular files.
 - **Session store**: Macro sessions persist exclusively under `<project-root>/.basecoat/designer/`.
 - **Binary permissions**: `npm run build` enforces `chmod 0o755` on `dist/server/stdio.js` so `npx` and global bin invocations execute directly.
 

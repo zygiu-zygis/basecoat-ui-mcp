@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Offline Model Context Protocol server for Basecoat UI 1.4.5 (shadcn/ui look without bundling or requiring React).</strong><br>
-  71 curated components (100% stack and blueprint coverage), 211 SaaS &amp; editorial page blueprints, 84 macro blocks, 62 stacks, 56 SVG/ApexCharts, 22 FSM recipes, 3 MCP prompts, and WCAG/APCA static audit for HTML, Astro, JS, TS, Next.js, and Tailwind CSS 4.
+  71 curated components (100% stack and blueprint coverage), 211 SaaS &amp; editorial page blueprints, 84 macro blocks, 62 stacks, 56 SVG/ApexCharts, 22 FSM recipes, 3 MCP prompts, and WCAG/APCA static audit for HTML, Astro, PHP/WordPress, JS, TS, Next.js, and Tailwind CSS 4.
 </p>
 
 <p align="center">
@@ -129,7 +129,7 @@ After rebuilding a local checkout (`npm run build`), reload the MCP server in yo
 
 ```sh
 basecoat-ui-mcp --version
-basecoat-ui-mcp --inspect apps/web/src [--include-scripts] --style-pack mira [--compact] [--enforce-fsm]
+basecoat-ui-mcp --inspect apps/web/src [--include-scripts] --style-pack mira [--compact] [--enforce-fsm] [--scope main] [--cms]
 basecoat-ui-mcp --project-root /abs/repo --inspect /tmp/DraftA.astro /tmp/DraftB.astro --style-pack mira
 basecoat-ui-mcp --call basecoat_component_syntax '{"components":["card","badge"],"size":"sm"}'
 ```
@@ -161,7 +161,7 @@ Follow the Cheap-First 4-Stage Intent Workflow before hand-writing Basecoat mark
 
 | Canonical Tool | Symmetrical CallTool Alias | Layer | Description | Mode |
 | --- | --- | --- | --- | --- |
-| `basecoat_setup_config` | `setup_config` | Setup & Config | Generates framework boilerplates, Tailwind CSS 4 imports, OKLCH variables, and no-flash dark mode scripts | Read-only |
+| `basecoat_setup_config` | `setup_config` | Setup & Config | Generates Tailwind CSS 4 imports, OKLCH tokens, no-flash dark mode, and PHP/WordPress `@tailwindcss/cli` setup | Read-only |
 | `basecoat_page_architect` | `get_page_architect` | Intent Fast Path | Plans complete layout scaffolds with container grid contracts and explicit slot topology | Read-only |
 | `basecoat_compose_stack` | `compose_stack` | Intent Fast Path | Assembles 62 component stacks into canonical shells (`sidebar-01..16`, `saas-multi-tenant-shell`, `ai-agent-studio-shell`, `saas-settings-billing-shell`, `saas-inbox-triage-shell`, `editorial-portal-shell`, `topbar`, `inset`, `split`) | Read-only |
 | `basecoat_rules_enforcer` | `enforce_rules`, `get_design_rules` | Intent Fast Path | Enforces technical constraints across Tailwind v4, FSM contracts, semantic tokens, and dashboard rules | Read-only |
@@ -169,7 +169,7 @@ Follow the Cheap-First 4-Stage Intent Workflow before hand-writing Basecoat mark
 | `basecoat_component_syntax` | `get_component_syntax` | Intent Fast Path | Delivers copy-pasteable HTML/Astro markup with FSM state variants, inline SVG icons, and `skillUri` | Read-only |
 | `basecoat_list_charts` | `list_charts` | Charts & Data Viz | Lists and filters 56 theme-aware chart blueprints across 7 categories with keyword search | Read-only |
 | `basecoat_get_chart_blueprint` | `get_chart_blueprint` | Charts & Data Viz | Retrieves chart HTML (`--chart-1..5`), layout footprint, and mount scripts for 5 frameworks | Read-only |
-| `basecoat_quality_inspector` | `inspect_quality` | Quality & Audit | Audits HTML, Astro, JS, TS & XML/feed markup (single, batch up to 1,000, or snippets up to 200) with Score (0-100), grade, 15 traps, and auto-fixes | Read-only |
+| `basecoat_quality_inspector` | `inspect_quality` | Quality & Audit | Audits HTML, Astro, PHP, JS, TS & XML/CMS pages (`scope="main"`, `cms=true`, `scratch/` paths, batch up to 1,000, snippets up to 200) with Score (0-100), grade, 16 traps, and auto-fixes | Read-only |
 | `search_components` | `basecoat_search_components` | Components | Searches up to 8 compact summaries by intent and/or query across 71 curated components | Read-only |
 | `get_component_details` | `basecoat_get_component_details` | Components | Retrieves minimal template, dependencies, and composition rules (<= 1,999 UTF-8 bytes) | Read-only |
 | `get_component_html` | `basecoat_get_component_html` | Components | Retrieves HTML markup template and dependencies for any curated component | Read-only |
@@ -227,7 +227,7 @@ Unknown `basecoat://` URIs return `-32002` with ranked `suggestResourceUris` can
 - **Buttons, Variants & Style Pack Heights**: Use `class="btn"` with `data-variant="default|secondary|destructive|outline|ghost|link"` and `data-size="xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg"`. Note Mira heights (`xs=20px`, `sm=24px`, `default=28px`, `lg=32px`; match `h-9` `36px` inputs with explicit `h-9`) vs Vega (`sm=32px`, `default=36px`, `lg=40px`). Legacy pre-1.0 classes such as `btn-primary` or `btn-xs` are rejected.
 - **Native Dialogs & Sheets**: `<dialog class="dialog">`, `<dialog class="alert-dialog">`, and `<dialog class="sheet">` (powered by `basecoat-css/drawer`; `sheet` resolves directly to `sheet`, not `drawer`).
 - **Controller Lifecycle & Granular CSS**: Import granular CSS/JS modules only (pass `components: [...]` to `basecoat_setup_config` to keep inline Astro CSS `< 85 KB` for Mobile PageSpeed 100; never combine `@import "basecoat-css"` with `@import "basecoat-css/<pack>"` or import `basecoat-css/all`). Use `window.basecoat.deferMutations()` around batched DOM swaps and `window.basecoat.initAll({ force: true })` after hydration or client router swaps.
-- **Static Quality Audit & Auto-Discovery**: `basecoat_quality_inspector` audits HTML, `.astro`, `.js`/`.ts` client binders/SSR builders, and XML/CDATA feeds (`--include-scripts` in CLI); auto-discovers project CSS, `<style>` blocks across `layouts/`/`components/`/`pages/`, DOM hooks, exported `src/{lib,scripts,components}` class constants, and Astro frontmatter ternaries; allows `-m*-px` 1px hairline overlap; and catches 15 layout/theme/a11y traps (`.card` + `max-w-prose`, `.fieldset` + `items-center`, `.field > [role="group"].flex-wrap`, `--secondary == --card`, monolithic CSS, `select` `-webkit-appearance: none`, inline height mismatches, grid `<li>` `min-w-0`, nested `<a>`/`<button>`, `hidden` flex/grid conflict, `<select onchange="...submit()">`, empty stretched `<a>`, wrapped `.touch-target-44` overhang, `role="listbox"` missing `role="option"`, and `<label title="...">` hints).
+- **Static Quality Audit & Auto-Discovery**: `basecoat_quality_inspector` audits HTML, `.astro`, `.php`/`.phtml`, `.js`/`.ts` client binders/SSR builders, and XML/CDATA feeds (`--include-scripts`, `--scope main`, `--cms` in CLI); supports sanctioned Antigravity `brain/*/scratch/` `filePaths`, `scope: "main"`, `cms: true`, `allowedOrigins` + auto `canonical`/`og:url`/`base` same-origin asset detection, and zero-JS `<details name>` / `--slider-value` patterns; auto-discovers project CSS (including `theme/`, `themes/`, `assets/`), `<style>` blocks across `layouts/`/`components/`/`pages/`, DOM hooks, exported `src/{lib,scripts,components}` class constants, and Astro frontmatter ternaries; allows `-m*-px` 1px hairline overlap; and catches 16 layout/theme/a11y traps (`.btn` SVG missing `data-icon`, `.card` + `max-w-prose`, `.fieldset` + `items-center`, `.field > [role="group"].flex-wrap`, `--secondary == --card`, monolithic CSS, `select` `-webkit-appearance: none`, inline height mismatches, grid `<li>` `min-w-0`, nested `<a>`/`<button>`, `hidden` flex/grid conflict, `<select onchange="...submit()">`, empty stretched `<a>`, wrapped `.touch-target-44` overhang, `role="listbox"` missing `role="option"`, and `<label title="...">` hints).
 - **CSS & Templates**: Supports `basecoat-css/typeset`, warns on `legacy-compat-class` and `surface-double-framing`, and documents `node_modules/basecoat-css/templates/{nunjucks,jinja}` (replacing deprecated `basecoat-cli`).
 
 ## Minimal HTML example

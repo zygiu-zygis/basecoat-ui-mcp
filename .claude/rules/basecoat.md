@@ -16,7 +16,7 @@ Always execute the 4-stage MCP toolchain before hand-writing Basecoat markup or 
 3. **Step 3: Retrieve Exact FSM Markup using `basecoat_compose_stack`, `basecoat_component_syntax`, & Chart Tools**
    Request state-bound markup (`default`, `active`, `loading`, `disabled`, `open`, `closed`, `open/closed`) across all 71 Basecoat 1.4.5 components (including `attachment`, `bubble`, `code-block`, `direction`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`, plus native `<dialog class="sheet">` and `<dialog class="alert-dialog">`), compose component stacks, and fetch SVG/ApexCharts blueprints via `basecoat_list_charts` and `basecoat_get_chart_blueprint`.
 4. **Step 4: Audit Final Code via `basecoat_quality_inspector` / `validate_composition`**
-   Validate the complete HTML/Astro composition to verify a `0-100` score (`grade: "A"`, `valid: true`), `syntaxViolations`, `ariaOmissions`, WCAG 2.1 / APCA contrast pairings, keyboard focus traps, and `aria-expanded`/`aria-controls` bindings, applying all returned `autoFixSuggestions`.
+   Validate the complete HTML/Astro/PHP composition (or Antigravity `scratch/*.html` `filePaths`) to verify a `0-100` score (`grade: "A"`, `valid: true`), `syntaxViolations`, `ariaOmissions`, WCAG 2.1 / APCA contrast pairings, keyboard focus traps, and `aria-expanded`/`aria-controls` bindings, applying all returned `autoFixSuggestions`. For rendered CMS/SSR live-page audits (WordPress/Drupal/Shopify), pass `scope: "main"`, `cms: true`, and optional `allowedOrigins` so host core/plugin embeds and same-origin site assets do not cause false positives.
 
 ---
 

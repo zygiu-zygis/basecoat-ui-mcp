@@ -12,7 +12,7 @@ const USAGE = [
   'Usage:',
   '  basecoat-ui-mcp [--version|-v]',
   '  basecoat-ui-mcp [--project-root /absolute/host/project]',
-  '  basecoat-ui-mcp [--project-root /abs/project] --inspect <file|dir|-> [...] [--include-scripts] [--style-pack mira] [--compact] [--enforce-fsm]',
+  '  basecoat-ui-mcp [--project-root /abs/project] --inspect <file|dir|-> [...] [--include-scripts] [--style-pack mira] [--compact] [--enforce-fsm] [--scope main] [--cms]',
   '  basecoat-ui-mcp [--project-root /abs/project] --call <toolName> [\'{"key":"value"}\']',
 ].join('\n');
 
@@ -48,11 +48,11 @@ function collectInspectFiles(targets: readonly string[], includeScripts = false)
       if (entry.isDirectory()) {
         if (!INSPECT_SKIP_DIRS.has(entry.name)) walk(join(dir, entry.name));
       } else if (entry.isFile()) {
-        if (/\.(?:astro|html?)$/i.test(entry.name)) {
+        if (/\.(?:astro|html?|phtml|php)$/i.test(entry.name)) {
           files.push(join(dir, entry.name));
         } else if (
           includeScripts &&
-          /\.(?:astro|html?|[cm]?[jt]s)$/i.test(entry.name) &&
+          /\.(?:astro|html?|phtml|php|[cm]?[jt]s)$/i.test(entry.name) &&
           !/\.d\.[cm]?ts$/i.test(entry.name) &&
           !/\.(?:test|spec)\.[cm]?[jt]s$/i.test(entry.name)
         ) {
@@ -135,6 +135,8 @@ async function main() {
   let compact = false;
   let enforceFsm = false;
   let includeScripts = false;
+  let cms = false;
+  let scope: 'document' | 'main' | undefined;
   let callToolName: string | undefined;
   let callArgsRaw: string | undefined;
 
@@ -161,6 +163,12 @@ async function main() {
       enforceFsm = true;
     } else if (flag === '--include-scripts') {
       includeScripts = true;
+    } else if (flag === '--cms') {
+      cms = true;
+    } else if (flag === '--scope') {
+      const val = args[++i];
+      if (val !== 'document' && val !== 'main') throw new Error(USAGE);
+      scope = val;
     } else if (flag === '--call') {
       const name = args[++i];
       if (!name) throw new Error(USAGE);
@@ -243,6 +251,8 @@ async function main() {
         ...(stylePack ? { stylePack } : {}),
         ...(compact ? { densityProfile: 'compact' } : {}),
         ...(enforceFsm ? { enforceFsm: true } : {}),
+        ...(scope ? { scope } : {}),
+        ...(cms ? { cms: true } : {}),
       };
       process.exitCode = await callOneShot(projectRoot, 'basecoat_quality_inspector', toolArgs);
       return;
@@ -258,6 +268,8 @@ async function main() {
         ...(stylePack ? { stylePack } : {}),
         ...(compact ? { densityProfile: 'compact' } : {}),
         ...(enforceFsm ? { enforceFsm: true } : {}),
+        ...(scope ? { scope } : {}),
+        ...(cms ? { cms: true } : {}),
       };
       process.exitCode = await callOneShot(projectRoot, 'basecoat_quality_inspector', toolArgs);
       return;
@@ -267,8 +279,8 @@ async function main() {
     if (files.length === 0) {
       throw new Error(
         includeScripts
-          ? 'No .astro, .html, or .js/.ts files found to inspect.'
-          : 'No .astro or .html files found to inspect.',
+          ? 'No .astro, .html, .php, or .js/.ts files found to inspect.'
+          : 'No .astro, .html, or .php files found to inspect.',
       );
     }
     const allInsideRoot = files.every(f => {
@@ -293,6 +305,8 @@ async function main() {
       ...(stylePack ? { stylePack } : {}),
       ...(compact ? { densityProfile: 'compact' } : {}),
       ...(enforceFsm ? { enforceFsm: true } : {}),
+      ...(scope ? { scope } : {}),
+      ...(cms ? { cms: true } : {}),
     };
     process.exitCode = await callOneShot(projectRoot, 'basecoat_quality_inspector', toolArgs, true);
     return;

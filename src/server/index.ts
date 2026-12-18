@@ -12,7 +12,8 @@ import {
   realpathSync,
   statSync,
 } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import { homedir } from 'node:os';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import {
@@ -129,6 +130,9 @@ const ValidateCompositionSchema = z.strictObject({
   environment: z.enum(['html', 'astro', 'js', 'ts', 'react', 'vue', 'svelte']).optional().describe('Target environment (auto-inferred for .astro/.js/.ts paths).'),
   stylePack: z.enum(['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea']).optional().describe('Basecoat style pack context (mira/lyra default densityProfile to compact).'),
   allowClasses: z.array(z.string().max(80)).max(64).optional().describe('Additional custom project CSS classes allowed alongside Basecoat namespaces.'),
+  scope: z.enum(['document', 'main']).optional().describe('Inspection scope: "document" (default) or "main" (isolate <main>...</main> preserving line numbers).'),
+  cms: z.boolean().optional().describe('Rendered CMS/SSR live-page mode (ignores CMS core inline resets, host scripts, and third-party plugin embeds).'),
+  allowedOrigins: z.array(z.string().max(200)).max(16).optional().describe('Self-hosted site origins treated as local assets rather than CDN dependencies.'),
 });
 
 const SearchMacroBlocksSchema = z.strictObject({
@@ -171,13 +175,84 @@ function canonicalizeExistingDir(dirPath: string): string | null {
   }
 }
 
+function resolveCandidateWithinRoot(rootReal: string, rawFilePath: string): string | null {
+  const candidateLex = resolve(rootReal, rawFilePath);
+  if (isWithinRoot(candidateLex, rootReal)) return candidateLex;
+  if (isAbsolute(rawFilePath) && !rawFilePath.split(/[\\/]+/).includes('..')) {
+    const parentReal = canonicalizeExistingDir(dirname(candidateLex));
+    if (parentReal && isWithinRoot(parentReal, rootReal)) return candidateLex;
+  }
+  return null;
+}
+
+function resolveSanctionedScratchRoot(rawFilePath: string): string | null {
+  if (!isAbsolute(rawFilePath)) return null;
+  if (rawFilePath.split(/[\\/]+/).includes('..')) return null;
+  const resolvedInput = resolve(rawFilePath);
+
+  const envScratch = process.env.ANTIGRAVITY_SCRATCH_DIR?.trim();
+  if (envScratch) {
+    const envScratchReal = canonicalizeExistingDir(envScratch);
+    if (envScratchReal) {
+      const envScratchLex = resolve(envScratch);
+      if (isWithinRoot(resolvedInput, envScratchReal) || isWithinRoot(resolvedInput, envScratchLex)) {
+        return envScratchReal;
+      }
+    }
+  }
+
+  const match = /^(.+?)[\\/]\.gemini[\\/]antigravity[\\/]brain[\\/]([0-9a-fA-F-]{8,64})[\\/]scratch(?:[\\/]|$)/.exec(resolvedInput);
+  if (!match) return null;
+  const [, homePrefix, convId] = match;
+  const homeReal = canonicalizeExistingDir(process.env.HOME || homedir());
+  const prefixReal = canonicalizeExistingDir(homePrefix!);
+  if (!homeReal || !prefixReal || prefixReal !== homeReal) return null;
+  return canonicalizeExistingDir(join(homeReal, '.gemini', 'antigravity', 'brain', convId!, 'scratch'));
+}
+
 function readBoundedProjectFile(
   effectiveRootReal: string,
   rawFilePath: string,
   maxBytes: number,
+  ceilingAbs?: string,
 ): { ok: true; content: string; targetReal: string } | { ok: false; error: string } {
-  const targetLex = resolve(effectiveRootReal, rawFilePath);
-  if (!isWithinRoot(targetLex, effectiveRootReal)) {
+  let targetLex = resolveCandidateWithinRoot(effectiveRootReal, rawFilePath);
+  let allowedRoot = effectiveRootReal;
+  let existsUnderEffective = false;
+  if (targetLex) {
+    try {
+      lstatSync(targetLex);
+      existsUnderEffective = true;
+    } catch {
+      existsUnderEffective = false;
+    }
+  }
+
+  if (!existsUnderEffective && ceilingAbs && ceilingAbs !== effectiveRootReal) {
+    const hasDotDot = rawFilePath.split(/[\\/]+/).includes('..');
+    if (isAbsolute(rawFilePath) || !hasDotDot) {
+      const ceilingCandidate = resolveCandidateWithinRoot(ceilingAbs, rawFilePath);
+      if (ceilingCandidate) {
+        try {
+          lstatSync(ceilingCandidate);
+          targetLex = ceilingCandidate;
+          allowedRoot = ceilingAbs;
+        } catch {
+          // Entry does not exist under ceilingAbs; fall through to scratch or containment/ENOENT.
+        }
+      }
+    }
+  }
+
+  if (!targetLex) {
+    const scratchReal = resolveSanctionedScratchRoot(rawFilePath);
+    if (scratchReal) {
+      targetLex = resolve(rawFilePath);
+      allowedRoot = scratchReal;
+    }
+  }
+
+  if (!targetLex) {
     return { ok: false, error: `filePath must stay within projectRoot (${effectiveRootReal}): ${rawFilePath}` };
   }
 
@@ -206,8 +281,8 @@ function readBoundedProjectFile(
   } catch {
     return { ok: false, error: `File not found: ${rawFilePath}` };
   }
-  if (!isWithinRoot(targetReal, effectiveRootReal)) {
-    return { ok: false, error: `filePath must stay within projectRoot (${effectiveRootReal}): ${rawFilePath}` };
+  if (!isWithinRoot(targetReal, allowedRoot)) {
+    return { ok: false, error: `filePath must stay within projectRoot (${allowedRoot}): ${rawFilePath}` };
   }
 
   let fd: number | undefined;
@@ -293,11 +368,12 @@ function resolveEffectiveRoot(
   return { ok: true, effectiveRoot: candidateReal, ceilingAbs };
 }
 
-export function inferEnvironmentFromPath(filePath: string): 'astro' | 'js' | 'ts' | undefined {
+export function inferEnvironmentFromPath(filePath: string): 'html' | 'astro' | 'js' | 'ts' | undefined {
   const lower = filePath.toLowerCase();
   if (lower.endsWith('.astro')) return 'astro';
   if (lower.endsWith('.ts') || lower.endsWith('.mts') || lower.endsWith('.cts')) return 'ts';
   if (lower.endsWith('.js') || lower.endsWith('.mjs') || lower.endsWith('.cjs')) return 'js';
+  if (lower.endsWith('.php') || lower.endsWith('.phtml')) return 'html';
   return undefined;
 }
 
@@ -318,7 +394,7 @@ function resolveSourceInput(
   | { ok: false; result: CallToolResult } {
   const rootCheck = resolveEffectiveRoot(serverProjectRoot, input.projectRoot);
   if (!rootCheck.ok) return rootCheck;
-  const { effectiveRoot } = rootCheck;
+  const { effectiveRoot, ceilingAbs } = rootCheck;
 
   const inlineCandidates = [input.code, input.html, input.markup].filter((v): v is string => v !== undefined);
   if (input.code !== undefined && input.html !== undefined && input.code !== input.html) {
@@ -334,7 +410,7 @@ function resolveSourceInput(
     };
   }
   if (input.filePath !== undefined) {
-    const fileRead = readBoundedProjectFile(effectiveRoot, input.filePath, maxBytes);
+    const fileRead = readBoundedProjectFile(effectiveRoot, input.filePath, maxBytes, ceilingAbs);
     if (!fileRead.ok) {
       return {
         ok: false,
@@ -365,6 +441,9 @@ function handleValidateCall(raw: unknown, projectRoot: string): CallToolResult {
     environment: resolved.environment,
     stylePack: input.stylePack,
     allowClasses: input.allowClasses,
+    scope: input.scope,
+    cms: input.cms,
+    allowedOrigins: input.allowedOrigins,
     projectRoot: resolved.effectiveProjectRoot,
   }));
 }
@@ -445,7 +524,7 @@ function buildTools(counts: {
     {
       name: 'validate_composition',
       title: toolTitle('validate_composition'),
-      description: '[STAGE 4: QUALITY AUDIT] Statically check HTML/Astro/JS/TS source (inline code/html or filePath + projectRoot) for Basecoat 1.4.5 traps, semantic rhythm (-m*-px allowed), FSM bindings, unlayered resets, legacy classes, and WCAG/APCA contrast.',
+      description: '[STAGE 4: QUALITY AUDIT] Statically check HTML/Astro/PHP/JS/TS source (inline code/html, workspace filePath, or sanctioned brain scratch/ path) with optional scope="main", cms=true, and allowedOrigins (auto-detects canonical same-origin assets) for Basecoat 1.4.5 traps, rhythm, FSM bindings, unlayered resets, legacy classes, and WCAG/APCA contrast.',
       inputSchema: ValidateCompositionSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => handleValidateCall(raw, projectRoot),
@@ -453,7 +532,7 @@ function buildTools(counts: {
     {
       name: 'validate_markup',
       title: toolTitle('validate_markup'),
-      description: '[STAGE 4: QUALITY AUDIT] Alias of validate_composition. Statically check HTML/Astro/JS/TS markup (code/html/filePath) for Basecoat 1.4.5 syntax, rhythm, FSM, and contrast issues.',
+      description: '[STAGE 4: QUALITY AUDIT] Alias of validate_composition. Statically check HTML/Astro/PHP/JS/TS markup (inline, filePath, or scratch/ path; supports scope="main", cms=true, allowedOrigins) for Basecoat 1.4.5 syntax, rhythm, FSM, and contrast issues.',
       inputSchema: ValidateCompositionSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => handleValidateCall(raw, projectRoot),
@@ -516,7 +595,7 @@ function buildTools(counts: {
     {
       name: 'get_rhythm_rules',
       title: toolTitle('get_rhythm_rules'),
-      description: 'Read effective semantic rhythm rules by family using profile, profileId, density, or densityProfile ("compact", "comfortable", "mira" aliases supported) and limit up to 100. Supports .basecoat/rhythm.json overrides.',
+      description: 'Read effective semantic rhythm rules by family using profile, profileId, density, or densityProfile ("compact", "comfortable", "mira" aliases supported; exposes requestedProfile, resolvedDensity, and approvedSpacingSteps) and limit up to 100. Supports .basecoat/rhythm.json overrides.',
       inputSchema: GetRhythmRulesSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => handleGetRhythmRules(raw as z.infer<typeof GetRhythmRulesSchema>, projectRoot),
@@ -532,7 +611,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_setup_config',
       title: toolTitle('basecoat_setup_config'),
-      description: '[STAGE 1: ARCHITECT] Generate Tailwind CSS v4 @import directives, Basecoat 1.4.5 style pack, optional typeset.css, OKLCH tokens, and dark-mode bootstrap. Pass components: [...] for < 85 KB modular CSS targeting Mobile PageSpeed 100.',
+      description: '[STAGE 1: ARCHITECT] Generate Tailwind CSS v4 @import directives, Basecoat 1.4.5 style pack, php/wordpress @tailwindcss/cli + @source setup, optional typeset.css, OKLCH tokens, and dark-mode bootstrap. Pass components: [...] for lean modular CSS (< 85 KB) targeting Mobile PageSpeed 100.',
       inputSchema: SetupConfigSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => stageJsonResult(runSetupConfig(raw as z.infer<typeof SetupConfigSchema>), DEFAULT_STAGE_MAX_BYTES),
@@ -602,7 +681,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_quality_inspector',
       title: toolTitle('basecoat_quality_inspector'),
-      description: '[STAGE 4: QUALITY AUDIT] Audit inline code, single filePath, batch filePaths/files (up to 1000) across HTML/Astro/JS/TS, or inline snippets (up to 200) with Score (0-100), Grade (A-F), auto-inferred projectRoot CSS/component-style/JS/TS discovery, Astro frontmatter expansion, and 15 Basecoat layout/theme/a11y traps.',
+      description: '[STAGE 4: QUALITY AUDIT] Audit inline code, single filePath, batch filePaths/files (up to 1000, including sanctioned brain scratch/ paths) across HTML/Astro/PHP/JS/TS, or inline snippets (up to 200) with Score (0-100), Grade (A-F), scope="main" & cms=true live-page mode, auto canonical same-origin detection, zero-JS <details name>/--slider-value support, auto-inferred projectRoot CSS/JS discovery, and 16 Basecoat layout/theme/a11y traps.',
       inputSchema: QualityInspectorSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => {
@@ -645,6 +724,9 @@ function buildTools(counts: {
               densityProfile: input.densityProfile,
               stylePack: input.stylePack,
               allowClasses: input.allowClasses,
+              scope: input.scope,
+              cms: input.cms,
+              allowedOrigins: input.allowedOrigins,
               enforceFsm: input.enforceFsm,
               includeResults: true,
             }),
@@ -684,6 +766,9 @@ function buildTools(counts: {
               densityProfile: input.densityProfile,
               stylePack: input.stylePack,
               allowClasses: input.allowClasses,
+              scope: input.scope,
+              cms: input.cms,
+              allowedOrigins: input.allowedOrigins,
               enforceFsm: input.enforceFsm,
             }),
             DEFAULT_STAGE_MAX_BYTES,
@@ -705,7 +790,7 @@ function buildTools(counts: {
           }
           const rootCheck = resolveEffectiveRoot(projectRoot, input.projectRoot);
           if (!rootCheck.ok) return rootCheck.result;
-          const { effectiveRoot } = rootCheck;
+          const { effectiveRoot, ceilingAbs } = rootCheck;
           const batchItems: Array<{
             filePath: string;
             code: string;
@@ -713,7 +798,7 @@ function buildTools(counts: {
             environment?: 'html' | 'astro' | 'js' | 'ts' | 'react' | 'vue' | 'svelte';
           }> = [];
           for (const rawPath of input.filePaths) {
-            const fileRead = readBoundedProjectFile(effectiveRoot, rawPath, QUALITY_INSPECTOR_MAX_BYTES);
+            const fileRead = readBoundedProjectFile(effectiveRoot, rawPath, QUALITY_INSPECTOR_MAX_BYTES, ceilingAbs);
             if (!fileRead.ok) {
               return {
                 ...jsonResult({ error: fileRead.error }),
@@ -737,6 +822,9 @@ function buildTools(counts: {
               densityProfile: input.densityProfile,
               stylePack: input.stylePack,
               allowClasses: input.allowClasses,
+              scope: input.scope,
+              cms: input.cms,
+              allowedOrigins: input.allowedOrigins,
               enforceFsm: input.enforceFsm,
             }),
             DEFAULT_STAGE_MAX_BYTES,
@@ -757,6 +845,9 @@ function buildTools(counts: {
             environment: resolved.environment,
             stylePack: input.stylePack,
             allowClasses: input.allowClasses,
+            scope: input.scope,
+            cms: input.cms,
+            allowedOrigins: input.allowedOrigins,
             enforceFsm: input.enforceFsm,
             projectRoot: resolved.effectiveProjectRoot,
           }),
@@ -897,10 +988,10 @@ function expandPrompt(name: string, args: Record<string, string>): string {
       const density = args.density || 'standard';
       return (
         `Build a Basecoat UI 1.4.5 "${pageType}" page (stylePack: ${stylePack}, density: ${density}) using the 4-stage offline workflow:\n` +
-        `1. Stage 1: Call basecoat_setup_config { stylePack: "${stylePack}", components: [...] } (keep CSS < 85 KB) and basecoat_page_architect { list: true, intent: "${pageType}" } -> pageId for scaffold + antiSlopRequirements.\n` +
+        `1. Stage 1: Call basecoat_setup_config { stylePack: "${stylePack}", components: [...] } (supports astro, vanilla, nextjs, sveltekit, vite, htmx, php, wordpress; keep CSS < 85 KB) and basecoat_page_architect { list: true, intent: "${pageType}" } -> pageId for scaffold + antiSlopRequirements.\n` +
         `2. Stage 2: Call basecoat_rules_enforcer { category: "all" } and basecoat_creative_director { topic: "all", stylePack: "${stylePack}", density: "${density}", trend: true }.\n` +
-        `3. Stage 3: Call basecoat_compose_stack ({ shellId | stacks, includeController: true }) or basecoat_component_syntax ({ components: [...], size }) (note Mira .btn heights 20/24/28/32px, form-bar h-9=36px vs Vega 32/36/40px; never put border or max-w-prose on .card).\n` +
-        `4. Stage 4: Audit assembled HTML/Astro via basecoat_quality_inspector (filePaths/code, stylePack: "${stylePack}", enforceFsm: true) targeting Score >= 90 / Grade A.`
+        `3. Stage 3: Call basecoat_compose_stack ({ shellId | stacks, includeController: true }) or basecoat_component_syntax ({ components: [...], size }) (set data-icon="inline-start|inline-end" on .btn SVGs; Mira .btn heights 20/24/28/32px, form-bar h-9=36px vs Vega 32/36/40px; never put border or max-w-prose on .card).\n` +
+        `4. Stage 4: Audit assembled HTML/Astro/PHP via basecoat_quality_inspector (filePaths/code, stylePack: "${stylePack}", enforceFsm: true; pass scope: "main", cms: true for live CMS pages) targeting Score >= 90 / Grade A.`
       );
     }
     case 'audit_markup': {
@@ -908,7 +999,7 @@ function expandPrompt(name: string, args: Record<string, string>): string {
       const density = args.densityProfile ? ` with densityProfile: "${args.densityProfile}"` : '';
       return (
         `Audit this Basecoat markup${density}:\n\n${markup}\n\n` +
-        `Run basecoat_quality_inspector (enforceFsm: true; accepts filePaths/files up to 1000, snippets up to 200, or inline code) for Score/Grade and layout/theme traps (monolithic CSS, --card==--secondary, .card+max-w-prose, inline height mismatch, nested links), then validate_composition. Check basecoat://design/theming and basecoat://design/rhythm for repairs.`
+        `Run basecoat_quality_inspector (enforceFsm: true; accepts filePaths/files up to 1000 incl. scratch/, snippets up to 200, or inline code; use scope: "main" + cms: true for rendered WordPress/CMS pages) for Score/Grade and 16 layout/theme/a11y traps (monolithic CSS, --card==--secondary, .card+max-w-prose, inline height mismatch, missing .btn data-icon, nested links), then validate_composition. Check basecoat://design/theming and basecoat://design/rhythm for repairs.`
       );
     }
     case 'build_agent_chat': {
@@ -1138,11 +1229,11 @@ export function createServer(projectRoot = process.cwd()): Server {
   const MACRO_INSTRUCTIONS = [
     `Offline Basecoat UI 1.4.5 MCP (${counts.components} components, ${counts.pages} page blueprints, ${counts.blocks} macro blocks, 24 shells / ${counts.stacks} stacks, ${counts.charts} charts, ${counts.fsmRecipes} FSM recipes).`,
     '4-Stage Workflow (cheap-first):',
-    '1. Stage 1: basecoat_setup_config (pass components: [...] for < 85 KB modular CSS; single pack only) & basecoat_page_architect ({ list: true, shellKind, saasArchetype } -> pageId).',
+    '1. Stage 1: basecoat_setup_config (supports astro..htmx, php, wordpress; pass components: [...] for < 85 KB modular CSS; single pack only) & basecoat_page_architect ({ list: true, shellKind, saasArchetype } -> pageId).',
     '2. Stage 2: basecoat_rules_enforcer & basecoat_creative_director (11 creative groups incl. anti-slop/composition, Kanso rhythm, style packs vega..rhea).',
-    '3. Stage 3: basecoat_compose_stack ({ shellId | stacks, includeController: true }), basecoat_component_syntax ({ component | components: [...], size }; Mira button 20/24/28/32px, form-bar 36px vs Vega 32/36/40px), basecoat_list_charts & basecoat_get_chart_blueprint.',
-    '4. Stage 4: basecoat_quality_inspector (supports batch filePaths/files up to 1000, snippets up to 200, JS/TS binders & SSR HTML builders, projectRoot CSS/component-style/hook/const discovery, Astro frontmatter consts, -m*-px overlap, 15 layout/theme/a11y traps) & validate_composition / validate_markup.',
-    'Stateful macro graph: begin_design -> search_macro_blocks / get_macro_block -> apply_design_patch -> get_design_context -> validate_design -> search_components / get_component_details -> get_rhythm_rules (profile/profileId/density, limit<=100) / get_fsm_recipe.',
+    '3. Stage 3: basecoat_compose_stack ({ shellId | stacks, includeController: true }), basecoat_component_syntax ({ component | components: [...], size }; set data-icon on labeled .btn SVGs; Mira button 20/24/28/32px, form-bar 36px vs Vega 32/36/40px), basecoat_list_charts & basecoat_get_chart_blueprint.',
+    '4. Stage 4: basecoat_quality_inspector (supports batch filePaths/files up to 1000 incl. scratch/, snippets up to 200, HTML/Astro/PHP/JS/TS, scope="main" + cms=true live CMS mode, auto canonical same-origin assets, zero-JS <details name>/--slider-value, projectRoot CSS/hook/const discovery, 16 layout/theme/a11y traps) & validate_composition / validate_markup.',
+    'Stateful macro graph: begin_design -> search_macro_blocks / get_macro_block -> apply_design_patch -> get_design_context -> validate_design -> search_components / get_component_details -> get_rhythm_rules (exposes requestedProfile, resolvedDensity, approvedSpacingSteps; limit<=100) / get_fsm_recipe.',
     'Compose leaves in this order: content hierarchy -> layout -> component selection -> spacing -> typography -> final composition.',
     'Invariants: keep .card clean (no border, no max-w-prose), open hairline rows for dense feeds, match inline control heights in flex/grid bars, min-w-0 inside grid lists, html.dark + themeMode only.',
     'Resources: basecoat://design/{theming,rhythm}, basecoat://integration/frameworks, basecoat://project/context, basecoat://catalog/{components,stacks,charts,rules,pages,principles}, basecoat://skills/components/{id}.',

@@ -639,7 +639,10 @@ export function runComponentSyntax(
   const skillUri = `basecoat://skills/components/${id}`;
   const sizeHeights =
     id === 'button'
-      ? { mira: 'xs:20px sm:24px default:28px lg:32px (form-bar:h-9=36px)', vega: 'sm:32px default:36px lg:40px' }
+      ? {
+          mira: 'xs:20px sm:24px default:28px lg:32px (form-bar:h-9=36px)',
+          vega: 'sm:32px/px-2.5 default:36px/px-2.5 lg:40px/px-4 (set data-icon on inline SVGs)',
+        }
       : undefined;
 
   const granularCss = resolveGranularCssComponents([id]);

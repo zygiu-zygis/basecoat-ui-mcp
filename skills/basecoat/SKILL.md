@@ -25,11 +25,11 @@ Basecoat UI is a lightweight, headless component library built on pure Basecoat 
 ## 4-Stage Intent-Driven Tooling Sequence
 
 Before authoring custom markup, execute the 4-stage `basecoat-ui-mcp` workflow:
-1. **Stage 1: Layout Scaffold (`basecoat_page_architect`)**: Search and retrieve structural scaffolds (e.g. `workspace-dashboard`, `auth-split-flow`, `workspace-detail`, `workspace-settings`).
+1. **Stage 1: Setup & Layout Scaffold (`basecoat_setup_config` + `basecoat_page_architect`)**: Generate the CSS/pack imports (`framework`, `stylePack`, `components: [...]` so `@import "basecoat-css/base";` and `@import "basecoat-css/styles/<pack>";` are never skipped), then retrieve structural scaffolds (e.g. `workspace-dashboard`, `auth-split-flow`, `workspace-detail`, `workspace-settings`).
 2. **Stage 2a: Technical Rules (`basecoat_rules_enforcer`)**: Retrieve Tailwind v4 constraints, FSM contracts, semantic token pairings, and HTML landmark requirements.
 3. **Stage 2b: Creative Direction (`basecoat_creative_director`)**: Apply typography ladders, optical spacing rhythm (4px/8px), style packs (`vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea`), and Kanso minimalism.
-4. **Stage 3: Component Syntax (`basecoat_component_syntax`)**: Retrieve copy-pasteable component markup pre-configured with FSM state variants and `skillUri` pointers (`basecoat://skills/components/<id>`).
-5. **Stage 4: Quality Inspection (`basecoat_quality_inspector`)**: Audit markup for accessibility, syntax compliance, and token integrity (target score: 90+).
+4. **Stage 3: Component Syntax (`basecoat_component_syntax`)**: Batch-retrieve copy-pasteable component markup (`components: [...]`) pre-configured with Basecoat 1.4.5 attributes (`data-variant`/`data-size` instead of pre-1.0 `btn-lg`/`btn-primary`), FSM state variants, and `skillUri` pointers (`basecoat://skills/components/<id>`). Native `<details name="...">` accordions and custom `--slider-value` range controllers require zero extra Basecoat JS imports.
+5. **Stage 4: Quality Inspection (`basecoat_quality_inspector`)**: Audit inline code, workspace files, or Antigravity `scratch/*.html` captures (`filePaths`) for accessibility, syntax compliance, and token integrity (target score: 90+). For rendered live CMS/SSR pages (WordPress/Drupal/Shopify), pass `scope: "main"`, `cms: true`, and optional `allowedOrigins` so core/plugin embeds and same-origin assets do not pollute the audit.
 
 ## Master Directives & Guides
 

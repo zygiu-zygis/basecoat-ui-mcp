@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
 import {
   discoverProjectClassBranches,
+  prepareInspectionCode,
   validateComposition,
   VALIDATE_COMPOSITION_MAX_BYTES,
   type CompositionIssue,
@@ -102,6 +103,19 @@ export const qualityInspectorInputShape = {
     .max(64)
     .optional()
     .describe('Additional custom project CSS classes to allow alongside Basecoat component namespaces.'),
+  scope: z
+    .enum(['document', 'main'])
+    .optional()
+    .describe('Inspection scope: "document" (full file, default) or "main" (isolate <main>...</main> preserving original 1-based line numbers for rendered CMS/SSR pages).'),
+  cms: z
+    .boolean()
+    .optional()
+    .describe('Rendered CMS/SSR live-page mode (WordPress/Drupal/Shopify): ignores CMS core inline resets, host runtime scripts, and third-party plugin embeds (.gform_wrapper, .wpcf7, #wpadminbar) while auditing Basecoat markup.'),
+  allowedOrigins: z
+    .array(z.string().max(200))
+    .max(16)
+    .optional()
+    .describe('Self-hosted site origins (e.g. ["scheme://www.example.com"]) treated as local assets rather than external CDN dependencies (canonical/og:url origin is auto-detected).'),
 };
 
 export type QualityInspectorInput = z.infer<z.ZodObject<typeof qualityInspectorInputShape>>;
@@ -195,6 +209,12 @@ function defaultRepairForIssue(issue: CompositionIssue): string {
       return 'Add flex-row (or flex-col) explicitly to .field > [role="group"] when using flex-wrap.';
     case 'a11y-nested-interactive':
       return 'Unnest interactive <a>/<button> elements and place secondary links as siblings above stretched overlay links.';
+    case 'missing-js-module':
+      return 'Load the granular Basecoat JS controller module (or use native <details name> / custom --slider-value JS).';
+    case 'missing-js-runtime':
+      return 'Load "basecoat-css/basecoat" before granular Basecoat component scripts.';
+    case 'btn-icon-data-attribute':
+      return 'Add data-icon="inline-start" (leading) or data-icon="inline-end" (trailing) to <svg> inside .btn so Basecoat balances inline padding.';
     default:
       return issue.message;
   }
@@ -204,14 +224,17 @@ export function runQualityInspector(
   code: string,
   options: ValidationOptions & { enforceFsm?: boolean } = {},
 ) {
-  const base = validateComposition(code, {
+  const prepared = prepareInspectionCode(code, options);
+  const base = validateComposition(prepared.code, {
     ...options,
     checkLegacySyntax: true,
     maxBytes: options.maxBytes ?? QUALITY_INSPECTOR_MAX_BYTES,
+    _preparedOrigins: prepared.origins,
+    _skipPrepare: true,
   });
   const allIssues: CompositionIssue[] = [...base.issues];
 
-  const parsed = parseHtmlWithDiagnostics(code, discoverProjectClassBranches(options.projectRoot), {
+  const parsed = parseHtmlWithDiagnostics(prepared.code, discoverProjectClassBranches(options.projectRoot), {
     scriptModule: options.environment === 'js' || options.environment === 'ts',
   });
   const seenRulesOnNodes = new Set<string>();
@@ -255,6 +278,62 @@ export function runQualityInspector(
             message: 'Element with [data-icon] has manual sizing classes; Basecoat handles data-icon dimensions.',
             repair: 'Remove manual size-4 / w-4 h-4 on [data-icon].',
           });
+        }
+      }
+    }
+
+    // 2B. Labeled .btn with inline <svg> missing data-icon="inline-start|inline-end"
+    if ((node.tag === 'button' || node.tag === 'a') && node.classes.includes('btn')) {
+      const dataSize = node.attrs['data-size'] ?? '';
+      const isIconSized =
+        dataSize.startsWith('icon') ||
+        node.classes.some(c => /^size-\d+$/.test(c)) ||
+        (node.classes.some(c => /^w-\d+$/.test(c)) && node.classes.some(c => /^h-\d+$/.test(c)));
+      if (!isIconSized) {
+        const svgs: typeof parsed.nodes = [];
+        let hasVisibleLabel = (node.textContent ?? '').replace(/<\?[\s\S]*?\?>/g, '').trim().length > 0;
+        for (let j = idx + 1; j < parsed.nodes.length; j++) {
+          const cand = parsed.nodes[j]!;
+          let ptr = cand.parent;
+          let isDescendant = false;
+          let insideSvgOrSrOnly = false;
+          while (ptr !== null) {
+            if (ptr === idx) {
+              isDescendant = true;
+              break;
+            }
+            const anc = parsed.nodes[ptr]!;
+            if (anc.tag === 'svg' || anc.classes.includes('sr-only')) {
+              insideSvgOrSrOnly = true;
+            }
+            ptr = anc.parent;
+          }
+          if (!isDescendant || insideSvgOrSrOnly) continue;
+          if (cand.tag === 'svg') {
+            if (!cand.classes.includes('animate-spin') && !cand.classes.includes('sr-only')) {
+              svgs.push(cand);
+            }
+            continue;
+          }
+          if (!cand.classes.includes('sr-only')) {
+            const txt = (cand.textContent ?? '').replace(/<\?[\s\S]*?\?>/g, '').trim();
+            if (txt.length > 0) hasVisibleLabel = true;
+          }
+        }
+        if (hasVisibleLabel && svgs.length > 0 && svgs.every(s => s.attrs['data-icon'] === undefined)) {
+          const targetSvg = svgs[0]!;
+          const key = `btn-icon-data-attribute:${targetSvg.line}`;
+          if (!seenRulesOnNodes.has(key)) {
+            seenRulesOnNodes.add(key);
+            allIssues.push({
+              line: targetSvg.line,
+              column: targetSvg.column,
+              rule: 'btn-icon-data-attribute',
+              severity: 'warning',
+              message: 'Inline <svg> inside labeled .btn is missing data-icon="inline-start|inline-end", causing asymmetric optical padding.',
+              repair: 'Add data-icon="inline-start" (leading) or data-icon="inline-end" (trailing) on <svg> inside .btn.',
+            });
+          }
         }
       }
     }

@@ -2,6 +2,29 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 2.3.2 - 2026-12-18
+
+### Added
+- **First-Class `php` / `wordpress` Setup & `btn-icon-data-attribute` Trap (`src/tools/setup-config.ts`, `src/tools/quality-inspector.ts`, `src/server/stdio.ts`)**:
+  - Added `framework: "php" | "wordpress"` and `environment: "php"` to `basecoat_setup_config` with `@tailwindcss/cli`, `@source` template scanning, `wp_enqueue_style` cache-busting, and `bundleTip` guidance for ultra-lean public/CMS CSS bundles.
+  - Added `btn-icon-data-attribute` (16th layout/a11y trap) to flag labeled `.btn` elements whose inline `<svg>` lacks `data-icon="inline-start|inline-end"` (which causes asymmetric optical padding in Vega/Mira) and clarified Vega `.btn` padding + `data-icon` notes in `basecoat_component_syntax` `sizeHeights`.
+  - Added `--scope <document|main>`, `--cms`, and `.php`/`.phtml` scanning to `basecoat-ui-mcp --inspect`.
+- **MCP Descriptions, Prompts, & Skill Vault Alignment (`src/server/index.ts`, `skills/basecoat/SKILL.md`, `skills/basecoat/mcp.md`, `.claude/rules/basecoat.md`, `templates/cursor/basecoat-designer.mdc`, `README.md`, `ARCHITECTURE.md`)**:
+  - Updated MCP tool descriptions, prompts (`build_page`, `audit_markup`), `MACRO_INSTRUCTIONS`, Skill Vault docs, and Cursor/Claude rules to cover Stage-1 `basecoat_setup_config`, `php`/`wordpress`, `scope: "main"`, `cms: true`, sanctioned `scratch/` reads, and 16 layout/a11y traps.
+
+### Fixed
+- **Sanctioned Scratch & Workspace-Root `filePaths` Containment (`src/server/index.ts`)**:
+  - Allowed `filePath`/`filePaths` reads from sanctioned Antigravity scratch directories (`~/.gemini/antigravity/brain/<convId>/scratch` or `ANTIGRAVITY_SCRATCH_DIR`) and workspace-root fallback when `projectRoot` targets a theme subdirectory while keeping `realpath` containment, `O_NOFOLLOW`, symlink refusal, and `..` traversal rejection intact.
+- **Rendered CMS/SSR Live-Page Audit Mode (`src/tools/validate.ts`, `src/tools/quality-inspector.ts`, `src/server/index.ts`)**:
+  - Added `scope: "main"` (line-preserving `<main>` isolation), `cms: true` (masking `.gform_wrapper`, `.wpcf7`, `#wpadminbar`, and WordPress `*-inline-css` core resets), and `allowedOrigins` + automatic `canonical`/`og:url`/`base` same-origin detection so self-hosted site assets do not fail `cdn-dependency` and HTML prose does not trigger `runtime-network`.
+  - Expanded `buildProjectCache` CSS discovery to cover `theme/`, `themes/`, `assets/`, `css/`, and root depth-2 stylesheets, and inferred `html` environment for `.php`/`.phtml` files.
+- **Smart Accordion & Range Controller Detection + Environment-Accurate Warnings (`src/tools/validate.ts`)**:
+  - Skipped `missing-js-module` / `missing-js-runtime` when `.accordion` uses native `<details name="...">` or `data-multiple`, or when `input[type="range"]` is paired with an inline `--slider-value`/`--range-fill` script, and tailored non-Astro `missing-js-module` messages to HTML/bundled contexts.
+- **Transparent `get_rhythm_rules` Alias & Spacing Metadata (`src/semantics/tools.ts`)**:
+  - Exposed `requestedProfile`, `resolvedDensity`, and `approvedSpacingSteps` when profile/density aliases (such as `comfortable` or `mira`) map to `default`.
+- **Skill & Rule Workflow Guidance (`skills/basecoat/SKILL.md`, `.claude/rules/basecoat.md`)**:
+  - Added `basecoat_setup_config` to Stage 1, batch `basecoat_component_syntax` + zero-JS pattern guidance to Stage 3, and `scope`/`cms`/`allowedOrigins`/`scratch` inspection notes to Stage 4.
+
 ## 2.3.1 - 2026-12-14
 
 ### Security

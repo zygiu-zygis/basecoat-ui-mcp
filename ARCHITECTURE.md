@@ -55,7 +55,7 @@ The package-facing commands are:
 
 | Tool Name | Category | Description | Mode |
 | --- | --- | --- | --- |
-| `basecoat_setup_config` | Setup & Config | Generates framework boilerplates, Tailwind CSS 4 imports, OKLCH variables, and no-flash dark mode scripts | Read-only |
+| `basecoat_setup_config` | Setup & Config | Generates Tailwind CSS 4 imports, OKLCH tokens, no-flash dark mode, and PHP/WordPress `@tailwindcss/cli` setup | Read-only |
 | `basecoat_page_architect` | Intent Fast Path | Plans complete layout scaffolds with container grid contracts and explicit slot topology | Read-only |
 | `basecoat_compose_stack` | Intent Fast Path | Assembles composable component stacks into canonical shells (sidebar-01..16, topbar, inset, split) with slot hydration | Read-only |
 | `basecoat_rules_enforcer` | Intent Fast Path | Enforces technical constraints across Tailwind v4, FSM state contracts, semantic tokens, and dashboard rules | Read-only |
@@ -63,7 +63,7 @@ The package-facing commands are:
 | `basecoat_component_syntax` | Intent Fast Path | Delivers copy-pasteable HTML/Astro component markup with FSM state variants, inline SVG icons, and `skillUri` | Read-only |
 | `basecoat_list_charts` | Charts & Data Viz | Lists and filters 56 theme-aware chart blueprints across 7 categories with keyword search | Read-only |
 | `basecoat_get_chart_blueprint` | Charts & Data Viz | Retrieves chart HTML using semantic CSS tokens (`--chart-1..5`) and mount scripts for 5 frameworks | Read-only |
-| `basecoat_quality_inspector` | Quality & Audit | Audits HTML/Astro markup with Score (0-100), letter grade, syntax violations, a11y omissions, and auto-fix suggestions | Read-only |
+| `basecoat_quality_inspector` | Quality & Audit | Audits HTML/Astro/PHP/JS/TS and live CMS pages (`scope="main"`, `cms=true`, `scratch/` paths) with Score (0-100), letter grade, 16 traps, syntax violations, a11y omissions, and auto-fix suggestions | Read-only |
 | `search_components` | Components | Searches up to 8 compact component summaries by intent and/or query across 71 curated components | Read-only |
 | `get_component_details` | Components | Retrieves minimal component template, dependencies, and composition guidance (<= 1,999 UTF-8 bytes) | Read-only |
 | `get_component_html` | Components | Retrieves HTML markup template and dependencies for any curated component | Read-only |
@@ -221,7 +221,7 @@ Consumer rule templates: `templates/cursor/basecoat-designer.mdc` and `.claude/r
 
 ## Host project context
 
-Project root comes from `--project-root`, then `BASECOAT_PROJECT_ROOT`, then the launch directory (or enclosing `.git`/`pnpm-workspace.yaml`/`package.json` root for explicit `filePath`/`filePaths` audits when `projectRoot` is omitted). `DESIGN.md`, `.basecoat/rhythm.json`, and explicit `filePath`/`filePaths` audit reads (`<= 256 KiB` for `validate_composition`, `<= 512 KiB` for `basecoat_quality_inspector`) enforce `realpath` containment inside `effectiveRoot`, refuse symlinks (`O_NOFOLLOW`), and check file size before reading. Each `DESIGN.md` resource request re-reads the file so edits are visible immediately, and content is labeled untrusted design data.
+Project root comes from `--project-root`, then `BASECOAT_PROJECT_ROOT`, then the launch directory (or enclosing `.git`/`pnpm-workspace.yaml`/`package.json` root for explicit `filePath`/`filePaths` audits when `projectRoot` is omitted). `DESIGN.md`, `.basecoat/rhythm.json`, and explicit `filePath`/`filePaths` audit reads (`<= 256 KiB` for `validate_composition`, `<= 512 KiB` for `basecoat_quality_inspector`) enforce `realpath` containment inside `effectiveRoot` (plus workspace-root `ceilingAbs` fallback and sanctioned Antigravity `brain/*/scratch/` directories), refuse symlinks (`O_NOFOLLOW`), and check file size before reading. Each `DESIGN.md` resource request re-reads the file so edits are visible immediately, and content is labeled untrusted design data.
 
 The server writes only its own `.basecoat/designer/` store. Immutable publication
 fsyncs the temporary file and directory before linking the final name, then
