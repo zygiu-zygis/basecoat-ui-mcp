@@ -109,6 +109,8 @@ export const CREATIVE_PRINCIPLES: CreativePrinciple[] = [
   { id: 'BC-15', name: 'Choice Group Fieldsets', principle: 'Group multiple related radio or checkbox options within a semantic fieldset and legend.', domain: 'forms' },
   { id: 'BC-16', name: 'Accessible Chart Twins', principle: 'SVG and canvas data visualizations must provide companion screen-reader table data.', domain: 'accessibility' },
   { id: 'BC-17', name: 'Realistic Domain Data', principle: 'Use authentic domain identifiers and realistic metrics; forbid Lorem Ipsum filler text.', domain: 'content' },
+  { id: 'BC-18', name: 'Modern Web Typography & Optical Trim', principle: 'Use text-balance on headings, text-pretty on body copy, text-box: trim-both cap alphabetic for flush icon alignment, and <meta name="text-scale" content="scale">.', domain: 'typography' },
+  { id: 'BC-19', name: 'Declarative Native Web Controls', principle: 'Prefer native <dialog closedby="any">, command="show-modal" invokers, <details name>, <search>, field-sizing: content, :user-invalid, and !event.isComposing over JS shims.', domain: 'semantics' },
 ];
 
 const STYLE_PACKS: Record<string, { importCss: string; aesthetic: string }> = {
@@ -282,7 +284,7 @@ export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRo
         'data/meta: text-sm text-muted-foreground tabular-nums (tables, secondary labels)',
         'caption: text-xs text-muted-foreground (badges, kbd, timestamps)',
       ],
-      opticalRules: 'No eyebrow/kicker above headings. More space above a heading than below it. tabular-nums on all numeric data.',
+      opticalRules: 'No eyebrow/kicker above headings. More space above a heading than below it. tabular-nums on all numeric data. Use text-balance on headings, text-pretty on body copy, text-box: trim-both cap alphabetic for flush icon alignment, and <meta name="text-scale" content="scale">.',
     },
     whitespace: {
       opticalGrid: '4px/8px grid (1 unit = 4px; base rhythm = 8px).',

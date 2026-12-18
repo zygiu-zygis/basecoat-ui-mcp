@@ -3,7 +3,7 @@ import rulesCatalog from '../data/catalog/implementation-rules.json' with { type
 import { defaultSemanticsStore } from '../semantics/index.js';
 import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
 import { parseHtmlWithDiagnostics, type HtmlNode } from './html.js';
-import { INTERACTIVE_PRIMITIVES, SEMANTIC_TAGS, TW3_DEPRECATED_UTILITY } from './validate.js';
+import { hasUnsafeImeEnterSubmit, INTERACTIVE_PRIMITIVES, SEMANTIC_TAGS, TW3_DEPRECATED_UTILITY } from './validate.js';
 
 export const rulesEnforcerInputShape = {
   category: z
@@ -355,6 +355,65 @@ function checkCodeViolations(
         message: 'Multiple checkbox controls must be enclosed in a <fieldset> with a <legend>.',
       });
     }
+  }
+
+  let sem03Found = false;
+  let a11y03Found = false;
+  for (const node of parsed.nodes) {
+    if (!sem03Found && node.tag === 'dialog' && (node.attrs.role?.toLowerCase() === 'dialog' || node.attrs['aria-modal'] !== undefined)) {
+      sem03Found = true;
+      violations.push({
+        rule: 'SEM-03',
+        message: 'Native <dialog> already provides modal semantics via showModal(); omit role="dialog" and aria-modal.',
+      });
+    }
+    if (!sem03Found && (/^h[1-6]$/.test(node.tag) || node.attrs.role?.toLowerCase() === 'heading')) {
+      let p = node.parent;
+      while (p !== null) {
+        if (parsed.nodes[p]?.tag === 'summary') {
+          sem03Found = true;
+          violations.push({
+            rule: 'SEM-03',
+            message: 'Avoid headings inside <summary>; screen readers expose <summary> as a button and drop nested headings.',
+          });
+          break;
+        }
+        p = parsed.nodes[p]?.parent ?? null;
+      }
+    }
+    if (!a11y03Found && node.tag === 'form') {
+      let p = node.parent;
+      while (p !== null) {
+        if (parsed.nodes[p]?.tag === 'form') {
+          a11y03Found = true;
+          violations.push({
+            rule: 'A11Y-03',
+            message: 'Nested <form> inside <form> is invalid HTML5; keep forms unnested or use form="<form-id>".',
+          });
+          break;
+        }
+        p = parsed.nodes[p]?.parent ?? null;
+      }
+    }
+  }
+
+  const isScriptEnv = environment === 'js' || environment === 'ts';
+  const executableScripts = isScriptEnv
+    ? [code]
+    : parsed.nodes
+        .filter(
+          n =>
+            n.tag === 'script' &&
+            ['', 'module', 'text/javascript', 'application/javascript', 'text/ecmascript', 'application/ecmascript'].includes(
+              (n.attrs.type ?? '').trim().toLowerCase(),
+            ),
+        )
+        .map(n => n.content ?? '');
+  if (executableScripts.some(src => src && hasUnsafeImeEnterSubmit(src))) {
+    violations.push({
+      rule: 'FSM-04',
+      message: 'Enter keydown submit handler omits !event.isComposing, breaking IME text composition.',
+    });
   }
 
   return violations;

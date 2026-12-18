@@ -681,7 +681,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_quality_inspector',
       title: toolTitle('basecoat_quality_inspector'),
-      description: '[STAGE 4: QUALITY AUDIT] Audit inline code, single filePath, batch filePaths/files (up to 1000, including sanctioned brain scratch/ paths) across HTML/Astro/PHP/JS/TS, or inline snippets (up to 200) with Score (0-100), Grade (A-F), scope="main" & cms=true live-page mode, auto canonical same-origin detection, zero-JS <details name>/--slider-value support, auto-inferred projectRoot CSS/JS discovery, and 16 Basecoat layout/theme/a11y traps.',
+      description: '[STAGE 4: QUALITY AUDIT] Audit inline code, single filePath, batch filePaths/files (up to 1000, including sanctioned brain scratch/ paths) across HTML/Astro/PHP/JS/TS, or inline snippets (up to 200) with Score (0-100), Grade (A-F), scope="main" & cms=true live-page mode, auto canonical same-origin detection, zero-JS <details name>/--slider-value support, auto-inferred projectRoot CSS/JS discovery, and 21 Basecoat & modern-web layout/theme/a11y traps.',
       inputSchema: QualityInspectorSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => {
@@ -999,7 +999,7 @@ function expandPrompt(name: string, args: Record<string, string>): string {
       const density = args.densityProfile ? ` with densityProfile: "${args.densityProfile}"` : '';
       return (
         `Audit this Basecoat markup${density}:\n\n${markup}\n\n` +
-        `Run basecoat_quality_inspector (enforceFsm: true; accepts filePaths/files up to 1000 incl. scratch/, snippets up to 200, or inline code; use scope: "main" + cms: true for rendered WordPress/CMS pages) for Score/Grade and 16 layout/theme/a11y traps (monolithic CSS, --card==--secondary, .card+max-w-prose, inline height mismatch, missing .btn data-icon, nested links), then validate_composition. Check basecoat://design/theming and basecoat://design/rhythm for repairs.`
+        `Run basecoat_quality_inspector (enforceFsm: true; accepts filePaths/files up to 1000 incl. scratch/, snippets up to 200, or inline code; use scope: "main" + cms: true for rendered WordPress/CMS pages) for Score/Grade and 21 layout/theme/a11y/modern-web traps (monolithic CSS, --card==--secondary, .card+max-w-prose, inline height mismatch, missing .btn data-icon, :invalid vs :user-invalid, IME !isComposing, nested forms, headings in <summary>, redundant dialog role/aria-modal, nested links), then validate_composition. Check basecoat://design/theming and basecoat://design/rhythm for repairs.`
       );
     }
     case 'build_agent_chat': {
@@ -1009,7 +1009,7 @@ function expandPrompt(name: string, args: Record<string, string>): string {
         `Build a Basecoat 1.4.5 AI agent chat and reasoning workspace incorporating: ${requested}.\n` +
         `1. Load basecoat-css/typeset in CSS (@import "basecoat-css/typeset";) for streaming prose inside .message / .bubble / .trace without layout shifts.\n` +
         `2. Inspect component templates via get_component_details or basecoat_component_syntax for: message-scroller, message, bubble, trace, code-block, attachment, questionnaire, and marker.\n` +
-        `3. Load basecoat-css/basecoat + basecoat-css/code-block when copy buttons are included, and use window.basecoat.deferMutations() during streaming DOM updates.\n` +
+        `3. Load basecoat-css/basecoat + basecoat-css/code-block when copy buttons are included, use field-sizing-content (with min-h-*/max-h-*) on auto-growing prompt textareas, guard Enter-to-submit handlers with !event.isComposing && !event.shiftKey for IME safety, and use window.basecoat.deferMutations() during streaming DOM updates.\n` +
         `4. Verify the assembled chat view with basecoat_quality_inspector.`
       );
     }
@@ -1232,7 +1232,7 @@ export function createServer(projectRoot = process.cwd()): Server {
     '1. Stage 1: basecoat_setup_config (supports astro..htmx, php, wordpress; pass components: [...] for < 85 KB modular CSS; single pack only) & basecoat_page_architect ({ list: true, shellKind, saasArchetype } -> pageId).',
     '2. Stage 2: basecoat_rules_enforcer & basecoat_creative_director (11 creative groups incl. anti-slop/composition, Kanso rhythm, style packs vega..rhea).',
     '3. Stage 3: basecoat_compose_stack ({ shellId | stacks, includeController: true }), basecoat_component_syntax ({ component | components: [...], size }; set data-icon on labeled .btn SVGs; Mira button 20/24/28/32px, form-bar 36px vs Vega 32/36/40px), basecoat_list_charts & basecoat_get_chart_blueprint.',
-    '4. Stage 4: basecoat_quality_inspector (supports batch filePaths/files up to 1000 incl. scratch/, snippets up to 200, HTML/Astro/PHP/JS/TS, scope="main" + cms=true live CMS mode, auto canonical same-origin assets, zero-JS <details name>/--slider-value, projectRoot CSS/hook/const discovery, 16 layout/theme/a11y traps) & validate_composition / validate_markup.',
+    '4. Stage 4: basecoat_quality_inspector (supports batch filePaths/files up to 1000 incl. scratch/, snippets up to 200, HTML/Astro/PHP/JS/TS, scope="main" + cms=true live CMS mode, auto canonical same-origin assets, zero-JS <details name>/--slider-value, projectRoot CSS/hook/const discovery, 21 layout/theme/a11y/modern-web traps) & validate_composition / validate_markup.',
     'Stateful macro graph: begin_design -> search_macro_blocks / get_macro_block -> apply_design_patch -> get_design_context -> validate_design -> search_components / get_component_details -> get_rhythm_rules (exposes requestedProfile, resolvedDensity, approvedSpacingSteps; limit<=100) / get_fsm_recipe.',
     'Compose leaves in this order: content hierarchy -> layout -> component selection -> spacing -> typography -> final composition.',
     'Invariants: keep .card clean (no border, no max-w-prose), open hairline rows for dense feeds, match inline control heights in flex/grid bars, min-w-0 inside grid lists, html.dark + themeMode only.',

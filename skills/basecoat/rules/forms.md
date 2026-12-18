@@ -54,3 +54,10 @@ When displaying validation errors, apply BOTH state indicators:
   <p id="username-error" class="text-xs font-medium text-destructive">Username is already taken.</p>
 </div>
 ```
+
+## 6. Modern Web Form Ergonomics
+1. **Search Landmarks**: Wrap search and filter forms in `<search>` instead of `<div role="search">`.
+2. **Post-Interaction Validation**: Use CSS `:user-invalid` (Tailwind v4 `user-invalid:*`) or Basecoat `[aria-invalid="true"]` instead of raw `:invalid`, which flashes red before the user finishes typing.
+3. **Auto-Sizing Fields**: Pair `field-sizing-content` (`field-sizing: content`) with explicit `min-w-*/max-w-*` (inputs) or `min-h-*/max-h-*` (textareas) so empty controls do not collapse and long input does not break layout.
+4. **IME-Safe Enter Submit**: Always guard custom `keydown` `Enter` submit handlers (chat composers, search bars, command palettes) with `!event.isComposing`: `if (event.key === 'Enter' && !event.isComposing && !event.shiftKey)`.
+5. **Unnested Forms**: Never nest `<form>` inside `<form>`; keep forms flat or associate external controls via `form="<form-id>"`.

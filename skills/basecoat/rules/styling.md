@@ -23,3 +23,8 @@
 ## 6. Never Add `border` to `.card`
 - **Forbidden**: `<div class="card border border-border">` (creates a 2px double border).
 - **Required**: `<article class="card">` (Basecoat CSS automatically includes a 1px ring and shadow).
+
+## 7. Modern CSS Typography, Optical Trim & Content Visibility
+- **Balanced Wrapping**: Use `text-balance` on short headings (`h1`-`h3`) and `text-pretty` on long body copy (`p`, `li`, `blockquote`) to avoid single-word orphan runts.
+- **Optical Vertical Trim**: Use CSS `text-box: trim-both cap alphabetic` (where supported) instead of magic negative top margins to align text cap-height/baseline flush with icons.
+- **Non-Scrolling Clipping & Heavy Sections**: Use `overflow-clip` when scroll containers are unneeded, apply `content-visibility: auto` on heavy below-the-fold sections, and include `<meta name="text-scale" content="scale">` in `<head>` so OS text scaling works cleanly.

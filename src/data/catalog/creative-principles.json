@@ -113,6 +113,8 @@
         "Select a dense or spacious layout from the product function. Use dense layouts for dashboards that show much information. Use more space and larger gaps on landing pages that focus on one section at a time.",
         "Make the primary task and next safe action obvious in the first relevant viewport.",
         "Keep context, controls, feedback, and recovery actions near the related action.",
+        "Prefer declarative native HTML5 platform primitives: <dialog closedby=\"any\"> with command=\"show-modal\"/commandfor, <search> landmarks, <details name> + hidden=\"until-found\", and content-visibility: auto for heavy offscreen sections.",
+        "Defer form validation errors until user interaction finishes (:user-invalid or Basecoat aria-invalid), bound auto-growing inputs with field-sizing: content plus min/max constraints, and guard Enter-to-submit listeners with !event.isComposing.",
         "Match information density to task frequency, risk, and scan requirements.",
         "Design the necessary loading, empty, error, success, disabled, and permission states.",
         "Keep user context when users open details or secondary actions.",
@@ -165,7 +167,9 @@
         "Do not add eyebrow text (small text directly above a headline).",
         "Reduce large font sizes on small screens so all text fits.",
         "Use `tabular-nums` class for prices, timers, metrics, and aligned numeric data.",
-        "Use `font-mono` to display code. Also use it for text smaller than `0.75rem`."
+        "Use `font-mono` to display code. Also use it for text smaller than `0.75rem`.",
+        "Use `text-balance` on short multi-line headings (`h1`-`h3`) and `text-pretty` on long body copy (`p`, `li`, `blockquote`) to avoid orphaned single-word runts.",
+        "For optical icon-text vertical centering without magic negative margins, use CSS `text-box: trim-both cap alphabetic` where supported and opt pages into OS-level text scaling via `<meta name=\"text-scale\" content=\"scale\">`."
       ]
     },
     "creative/motion": {
@@ -174,6 +178,8 @@
       "guidance": [
         "Use motion to reinforce the concept and guide attention. Make transitions, scrolling, and interactions specific to the product. Do not add generic effects.",
         "Keep animations subtle and consistent.",
+        "For native `<details>` and `<dialog>` disclosures, prefer `interpolate-size: allow-keywords` and `transition-behavior: allow-discrete` over JavaScript height polling.",
+        "Gate non-essential travel, scale, and reveal transitions behind `@media (prefers-reduced-motion: no-preference)` or Tailwind `motion-safe:` utilities.",
         "Do not use an animation if it distracts from an important element. For example, a hero animation loop distracts users from the primary action.",
         "For landing pages, use Tailwind's `sticky` utility only when it helps the content. For example, keep one column visible while its content describes items in a second column.",
         "On a landing page, use one or two subtle reveal animations. Move or scale elements by approximately `1rem` or 1 percent. Increase opacity at the same time.",

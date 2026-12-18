@@ -63,7 +63,7 @@ The package-facing commands are:
 | `basecoat_component_syntax` | Intent Fast Path | Delivers copy-pasteable HTML/Astro component markup with FSM state variants, inline SVG icons, and `skillUri` | Read-only |
 | `basecoat_list_charts` | Charts & Data Viz | Lists and filters 56 theme-aware chart blueprints across 7 categories with keyword search | Read-only |
 | `basecoat_get_chart_blueprint` | Charts & Data Viz | Retrieves chart HTML using semantic CSS tokens (`--chart-1..5`) and mount scripts for 5 frameworks | Read-only |
-| `basecoat_quality_inspector` | Quality & Audit | Audits HTML/Astro/PHP/JS/TS and live CMS pages (`scope="main"`, `cms=true`, `scratch/` paths) with Score (0-100), letter grade, 16 traps, syntax violations, a11y omissions, and auto-fix suggestions | Read-only |
+| `basecoat_quality_inspector` | Quality & Audit | Audits HTML/Astro/PHP/JS/TS and live CMS pages (`scope="main"`, `cms=true`, `scratch/` paths) with Score (0-100), letter grade, 21 traps, syntax violations, a11y omissions, and auto-fix suggestions | Read-only |
 | `search_components` | Components | Searches up to 8 compact component summaries by intent and/or query across 71 curated components | Read-only |
 | `get_component_details` | Components | Retrieves minimal component template, dependencies, and composition guidance (<= 1,999 UTF-8 bytes) | Read-only |
 | `get_component_html` | Components | Retrieves HTML markup template and dependencies for any curated component | Read-only |

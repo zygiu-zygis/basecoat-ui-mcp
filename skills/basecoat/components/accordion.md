@@ -24,7 +24,7 @@ Vertically stacked list of interactive disclosure headings built with native <de
 ```
 
 ## Variants & Modifiers
-Line-divided accordion, bordered card accordion.
+Line-divided accordion, bordered card accordion, exclusive `<details name="...">` group, and `hidden="until-found"` searchable disclosures. Never nest `<h1>`-`<h6>` inside `<summary>` (screen readers expose `<summary>` as a button and strip nested headings); use `interpolate-size: allow-keywords` + `transition-behavior: allow-discrete` for native expand/collapse transitions.
 
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |

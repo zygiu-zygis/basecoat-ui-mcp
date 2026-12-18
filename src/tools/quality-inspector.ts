@@ -215,6 +215,16 @@ function defaultRepairForIssue(issue: CompositionIssue): string {
       return 'Load "basecoat-css/basecoat" before granular Basecoat component scripts.';
     case 'btn-icon-data-attribute':
       return 'Add data-icon="inline-start" (leading) or data-icon="inline-end" (trailing) to <svg> inside .btn so Basecoat balances inline padding.';
+    case 'premature-css-invalid':
+      return "Replace ':invalid' with ':user-invalid' (Tailwind v4 'user-invalid:*') or Basecoat '[aria-invalid=\"true\"]'.";
+    case 'ime-unsafe-enter-submit':
+      return 'Guard Enter keydown handlers with if (event.key === "Enter" && !event.isComposing && !event.shiftKey).';
+    case 'a11y-nested-form':
+      return 'Unnest <form> elements or associate external controls via form="<form-id>".';
+    case 'a11y-heading-in-summary':
+      return 'Style <summary> text directly with font-medium and place a group heading (<h2>) above the <details>/accordion.';
+    case 'a11y-redundant-dialog-aria':
+      return 'Remove role="dialog" and aria-modal from native <dialog> (add closedby="any" for zero-JS light-dismiss if desired).';
     default:
       return issue.message;
   }

@@ -561,6 +561,16 @@ function isColorUtility(token: string): boolean {
   return COLOR_NAMES.test(value!);
 }
 
+export function hasUnsafeImeEnterSubmit(source: string): boolean {
+  const clean = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+  return (
+    /\bkeydown\b/.test(clean) &&
+    /\.key\s*===\s*['"`]Enter['"`]/.test(clean) &&
+    /\b(?:requestSubmit|submit|sendMessage|dispatchEvent)\s*\(/.test(clean) &&
+    !/\bisComposing\b|\bkeyCode\s*[!=]==?\s*229\b/.test(clean)
+  );
+}
+
 const WP_CORE_STYLE_ID = /^(?:wp-(?:img-auto-sizes-contain|emoji-styles|block-library|fonts)|global-styles|classic-theme-styles|core-block-supports)(?:-inline-css)?$/i;
 
 function extractOrigin(rawUrl: string): string | null {
@@ -941,15 +951,21 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
         break;
       }
     }
+    const styleId = styleNode.attrs.id ?? '';
+    const isCmsCoreStyle = WP_CORE_STYLE_ID.test(styleId) || (Boolean(options.cms) && /-inline-css$/i.test(styleId));
+    let warnedSelectAppearance = false;
+    let warnedPrematureInvalid = false;
     for (const ruleMatch of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
       const selector = (ruleMatch[1] ?? '').trim();
       const body = ruleMatch[2] ?? '';
       if (
+        !warnedSelectAppearance &&
         /(?:^|[\s>,:(])(?:\.select\b|select\b)/i.test(selector) &&
         /background-image\s*:/i.test(body) &&
         (/(?:^|[;\s])appearance\s*:\s*none\b/i.test(body) || /\bappearance-none\b/.test(body)) &&
         !/-webkit-appearance\s*:\s*none\b/i.test(body)
       ) {
+        warnedSelectAppearance = true;
         report(
           'select-webkit-appearance',
           'warning',
@@ -957,13 +973,25 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
           styleNode.line,
           "Add '-webkit-appearance: none;' alongside 'appearance: none;' when styling a custom select chevron.",
         );
-        break;
       }
+      if (
+        !isCmsCoreStyle &&
+        !warnedPrematureInvalid &&
+        /(?:^|[\s>+~,(])(?:input|select|textarea|\.(?:input|select|textarea))(?:\[[^\]]*\])*:invalid\b/i.test(selector)
+      ) {
+        warnedPrematureInvalid = true;
+        report(
+          'premature-css-invalid',
+          'warning',
+          "CSS ':invalid' triggers premature error styling before user interaction completes; use ':user-invalid' or Basecoat '[aria-invalid=\"true\"]'.",
+          styleNode.line,
+          "Replace ':invalid' with ':user-invalid' (Tailwind v4 'user-invalid:*') or Basecoat '[aria-invalid=\"true\"]'.",
+        );
+      }
+      if (warnedSelectAppearance && (warnedPrematureInvalid || isCmsCoreStyle)) break;
     }
     const strippedCss = css.replace(/@layer\s+[^{]+\{[\s\S]*?\}\s*\}/g, '');
     const requiresBaseLayerReset = !isAstro || 'is:global' in styleNode.attrs;
-    const styleId = styleNode.attrs.id ?? '';
-    const isCmsCoreStyle = WP_CORE_STYLE_ID.test(styleId) || (Boolean(options.cms) && /-inline-css$/i.test(styleId));
     if (!isCmsCoreStyle && requiresBaseLayerReset && /(?:^|[}\s;])(?:a|button|svg|input|select|textarea)\s*\{/i.test(strippedCss) && !/@layer\s+base\b/.test(css)) {
       report(
         'unlayered-css-reset',
@@ -979,6 +1007,29 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
   }
   if (isScriptModule) {
     addDomHookClasses(code, localStyleClasses);
+    if (hasUnsafeImeEnterSubmit(code)) {
+      const enterIdx = code.search(/\.key\s*===\s*['"`]Enter['"`]/);
+      const enterLine = enterIdx >= 0 ? code.slice(0, enterIdx).split(/\r?\n/).length : 1;
+      report(
+        'ime-unsafe-enter-submit',
+        'warning',
+        'Custom Enter keydown submit handler omits !event.isComposing, prematurely submitting active IME composition input.',
+        enterLine,
+        'Guard Enter keydown handlers with if (event.key === "Enter" && !event.isComposing && !event.shiftKey).',
+      );
+    }
+  } else if (!options.cms) {
+    for (const script of scripts) {
+      if (script.content && hasUnsafeImeEnterSubmit(script.content)) {
+        report(
+          'ime-unsafe-enter-submit',
+          'warning',
+          'Custom Enter keydown submit handler omits !event.isComposing, prematurely submitting active IME composition input.',
+          script.line,
+          'Guard Enter keydown handlers with if (event.key === "Enter" && !event.isComposing && !event.shiftKey).',
+        );
+      }
+    }
   }
   for (const script of scripts) {
     const content = script.content ?? '';
@@ -1795,6 +1846,50 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
     }
 
     // --- Accessibility (a11y) structural heuristics for generated macros ---
+    if (node.tag === 'form') {
+      let ancPtr = node.parent;
+      while (ancPtr !== null) {
+        if (nodes[ancPtr]!.tag === 'form') {
+          report(
+            'a11y-nested-form',
+            'error',
+            'Nested <form> inside <form> is invalid HTML5; browsers drop inner forms and corrupt submission.',
+            node.line,
+            'Unnest <form> elements or associate external controls via form="<form-id>".',
+          );
+          break;
+        }
+        ancPtr = nodes[ancPtr]!.parent;
+      }
+    }
+    if (/^h[1-6]$/.test(node.tag) || node.attrs.role?.toLowerCase() === 'heading') {
+      let ancPtr = node.parent;
+      while (ancPtr !== null) {
+        if (nodes[ancPtr]!.tag === 'summary') {
+          report(
+            'a11y-heading-in-summary',
+            'warning',
+            'Heading inside <summary> loses heading semantics in JAWS/TalkBack (summary exposes role="button").',
+            node.line,
+            'Style <summary> text directly with font-medium and place a group heading (<h2>) above the <details>/accordion.',
+          );
+          break;
+        }
+        ancPtr = nodes[ancPtr]!.parent;
+      }
+    }
+    if (
+      node.tag === 'dialog' &&
+      (node.attrs.role?.toLowerCase() === 'dialog' || node.attrs['aria-modal'] !== undefined)
+    ) {
+      report(
+        'a11y-redundant-dialog-aria',
+        'warning',
+        'Native <dialog> already provides modal dialog semantics via showModal() / command="show-modal"; omit role="dialog" and aria-modal.',
+        node.line,
+        'Remove role="dialog" and aria-modal from native <dialog> (add closedby="any" for zero-JS light-dismiss if desired).',
+      );
+    }
     if (node.tag === 'a' || node.tag === 'button') {
       let ancPtr = node.parent;
       while (ancPtr !== null) {

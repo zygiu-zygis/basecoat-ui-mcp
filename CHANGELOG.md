@@ -2,6 +2,21 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
+## 2.3.3 - 2026-12-18
+
+### Added
+- **5 Modern Web Platform Static Audit Traps (`src/tools/validate.ts`, `src/tools/quality-inspector.ts` -> 21 Traps Total)**:
+  - `premature-css-invalid`: warns on raw `:invalid` selectors on `input`/`select`/`textarea` that flash red before user interaction finishes, recommending `:user-invalid` or `[aria-invalid="true"]`.
+  - `ime-unsafe-enter-submit`: warns on custom `keydown` `Enter` submission scripts lacking `!event.isComposing` (protecting IME text composition in chat composers and search bars).
+  - `a11y-nested-form`: errors on nested `<form>` inside `<form>` (invalid HTML5).
+  - `a11y-heading-in-summary`: warns on `<h1>`-`<h6>` or `role="heading"` inside `<summary>` (dropped by JAWS/TalkBack because `<summary>` exposes `role="button"`).
+  - `a11y-redundant-dialog-aria`: warns on redundant `role="dialog"` or `aria-modal` attributes on native `<dialog>` elements.
+- **4 Implementation Rules & 2 Creative Principles (`implementation-rules.json`, `rules-enforcer.ts`, `creative-director.ts`, `creative-principles.json`)**:
+  - Added `TW4-10` (`text-balance`, `text-pretty`, `text-box: trim-both cap alphabetic`, `overflow-clip`, `content-visibility: auto`), `FSM-04` (`!event.isComposing`, `interpolate-size: allow-keywords`, `prefers-reduced-motion`), `SEM-03` (`<dialog closedby="any">`, `command="show-modal"`, `<search>`, `hidden="until-found"`, clean `<summary>`), and `A11Y-03` (`:user-invalid`, bounded `field-sizing: content`, `<meta name="text-scale" content="scale">`, unnested `<form>`), bringing total rules to `40`.
+  - Added `BC-18` and `BC-19` to `CREATIVE_PRINCIPLES` plus Modern Web typography, motion, and experience guidance.
+- **Skill Vault & Prompt Alignment (`skills/basecoat/*`, `src/server/index.ts`, `.claude/rules/basecoat.md`, `templates/cursor/basecoat-designer.mdc`, `README.md`, `ARCHITECTURE.md`)**:
+  - Documented `closedby="any"` / `command="show-modal"`, `<summary>` heading avoidance, `:user-invalid`, `field-sizing-content`, `!event.isComposing` in `build_agent_chat`, `text-balance`/`text-pretty`/`text-box`, and `<meta name="text-scale" content="scale">`.
+
 ## 2.3.2 - 2026-12-18
 
 ### Added

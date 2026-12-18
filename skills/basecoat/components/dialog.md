@@ -22,7 +22,7 @@ Native HTML5 modal overlay with backdrop blur and escape dismissal.
 ```
 
 ## Variants & Modifiers
-Standard modal, max-w-2xl wide modal, fullscreen modal.
+Standard modal, max-w-2xl wide modal, fullscreen modal, and `closedby="any"` light-dismiss modal (`command="show-modal" commandfor="<id>"` declarative trigger). Native `<dialog>` provides top-layer modal semantics via `showModal()`; omit redundant `role="dialog"` and `aria-modal="true"`.
 
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |

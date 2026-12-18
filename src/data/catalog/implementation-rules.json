@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "totalRules": 36,
+  "totalRules": 40,
   "categories": [
     "tailwind-v4",
     "fsm-contracts",
@@ -484,6 +484,59 @@
       ],
       "required": [
         "<h3><a class=\"after:absolute after:inset-0 focus-ring\" href=\"...\">Title</a></h3> and visible <p id=\"...-help\" class=\"text-xs text-muted-foreground\"> via aria-describedby"
+      ]
+    },
+    {
+      "id": "TW4-10",
+      "category": "tailwind-v4",
+      "rule": "Apply modern CSS typography and rendering primitives: text-balance on headings, text-pretty on body copy, text-box trim for cap-height icon alignment, overflow-clip when non-scrollable, and content-visibility: auto on heavy offscreen sections.",
+      "forbidden": [
+        "Orphaned single-word heading/paragraph runts without text-balance / text-pretty",
+        "Magic negative top margins on labels next to icons instead of text-box: trim-both cap alphabetic"
+      ],
+      "required": [
+        "h1-h3: text-balance; p/li/blockquote: text-pretty",
+        "CSS optical trim (progressive): text-box: trim-both cap alphabetic; heavy feeds: content-visibility: auto"
+      ]
+    },
+    {
+      "id": "FSM-04",
+      "category": "fsm-contracts",
+      "rule": "Guard custom Enter keydown submit handlers with !event.isComposing for IME safety, use interpolate-size: allow-keywords + transition-behavior: allow-discrete for native disclosure animations, and respect prefers-reduced-motion.",
+      "forbidden": [
+        "keydown Enter submit without !event.isComposing (breaks CJK/IME composition)",
+        "JS max-height polling hacks for <details> or unguarded continuous motion loops"
+      ],
+      "required": [
+        "if (event.key === 'Enter' && !event.isComposing && !event.shiftKey)",
+        "motion-safe:* or @media (prefers-reduced-motion: no-preference) + interpolate-size: allow-keywords"
+      ]
+    },
+    {
+      "id": "SEM-03",
+      "category": "semantic-html",
+      "rule": "Use modern declarative HTML5 primitives: <dialog closedby=\"any\"> for light-dismiss, command=\"show-modal\" + commandfor invokers, <search> landmark for search/filter bars, hidden=\"until-found\" for searchable disclosures, and clean <summary> without nested headings.",
+      "forbidden": [
+        "role=\"dialog\" or aria-modal=\"true\" on native <dialog>",
+        "<h1>-<h6> inside <summary> (stripped by JAWS/TalkBack)",
+        "<div role=\"search\"> instead of native <search>"
+      ],
+      "required": [
+        "<dialog id=\"...\" closedby=\"any\" aria-labelledby=\"...\"> + <button type=\"button\" command=\"show-modal\" commandfor=\"...\">",
+        "<search> around search/filter forms and plain styled text inside <summary>"
+      ]
+    },
+    {
+      "id": "A11Y-03",
+      "category": "semantic-html",
+      "rule": "Defer CSS validation styling with :user-invalid (or Basecoat aria-invalid), bound auto-growing inputs with field-sizing: content + min/max sizes, opt into OS text scaling via <meta name=\"text-scale\" content=\"scale\">, and never nest <form> elements.",
+      "forbidden": [
+        "Raw input:invalid CSS that flashes red before user interaction finishes",
+        "Nested <form> inside <form> or unbounded field-sizing: content without min/max width/height"
+      ],
+      "required": [
+        ":user-invalid (Tailwind v4 user-invalid:*) or [aria-invalid=\"true\"] + [data-invalid=\"true\"]",
+        "field-sizing-content paired with min-h-*/max-h-* (textarea) or min-w-*/max-w-* (input) + <meta name=\"text-scale\" content=\"scale\">"
       ]
     }
   ]
