@@ -61,3 +61,6 @@ Each external write (`git push` / tag / GitHub Release, `npm publish`, `mcp-publ
 - Run `npm publish --access public` from inside `/var/home/zygis/@github/basecoat-ui-mcp` (`cd ... && npm publish`), never via `npm --prefix` from another working directory (avoids npm `prerelease` manifest lookup crash).
 - Always run `npm run sync:skills && npm run sync:skills:check` before committing changes under `skills/`.
 - In `src/data/catalog/component-stacks.json`, shell stacks carry `"category": "shell-stacks"` (never assume `"shells"`).
+- Never put literal `http://` or `https://` URLs anywhere in `src/**/*.ts` (including Zod `.describe()` strings or comments; `tests/prompts-and-templates.test.ts` rejects them - use `scheme://example.com` in schema examples).
+- `runCreativeDirector` slices `creative-principles.json` per category (`groupGuide(..., 6)`) and `typography` returns `{ ladder, opticalRules }` - keep high-priority principles within the top 6 items of each category and typography rules in `opticalRules`.
+- When `mcp-publisher` JWT expires (`401`) and the agent browser is signed out of GitHub, run `cd /var/home/zygis/@github/basecoat-ui-mcp && mcp-publisher login github && mcp-publisher publish` (or `wl-copy` the 8-char device code + `xdg-open https://github.com/login/device` for one-click operator approval).
