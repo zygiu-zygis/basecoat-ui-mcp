@@ -57,14 +57,14 @@ import {
 } from '../semantics/tools.js';
 import { DEFAULT_STAGE_MAX_BYTES, jsonResult, stageJsonResult } from '../tools/budget.js';
 import { componentSyntaxInputShape, runComponentSyntax, runComponentSyntaxBatch } from '../tools/component-syntax.js';
-import { composeStackInputShape, runComposeStack, stacksCatalog } from '../tools/compose-stack.js';
+import { composeStackInputShape, fitComposeStackOutput, runComposeStack, stacksCatalog } from '../tools/compose-stack.js';
 import { creativeDirectorInputShape, runCreativeDirector } from '../tools/creative-director.js';
 import { getComponentDetails } from '../tools/details.js';
-import { getChartBlueprintInputShape, runGetChartBlueprint } from '../tools/get-chart-blueprint.js';
+import { fitChartBlueprintOutput, getChartBlueprintInputShape, runGetChartBlueprint } from '../tools/get-chart-blueprint.js';
 import { listChartsInputShape, chartsCatalog, runListCharts } from '../tools/list-charts.js';
 import { pageArchitectInputShape, pageBlueprintsCatalog, runPageArchitect } from '../tools/page-architect.js';
 import { QUALITY_INSPECTOR_MAX_BYTES, qualityInspectorInputShape, runQualityInspector, runQualityInspectorBatch } from '../tools/quality-inspector.js';
-import { rulesEnforcerInputShape, runRulesEnforcer } from '../tools/rules-enforcer.js';
+import { rulesEnforcerInputShape, runRulesEnforcer, TECHNICAL_RULES } from '../tools/rules-enforcer.js';
 import { searchComponents } from '../tools/search.js';
 import { setupConfigInputShape, runSetupConfig } from '../tools/setup-config.js';
 import { suggestIds } from '../tools/suggest.js';
@@ -109,7 +109,7 @@ const SearchComponentsSchema = z.strictObject({
   componentId: z.string().max(80).optional().describe('Alternative component identifier alias.'),
   component: z.string().max(80).optional().describe('Component identifier alias (matches basecoat_component_syntax).'),
   name: z.string().max(80).optional().describe('Alternative component identifier alias.'),
-  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment (defaults to html).'),
+  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Accepted, unused.'),
 });
 
 const ComponentDetailsSchema = z.strictObject({
@@ -125,7 +125,7 @@ const ValidateCompositionSchema = z.strictObject({
   html: z.string().max(VALIDATE_COMPOSITION_MAX_BYTES).optional().describe('Alias for code parameter. Pass either code or html.'),
   filePath: z.string().max(512).optional().describe('Relative or workspace project file path (HTML, Astro, JS, or TS) to validate directly from disk.'),
   projectRoot: z.string().max(512).optional().describe('Optional project/workspace root directory within the host boundary.'),
-  semanticProfile: z.string().max(64).optional().describe('Semantic rhythm profile ID (e.g., "default"). Defaults to "default".'),
+  semanticProfile: z.string().max(64).optional().describe('Rhythm profile ID, e.g. "default". Omit to skip the profile check.'),
   densityProfile: z.enum(['comfortable', 'compact']).optional().describe('Optical spacing density profile ("comfortable" or "compact").'),
   environment: z.enum(['html', 'astro', 'js', 'ts', 'react', 'vue', 'svelte']).optional().describe('Target environment (auto-inferred for .astro/.js/.ts paths).'),
   stylePack: z.enum(['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea']).optional().describe('Basecoat style pack context (mira/lyra default densityProfile to compact).'),
@@ -353,24 +353,21 @@ function resolveEffectiveRoot(
   }
   const candidateLex = resolve(ceilingAbs, requestedProjectRoot);
   const candidateReal = canonicalizeExistingDir(candidateLex);
-  if (!candidateReal) {
+  // One message for missing and outside, so a caller cannot probe which directories exist.
+  if (!candidateReal || !isWithinRoot(candidateReal, ceilingAbs)) {
     return {
       ok: false,
-      result: { ...jsonResult({ error: `projectRoot not found or not a directory: ${requestedProjectRoot}` }), isError: true },
-    };
-  }
-  if (!isWithinRoot(candidateReal, ceilingAbs)) {
-    return {
-      ok: false,
-      result: { ...jsonResult({ error: `projectRoot must stay within host root (${ceilingAbs}).` }), isError: true },
+      result: { ...jsonResult({ error: `projectRoot must be an existing directory within host root (${ceilingAbs}).` }), isError: true },
     };
   }
   return { ok: true, effectiveRoot: candidateReal, ceilingAbs };
 }
 
-export function inferEnvironmentFromPath(filePath: string): 'html' | 'astro' | 'js' | 'ts' | undefined {
+export function inferEnvironmentFromPath(filePath: string): 'html' | 'astro' | 'js' | 'ts' | 'vue' | 'svelte' | undefined {
   const lower = filePath.toLowerCase();
   if (lower.endsWith('.astro')) return 'astro';
+  if (lower.endsWith('.vue')) return 'vue';
+  if (lower.endsWith('.svelte')) return 'svelte';
   if (lower.endsWith('.ts') || lower.endsWith('.mts') || lower.endsWith('.cts')) return 'ts';
   if (lower.endsWith('.js') || lower.endsWith('.mjs') || lower.endsWith('.cjs')) return 'js';
   if (lower.endsWith('.php') || lower.endsWith('.phtml')) return 'html';
@@ -579,7 +576,7 @@ function buildTools(counts: {
     {
       name: 'apply_design_patch',
       title: toolTitle('apply_design_patch'),
-      description: 'Apply one atomic list of design graph operations with expectedRevision and operationId. Idempotent on replay.',
+      description: 'Apply design graph operations atomically. A replay is idempotent if it passes operationId or expectedRevision.',
       inputSchema: ApplyDesignPatchSchema,
       annotations: MUTATION_ANNOTATIONS,
       run: (raw, projectRoot) => handleApplyDesignPatch(raw as z.infer<typeof ApplyDesignPatchSchema>, projectRoot),
@@ -603,7 +600,7 @@ function buildTools(counts: {
     {
       name: 'get_fsm_recipe',
       title: toolTitle('get_fsm_recipe'),
-      description: `Read ${counts.fsmRecipes} deterministic FSM recipes covering Basecoat 1.4.5 controllers (states, events, guards, actions, transitions, or section="controller" wiring). Omit recipe to list.`,
+      description: `Read ${counts.fsmRecipes} deterministic FSM recipes covering Basecoat 1.4.5 controllers (states, events, guards, actions, transitions, or section="controller" wiring). section="controller" without recipe lists all.`,
       inputSchema: GetFsmRecipeSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => handleGetFsmRecipe(raw as z.infer<typeof GetFsmRecipeSchema>),
@@ -627,7 +624,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_rules_enforcer',
       title: toolTitle('basecoat_rules_enforcer'),
-      description: '[STAGE 2: RULES & RHYTHM] Retrieve indexed Tailwind v4, FSM contract, semantic token, and HTML5 landmark constraints or audit a snippet.',
+      description: `[STAGE 2: RULES & RHYTHM] Tailwind v4, FSM, token and landmark rules, or a snippet audit. Returns a few cut rules; id=<ruleId> gives one whole, all ${TECHNICAL_RULES.length} are at basecoat://catalog/rules.`,
       inputSchema: RulesEnforcerSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => jsonResult(runRulesEnforcer(raw as z.infer<typeof RulesEnforcerSchema>)),
@@ -635,7 +632,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_creative_director',
       title: toolTitle('basecoat_creative_director'),
-      description: '[STAGE 2: RULES & RHYTHM] Surface Kanso minimalism across 11 creative groups (anti-slop, composition, design-trends, icons, images, motion, experience, typography, whitespace, hierarchy, style-packs) plus 8 style packs (vega..rhea).',
+      description: '[STAGE 2: RULES & RHYTHM] Kanso guidance and 8 style packs (vega..rhea). topic "all" (default) is a digest without anti-slop, composition, motion, trend or density guidance: request those, icons, images and experience by topic.',
       inputSchema: CreativeDirectorSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => jsonResult(runCreativeDirector(raw as z.infer<typeof CreativeDirectorSchema>, projectRoot)),
@@ -646,7 +643,7 @@ function buildTools(counts: {
       description: `[STAGE 3: SYNTAX & STACKS] Hydrate 24 canonical shells (editorial-portal-shell, ai-agent-studio-shell, saas-*, sidebar-01..16) and ${counts.stacks} stacks covering 71/71 Basecoat components (list=true, includeController=true).`,
       inputSchema: ComposeStackSchema,
       annotations: READ_ANNOTATIONS,
-      run: raw => stageJsonResult(runComposeStack(raw as z.infer<typeof ComposeStackSchema>), DEFAULT_STAGE_MAX_BYTES),
+      run: raw => stageJsonResult(fitComposeStackOutput(runComposeStack(raw as z.infer<typeof ComposeStackSchema>)), DEFAULT_STAGE_MAX_BYTES),
     },
     {
       name: 'basecoat_component_syntax',
@@ -676,7 +673,7 @@ function buildTools(counts: {
       description: `[STAGE 3: SYNTAX & STACKS] Retrieve chart markup, CSS tokens (--chart-1..5), and framework mount code across ${counts.charts} chart blueprints.`,
       inputSchema: GetChartBlueprintSchema,
       annotations: READ_ANNOTATIONS,
-      run: raw => stageJsonResult(runGetChartBlueprint(raw as z.infer<typeof GetChartBlueprintSchema>), DEFAULT_STAGE_MAX_BYTES),
+      run: raw => stageJsonResult(fitChartBlueprintOutput(runGetChartBlueprint(raw as z.infer<typeof GetChartBlueprintSchema>)), DEFAULT_STAGE_MAX_BYTES),
     },
     {
       name: 'basecoat_quality_inspector',
@@ -986,10 +983,14 @@ function expandPrompt(name: string, args: Record<string, string>): string {
       const pageType = args.pageType!;
       const stylePack = args.stylePack || 'vega';
       const density = args.density || 'standard';
+      // list: true filters by substring, so only a template id can be passed straight through.
+      const architect = Object.hasOwn(pageBlueprintsCatalog.pages, pageType)
+        ? `basecoat_page_architect { pageId: "${pageType}" } for scaffold + antiSlopRequirements`
+        : `basecoat_page_architect { intent: "${pageType}" } for a scaffold ({ list: true } browses page ids)`;
       return (
         `Build a Basecoat UI 1.4.5 "${pageType}" page (stylePack: ${stylePack}, density: ${density}) using the 4-stage offline workflow:\n` +
-        `1. Stage 1: Call basecoat_setup_config { stylePack: "${stylePack}", components: [...] } (supports astro, vanilla, nextjs, sveltekit, vite, htmx, php, wordpress; keep CSS < 85 KB) and basecoat_page_architect { list: true, intent: "${pageType}" } -> pageId for scaffold + antiSlopRequirements.\n` +
-        `2. Stage 2: Call basecoat_rules_enforcer { category: "all" } and basecoat_creative_director { topic: "all", stylePack: "${stylePack}", density: "${density}", trend: true }.\n` +
+        `1. Stage 1: Call basecoat_setup_config { stylePack: "${stylePack}", components: [...] } (supports astro, vanilla, nextjs, sveltekit, vite, htmx, php, wordpress; keep CSS < 85 KB) and ${architect}.\n` +
+        `2. Stage 2: Call basecoat_rules_enforcer { category: "all" } and basecoat_creative_director { topic: "all", stylePack: "${stylePack}" }, then { topic: "anti-slop" } and { topic: "composition" }.\n` +
         `3. Stage 3: Call basecoat_compose_stack ({ shellId | stacks, includeController: true }) or basecoat_component_syntax ({ components: [...], size }) (set data-icon="inline-start|inline-end" on .btn SVGs; Mira .btn heights 20/24/28/32px, form-bar h-9=36px vs Vega 32/36/40px; never put border or max-w-prose on .card).\n` +
         `4. Stage 4: Audit assembled HTML/Astro/PHP via basecoat_quality_inspector (filePaths/code, stylePack: "${stylePack}", enforceFsm: true; pass scope: "main", cms: true for live CMS pages) targeting Score >= 90 / Grade A.`
       );

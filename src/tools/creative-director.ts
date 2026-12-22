@@ -67,12 +67,12 @@ export const creativeDirectorInputShape = {
   density: z
     .enum(['compact', 'standard', 'comfortable'])
     .optional()
-    .describe('Interface spatial density profile: "compact" (dense table/data tool, p-4/h-12), "standard" (balanced dashboard, p-6/h-14), or "comfortable" (generous whitespace reading, p-8/h-14).'),
-  id: z.string().max(80).optional().describe('Principle ID or component ID alias.'),
-  componentId: z.string().max(80).optional().describe('Component ID alias.'),
-  name: z.string().max(80).optional().describe('Component name or principle name alias.'),
+    .describe('Accepted, unused: topic "density" lists all profiles.'),
+  id: z.string().max(80).optional().describe('Accepted, unused.'),
+  componentId: z.string().max(80).optional().describe('Accepted, unused.'),
+  name: z.string().max(80).optional().describe('Accepted, unused.'),
   query: z.string().max(120).optional().describe('Search keyword alias to filter principles or topics.'),
-  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment (defaults to "html").'),
+  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Accepted, unused.'),
 };
 
 export type CreativeDirectorInput = z.infer<z.ZodObject<typeof creativeDirectorInputShape>>;
@@ -239,7 +239,7 @@ export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRo
     const rawTopic = input.topic.trim().toLowerCase();
     if ((KNOWN_TOPICS as readonly string[]).includes(rawTopic)) {
       resolvedTopic = rawTopic as (typeof KNOWN_TOPICS)[number];
-    } else if (TOPIC_ALIASES[rawTopic]) {
+    } else if (Object.hasOwn(TOPIC_ALIASES, rawTopic)) {
       resolvedTopic = TOPIC_ALIASES[rawTopic];
     } else {
       const suggestions = suggestIds(rawTopic, [...KNOWN_TOPICS, ...Object.keys(TOPIC_ALIASES)], 2);
@@ -443,7 +443,8 @@ export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRo
       surfaces: sections.elevation.surfaces,
     },
     stylePack: sections.stylePack,
-    nextStep: 'Retrieve state-bound component HTML via basecoat_component_syntax.',
+    // Keep this short: the digest has a hard byte budget (MAX_DETAIL_BYTES).
+    nextStep: 'No anti-slop/composition/motion/trend/density: ask by topic.',
   };
   assertDetailBudget(compact);
   return compact;

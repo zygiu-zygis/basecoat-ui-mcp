@@ -21,9 +21,9 @@
   <!-- Sidebar -->
   <aside class="sidebar hidden md:flex h-screen w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
     <header class="flex h-14 items-center border-b border-sidebar-border px-4 font-semibold">Executive Console</header>
-    <nav class="flex-1 p-3 space-y-1">
-      <a href="#" class="sidebar-item flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium hover:bg-sidebar-accent" data-state="active">Overview</a>
-      <a href="#" class="sidebar-item flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium hover:bg-sidebar-accent">Reports</a>
+    <nav class="flex flex-1 flex-col gap-1 p-3">
+      <a href="#" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium hover:bg-sidebar-accent" data-state="active">Overview</a>
+      <a href="#" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium hover:bg-sidebar-accent">Reports</a>
     </nav>
   </aside>
 
@@ -38,7 +38,7 @@
     </header>
 
     <!-- Main Content Grid -->
-    <main class="flex-1 overflow-y-auto p-6 space-y-6">
+    <main class="flex flex-1 flex-col gap-6 overflow-y-auto p-6">
       <!-- 4 Metric Cards -->
       <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <article class="card flex flex-col gap-4 rounded-xl bg-card p-6 text-card-foreground shadow-sm">
@@ -65,7 +65,7 @@
           <header class="flex items-center justify-between">
             <h3 class="text-base font-semibold">Recent Sales</h3>
           </header>
-          <div class="space-y-4">
+          <div class="flex flex-col gap-4">
             <!-- Recent sales items -->
           </div>
         </article>

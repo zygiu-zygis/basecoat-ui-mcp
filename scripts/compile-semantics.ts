@@ -2,7 +2,8 @@
 // Author & maintainer: Žygimantas Jasiulionis / Intellmedia.
 // Compile semantic design system registry and generate snapshot.
 import { writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { compileSemantics, canonicalJson } from '../src/semantics/compiler.js';
 import { DEFAULT_SEMANTICS_INPUT } from '../src/semantics/fixtures.js';
 
@@ -39,7 +40,7 @@ async function main(): Promise<void> {
   console.log(`  Aliases: ${Object.keys(registry.aliases).length}`);
 
   // Write snapshot
-  const snapshotPath = join(dirname(new URL(import.meta.url).pathname), '../src/semantics/semantics.snapshot.json');
+  const snapshotPath = fileURLToPath(new URL('../src/semantics/semantics.snapshot.json', import.meta.url));
 
   if (CHECK_MODE) {
     // Check if existing snapshot matches

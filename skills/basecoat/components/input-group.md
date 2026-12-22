@@ -11,8 +11,8 @@ Compound input control with affixed prefix/suffix text or embedded buttons.
 ## Anatomy & DOM Structure
 ```html
 <div class="input-group flex items-center rounded-md border border-input bg-background shadow-xs focus-within:ring-1 focus-within:ring-ring">
-  <span class="input-group-addon px-3 text-sm text-muted-foreground">https://</span>
-  <input type="text" class="input-group-field flex-1 border-0 bg-transparent px-2 py-1.5 text-sm outline-none" placeholder="domain.com" />
+  <span class="px-3 text-sm text-muted-foreground">https://</span>
+  <input type="text" class="flex-1 border-0 bg-transparent px-2 py-1.5 text-sm outline-none" placeholder="domain.com" />
 </div>
 ```
 

@@ -20,7 +20,14 @@ import {
 } from '../src/macros/packets.js';
 import { getCompiledRegistry } from '../src/macros/registry.js';
 import { openDesignStore } from '../src/macros/store.js';
-import { handleGetDesignContext } from '../src/macros/tools.js';
+import {
+  handleApplyDesignPatch,
+  handleBeginDesign,
+  handleGetDesignContext,
+  handleGetMacroBlock,
+  handleSearchMacroBlocks,
+  handleValidateDesign,
+} from '../src/macros/tools.js';
 
 const serverPath = fileURLToPath(new URL('../dist/server/stdio.js', import.meta.url));
 const offlineFixture = fileURLToPath(new URL('./fixtures/offline.mjs', import.meta.url));
@@ -584,4 +591,175 @@ test('macro MCP protocol tools stay ≤1999 bytes with annotations, offline trip
     await client.close();
     await rm(temp, { recursive: true, force: true });
   }
+});
+
+function packetOf(result: unknown): any {
+  return JSON.parse(resultText(result));
+}
+
+async function withDashboard(fn: (projectRoot: string) => Promise<void>): Promise<void> {
+  const projectRoot = await mkdtemp(join(tmpdir(), 'basecoat-protocol-'));
+  try {
+    await handleBeginDesign({ designId: 'dash', profile: 'app-default', operationId: 'op-create' }, projectRoot);
+    await handleApplyDesignPatch(
+      {
+        designId: 'dash',
+        operationId: 'op-recipe',
+        operations: [{ op: 'instantiate_recipe', recipe: 'workspace-dashboard', pagePrefix: 'a' }],
+      },
+      projectRoot,
+    );
+    await fn(projectRoot);
+  } finally {
+    await rm(projectRoot, { recursive: true, force: true });
+  }
+}
+
+const setDensity = (value: string) => [
+  { op: 'set_decision' as const, scope: 'project' as const, key: 'density', value },
+];
+
+test('begin_design accepts a profile alias or a recipe alias and names the profiles otherwise', async () => {
+  const projectRoot = await mkdtemp(join(tmpdir(), 'basecoat-begin-'));
+  try {
+    const registry = getCompiledRegistry();
+    for (const [designId, profile] of [['by-profile', 'app-default'], ['by-recipe', 'workspace-dashboard']] as const) {
+      const packet = packetOf(await handleBeginDesign({ designId, profile, operationId: 'op-1' }, projectRoot));
+      assert.equal(packet.error, undefined, JSON.stringify(packet));
+      assert.equal(packet.profile, registry.aliases['app-default']);
+    }
+    for (const profile of ['executive-dashboard', 'data-table', 'constructor']) {
+      const packet = packetOf(
+        await handleBeginDesign({ designId: 'bad', profile, operationId: 'op-1' }, projectRoot),
+      );
+      assert.equal(packet.error?.code, 'UNKNOWN_PROFILE', `${profile}: ${JSON.stringify(packet)}`);
+      assert.match(packet.error.message, /app-default/);
+    }
+  } finally {
+    await rm(projectRoot, { recursive: true, force: true });
+  }
+});
+
+test('apply_design_patch replays by operationId without expectedRevision', async () => {
+  await withDashboard(async projectRoot => {
+    const call = { designId: 'dash', operationId: 'op-density', operations: setDensity('compact') };
+    const first = packetOf(await handleApplyDesignPatch(call, projectRoot));
+    assert.equal(first.revision, 2, JSON.stringify(first));
+    const replay = packetOf(await handleApplyDesignPatch(call, projectRoot));
+    assert.equal(replay.revision, 2, JSON.stringify(replay));
+    const reused = packetOf(
+      await handleApplyDesignPatch({ ...call, operations: setDensity('comfortable') }, projectRoot),
+    );
+    assert.equal(reused.error?.code, 'OPERATION_ID_REUSED');
+  });
+});
+
+test('a lost patch race reports the revision that won', async () => {
+  await withDashboard(async projectRoot => {
+    const results = await Promise.all(
+      ['compact', 'comfortable'].map((value, index) =>
+        handleApplyDesignPatch(
+          { designId: 'dash', expectedRevision: 1, operationId: `race-${index}`, operations: setDensity(value) },
+          projectRoot,
+        ),
+      ),
+    );
+    const packets = results.map(packetOf);
+    assert.equal(packets.filter(packet => packet.revision === 2).length, 1, JSON.stringify(packets));
+    const loser = packets.find(packet => packet.error);
+    assert.equal(loser?.error.code, 'REVISION_CONFLICT');
+    assert.equal(loser?.error.currentRevision, 2);
+  });
+});
+
+test('get_macro_block without an id follows its own list cursor', async () => {
+  const seen = new Set<string>();
+  let cursor: string | undefined;
+  let total = 0;
+  for (let page = 0; page < 40; page++) {
+    const packet = packetOf(await handleGetMacroBlock(cursor ? { cursor } : {}, '.'));
+    total = packet.total;
+    for (const item of packet.items) {
+      assert(!seen.has(item.id), `repeated ${item.id}`);
+      seen.add(item.id);
+    }
+    if (!packet.next) break;
+    cursor = packet.next;
+  }
+  assert.equal(seen.size, total);
+});
+
+test('a component id used as a macro block gets the component hint', async () => {
+  await withDashboard(async projectRoot => {
+    const packet = packetOf(
+      await handleApplyDesignPatch(
+        {
+          designId: 'dash',
+          operations: [
+            { op: 'attach_block', page: 'a-dashboard', parent: 'canvas', slot: 'content', node: 'extra', block: 'button' },
+          ],
+        },
+        projectRoot,
+      ),
+    );
+    assert.equal(packet.error?.code, 'NOT_FOUND', JSON.stringify(packet));
+    assert.match(packet.error.message, /is a component ID/);
+  });
+});
+
+test('ids that name Object.prototype members behave like any other unknown or fresh id', async () => {
+  await withDashboard(async projectRoot => {
+    const code = async (result: Promise<CallToolResult>) => {
+      const packet = packetOf(await result);
+      return packet.error?.code ?? `ok revision ${packet.revision}`;
+    };
+    const apply = (operationId: string, operation: Record<string, unknown>) =>
+      code(handleApplyDesignPatch({ designId: 'dash', operationId, operations: [operation as never] }, projectRoot));
+
+    assert.equal(await code(handleGetMacroBlock({ idOrRef: 'constructor' }, projectRoot)), 'UNKNOWN_ALIAS');
+    assert.equal(await code(handleValidateDesign({ designId: 'dash', pageId: 'constructor', mode: 'draft' }, projectRoot)), 'NOT_FOUND');
+    assert.equal(
+      await code(handleBeginDesign({ designId: 'dash', profile: 'app-default', operationId: 'constructor' }, projectRoot)),
+      'DESIGN_EXISTS',
+    );
+    assert.equal(
+      await code(
+        handleSearchMacroBlocks(
+          { designId: 'dash', pageId: 'constructor', parentNodeId: 'canvas', slotId: 'content' },
+          projectRoot,
+        ),
+      ),
+      'NOT_FOUND',
+    );
+
+    const block = 'metrics-summary';
+    const page = 'a-dashboard';
+    for (const [name, operation] of [
+      ['replace node', { op: 'replace_block', page, node: 'constructor', block }],
+      ['remove node', { op: 'remove_block', page, node: 'constructor', removeSubtree: false }],
+      ['attach parent', { op: 'attach_block', page, parent: 'constructor', slot: 'content', node: 'extra', block }],
+      ['connect from', { op: 'connect_ports', page, id: 'link', relation: 'data', from: { node: 'constructor', port: 'out' }, to: { node: 'canvas', port: 'in' } }],
+      ['connect to', { op: 'connect_ports', page, id: 'link', relation: 'data', from: { node: 'canvas', port: 'out' }, to: { node: 'constructor', port: 'in' } }],
+      ['page decision', { op: 'set_decision', scope: 'page', page: 'constructor', key: 'density', value: 'compact' }],
+      ['decision key', { op: 'set_decision', scope: 'project', key: 'constructor', value: 'compact' }],
+      ['written node', { op: 'record_written', page, node: 'constructor', sourcePath: 'a.astro', planDigest: 'a'.repeat(64) }],
+      ['ready page', { op: 'mark_plan_ready', page: 'constructor' }],
+    ] as const) {
+      const packet = packetOf(
+        await handleApplyDesignPatch({ designId: 'dash', operations: [operation as never] }, projectRoot),
+      );
+      assert.equal(packet.error?.code, 'HARD_VIOLATION', `${name}: ${JSON.stringify(packet)}`);
+      assert.match(packet.error.message, /Unknown|not allowed/, name);
+    }
+
+    const focus = async (pageId: string, nodeId: string) =>
+      packetOf(await handleGetDesignContext({ view: 'focus', designId: 'dash', pageId, nodeId }, projectRoot));
+    assert.equal((await focus('constructor', 'shell')).items[0].code, 'UNKNOWN_PAGE');
+    assert.equal((await focus(page, 'constructor')).items[0].code, 'UNKNOWN_NODE');
+
+    assert.equal(
+      await apply('constructor', { op: 'set_decision', scope: 'project', key: 'density', value: 'compact' }),
+      'ok revision 2',
+    );
+  });
 });

@@ -9,10 +9,10 @@ paths:
 Always execute the 4-stage MCP toolchain before hand-writing Basecoat markup or grepping `node_modules/basecoat-css`:
 
 1. **Step 1: Consult `basecoat_setup_config` & `basecoat_page_architect` for Setup & Layout Structure**
-   Generate framework setup (`astro`, `vanilla`, `nextjs`, `sveltekit`, `vite`, `htmx`) and retrieve the target scaffold (`workspace-dashboard`, `auth-split-flow`, `workspace-detail`, `workspace-settings`, `data-records`, `auth-flow`, `marketing-pricing`) or macro block with explicit slot topology, container grid contracts, semantic HTML skeleton, and leaf component IDs.
+   Generate framework setup (`astro`, `vanilla`, `nextjs`, `sveltekit`, `vite`, `htmx`, `php`, `wordpress`) and retrieve the target scaffold (`workspace-dashboard`, `auth-split-flow`, `workspace-detail`, `workspace-settings`, `data-records`, `auth-flow`, `marketing-pricing`) or macro block with explicit slot topology, container grid contracts, semantic HTML skeleton, and leaf component IDs.
 2. **Step 2: Verify Guidelines via `basecoat_rules_enforcer` & `basecoat_creative_director`**
    - `basecoat_rules_enforcer`: Enforce strict Tailwind CSS v4 syntax (no `bg-opacity-*`, `flex-shrink-*`, `@tailwind` directives, or arbitrary dimensions like `w-[327px]`), FSM `data-state` / `data-fsm-*` bindings, Basecoat 1.4.5 attributes (`class="btn" data-variant="default"` instead of pre-1.0 `btn-primary`), semantic CSS variables (`--color-primary` / `--primary`, `--color-surface` / `--background`), and semantic HTML landmarks (`<header>`, `<main>`, `<nav>`, `<aside>`, `<footer>`).
-   - `basecoat_creative_director`: Apply Kanso minimalism, 4px/8px optical rhythm (`gap-2`, `gap-4`, `gap-6`, `gap-12`), typography ladders (`text-3xl` -> `text-xl` -> `text-lg` -> `text-base` -> `text-sm text-muted-foreground` -> `text-xs`), border-contrast ratios, and 1px card ring rules (never add `border` to `.card`).
+   - `basecoat_creative_director`: Apply Kanso minimalism, 4px/8px optical rhythm (`gap-2`, `gap-4`, `gap-6`, `gap-12`), typography ladders (`text-3xl` -> `text-xl` -> `text-lg` -> `text-base` -> `text-sm text-muted-foreground` -> `text-xs`), border-contrast ratios, and 1px card ring rules (never add `border` to `.card`). `topic: "all"` is a digest of typography, whitespace, hierarchy, elevation, and the style pack: request every other topic (`anti-slop`, `composition`, `motion`, ...) by name.
 3. **Step 3: Retrieve Exact FSM Markup using `basecoat_compose_stack`, `basecoat_component_syntax`, & Chart Tools**
    Request state-bound markup (`default`, `active`, `loading`, `disabled`, `open`, `closed`, `open/closed`) across all 71 Basecoat 1.4.5 components (including `attachment`, `bubble`, `code-block`, `direction`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`, plus native `<dialog class="sheet">` and `<dialog class="alert-dialog">`), compose component stacks, and fetch SVG/ApexCharts blueprints via `basecoat_list_charts` and `basecoat_get_chart_blueprint`.
 4. **Step 4: Audit Final Code via `basecoat_quality_inspector` / `validate_composition`**
@@ -33,9 +33,8 @@ Always execute the 4-stage MCP toolchain before hand-writing Basecoat markup or 
 ## Dashboard-Specific Generation Rules
 
 ### 1. Strict KPI Hierarchy
-- **Typography Scale**: Core KPI value MUST be visually dominant using `<p class="text-3xl font-semibold tabular-nums tracking-tight">` (or `text-4xl`). Secondary label uses `<p class="text-sm font-medium text-muted-foreground">`. Helper context uses `<p class="text-xs text-muted-foreground">`.
-- **Universal Paragraphs**: Use `<p>` tags universally for all metric card text. Using `<span>` for text is FORBIDDEN.
-- **Trend Delta Indicators**: Mathematical signs (`+` or `-`) alone are FORBIDDEN. Use explicit directional inline SVG icons paired with semantic colors (`text-emerald-600` / `text-rose-600`) and an accessible `<p class="sr-only">Increased by...</p>`.
+- **Typography Scale**: Core KPI value MUST be visually dominant: `text-2xl` or `text-3xl` (or `text-4xl`) with `font-semibold tabular-nums tracking-tight`. Secondary label uses `<p class="text-sm font-medium text-muted-foreground">`. Helper context uses `<p class="text-xs text-muted-foreground">`.
+- **Trend Delta Indicators**: Show the sign (`+` or `-`) so that color (`text-emerald-600` / `text-rose-600`) is never the only cue. When an inline SVG arrow replaces the sign, add an accessible `<p class="sr-only">Increased by...</p>`.
 - **Neutral Icon Wrapper**: Center card icons inside `size-10 rounded-lg bg-muted flex items-center justify-center text-muted-foreground`.
 - **Micro-Chart Slot**: Sparklines must be constrained to `h-8` or `h-10` at the bottom of the card.
 - **Card Ring Rule**: NEVER add `border` or `border-border` to `.card`. Basecoat `.card` provides its own subtle 1px ring and shadow elevation.
@@ -59,7 +58,7 @@ Always execute the 4-stage MCP toolchain before hand-writing Basecoat markup or 
 - `dialog`: `<dialog class="dialog" data-state="closed" data-fsm-recipe="dialog" data-fsm-state="closed">`
 - `sheet`: `<dialog class="sheet" data-state="closed" data-fsm-recipe="sheet" data-fsm-state="closed">`
 - `dropdown-menu`: `<div class="dropdown-menu" data-state="closed">` with trigger `aria-expanded="false"` and `aria-controls`
-- `tabs`: `<div class="tabs" data-state="active" data-fsm-recipe="tabs" role="tablist">`
+- `tabs`: `<div class="tabs" data-state="active" data-fsm-recipe="tabs" data-fsm-state="active">` with `role="tablist"` on its inner `<nav>`
 - `accordion`: `<section class="accordion" data-state="closed">` using `<details>` and `<summary>`
 - `button` (submit): `<button type="submit" class="btn" data-variant="default" data-state="default">` transitioning to `data-state="loading"` with `disabled` attribute and inline SVG spinner
 - `sidebar`: `<aside class="sidebar" data-component="sidebar" data-state="expanded|collapsed">`

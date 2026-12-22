@@ -93,7 +93,7 @@ The package-facing commands are:
 | `basecoat://skills/components/{id}` | Skill Template | Dynamic component guide lookup across all 71 Basecoat 1.4.5 components | `text/markdown` |
 | `basecoat://skills/files/{path}` | Skill Template | Dynamic lookup across the 109 markdown files in the 3-pillar Skill Vault | `text/markdown` |
 | `basecoat://skills/{id}` | Skill Template | Top-level pillar lookup (`core`, `dashboard`, `charts`) | `text/markdown` |
-| `basecoat://design/{topic}` | Design Template | Design contract lookup (`rhythm`, `theming`, `frameworks`, `context`) | `text/markdown` / `application/json` |
+| `basecoat://design/{topic}` | Design Template | Design contract lookup (`rhythm`, `theming`) | `text/markdown` |
 | `basecoat://catalog/{name}` | Catalog Template | Read-only catalog summaries (`components`, `stacks`, `charts`, `rules`, `pages`, `principles`) | `application/json` |
 | `basecoat://skills/core` | Skill Vault | Core Basecoat UI design philosophy, Kanso minimalism, and 71-component reference | `text/markdown` |
 | `basecoat://skills/dashboard` | Skill Vault | Dashboard architecture, layout patterns, page types, sidebar configurations, and audit checklists | `text/markdown` |
@@ -184,7 +184,7 @@ This keeps tool output deterministic and bounded. Upstream demo pages are refere
 | `get_component_details` JSON (full MCP content wrapper) | 1,999 UTF-8 bytes | Tool error; no truncation |
 | Macro tool results (full `CallToolResult`, including `isError`) | 1,999 UTF-8 bytes | Domain error (`PACKET_TOO_LARGE` / pagination) for reads; committed mutations acknowledge with optional `truncated: true` instead of hiding the commit |
 | Semantic tool results (`get_rhythm_rules`, `get_fsm_recipe`) | 1,999 UTF-8 bytes | Domain error (`PACKET_TOO_LARGE` / pagination); no truncation |
-| Stage 1-4 synthesis tools (`basecoat_setup_config`, `basecoat_page_architect`, `basecoat_compose_stack`, `basecoat_get_chart_blueprint`, `basecoat_quality_inspector`) | `DEFAULT_STAGE_MAX_BYTES = 24,000` UTF-8 bytes | Structure-preserving compaction via `toMCPJsonText` (no sliced mid-JSON) |
+| Stage 1-4 synthesis tools (`basecoat_setup_config`, `basecoat_page_architect`, `basecoat_compose_stack`, `basecoat_get_chart_blueprint`, `basecoat_quality_inspector`) | `DEFAULT_STAGE_MAX_BYTES = 24,000` UTF-8 bytes | Structure-preserving compaction via `toMCPJsonText` (no sliced mid-JSON); `basecoat_compose_stack` never cuts markup: it drops the stack list, then indentation, then returns an error; `basecoat_get_chart_blueprint` sends the mount code once when a reply is too large |
 | `search_components` | 8 summaries, schema-bounded fields | N/A |
 | `validate_composition` / `validate_markup` input | 256 KiB (262,144 UTF-8 bytes) | Error issue |
 | `validate_composition` / `validate_markup` output | 24 issues max | `truncated: true`, `errorsOmitted` when capped errors were dropped |
@@ -221,7 +221,7 @@ Consumer rule templates: `templates/cursor/basecoat-designer.mdc` and `.claude/r
 
 ## Host project context
 
-Project root comes from `--project-root`, then `BASECOAT_PROJECT_ROOT`, then the launch directory (or enclosing `.git`/`pnpm-workspace.yaml`/`package.json` root for explicit `filePath`/`filePaths` audits when `projectRoot` is omitted). `DESIGN.md`, `.basecoat/rhythm.json`, and explicit `filePath`/`filePaths` audit reads (`<= 256 KiB` for `validate_composition`, `<= 512 KiB` for `basecoat_quality_inspector`) enforce `realpath` containment inside `effectiveRoot` (plus workspace-root `ceilingAbs` fallback and sanctioned Antigravity `brain/*/scratch/` directories), refuse symlinks (`O_NOFOLLOW`), and check file size before reading. Each `DESIGN.md` resource request re-reads the file so edits are visible immediately, and content is labeled untrusted design data.
+Project root comes from `--project-root`, then `BASECOAT_PROJECT_ROOT`, then the launch directory (or enclosing `.git`/`pnpm-workspace.yaml`/`package.json` root for explicit `filePath`/`filePaths` audits when `projectRoot` is omitted). `DESIGN.md`, `.basecoat/rhythm.json`, and explicit `filePath`/`filePaths` audit reads (`<= 256 KiB` for `validate_composition`, `<= 512 KiB` for `basecoat_quality_inspector`) enforce `realpath` containment inside `effectiveRoot` (plus workspace-root `ceilingAbs` fallback and sanctioned scratch directories: Antigravity `brain/*/scratch/` and `ANTIGRAVITY_SCRATCH_DIR`), refuse symlinks (`O_NOFOLLOW`), and check file size before reading. Each `DESIGN.md` resource request re-reads the file so edits are visible immediately, and content is labeled untrusted design data.
 
 The server writes only its own `.basecoat/designer/` store. Immutable publication
 fsyncs the temporary file and directory before linking the final name, then
@@ -260,7 +260,10 @@ are not silently converted into Basecoat components.
 Layout contracts in `slots`, `ports`, `rules`, `layout`, and recipes are this
 project's curated macro layer. They are not supplied by shadcn or by MCP.
 
-`npm run sync -- --ref <40-character-commit-sha>` is the only network boundary.
+`scripts/ingest-shadcn-blocks.mjs` has no npm script, but it fetches `ui.shadcn.com`.
+It is an old, broken generator of macro authoring blocks; do not run it.
+
+`npm run sync -- --ref <40-character-commit-sha>` is the only supported network boundary.
 The command requires an explicit immutable commit SHA; it never resolves a moving
 `latest` source:
 

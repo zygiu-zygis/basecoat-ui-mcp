@@ -12,7 +12,7 @@ Master navigation sidebar containing brand switcher, nav items, and profile foot
 ```html
 <aside class="sidebar flex h-screen w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
   <header class="flex h-14 items-center border-b border-sidebar-border px-4 font-semibold">Brand</header>
-  <nav class="flex-1 p-3 space-y-1"><a href="#" class="sidebar-item flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium" data-state="active">Home</a></nav>
+  <nav class="flex flex-1 flex-col gap-1 p-3"><a href="#" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium" data-state="active">Home</a></nav>
   <footer class="border-t border-sidebar-border p-3">User</footer>
 </aside>
 ```

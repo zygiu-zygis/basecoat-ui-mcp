@@ -1,6 +1,6 @@
 // Author & maintainer: Žygimantas Jasiulionis / Intellmedia.
 // Focused design-session context views. Pure reads; no filesystem writes.
-import { LIMITS } from './schema.js';
+import { LIMITS, own } from './schema.js';
 import type {
   CompiledMacroRegistry,
   ContextRecord,
@@ -21,6 +21,13 @@ import { calculateNodePlanDigest } from './store.js';
 
 function clip(message: string): string {
   return message.length <= LIMITS.messageMax ? message : message.slice(0, LIMITS.messageMax);
+}
+
+/** Larger focus lists become their own rows so the focus record always fits one packet. */
+const INLINE_LIST_MAX_CHARS = 400;
+
+function fitsInline(list: readonly unknown[]): boolean {
+  return JSON.stringify(list).length <= INLINE_LIST_MAX_CHARS;
 }
 
 function blockOf(registry: CompiledMacroRegistry, ref: string): MacroBlock | undefined {
@@ -237,7 +244,7 @@ function focusRecords(
       },
     ];
   }
-  const page = session.pages[pageId];
+  const page = own(session.pages, pageId);
   if (!page) {
     return [
       {
@@ -248,7 +255,7 @@ function focusRecords(
       },
     ];
   }
-  const node = page.nodes[nodeId];
+  const node = own(page.nodes, nodeId);
   if (!node) {
     return [
       {
@@ -307,15 +314,15 @@ function focusRecords(
       min: slot.min,
       max: slot.max,
     })) ?? [],
-    connections: relatedConnections.length <= 4 ? relatedConnections : [],
-    obligations: compactObligations.length <= 4 ? compactObligations : [],
+    connections: fitsInline(relatedConnections) ? relatedConnections : [],
+    obligations: fitsInline(compactObligations) ? compactObligations : [],
     connectionCount: relatedConnections.length,
     obligationCount: compactObligations.length,
   };
 
   const records: ContextRecord[] = [mainRecord];
 
-  if (relatedConnections.length > 4) {
+  if (!fitsInline(relatedConnections)) {
     for (const connection of relatedConnections) {
       records.push({
         ...revisionHeader(session),
@@ -327,7 +334,7 @@ function focusRecords(
     }
   }
 
-  if (compactObligations.length > 4) {
+  if (!fitsInline(compactObligations)) {
     for (const obligation of compactObligations) {
       records.push({
         ...revisionHeader(session),
@@ -351,7 +358,9 @@ function compactDiagnostic(item: Diagnostic): ContextRecord {
     ...(item.node ? { node: item.node } : {}),
     ...(item.slot ? { slot: item.slot } : {}),
     ...(item.rule ? { rule: item.rule } : {}),
-    repairs: item.repairs,
+    repairs: item.repairs.map(repair =>
+      repair.candidateRefs ? { ...repair, candidateRefs: repair.candidateRefs.slice(0, 3) } : repair,
+    ),
   };
 }
 

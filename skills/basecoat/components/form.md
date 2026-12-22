@@ -10,9 +10,9 @@ Semantic form container structured into fieldsets, legends, and action buttons.
 
 ## Anatomy & DOM Structure
 ```html
-<form class="form flex flex-col gap-6" novalidate>
+<form class="flex flex-col gap-6" novalidate>
   <fieldset class="fieldset flex flex-col gap-4">
-    <legend class="legend text-base font-semibold">Profile</legend>
+    <legend class="field-legend text-base font-semibold">Profile</legend>
     <!-- fields -->
   </fieldset>
   <div class="flex justify-end gap-2">

@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { createServer } from '../src/server/index.js';
 import { loadCompiledRegistry, getBlock } from '../src/macros/registry.js';
 import {
   runListCharts,
@@ -440,4 +443,40 @@ test('parameter aliases id, chartId, componentId, name and environment work seam
   const listEmpty = runListCharts({});
   assert.equal(listEmpty.total, 56);
   assert.equal(listEmpty.categories.length, 7);
+});
+
+test('no chart blueprint reply is cut: a repeated field points at the complete mountCode', async () => {
+  const themeTokens = { 'var(--chart-1)': 'var(--color-primary)', 'var(--chart-2)': 'var(--color-secondary)' };
+  const server = createServer(process.cwd());
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'charts-test', version: '1.0.0' });
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  try {
+    const broken: string[] = [];
+    for (const { id: chartId } of runListCharts({}).charts) {
+      for (const framework of FRAMEWORKS) {
+        for (const engine of ['svg', 'apexcharts'] as const) {
+          for (const tokens of [undefined, themeTokens]) {
+            const args = { chartId, framework, engine, ...(tokens ? { themeTokens: tokens } : {}) };
+            const full = runGetChartBlueprint(args);
+            const res = await client.callTool({ name: 'basecoat_get_chart_blueprint', arguments: args });
+            const reply = JSON.parse((res.content as Array<{ text: string }>)[0]!.text);
+            const complete =
+              reply.truncated === undefined &&
+              reply.mountCode === full.mountCode &&
+              (reply.code === full.code || reply.code === 'see mountCode') &&
+              (reply.html === full.html || (reply.html === 'see mountCode' && reply.mountCode.includes(full.html))) &&
+              reply.tags.length === full.tags.length &&
+              reply.cssTokens.length === full.cssTokens.length;
+            if (!complete) broken.push(`${chartId}/${framework}/${engine}${tokens ? '/tokens' : ''}`);
+          }
+        }
+      }
+    }
+    assert.deepEqual(broken.slice(0, 5), [], `${broken.length} replies lost content`);
+  } finally {
+    await client.close();
+    await server.close();
+  }
 });

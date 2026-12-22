@@ -7,9 +7,6 @@
 //
 // Atomic publish: write temp -> fsync -> link(temp, final) (no overwrite rename).
 // Optimistic concurrency: expectedRevision + operationId with receipt idempotency.
-//
-// Open dependency: `./validate.ts` should export `validateDesign(session, registry, mode)`.
-// Until that module exists, mark_plan_ready uses structuralFallbackValidate only.
 import { createHash, randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import {
@@ -32,6 +29,7 @@ import {
   designSessionSchema,
   idSchema,
   LIMITS,
+  own,
   refSchema,
   revisionSchema,
 } from './schema.js';
@@ -42,7 +40,6 @@ import type {
   DesignPatchOp,
   DesignSession,
   DesignStore,
-  Diagnostic,
   Id,
   MutationReceipt,
   NodeInstance,
@@ -53,6 +50,7 @@ import type {
   SessionSummary,
   ValidationReport,
 } from './types.js';
+import { validateDesign } from './validate.js';
 
 const DESIGNER_DIR = '.basecoat';
 const DESIGNER_NAME = 'designer';
@@ -61,6 +59,8 @@ const SESSIONS_DIR = 'sessions';
 const REVISIONS_DIR = 'revisions';
 const DIR_MODE = 0o700;
 const FILE_MODE = 0o600;
+/** Far above any normal session or registry; a larger file is refused, not loaded into memory. */
+const FILE_MAX_BYTES = 16 * 1024 * 1024;
 const OPEN_READ = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
 const OPEN_WRITE = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW;
 
@@ -69,14 +69,6 @@ export function encodeDesignSnapshot(designId: Id, revision: number): string {
   idSchema.parse(designId);
   revisionSchema.parse(revision);
   return `d:${designId}@${revision}`;
-}
-
-export function parseDesignSnapshot(snapshot: string): { designId: Id; revision: number } {
-  const match = /^d:([a-z][a-z0-9-]*)@(\d+)$/.exec(snapshot);
-  if (!match) throw new MacroError('INVALID_SNAPSHOT', 'Snapshot must be d:<designId>@<revision>');
-  const designId = idSchema.parse(match[1]);
-  const revision = revisionSchema.parse(Number(match[2]));
-  return { designId, revision };
 }
 
 /** SHA-256 hex of canonicalized projectRoot; never derived from tool path args as-is. */
@@ -192,29 +184,6 @@ export function calculateNodePlanDigest(
 }
 
 
-/**
- * Expected signature for Phase graph-validation (`src/macros/validate.ts`).
- * Store calls this for mark_plan_ready / complete checks when the module is present.
- */
-export type ValidateDesignFn = (
-  session: DesignSession,
-  registry: CompiledMacroRegistry,
-  mode: 'draft' | 'complete',
-) => ValidationReport | Promise<ValidationReport>;
-
-async function loadValidateDesign(): Promise<ValidateDesignFn | null> {
-  try {
-    const mod = (await import('./validate.js')) as { validateDesign?: ValidateDesignFn };
-    return typeof mod.validateDesign === 'function' ? mod.validateDesign : null;
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code === 'ERR_MODULE_NOT_FOUND' || code === 'MODULE_NOT_FOUND') {
-      return null;
-    }
-    throw error;
-  }
-}
-
 function isErrno(error: unknown, code: string): boolean {
   return Boolean(error && typeof error === 'object' && (error as NodeJS.ErrnoException).code === code);
 }
@@ -295,6 +264,9 @@ async function readJsonFile<T>(
     handle = await open(absolutePath, OPEN_READ);
     const st = await handle.stat();
     if (!st.isFile()) throw new MacroError('NOT_FILE', 'Expected a regular file');
+    if (st.size > FILE_MAX_BYTES) {
+      throw new MacroError('FILE_TOO_LARGE', 'Revision or registry JSON exceeds 16 MiB');
+    }
     const text = await handle.readFile('utf8');
     let raw: unknown;
     try {
@@ -342,6 +314,10 @@ export async function publishImmutableJson(
   await assertInsideRoot(designerRootReal, dir);
 
   const payload = `${canonicalJson(value)}\n`;
+  // Publishing what the reader refuses would lock the session at this revision.
+  if (Buffer.byteLength(payload) > FILE_MAX_BYTES) {
+    throw new MacroError('FILE_TOO_LARGE', 'Revision or registry JSON would exceed 16 MiB');
+  }
   const tempPath = join(dir, `.${randomUUID()}.tmp`);
   let handle;
   let dirHandle;
@@ -539,7 +515,7 @@ function applyAttachBlock(
   registry: CompiledMacroRegistry,
   op: Extract<DesignPatchOp, { op: 'attach_block' }>,
 ): void {
-  const page = session.pages[op.page];
+  const page = own(session.pages, op.page);
   if (!page) throw new MacroError('HARD_VIOLATION', `Unknown page: ${op.page}`);
   if (Object.hasOwn(page.nodes, op.node)) {
     throw new MacroError('HARD_VIOLATION', `Node id already exists: ${op.node}`);
@@ -547,7 +523,7 @@ function applyAttachBlock(
   if (Object.keys(page.nodes).length >= LIMITS.nodesMax) {
     throw new MacroError('HARD_VIOLATION', `At most ${LIMITS.nodesMax} nodes`);
   }
-  const parent = page.nodes[op.parent];
+  const parent = own(page.nodes, op.parent);
   if (!parent) throw new MacroError('HARD_VIOLATION', `Unknown parent node: ${op.parent}`);
   const parentBlock = registry.blocks[parent.block];
   if (!parentBlock) throw new MacroError('HARD_VIOLATION', `Parent block missing from registry: ${parent.block}`);
@@ -581,9 +557,9 @@ function applyReplaceBlock(
   registry: CompiledMacroRegistry,
   op: Extract<DesignPatchOp, { op: 'replace_block' }>,
 ): void {
-  const page = session.pages[op.page];
+  const page = own(session.pages, op.page);
   if (!page) throw new MacroError('HARD_VIOLATION', `Unknown page: ${op.page}`);
-  const node = page.nodes[op.node];
+  const node = own(page.nodes, op.node);
   if (!node) throw new MacroError('HARD_VIOLATION', `Unknown node: ${op.node}`);
   if (!registry.blocks[op.block]) {
     throw new MacroError('HARD_VIOLATION', `Unknown block ref: ${op.block}`);
@@ -596,9 +572,9 @@ function applyRemoveBlock(
   session: DesignSession,
   op: Extract<DesignPatchOp, { op: 'remove_block' }>,
 ): void {
-  const page = session.pages[op.page];
+  const page = own(session.pages, op.page);
   if (!page) throw new MacroError('HARD_VIOLATION', `Unknown page: ${op.page}`);
-  const node = page.nodes[op.node];
+  const node = own(page.nodes, op.node);
   if (!node) throw new MacroError('HARD_VIOLATION', `Unknown node: ${op.node}`);
   if (page.root === op.node) {
     throw new MacroError('HARD_VIOLATION', 'Cannot remove the page root node');
@@ -622,7 +598,7 @@ function applyConnectPorts(
   session: DesignSession,
   op: Extract<DesignPatchOp, { op: 'connect_ports' }>,
 ): void {
-  const page = session.pages[op.page];
+  const page = own(session.pages, op.page);
   if (!page) throw new MacroError('HARD_VIOLATION', `Unknown page: ${op.page}`);
   if (page.connections.some(connection => connection.id === op.id)) {
     throw new MacroError('HARD_VIOLATION', `Connection id already exists: ${op.id}`);
@@ -630,10 +606,10 @@ function applyConnectPorts(
   if (page.connections.length >= LIMITS.connectionsMax) {
     throw new MacroError('HARD_VIOLATION', `At most ${LIMITS.connectionsMax} connections`);
   }
-  if (!page.nodes[op.from.node]) {
+  if (!own(page.nodes, op.from.node)) {
     throw new MacroError('HARD_VIOLATION', `Unknown from node: ${op.from.node}`);
   }
-  if (!page.nodes[op.to.node]) {
+  if (!own(page.nodes, op.to.node)) {
     throw new MacroError('HARD_VIOLATION', `Unknown to node: ${op.to.node}`);
   }
   demotePage(page);
@@ -649,7 +625,7 @@ function applyDisconnectPorts(
   session: DesignSession,
   op: Extract<DesignPatchOp, { op: 'disconnect_ports' }>,
 ): void {
-  const page = session.pages[op.page];
+  const page = own(session.pages, op.page);
   if (!page) throw new MacroError('HARD_VIOLATION', `Unknown page: ${op.page}`);
   const index = page.connections.findIndex(connection => connection.id === op.connection);
   if (index < 0) {
@@ -666,7 +642,7 @@ function applySetDecision(
 ): void {
   const profile = registry.profiles[session.profile];
   if (!profile) throw new MacroError('HARD_VIOLATION', 'Session profile missing from pinned registry');
-  const spec = profile.allowedDecisions[op.key];
+  const spec = own(profile.allowedDecisions, op.key);
   assertDecisionValue(op.key, op.value, spec, Object.keys(profile.allowedDecisions).sort());
   if (op.scope === 'project') {
     if (op.page !== undefined) {
@@ -690,7 +666,7 @@ function applySetDecision(
     return;
   }
   if (!op.page) throw new MacroError('HARD_VIOLATION', 'Page decision requires page id');
-  const page = session.pages[op.page];
+  const page = own(session.pages, op.page);
   if (!page) throw new MacroError('HARD_VIOLATION', `Unknown page: ${op.page}`);
   if (spec && !spec.allowPageOverride && Object.hasOwn(session.projectDecisions, op.key)) {
     throw new MacroError('HARD_VIOLATION', `Decision ${op.key} does not allow page override`);
@@ -704,9 +680,9 @@ function applyRecordWritten(
   nextRevision: number,
   op: Extract<DesignPatchOp, { op: 'record_written' }>,
 ): void {
-  const page = session.pages[op.page];
+  const page = own(session.pages, op.page);
   if (!page) throw new MacroError('HARD_VIOLATION', `Unknown page: ${op.page}`);
-  if (!page.nodes[op.node]) throw new MacroError('HARD_VIOLATION', `Unknown node: ${op.node}`);
+  if (!own(page.nodes, op.node)) throw new MacroError('HARD_VIOLATION', `Unknown node: ${op.node}`);
 
   const expectedDigest = calculateNodePlanDigest(session, page, op.node);
   if (op.planDigest !== expectedDigest) {
@@ -742,106 +718,14 @@ function applyRecordWritten(
 }
 
 
-function structuralFallbackValidate(
-  session: DesignSession,
-  registry: CompiledMacroRegistry,
-  mode: 'draft' | 'complete',
-): ValidationReport {
-  const diagnostics: Diagnostic[] = [];
-  for (const page of Object.values(session.pages)) {
-    if (!Object.hasOwn(page.nodes, page.root)) {
-      diagnostics.push({
-        code: 'MISSING_ROOT',
-        severity: 'error',
-        page: page.id,
-        message: 'Page root node is missing',
-        repairs: [],
-      });
-    }
-    for (const node of Object.values(page.nodes)) {
-      if (!registry.blocks[node.block]) {
-        diagnostics.push({
-          code: 'MISSING_BLOCK',
-          severity: 'error',
-          page: page.id,
-          node: node.id,
-          message: 'Node block ref is absent from pinned registry',
-          repairs: [{ kind: 'replace_block', message: 'Replace with a registry block' }],
-        });
-      }
-      if (node.parent && !page.nodes[node.parent.node]) {
-        diagnostics.push({
-          code: 'MISSING_PARENT',
-          severity: 'error',
-          page: page.id,
-          node: node.id,
-          message: 'Node parent is missing',
-          repairs: [],
-        });
-      }
-    }
-    for (const connection of page.connections) {
-      if (!page.nodes[connection.from.node] || !page.nodes[connection.to.node]) {
-        diagnostics.push({
-          code: 'DANGLING_CONNECTION',
-          severity: 'error',
-          page: page.id,
-          message: `Connection ${connection.id} references a missing node`,
-          repairs: [{ kind: 'connect_ports', message: 'Reconnect valid endpoints' }],
-        });
-      }
-    }
-  }
-  if (mode === 'complete' && !registry.profiles[session.profile]) {
-    diagnostics.push({
-      code: 'MISSING_PROFILE',
-      severity: 'error',
-      message: 'Pinned registry is missing the session profile',
-      repairs: [],
-    });
-  }
-  // Without validate.ts, do not block plan-ready on a synthetic obligation.
-  if (mode === 'complete') {
-    diagnostics.push({
-      code: 'VALIDATE_MODULE_PENDING',
-      severity: 'warning',
-      message: 'Full graph validation awaits src/macros/validate.ts; structural checks only',
-      repairs: [],
-    });
-  }
-  const errorCount = diagnostics.filter(item => item.severity === 'error').length;
-  const obligationCount = diagnostics.filter(item => item.severity === 'obligation').length;
-  const warningCount = diagnostics.filter(item => item.severity === 'warning').length;
-  return {
-    mode,
-    ok: errorCount === 0,
-    errorCount,
-    obligationCount,
-    warningCount,
-    diagnostics,
-  };
-}
-
-async function runValidation(
-  session: DesignSession,
-  registry: CompiledMacroRegistry,
-  mode: 'draft' | 'complete',
-): Promise<ValidationReport> {
-  const validateDesign = await loadValidateDesign();
-  if (validateDesign) {
-    return validateDesign(session, registry, mode);
-  }
-  return structuralFallbackValidate(session, registry, mode);
-}
-
-async function applyMarkPlanReady(
+function applyMarkPlanReady(
   session: DesignSession,
   registry: CompiledMacroRegistry,
   op: Extract<DesignPatchOp, { op: 'mark_plan_ready' }>,
-): Promise<ValidationReport> {
-  const page = session.pages[op.page];
+): ValidationReport {
+  const page = own(session.pages, op.page);
   if (!page) throw new MacroError('HARD_VIOLATION', `Unknown page: ${op.page}`);
-  const report = await runValidation(session, registry, 'complete');
+  const report = validateDesign(session, registry, 'complete');
   const pageErrors = report.diagnostics.filter(
     item => item.severity === 'error' && (item.page === undefined || item.page === op.page),
   );
@@ -851,22 +735,20 @@ async function applyMarkPlanReady(
   if (pageErrors.length > 0) {
     throw new MacroError('HARD_VIOLATION', pageErrors[0]!.message);
   }
-  // When validate.ts is present, complete-mode obligations block plan-ready.
   // Draft patches may leave obligations outstanding; mark_plan_ready may not.
-  const validateDesign = await loadValidateDesign();
-  if (validateDesign && pageObligations.length > 0) {
+  if (pageObligations.length > 0) {
     throw new MacroError('HARD_VIOLATION', pageObligations[0]!.message);
   }
   page.status = 'plan-ready';
   return report;
 }
 
-async function applyPatchesInMemory(
+function applyPatchesInMemory(
   session: DesignSession,
   registry: CompiledMacroRegistry,
   operations: DesignPatchOp[],
   nextRevision: number,
-): Promise<{ validation?: ValidationReport }> {
+): { validation?: ValidationReport } {
   let validation: ValidationReport | undefined;
   for (const operation of operations) {
     switch (operation.op) {
@@ -895,7 +777,7 @@ async function applyPatchesInMemory(
         applyRecordWritten(session, nextRevision, operation);
         break;
       case 'mark_plan_ready':
-        validation = await applyMarkPlanReady(session, registry, operation);
+        validation = applyMarkPlanReady(session, registry, operation);
         break;
       default: {
         const _exhaustive: never = operation;
@@ -944,8 +826,6 @@ export class FilesystemDesignStore implements DesignStore {
   private readonly designerRootReal: string;
   private readonly projectRootReal: string;
   private readonly projectKey: string;
-  /** Serialize mutations per process to reduce lost-update races on the same design. */
-  private readonly locks = new Map<Id, Promise<unknown>>();
 
   private constructor(designerRootReal: string, projectRootReal: string, projectKey: string) {
     this.designerRootReal = designerRootReal;
@@ -1040,25 +920,6 @@ export class FilesystemDesignStore implements DesignStore {
     return join(this.sessionDir(designId), REVISIONS_DIR, `${revision}.json`);
   }
 
-  private async withDesignLock<T>(designId: Id, fn: () => Promise<T>): Promise<T> {
-    const previous = this.locks.get(designId) ?? Promise.resolve();
-    let release!: () => void;
-    const gate = new Promise<void>(resolveGate => {
-      release = resolveGate;
-    });
-    const current = previous.catch(() => undefined).then(() => gate);
-    this.locks.set(designId, current);
-    await previous.catch(() => undefined);
-    try {
-      return await fn();
-    } finally {
-      release();
-      if (this.locks.get(designId) === current) {
-        this.locks.delete(designId);
-      }
-    }
-  }
-
   private async listRevisionNumbers(designId: Id): Promise<number[]> {
     const revisionsDir = join(this.sessionDir(designId), REVISIONS_DIR);
     let entries: string[];
@@ -1097,7 +958,7 @@ export class FilesystemDesignStore implements DesignStore {
     const latest = await this.latestRevision(designId);
     if (latest === undefined) return undefined;
     const session = await this.readRevision(designId, latest);
-    const receipt = session.receipts[operationId];
+    const receipt = own(session.receipts, operationId);
     if (!receipt) return undefined;
     if (receipt.requestHash !== requestHash) {
       throw new MacroError('OPERATION_ID_REUSED', 'operationId was used with a different request');
@@ -1207,159 +1068,155 @@ export class FilesystemDesignStore implements DesignStore {
 
   async create(input: BeginDesignInput): Promise<MutationReceipt> {
     const parsed = beginDesignInputSchema.parse(input) as BeginDesignInput;
-    return this.withDesignLock(parsed.designId, async () => {
-      const requestHash = createRequestHash(parsed);
-      const existingRevision = await this.latestRevision(parsed.designId);
-      if (existingRevision !== undefined) {
-        const existing = await this.readRevision(parsed.designId, existingRevision);
-        const receipt = existing.receipts[parsed.operationId];
-        if (receipt) {
-          if (receipt.requestHash !== requestHash) {
-            throw new MacroError('OPERATION_ID_REUSED', 'operationId was used with a different request');
-          }
-          return receiptToMutation(parsed.designId, parsed.operationId, receipt);
+    const requestHash = createRequestHash(parsed);
+    const existingRevision = await this.latestRevision(parsed.designId);
+    if (existingRevision !== undefined) {
+      const existing = await this.readRevision(parsed.designId, existingRevision);
+      const receipt = own(existing.receipts, parsed.operationId);
+      if (receipt) {
+        if (receipt.requestHash !== requestHash) {
+          throw new MacroError('OPERATION_ID_REUSED', 'operationId was used with a different request');
         }
+        return receiptToMutation(parsed.designId, parsed.operationId, receipt);
+      }
+      throw new MacroError('DESIGN_EXISTS', `Design session already exists: ${parsed.designId}`);
+    }
+
+    // Registry revision identity is owned by the compiler; store pins by that ref.
+    if (!parsed.registry.profiles[parsed.profile]) {
+      throw new MacroError('HARD_VIOLATION', `Profile ref missing from registry: ${parsed.profile}`);
+    }
+    const profile = parsed.registry.profiles[parsed.profile]!;
+    const decisions = { ...(parsed.decisions ?? {}) };
+    const allowedKeys = Object.keys(profile.allowedDecisions).sort();
+    for (const [key, value] of Object.entries(decisions)) {
+      assertDecisionValue(key, value, own(profile.allowedDecisions, key), allowedKeys);
+    }
+    for (const [key, spec] of Object.entries(profile.allowedDecisions)) {
+      if (!Object.hasOwn(decisions, key) && spec.defaultValue !== undefined) {
+        decisions[key] = spec.defaultValue;
+      }
+    }
+
+    await this.pinRegistry(parsed.registry);
+
+    const revision = 0;
+    const response: Record<string, unknown> = {
+      snapshot: encodeDesignSnapshot(parsed.designId, revision),
+      projectKey: this.projectKey,
+      projectRoot: this.projectRootReal,
+      registryRevision: parsed.registry.revision,
+      profile: parsed.profile,
+    };
+    const receipt: OperationReceipt = {
+      requestHash,
+      committedRevision: revision,
+      response,
+    };
+    const session: DesignSession = {
+      schemaVersion: 1,
+      id: parsed.designId,
+      projectKey: this.projectKey,
+      revision,
+      registryRevision: parsed.registry.revision,
+      profile: parsed.profile,
+      projectDecisions: decisions,
+      pages: {},
+      routeLinks: [],
+      checkpoints: [],
+      receipts: { [parsed.operationId]: receipt },
+    };
+    designSessionSchema.parse(session);
+    try {
+      await publishImmutableJson(
+        this.designerRootReal,
+        this.revisionPath(parsed.designId, revision),
+        session,
+      );
+    } catch (error) {
+      if (error instanceof MacroError && error.code === 'REVISION_CONFLICT') {
+        const replay = await this.receiptAfterPublishConflict(
+          parsed.designId,
+          parsed.operationId,
+          requestHash,
+        );
+        if (replay) return replay;
         throw new MacroError('DESIGN_EXISTS', `Design session already exists: ${parsed.designId}`);
       }
-
-      // Registry revision identity is owned by the compiler; store pins by that ref.
-      if (!parsed.registry.profiles[parsed.profile]) {
-        throw new MacroError('HARD_VIOLATION', `Profile ref missing from registry: ${parsed.profile}`);
-      }
-      const profile = parsed.registry.profiles[parsed.profile]!;
-      const decisions = { ...(parsed.decisions ?? {}) };
-      const allowedKeys = Object.keys(profile.allowedDecisions).sort();
-      for (const [key, value] of Object.entries(decisions)) {
-        assertDecisionValue(key, value, profile.allowedDecisions[key], allowedKeys);
-      }
-      for (const [key, spec] of Object.entries(profile.allowedDecisions)) {
-        if (!Object.hasOwn(decisions, key) && spec.defaultValue !== undefined) {
-          decisions[key] = spec.defaultValue;
-        }
-      }
-
-      await this.pinRegistry(parsed.registry);
-
-      const revision = 0;
-      const response: Record<string, unknown> = {
-        snapshot: encodeDesignSnapshot(parsed.designId, revision),
-        projectKey: this.projectKey,
-        projectRoot: this.projectRootReal,
-        registryRevision: parsed.registry.revision,
-        profile: parsed.profile,
-      };
-      const receipt: OperationReceipt = {
-        requestHash,
-        committedRevision: revision,
-        response,
-      };
-      const session: DesignSession = {
-        schemaVersion: 1,
-        id: parsed.designId,
-        projectKey: this.projectKey,
-        revision,
-        registryRevision: parsed.registry.revision,
-        profile: parsed.profile,
-        projectDecisions: decisions,
-        pages: {},
-        routeLinks: [],
-        checkpoints: [],
-        receipts: { [parsed.operationId]: receipt },
-      };
-      designSessionSchema.parse(session);
-      try {
-        await publishImmutableJson(
-          this.designerRootReal,
-          this.revisionPath(parsed.designId, revision),
-          session,
-        );
-      } catch (error) {
-        if (error instanceof MacroError && error.code === 'REVISION_CONFLICT') {
-          const replay = await this.receiptAfterPublishConflict(
-            parsed.designId,
-            parsed.operationId,
-            requestHash,
-          );
-          if (replay) return replay;
-          throw new MacroError('DESIGN_EXISTS', `Design session already exists: ${parsed.designId}`);
-        }
-        throw error;
-      }
-      return receiptToMutation(parsed.designId, parsed.operationId, receipt);
-    });
+      throw error;
+    }
+    return receiptToMutation(parsed.designId, parsed.operationId, receipt);
   }
 
   async apply(input: ApplyDesignPatchInput): Promise<MutationReceipt> {
     const parsed = applyDesignPatchInputSchema.parse(input);
-    return this.withDesignLock(parsed.designId, async () => {
-      const requestHash = applyRequestHash(parsed);
-      const latest = await this.latestRevision(parsed.designId);
-      if (latest === undefined) {
-        throw new MacroError('NOT_FOUND', `Design session not found: ${parsed.designId}`);
-      }
-      const current = await this.readRevision(parsed.designId, latest);
+    const requestHash = applyRequestHash(parsed);
+    const latest = await this.latestRevision(parsed.designId);
+    if (latest === undefined) {
+      throw new MacroError('NOT_FOUND', `Design session not found: ${parsed.designId}`);
+    }
+    const current = await this.readRevision(parsed.designId, latest);
 
-      const existingReceipt = current.receipts[parsed.operationId];
-      if (existingReceipt) {
-        if (existingReceipt.requestHash !== requestHash) {
-          throw new MacroError('OPERATION_ID_REUSED', 'operationId was used with a different request');
-        }
-        return receiptToMutation(parsed.designId, parsed.operationId, existingReceipt);
+    const existingReceipt = own(current.receipts, parsed.operationId);
+    if (existingReceipt) {
+      if (existingReceipt.requestHash !== requestHash) {
+        throw new MacroError('OPERATION_ID_REUSED', 'operationId was used with a different request');
       }
+      return receiptToMutation(parsed.designId, parsed.operationId, existingReceipt);
+    }
 
-      if (parsed.expectedRevision !== current.revision) {
-        throw new MacroError(
-          'REVISION_CONFLICT',
-          `expectedRevision ${parsed.expectedRevision} != current ${current.revision}`,
+    if (parsed.expectedRevision !== current.revision) {
+      throw new MacroError(
+        'REVISION_CONFLICT',
+        `expectedRevision ${parsed.expectedRevision} != current ${current.revision}`,
+      );
+    }
+
+    const registry = await this.readRegistry(current.registryRevision);
+    const nextRevision = current.revision + 1;
+    if (nextRevision > LIMITS.revisionMax) {
+      throw new MacroError('HARD_VIOLATION', 'Revision limit exceeded');
+    }
+
+    const draft = cloneSession(current);
+    draft.revision = nextRevision;
+    const { validation } = applyPatchesInMemory(draft, registry, parsed.operations, nextRevision);
+
+    const response: Record<string, unknown> = {
+      snapshot: encodeDesignSnapshot(parsed.designId, nextRevision),
+      projectRoot: this.projectRootReal,
+      registryRevision: draft.registryRevision,
+      pageCount: Object.keys(draft.pages).length,
+      status: pageStatusSummary(draft.pages),
+    };
+    if (validation) response.validation = validation;
+
+    const receipt: OperationReceipt = {
+      requestHash,
+      committedRevision: nextRevision,
+      response,
+    };
+    draft.receipts[parsed.operationId] = receipt;
+    designSessionSchema.parse(draft);
+
+    try {
+      await publishImmutableJson(
+        this.designerRootReal,
+        this.revisionPath(parsed.designId, nextRevision),
+        draft,
+      );
+    } catch (error) {
+      if (error instanceof MacroError && error.code === 'REVISION_CONFLICT') {
+        const replay = await this.receiptAfterPublishConflict(
+          parsed.designId,
+          parsed.operationId,
+          requestHash,
         );
+        if (replay) return replay;
       }
-
-      const registry = await this.readRegistry(current.registryRevision);
-      const nextRevision = current.revision + 1;
-      if (nextRevision > LIMITS.revisionMax) {
-        throw new MacroError('HARD_VIOLATION', 'Revision limit exceeded');
-      }
-
-      const draft = cloneSession(current);
-      draft.revision = nextRevision;
-      const { validation } = await applyPatchesInMemory(draft, registry, parsed.operations, nextRevision);
-
-      const response: Record<string, unknown> = {
-        snapshot: encodeDesignSnapshot(parsed.designId, nextRevision),
-        projectRoot: this.projectRootReal,
-        registryRevision: draft.registryRevision,
-        pageCount: Object.keys(draft.pages).length,
-        status: pageStatusSummary(draft.pages),
-      };
-      if (validation) response.validation = validation;
-
-      const receipt: OperationReceipt = {
-        requestHash,
-        committedRevision: nextRevision,
-        response,
-      };
-      draft.receipts[parsed.operationId] = receipt;
-      designSessionSchema.parse(draft);
-
-      try {
-        await publishImmutableJson(
-          this.designerRootReal,
-          this.revisionPath(parsed.designId, nextRevision),
-          draft,
-        );
-      } catch (error) {
-        if (error instanceof MacroError && error.code === 'REVISION_CONFLICT') {
-          const replay = await this.receiptAfterPublishConflict(
-            parsed.designId,
-            parsed.operationId,
-            requestHash,
-          );
-          if (replay) return replay;
-        }
-        throw error;
-      }
-      return receiptToMutation(parsed.designId, parsed.operationId, receipt);
-    });
+      throw error;
+    }
+    return receiptToMutation(parsed.designId, parsed.operationId, receipt);
   }
 }
 

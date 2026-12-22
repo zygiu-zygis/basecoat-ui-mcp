@@ -71,7 +71,7 @@ export const componentSyntaxInputShape = {
   icon: z
     .enum(['plus', 'edit', 'trash', 'search', 'chevron-down', 'check', 'external-link'])
     .optional()
-    .describe('Verified Lucide action icon to inject with canonical data-icon="inline-start|inline-end" positioning.'),
+    .describe('Lucide icon returned as iconSvg with data-icon set, not inserted; a large one can trim markup.'),
   components: z
     .array(z.string().max(80))
     .min(1)
@@ -82,7 +82,8 @@ export const componentSyntaxInputShape = {
 
 export type ComponentSyntaxInput = z.infer<z.ZodObject<typeof componentSyntaxInputShape>>;
 
-const SYNTAX_ALIASES: Record<string, string> = {
+// Null-prototype lookup tables: component names come from the caller.
+const SYNTAX_ALIASES: Record<string, string> = Object.assign(Object.create(null), {
   dropdown: 'dropdown-menu',
   modal: 'dialog',
   nav: 'sidebar',
@@ -95,24 +96,24 @@ const SYNTAX_ALIASES: Record<string, string> = {
   datatable: 'data-table',
   'sidebar-shell': 'sidebar-shell',
   'sidebar-dashboard-shell': 'sidebar-shell',
-};
+});
 
-const COMPONENT_TO_FSM_RECIPE: Record<string, string> = {
+const COMPONENT_TO_FSM_RECIPE: Record<string, string> = Object.assign(Object.create(null), {
   dialog: 'dialog',
-  'alert-dialog': 'dialog',
-  drawer: 'dialog',
-  sheet: 'dialog',
-  command: 'dialog',
-  accordion: 'collapsible-navigation',
-  'dropdown-menu': 'collapsible-navigation',
-  popover: 'collapsible-navigation',
-  select: 'collapsible-navigation',
-  combobox: 'collapsible-navigation',
-  'date-picker': 'collapsible-navigation',
+  'alert-dialog': 'alert-dialog',
+  drawer: 'drawer',
+  sheet: 'sheet',
+  command: 'command',
+  accordion: 'accordion',
+  'dropdown-menu': 'dropdown-menu',
+  popover: 'popover',
+  select: 'select',
+  combobox: 'combobox',
+  'date-picker': 'popover',
   tabs: 'tabs',
   sidebar: 'navigation',
   'sidebar-shell': 'navigation',
-};
+});
 
 interface CompositePatternDetail {
   id: string;
@@ -122,7 +123,7 @@ interface CompositePatternDetail {
   native_script?: string;
 }
 
-const COMPOSITE_PATTERNS: Record<string, CompositePatternDetail> = {
+const COMPOSITE_PATTERNS: Record<string, CompositePatternDetail> = Object.assign(Object.create(null), {
   'metric-card': {
     id: 'metric-card',
     markup_template: `<article class="card flex min-w-0 flex-col gap-4 rounded-xl bg-card p-6 text-card-foreground shadow-sm">
@@ -181,7 +182,7 @@ const COMPOSITE_PATTERNS: Record<string, CompositePatternDetail> = {
     dependencies: { css: ['basecoat-css/sidebar', 'basecoat-css/button'], js: ['basecoat-css/sidebar'] },
     composition_rules: 'Sidebar shell: sticky 16rem desktop navigation with responsive flyout below md.',
   },
-};
+});
 
 const VERIFIED_ACTION_ICONS: Record<string, string> = {
   plus: '<svg data-icon="inline-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
@@ -199,10 +200,21 @@ function mapToFsmState(recipeId: string, state: ComponentStateVariant): string {
       if (state === 'open' || state === 'active') return 'open';
       if (state === 'loading') return 'opening';
       return 'closed';
-    case 'collapsible-navigation':
-      if (state === 'open' || state === 'active') return 'expanded';
-      if (state === 'loading') return 'expanding';
-      return 'collapsed';
+    case 'alert-dialog':
+    case 'command':
+    case 'drawer':
+    case 'sheet':
+    case 'dropdown-menu':
+    case 'popover':
+    case 'select':
+      if (state === 'open' || state === 'active') return 'open';
+      if (state === 'loading' && recipeId === 'alert-dialog') return 'confirming';
+      if (state === 'loading' && recipeId === 'command') return 'executing';
+      return 'closed';
+    case 'combobox':
+      return state === 'open' || state === 'active' || state === 'loading' ? 'filtering' : 'closed';
+    case 'accordion':
+      return state === 'open' || state === 'active' ? 'expanded' : 'collapsed';
     case 'navigation':
       if (state === 'closed' || state === 'disabled') return 'collapsed';
       if (state === 'loading') return 'mobile-closing';
@@ -307,6 +319,10 @@ export function applyStateVariant(
   } else if (state === 'closed') {
     result = result.replace(/\baria-expanded="true"/g, 'aria-expanded="false"');
     result = result.replace(/(<(?:dialog|details)\b[^>]*?)\s+open(?==["'][^"']*["']|\s|>)/gi, '$1');
+  } else if (state === 'disabled') {
+    // A wrapper root cannot disable anything itself: every control inside needs the attribute.
+    result = result.replace(/(<(?:input|textarea|select|button)\b)([^>]*)(>)/gi, (match, p1, p2, p3) =>
+      /\sdisabled(?=[\s=/]|$)/i.test(p2) ? match : `${p1} disabled${p2}${p3}`);
   } else if (state === 'invalid') {
     result = result.replace(/(<(?:div|section|fieldset)\b[^>]*\b(?:class|data-component)=["'][^"']*\b(?:field|form|radio-group|switch|combobox|date-picker|input-otp)\b[^"']*["'])([^>]*)(>)/gi, (match, p1, p2, p3) => {
       if (!/data-invalid=/i.test(match)) {
@@ -539,11 +555,12 @@ export function runComponentSyntax(
     return catalogIndex;
   }
   const needle = rawId.toLowerCase();
-  const isDirectRegistryMatch = input.state !== undefined && (needle in source.details || needle in COMPOSITE_PATTERNS);
+  const isDirectRegistryMatch = input.state !== undefined && (Object.hasOwn(source.details, needle) || needle in COMPOSITE_PATTERNS);
   const aliasResolved = isDirectRegistryMatch
     ? needle
     : (SYNTAX_ALIASES[needle] ?? resolveComponentId(needle));
-  const entry = COMPOSITE_PATTERNS[aliasResolved] ?? source.details[aliasResolved];
+  const entry = COMPOSITE_PATTERNS[aliasResolved]
+    ?? (Object.hasOwn(source.details, aliasResolved) ? source.details[aliasResolved] : undefined);
   if (!entry) {
     const cleanRaw = rawId.slice(0, 80);
     const isStackId = stacksCatalog.stacks.some(s => s.id === aliasResolved || s.id.toLowerCase() === needle);
@@ -553,7 +570,7 @@ export function runComponentSyntax(
       );
     }
     const macroBlocks = getCompiledRegistry().blocks;
-    if (aliasResolved in macroBlocks || needle in macroBlocks) {
+    if (Object.hasOwn(macroBlocks, aliasResolved) || Object.hasOwn(macroBlocks, needle)) {
       throw new Error(
         `Unknown component: ${cleanRaw}. "${cleanRaw}" is a macro block ID; call get_macro_block { id: "${cleanRaw}" }.`,
       );
@@ -628,7 +645,7 @@ export function runComponentSyntax(
         ? `<!-- Add to your layout or component script, not <head> -->\n<script>\n${inline}\n</script>`
         : environment === 'html'
           ? `<script>\n${inline}\n</script>`
-          : `<!-- Framework script setup: ${entry.dependencies.js.join(', ')} -->`
+          : `<!-- Framework script setup:\n${[...entry.dependencies.js.map(path => `import '${path}';`), native].filter(Boolean).join('\n')}\n-->`
       : '',
   ]
     .filter(Boolean)
@@ -636,7 +653,8 @@ export function runComponentSyntax(
 
   const iconSvg = input.icon ? VERIFIED_ACTION_ICONS[input.icon] : undefined;
 
-  const skillUri = `basecoat://skills/components/${id}`;
+  // The two composites have no skill file of their own.
+  const skillUri = `basecoat://skills/components/${id === 'metric-card' ? 'card' : id === 'sidebar-shell' ? 'sidebar' : id}`;
   const sizeHeights =
     id === 'button'
       ? {
@@ -698,8 +716,19 @@ export function runComponentSyntax(
     composition_rules: entry.composition_rules,
     skillUri,
   };
-  while (responseBytes(compactResult) > MAX_DETAIL_BYTES && compactResult.composition_rules.length > 20) {
+  while (responseBytes(compactResult) > MAX_DETAIL_BYTES && compactResult.composition_rules.length > 0) {
     compactResult.composition_rules = compactResult.composition_rules.slice(0, Math.max(0, compactResult.composition_rules.length - 24)).trimEnd();
+  }
+  if (responseBytes(compactResult) > MAX_DETAIL_BYTES) {
+    // Last resort, reached with a large iconSvg: drop indentation first.
+    compactResult.markup = compactResult.markup.replace(/^ +/gm, '');
+  }
+  if (responseBytes(compactResult) > MAX_DETAIL_BYTES) {
+    // Still over: drop the script copy (framework comment or inline block); the marker says how to get it.
+    compactResult.markup = compactResult.markup.replace(
+      /<!-- Framework script setup:\n[\s\S]*?\n-->|(?:<!-- Add to your layout[^\n]*\n)?<script>\n[\s\S]*?\n<\/script>/,
+      '<!-- Script omitted for size; request without icon. -->',
+    );
   }
   assertDetailBudget(compactResult);
   return compactResult;

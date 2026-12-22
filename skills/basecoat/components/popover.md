@@ -10,10 +10,10 @@ Non-modal floating content surface anchored to a trigger control.
 
 ## Anatomy & DOM Structure
 ```html
-<div class="popover-wrapper relative inline-block" data-state="closed">
-  <button type="button" class="btn" data-variant="outline" aria-expanded="false">Open</button>
-  <div class="popover absolute top-full mt-2 w-72 rounded-md bg-popover p-4 text-popover-foreground shadow-md border border-border text-sm" hidden>
-    Popover content
+<div id="p" class="popover">
+  <button id="p-t" type="button" class="btn" data-variant="outline" aria-expanded="false" aria-controls="p-c">Details</button>
+  <div id="p-c" data-popover aria-hidden="true">
+    <header><h4>Details</h4><p>Supporting information.</p></header>
   </div>
 </div>
 ```
@@ -24,16 +24,19 @@ Anchored popover, alignment options (start, center, end).
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |
 |---|---|---|
-| closed | hidden aria-expanded="false" | Default state |
-| open | visible aria-expanded="true" | Trigger clicked |
+| closed | trigger aria-expanded="false", [data-popover] aria-hidden="true" | Default state |
+| open | trigger aria-expanded="true", [data-popover] aria-hidden="false" | Trigger clicked |
 
 ## `data-icon` Placement
 None.
 
 ## Correct HTML Example
 ```html
-<div class="popover-wrapper relative inline-block" data-state="closed">
-  <button type="button" class="btn" data-variant="outline">Info</button>
+<div id="p" class="popover">
+  <button id="p-t" type="button" class="btn" data-variant="outline" aria-expanded="false" aria-controls="p-c">Details</button>
+  <div id="p-c" data-popover aria-hidden="true">
+    <header><h4>Details</h4><p>Supporting information.</p></header>
+  </div>
 </div>
 ```
 

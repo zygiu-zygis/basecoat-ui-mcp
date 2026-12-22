@@ -128,8 +128,8 @@ test('v1.9.2 compose_stack list/includeController, get_fsm_recipe controller, an
     stacks: ['kpi-4-col-delta', 'area-revenue-stack', 'data-table-full-crud'],
     includeController: true,
   });
-  assert(composed.controllerScript && composed.controllerScript.includes('basecoat-css/basecoat'));
-  assert(composed.html.includes('<script>'));
+  assert(composed.controllerScript && composed.controllerScript.includes('/assets/basecoat.min.js'));
+  assert(composed.html.includes('<script src='));
   assert(Array.isArray(composed.chartBlueprints) && composed.chartBlueprints.length > 0);
 
   const fsmCtrl = await handleGetFsmRecipe({ recipe: 'tabs', section: 'controller' });

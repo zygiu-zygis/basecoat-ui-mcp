@@ -158,3 +158,20 @@ test('v2.2.4 Mira button lg height reports 32px with form-bar h-9 36px note', ()
   assert.match(res.sizeHeights?.mira ?? '', /lg:32px/);
   assert.match(res.sizeHeights?.mira ?? '', /form-bar:h-9=36px/);
 });
+
+test('HTML in JS strings with escaped quotes and closing tags is audited like plain HTML', () => {
+  for (const code of [
+    'el.innerHTML = "<div class=\\"card border\\"></div>";',
+    'el.innerHTML = \'<div class=\\\'card border\\\'></div>\';',
+    'el.innerHTML = `<div class=\\"card border\\"></div>`;',
+  ]) {
+    const rules = validateComposition(code, { environment: 'js' }).issues.map(issue => issue.rule);
+    assert(rules.includes('card-double-border'), code);
+  }
+  const clean = [
+    'a.innerHTML = "<button class=\\"btn\\" data-size=\\"icon\\" aria-label=\\"Close\\">x<\\/button>";',
+    'b.innerHTML = \'<p>done<\\/p>\';',
+    'c.innerHTML = `<p>done<\\/p>`;',
+  ].join('\n');
+  assert.deepEqual(validateComposition(clean, { environment: 'js' }).issues.map(issue => issue.rule), []);
+});

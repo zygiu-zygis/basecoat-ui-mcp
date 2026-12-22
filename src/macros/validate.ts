@@ -1095,13 +1095,6 @@ function validateAuthFlow(
   const rootBlock = root ? blockOf(registry, root.block) : undefined;
   if (!isAuthRecipe(recipe, rootBlock ?? undefined)) return;
 
-  if (recipe && !recipe.pages.some(candidate => candidate.id === recipe.entryPage) && !session.pages[recipe.entryPage]) {
-    // Entry may be namespaced in the session; check session pages that share this recipe.
-  }
-  if (recipe && !Object.values(session.pages).some(p => p.id === recipe.entryPage || p.recipe === page.recipe)) {
-    // no-op; reachability checked below against session route graph
-  }
-
   if (rootBlock && !AUTH_FRAME_ROLES.has(rootBlock.role) && rootBlock.family !== 'auth' && !rootBlock.tags.includes('auth-frame')) {
     const hasAuthFrame = Object.values(page.nodes).some(node => {
       const block = blockOf(registry, node.block);
@@ -1156,10 +1149,6 @@ function validateAuthFlow(
     }
     const fromPage = session.pages[link.fromPage];
     if (fromPage) {
-      const fromNode = Object.values(fromPage.nodes).find(node => {
-        const block = blockOf(registry, node.block);
-        return block?.fragments.some(fragment => fragment.id === link.fromAnchor.fragment);
-      });
       // Soft check: anchor fragment should exist on some block on the from page.
       const anchorOk = Object.values(fromPage.nodes).some(node => {
         const block = blockOf(registry, node.block);
@@ -1169,7 +1158,6 @@ function validateAuthFlow(
         out.push(
           diag('AUTH_ROUTE_LINK_INVALID', 'error', `Route link anchor fragment "${link.fromAnchor.fragment}" is missing on from page.`, {
             page: link.fromPage,
-            node: fromNode?.id,
           }),
         );
       }

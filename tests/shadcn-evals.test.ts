@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { runRulesEnforcer } from '../src/tools/rules-enforcer.js';
-import { runComponentSyntax } from '../src/tools/component-syntax.js';
+import { COMPONENT_STATES, runComponentSyntax } from '../src/tools/component-syntax.js';
+import { defaultSemanticsStore } from '../src/semantics/index.js';
 import { runQualityInspector } from '../src/tools/quality-inspector.js';
 import { validateComposition } from '../src/tools/validate.js';
 import { MAX_DETAIL_BYTES, responseBytes } from '../src/tools/budget.js';
@@ -337,23 +338,58 @@ describe('Stage 5.3: shadcn/evals Benchmarks Adapted to Basecoat HTML', () => {
       const selectRes = runComponentSyntax({ component: 'select' });
       assert.equal(selectRes.id, 'select');
       assert(selectRes.markup.includes('class="select"'));
-      assert(selectRes.markup.includes('data-fsm-recipe="collapsible-navigation"'));
+      assert(selectRes.markup.includes('data-fsm-recipe="select"'));
 
       const dropdownRes = runComponentSyntax({ component: 'dropdown-menu' });
       assert.equal(dropdownRes.id, 'dropdown-menu');
       assert(dropdownRes.markup.includes('class="dropdown-menu"'));
-      assert(dropdownRes.markup.includes('data-fsm-recipe="collapsible-navigation"'));
+      assert(dropdownRes.markup.includes('data-fsm-recipe="dropdown-menu"'));
 
       const commandRes = runComponentSyntax({ component: 'command' });
       assert.equal(commandRes.id, 'command');
       assert(commandRes.markup.includes('class="command"'));
-      assert(commandRes.markup.includes('data-fsm-recipe="dialog"'));
+      assert(commandRes.markup.includes('data-fsm-recipe="command"'));
 
       const inputGroupRes = runComponentSyntax({ component: 'input-group' });
       assert.equal(inputGroupRes.id, 'input-group');
       assert(inputGroupRes.markup.includes('class="input-group"'));
       assert(inputGroupRes.markup.includes('data-align="start"'));
       assert(inputGroupRes.markup.includes('data-align="end"'));
+    });
+
+    it('binds each component to its own FSM recipe with a state that recipe declares', () => {
+      const own: Record<string, [recipe: string, openState: string]> = {
+        dialog: ['dialog', 'open'],
+        'alert-dialog': ['alert-dialog', 'open'],
+        drawer: ['drawer', 'open'],
+        sheet: ['sheet', 'open'],
+        command: ['command', 'open'],
+        accordion: ['accordion', 'expanded'],
+        'dropdown-menu': ['dropdown-menu', 'open'],
+        popover: ['popover', 'open'],
+        select: ['select', 'open'],
+        combobox: ['combobox', 'filtering'],
+        'date-picker': ['popover', 'open'],
+        tabs: ['tabs', 'active'],
+        sidebar: ['navigation', 'expanded'],
+        'sidebar-shell': ['navigation', 'expanded'],
+      };
+      const semantics = defaultSemanticsStore.getRegistry();
+      for (const [component, [recipe, openState]] of Object.entries(own)) {
+        const declared = semantics.fsmRecipes[semantics.aliases[recipe]!]!.states.map(s => s.id);
+        for (const state of COMPONENT_STATES) {
+          const res = runComponentSyntax({ component, state }) as {
+            fsmContract?: { recipe: string; boundState?: string };
+            fsm?: { recipe: string; state?: string };
+            markup: string;
+          };
+          const bound = res.fsmContract?.boundState ?? res.fsm?.state;
+          assert.equal(res.fsmContract?.recipe ?? res.fsm?.recipe, recipe, component);
+          assert(declared.includes(bound!), `${component}/${state}: "${bound}" is not a ${recipe} state`);
+          if (state === 'open') assert.equal(bound, openState, component);
+          assert(res.markup.includes(`data-fsm-recipe="${recipe}" data-fsm-state="${bound}"`), `${component}/${state} markup`);
+        }
+      }
     });
   });
 });

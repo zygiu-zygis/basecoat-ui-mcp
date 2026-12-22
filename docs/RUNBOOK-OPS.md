@@ -39,7 +39,7 @@ Refresh local Antigravity/Claude/Cursor mirrors from the repo skill vault with `
 
 ## 3. Pinned Upstream Basecoat Refresh
 
-The only network-enabled authoring command is `sync`:
+The only supported network-enabled authoring command is `sync`:
 
 ```sh
 node --import tsx scripts/sync.ts --ref <40-character-commit-sha>
@@ -47,10 +47,15 @@ node --import tsx scripts/sync.ts --ref <40-character-commit-sha>
 
 Check against the existing snapshot without writing using `--check`. Sync validates schema, exports, `THIRD_PARTY_NOTICES.md` license parity, UTF-8 byte budgets across all 71 curated components, and refuses version downgrades.
 
+Do not run these two old generators:
+
+- `scripts/ingest-shadcn-blocks.mjs` fetches `ui.shadcn.com` to regenerate the macro authoring blocks and recipes. It is broken: with the network off it stops on the 1200-character fragment cap before it writes anything.
+- `scripts/build-catalogs.mjs` replaces the 62 stacks in `component-stacks.json` with its own 41.
+
 ## 4. Runtime & Host Project Troubleshooting
 
 - **Project root precedence**: `--project-root` CLI flag > `BASECOAT_PROJECT_ROOT` env var > enclosing `.git`/`pnpm-workspace.yaml`/`package.json` root inferred from explicit `filePath`/`filePaths` > process launch directory (`process.cwd()`).
-- **Host files**: `DESIGN.md` (read-only, max 6,000 UTF-8 bytes), optional `.basecoat/rhythm.json` (read-only, max 65,536 UTF-8 bytes), and explicit `filePath`/`filePaths` audit targets (`<= 256 KiB` for `validate_composition`, `<= 512 KiB` for `basecoat_quality_inspector`) enforce `realpath` containment inside the resolved root (with workspace-root `ceilingAbs` fallback and sanctioned Antigravity `brain/*/scratch/` support) and refuse symlinks (`O_NOFOLLOW`), `..` traversal, and oversized or non-regular files.
+- **Host files**: `DESIGN.md` (read-only, max 6,000 UTF-8 bytes), optional `.basecoat/rhythm.json` (read-only, max 65,536 UTF-8 bytes), and explicit `filePath`/`filePaths` audit targets (`<= 256 KiB` for `validate_composition`, `<= 512 KiB` for `basecoat_quality_inspector`) enforce `realpath` containment inside the resolved root (with workspace-root `ceilingAbs` fallback and sanctioned scratch support: Antigravity `brain/*/scratch/` and `ANTIGRAVITY_SCRATCH_DIR`) and refuse symlinks (`O_NOFOLLOW`), `..` traversal, and oversized or non-regular files.
 - **Session store**: Macro sessions persist exclusively under `<project-root>/.basecoat/designer/`.
 - **Binary permissions**: `npm run build` enforces `chmod 0o755` on `dist/server/stdio.js` so `npx` and global bin invocations execute directly.
 

@@ -25,6 +25,7 @@ Thumbs.db
 
 # Scratch
 tmp/
+.basecoat/designer/
 
 # Workstation-local agent and MCP configs
 .claude/settings.json

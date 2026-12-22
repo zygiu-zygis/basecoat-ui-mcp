@@ -71,7 +71,7 @@ export function getComponentDetails(
         ? `<!-- Add to your layout or component script, not <head> -->\n<script>\n${inline}\n</script>`
         : environment === 'html'
           ? `<script>\n${inline}\n</script>`
-          : `<!-- Framework script setup: import ${entry.dependencies.js.map(p => p.split('/').at(-1)).join(', ')} -->`)
+          : `<!-- Framework script setup:\n${[...entry.dependencies.js.map(p => `import '${p}';`), native].filter(Boolean).join('\n')}\n-->`)
     : '';
   const markup = [
     entry.markup_template, 

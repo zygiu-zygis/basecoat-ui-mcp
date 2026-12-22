@@ -6,7 +6,8 @@ import { validateComposition } from '../src/tools/validate.js';
 import { getCompiledRegistry, getBlock, searchMacroBlocks } from '../src/macros/registry.js';
 import { handleGetRhythmRules } from '../src/semantics/tools.js';
 import { resultBytes, MacroError } from '../src/macros/packets.js';
-import { MAX_DETAIL_BYTES } from '../src/tools/budget.js';
+import { MAX_DETAIL_BYTES, stageJsonResult } from '../src/tools/budget.js';
+import { runQualityInspectorBatch } from '../src/tools/quality-inspector.js';
 
 describe('Evaluation Report Findings (2026-09-30)', () => {
   const registry = getCompiledRegistry();
@@ -116,5 +117,17 @@ describe('Evaluation Report Findings (2026-09-30)', () => {
       assert.equal(advisory.severity, 'info', `Advisory severity must be 'info', got ${advisory.severity}`);
     }
     assert.equal(result.valid, true);
+  });
+});
+
+describe('quality inspector batch compaction', () => {
+  it('keeps the only failing file listed when a large batch is truncated', () => {
+    const items = Array.from({ length: 300 }, (_, i) => ({ filePath: `warn-${i}.html`, code: '<div class="space-y-2"><p>x</p></div>' }));
+    items.push({ filePath: 'broken.html', code: '<div class="card border">x</div>' });
+    const report = runQualityInspectorBatch(items, { includeResults: true });
+    const sent = JSON.parse(stageJsonResult(report).content[0]!.text) as { truncated?: boolean; failedCount: number; problemFiles: Array<{ filePath: string }> };
+    assert.equal(sent.truncated, true);
+    assert.equal(sent.failedCount, 1);
+    assert.equal(sent.problemFiles[0]?.filePath, 'broken.html');
   });
 });

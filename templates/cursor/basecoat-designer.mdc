@@ -37,9 +37,8 @@ When generating or upgrading a page, follow this 4-step tool chaining sequence:
 ## Dashboard-Specific Generation Rules
 
 ### 1. Strict KPI Hierarchy
-- **Typography Scale**: Core KPI value MUST be visually dominant using `<p class="text-3xl font-semibold tabular-nums tracking-tight">` (or `text-4xl`). Category title uses `<p class="text-sm font-medium text-muted-foreground">`. Secondary context uses `<p class="text-xs text-muted-foreground">`.
-- **Universal Paragraphs**: Use `<p>` tags universally for all metric card text. Using `<span>` for text is FORBIDDEN.
-- **Trend Delta Indicators**: Mathematical signs (`+` or `-`) alone are FORBIDDEN. Use explicit directional inline SVG icons paired with semantic colors (`text-emerald-600` / `text-rose-600`) and an accessible `<p class="sr-only">Increased by...</p>`.
+- **Typography Scale**: Core KPI value MUST be visually dominant: `text-2xl` or `text-3xl` (or `text-4xl`) with `font-semibold tabular-nums tracking-tight`. Category title uses `<p class="text-sm font-medium text-muted-foreground">`. Secondary context uses `<p class="text-xs text-muted-foreground">`.
+- **Trend Delta Indicators**: Show the sign (`+` or `-`) so that color (`text-emerald-600` / `text-rose-600`) is never the only cue. When an inline SVG arrow replaces the sign, add an accessible `<p class="sr-only">Increased by...</p>`.
 - **Neutral Icon Wrapper**: Center card icons inside `size-10 rounded-lg bg-muted flex items-center justify-center text-muted-foreground`.
 - **Micro-Chart Slot**: Sparklines must be constrained to `h-8` or `h-10` at the bottom of the card.
 - **Card Ring Rule**: NEVER add `border` or `border-border` to `.card`. Basecoat `.card` provides its own subtle 1px ring and shadow elevation.
@@ -63,7 +62,7 @@ When generating or upgrading a page, follow this 4-step tool chaining sequence:
 - `dialog`: `<dialog class="dialog" data-state="closed" data-fsm-recipe="dialog" data-fsm-state="closed">`
 - `sheet`: `<dialog class="sheet" data-state="closed" data-fsm-recipe="sheet" data-fsm-state="closed">`
 - `dropdown-menu`: `<div class="dropdown-menu" data-state="closed">` with trigger `aria-expanded="false"` and `aria-controls`
-- `tabs`: `<div class="tabs" data-state="active" data-fsm-recipe="tabs" role="tablist">`
+- `tabs`: `<div class="tabs" data-state="active" data-fsm-recipe="tabs" data-fsm-state="active">` with `role="tablist"` on its inner `<nav>`
 - `accordion`: `<section class="accordion" data-state="closed">` using `<details>` and `<summary>`
 - `button` (submit): `<button type="submit" class="btn" data-variant="default" data-state="default">` transitioning to `data-state="loading"` with `disabled` attribute and inline SVG spinner
 - `sidebar`: `<aside class="sidebar" data-component="sidebar" data-state="expanded|collapsed">`
@@ -102,7 +101,7 @@ Keep one dark-mode strategy (`html.dark`) and one resolver (`window.basecoat.the
 1. Read `basecoat://design/rhythm` and `basecoat://project/context`. Read `basecoat://integration/frameworks` before production asset integration.
 2. Identify the explicit design session. If unknown, call `get_design_context` with `view: "sessions"`. Never guess a global "current session".
 3. Read the current context and revision with `get_design_context` (`overview` or `next`).
-4. Select or resume an approved page or flow recipe such as `workspace-dashboard`, `workspace-settings`, `workspace-detail`, `auth-flow`, `auth-split-flow`, `marketing-pricing`, or `data-records`. Create the session with `begin_design`; change shared decisions with `apply_design_patch` using a `set_decision` operation.
+4. Select or resume an approved page or flow recipe such as `workspace-dashboard`, `workspace-settings`, `workspace-detail`, `auth-flow`, `auth-split-flow`, `marketing-pricing`, or `data-records`. Create the session with `begin_design` (`designId`, `operationId`, and `profile`: the recipe name or `app-default`); change shared decisions with `apply_design_patch` using a `set_decision` operation.
 5. Make structural changes through `apply_design_patch`, always using the current `expectedRevision` and a unique `operationId`. A successful commit acknowledges with revision and `operationId`; if the packet includes `truncated: true`, reread validation or context for omitted detail.
 6. Before implementing a region, read its focused context, applicable `rules`, and referenced blueprint sections with `get_macro_block`. Follow `next` cursors until the required section is complete.
 7. For semantic consistency, use `get_rhythm_rules` to access approved spacing, typography, and layout patterns. Filter by profile and family as needed. Keep each returned semantic token ID in design metadata and use its separate approved utility in application `class` attributes. A token ID is not itself a Tailwind class. Optional host overrides live at `.basecoat/rhythm.json` inside the project root only. Use `get_fsm_recipe` for structural states, transitions, guards, and metadata-only actions (20+ recipes including `dialog`, `alert-dialog`, `drawer`, `sheet`, `collapsible-navigation`, `navigation`, `auth-flow`, `tabs`, `dropdown-menu`, `popover`, `select`, `combobox`, `command`, `toast`, `accordion`, `slider`, `carousel`, `context-menu`, `menubar`, `navigation-menu`, `resizable`, `input-otp`). Follow every `next` cursor from either tool. Bind source explicitly with matching `data-fsm-recipe` and `data-fsm-state` attributes.

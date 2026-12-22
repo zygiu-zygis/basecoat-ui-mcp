@@ -1,5 +1,5 @@
 // Author & maintainer: Žygimantas Jasiulionis / Intellmedia.
-// The only network boundary in this package. Never imported by the MCP server.
+// The only supported network script in this package. Never imported by the MCP server.
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, rename, writeFile, unlink } from 'node:fs/promises';
 import { resolve } from 'node:path';

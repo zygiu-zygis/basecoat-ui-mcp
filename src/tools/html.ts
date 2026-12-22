@@ -29,6 +29,28 @@ export interface ParseResult {
 
 const VOID = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
 
+/** Index of the "?>" that ends a PHP block, or -1; strings and block comments may hold a "?>" of their own. Heredocs are not scanned. */
+function phpBlockEnd(code: string, from: number): number {
+  let quote = '';
+  for (let i = from; i < code.length; i++) {
+    const char = code[i]!;
+    if (quote) {
+      if (char === '\\') i++;
+      else if (char === quote) quote = '';
+    } else if (char === '?' && code[i + 1] === '>') return i;
+    else if (char === '<' && code.startsWith('<<<', i)) return -1;
+    else if (char === '"' || char === "'" || char === '`') quote = char;
+    else if (char === '/' && code[i + 1] === '*') {
+      const close = code.indexOf('*/', i + 2);
+      if (close < 0) return -1;
+      i = close + 1;
+    } else if ((char === '#' && code[i + 1] !== '[') || (char === '/' && code[i + 1] === '/')) {
+      while (i + 1 < code.length && code[i + 1] !== '\n' && !(code[i + 1] === '?' && code[i + 2] === '>')) i++;
+    }
+  }
+  return -1;
+}
+
 /** Precompute newline offsets so line/column lookup stays O(log lines) per position. */
 function buildLineStarts(code: string): number[] {
   const starts = [0];
@@ -749,7 +771,7 @@ function extractJsHtmlChunks(
       const litEnd = Math.min(rangeEnd, skipJsQuotedLiteral(source, i));
       const inner = source.slice(i + 1, litEnd > i + 1 && source[litEnd - 1] === ch ? litEnd - 1 : litEnd);
       if (HTML_FRAGMENT_TAG_RE.test(inner) && !isReplaceNeedleArg(source, i)) {
-        chunks.push({ offset: baseOffset + i + 1, html: inner });
+        chunks.push({ offset: baseOffset + i + 1, html: unescapeJsHtml(inner) });
       }
       i = litEnd;
       canStartRegex = false;
@@ -819,7 +841,7 @@ function extractJsHtmlChunks(
           k++;
         }
         if (hasHtml && HTML_FRAGMENT_TAG_RE.test(out)) {
-          chunks.push({ offset: baseOffset + i + 1, html: out });
+          chunks.push({ offset: baseOffset + i + 1, html: unescapeJsHtml(out) });
         }
       }
       i = litEnd;
@@ -841,6 +863,11 @@ function extractJsHtmlChunks(
     }
     i++;
   }
+}
+
+/** Same-length unescape of HTML held in a JS string; nested quotes can add spaces inside a value. */
+function unescapeJsHtml(html: string): string {
+  return html.replace(/=\\(["'])/g, '= $1').replace(/\\(["'])/g, '$1 ').replaceAll('<\\/', '</ ');
 }
 
 function parseJsModuleHtml(
@@ -904,6 +931,22 @@ export function parseHtmlWithDiagnostics(
   const stack: number[] = [];
   const nodeOffsets: number[] = [];
   const lineStarts = buildLineStarts(code);
+  const lastPhpClose = code.lastIndexOf('?>');
+  const lastCommentClose = code.lastIndexOf('*/');
+  // One scan that finds no end is enough: later blocks then end at the first "?>", so hostile input stays linear.
+  let phpUnbalanced = false;
+  // A closing tag in an HTML comment closes nothing. The slice ends at the last "-->", so the regex stays linear.
+  let uncommented: string | undefined;
+  const closingTags = new Map<string, number>();
+  const lastClosingTag = (name: string): number => {
+    let at = closingTags.get(name);
+    if (at === undefined) {
+      const commentsEnd = code.lastIndexOf('-->') + 3;
+      uncommented ??= code.slice(0, commentsEnd).replace(/<!--[\s\S]*?-->/g, comment => ' '.repeat(comment.length)) + code.slice(commentsEnd);
+      closingTags.set(name, (at = uncommented.lastIndexOf(`</${name}>`)));
+    }
+    return at;
+  };
   let cursor = 0;
   const fm = /^\uFEFF?---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/.exec(code);
   const frontmatterConsts = fm
@@ -983,8 +1026,34 @@ export function parseHtmlWithDiagnostics(
     let end = start + 1;
     let quote = '';
     let braces = 0;
+    // PHP blocks and comments in braces are cut out of the tag: their quotes and ">" are not markup.
+    let cut = '';
+    let copied = start + 1;
     for (; end < code.length; end++) {
       const char = code[end]!;
+      const isPhp = char === '<' && !(quote && braces) && (code.startsWith('<?php', end) || code.startsWith('<?=', end)) && end + 2 <= lastPhpClose;
+      // Regexes and paths (/[^/*]/, src/*) hold "/*" too: a comment follows a space or plain punctuation.
+      const isComment = braces > 0 && !quote && char === '/' && code[end + 1] === '*' && /[\s{}(),;:=]/.test(code[end - 1]!) && end + 2 <= lastCommentClose;
+      // shortcut: no JS parsing here, so rare regexes and JSX text can still pass for comments; use a real tokenizer if that bites.
+      // "//" is also text in JSX and templates: only one that starts a line or follows ";", "{" or "," is a comment.
+      const isLineComment = braces > 0 && !quote && char === '/' && code[end + 1] === '/' && end < lineStarts.at(-1)! && /[\n;{,][ \t]*$/.test(code.slice(Math.max(0, end - 200), end));
+      if (isLineComment) {
+        cut += code.slice(copied, end);
+        copied = code.indexOf('\n', end);
+        end = copied - 1;
+        continue;
+      }
+      if (isPhp || isComment) {
+        let close = isPhp && !phpUnbalanced ? phpBlockEnd(code, end + 2) : -1;
+        if (close < 0) {
+          phpUnbalanced ||= isPhp;
+          close = code.indexOf(isPhp ? '?>' : '*/', end + 2);
+        }
+        cut += code.slice(copied, end) + (isPhp ? '{dynamic}' : ' ');
+        copied = close + 2;
+        end = close + 1;
+        continue;
+      }
       if (quote) {
         if (char === quote && (!braces || code[end - 1] !== '\\')) quote = '';
       } else if (char === '"' || char === "'" || (braces && char === '`')) quote = char;
@@ -994,11 +1063,11 @@ export function parseHtmlWithDiagnostics(
     }
     if (end >= code.length) {
       if (!options?.fragment) {
-        addDiagnostic('unclosed-tag', 'warning', 'Unclosed tag found at end of input', start);
+        addDiagnostic('unclosed-tag', 'error', 'Unclosed tag found at end of input; the rest of the input was not audited', start);
       }
       break;
     }
-    const raw = code.slice(start + 1, end);
+    const raw = cut + code.slice(copied, end);
     cursor = end + 1;
     const closing = /^\s*\/\s*(?:([\w:-]+)|\$\{([\s\S]+)\})/.exec(raw);
     if (closing) {
@@ -1117,7 +1186,8 @@ export function parseHtmlWithDiagnostics(
       attrs[key] = value;
     }
     const line = lineAt(lineStarts, start);
-    const rawStaticClass = attrs.class && !attrs.class.startsWith('{') ? attrs.class : '';
+    const literalClass = (attrs.class ?? '').replaceAll('{dynamic}', ' ');
+    const rawStaticClass = literalClass.startsWith('{') ? '' : literalClass;
     const templateAttrBranches = rawStaticClass.includes('${')
       ? expandTemplateLiteralBranches(rawStaticClass, frontmatterConsts)
       : null;
@@ -1164,7 +1234,10 @@ export function parseHtmlWithDiagnostics(
     };
     nodes.push(node);
     nodeOffsets.push(start);
-    const isSelfClosing = /\/\s*$/.test(raw);
+    // A trailing slash of an unquoted value (href=/lt/) does not close the tag; components are never void.
+    const isSelfClosing = /\/\s*$/.test(raw) && !/=[^\s"'{}=]*\/\s*$/.test(raw);
+    // <Link>...</Link> is a component; <Br> or <Img> without a closing tag is the void element.
+    const isComponent = VOID.has(tag) && /^[A-Z][a-z]/.test(opening?.[1] ?? '') && lastClosingTag(opening![1]!) > start;
     if (tag === 'script' || tag === 'style') {
       if (isSelfClosing) {
         node.content = '';
@@ -1175,7 +1248,10 @@ export function parseHtmlWithDiagnostics(
         node.content = code.slice(cursor, match?.index ?? code.length);
         cursor = match ? close.lastIndex : code.length;
       }
-    } else if (!VOID.has(tag) && !isSelfClosing) stack.push(node.index);
+    } else if ((isComponent || !VOID.has(tag)) && !isSelfClosing) {
+      // Browsers cap tree depth too; unbounded nesting makes every ancestor walk quadratic.
+      if (stack.length < 512) stack.push(node.index);
+    }
   }
 
   // Report unclosed tags

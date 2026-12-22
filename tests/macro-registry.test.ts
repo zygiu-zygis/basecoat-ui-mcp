@@ -16,6 +16,7 @@ import {
 import {
   getBlock,
   getBlockSection,
+  getCompiledRegistry,
   loadCompiledRegistry,
   resolveAlias,
   searchMacroBlocks,
@@ -555,13 +556,9 @@ test('fragment packet budget enforcement prevents truncation', () => {
   });
 
   const oversizedResult = compileRegistry(inputWith([oversizedBlock]));
-  const atomErrors = oversizedResult.diagnostics.filter(d => d.code === 'ATOM_TOO_LARGE');
-
-  if (atomErrors.length > 0) {
-    assert.equal(atomErrors[0]!.severity, 'error');
-    // Block should not be included in final registry
-    assert.equal(oversizedResult.registry.aliases['over-sized'], undefined);
-  }
+  assert(oversizedResult.diagnostics.some(d => d.code === 'SCHEMA_INVALID' && d.severity === 'error'));
+  // Block should not be included in final registry
+  assert.equal(oversizedResult.registry.aliases['over-sized'], undefined);
 
   // Verify original emmet content was not truncated during validation
   assert.equal(overEmmet.length, LIMITS.emmetMax + 100);
@@ -942,4 +939,33 @@ test('Phase 5 verification: translated shadcn v4 block recipes and blocks in com
     assert(recipe.id === recipeId || packaged.aliases[recipeId] !== undefined);
     assert(typeof recipe.kind === 'string' && recipe.kind.length > 0);
   }
+});
+
+test('every packaged block section can be read to its last page', () => {
+  const registry = getCompiledRegistry();
+  const sections = ['all', 'manifest', 'structure', 'slots', 'ports', 'rules', 'dependencies', 'provenance'] as const;
+  const failures: string[] = [];
+  for (const block of Object.values(registry.blocks)) {
+    for (const section of sections) {
+      let cursor: string | undefined;
+      let seen = 0;
+      try {
+        do {
+          const result = getBlockSection(registry, { idOrRef: block.id, section, cursor });
+          assert(resultBytes(result) <= MAX_DETAIL_BYTES);
+          const packet = JSON.parse((result.content[0] as { text: string }).text) as {
+            items: unknown[];
+            next: string | null;
+            total: number;
+          };
+          seen += packet.items.length;
+          cursor = packet.next ?? undefined;
+          if (!cursor) assert.equal(seen, packet.total);
+        } while (cursor);
+      } catch (error) {
+        failures.push(`${block.id}/${section}: ${(error as MacroError).code ?? (error as Error).message}`);
+      }
+    }
+  }
+  assert.deepEqual(failures, []);
 });

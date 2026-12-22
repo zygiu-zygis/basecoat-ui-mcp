@@ -311,3 +311,26 @@ test('v2.3.2 CLI --inspect scans .php templates and accepts --scope main --cms',
     await rm(temp, { recursive: true, force: true });
   }
 });
+
+test('scope main still counts classes and modules declared around <main>', () => {
+  const page = [
+    '<html><head>',
+    '<style>.card-pricing { padding: 1rem; }</style>',
+    '<script type="module">import "basecoat-css/basecoat";</script>',
+    '</head><body>',
+    '<main><h1>Prices</h1><div class="card-pricing">x</div><div class="tabs" data-state="active"></div><div class="popover" data-state="closed"></div></main>',
+    '<footer><script type="module">import "basecoat-css/tabs"; document.querySelector(".card-footer-hook");</script>',
+    '<script src="/js/popover.min.js"></script></footer>',
+    '</body></html>',
+  ].join('\n');
+  for (const cms of [false, true]) {
+    const options = { scope: 'main' as const, cms };
+    assert.deepEqual(validateComposition(page, options).issues, []);
+    const report = runQualityInspector(page, options);
+    assert.deepEqual(report.syntaxViolations, []);
+    assert.equal(report.score, 100);
+  }
+  // Lint rules still apply to <main> only.
+  const outside = '<head><script src="https://cdn.example.net/a.js"></script></head><main><h1>x</h1></main><footer><div class="card border"></div></footer>';
+  assert.deepEqual(validateComposition(outside, { scope: 'main' }).issues, []);
+});

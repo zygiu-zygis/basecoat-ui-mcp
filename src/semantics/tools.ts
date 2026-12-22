@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { contentRef, defaultSemanticsStore } from './index.js';
+import { RHYTHM_PROFILE_ALIASES } from './store.js';
 import {
   MacroError,
   boundedMacroResult,
@@ -11,7 +12,7 @@ import {
   pageRecords,
   validateMacroCursor,
 } from '../macros/packets.js';
-import { LIMITS, idSchema } from '../macros/schema.js';
+import { LIMITS, idSchema, own } from '../macros/schema.js';
 import type {
   CompiledRhythmProfile,
   CompiledFsmRecipe,
@@ -26,12 +27,12 @@ export const getRhythmRulesInputShape = {
   profileId: idSchema.optional().describe('Alias for profile (e.g. "default", "compact").'),
   density: idSchema.optional().describe('Density alias for profile (e.g. "compact", "comfortable").'),
   densityProfile: idSchema.optional().describe('Alias for profile (e.g. "compact", "comfortable").'),
-  family: idSchema.optional().describe('Semantic rhythm family to filter by (e.g. "spacing", "layout", "typography", "colors", "elevation"). Accepts aliases like "layouts".'),
+  family: idSchema.optional().describe('Semantic rhythm family to filter by: "spacing", "typography", "surfaces", "borders", "density" or "layout". Accepts aliases like "layouts".'),
   id: idSchema.optional().describe('Alternative identifier alias for profile or family.'),
   componentId: idSchema.optional().describe('Alternative identifier alias for profile or family.'),
   name: idSchema.optional().describe('Alternative identifier alias for profile or family.'),
-  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment.'),
-  limit: z.number().int().min(1).max(100).optional().describe('Maximum number of rhythm mappings to return per page (1-100, default 10).'),
+  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Accepted, unused.'),
+  limit: z.number().int().min(1).max(100).optional().describe('Maximum number of rhythm mappings to return per page (1-100; omitted returns as many as fit the packet).'),
   cursor: z.string().min(1).max(LIMITS.cursorMaxBytes).optional().describe('Pagination cursor for bounded continuation of rhythm rules.'),
 };
 
@@ -40,7 +41,7 @@ export const getFsmRecipeInputShape = {
   id: idSchema.optional().describe('Alternative recipe identifier alias.'),
   componentId: idSchema.optional().describe('Alternative recipe identifier alias.'),
   name: idSchema.optional().describe('Alternative recipe identifier alias.'),
-  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment.'),
+  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Accepted, unused.'),
   section: z.enum(['states', 'events', 'guards', 'actions', 'transitions', 'controller']).optional().describe('Specific FSM recipe contract section to inspect ("states", "events", "guards", "actions", "transitions", or "controller").'),
   limit: z.number().int().min(1).max(100).optional().describe('Maximum number of FSM entries to return per page (1-100; omitted returns as many as fit the packet, enough for all 22 controllers).'),
   cursor: z.string().min(1).max(LIMITS.cursorMaxBytes).optional().describe('Pagination cursor for bounded continuation of FSM recipe details.'),
@@ -145,37 +146,22 @@ export async function handleGetRhythmRules(
     const registry = defaultSemanticsStore.getRegistry();
     let { family: familyFilter, limit, cursor } = input;
     let profileFilter = input.profile ?? input.profileId ?? input.density ?? input.densityProfile;
-    const RHYTHM_PROFILE_ALIASES: Record<string, string> = {
-      compact: 'default',
-      comfortable: 'default',
-      standard: 'default',
-      spacious: 'default',
-      mira: 'default',
-      lyra: 'default',
-      kanso: 'default',
-      vega: 'default',
-      nova: 'default',
-      maia: 'default',
-      luma: 'default',
-      sera: 'default',
-      rhea: 'default',
-    };
     const identifier = input.id ?? input.componentId ?? input.name;
     let rawRequested = input.profile ?? input.profileId ?? input.density ?? input.densityProfile;
     if (identifier) {
       const idLower = identifier.toLowerCase();
-      if (!profileFilter && (Object.values(registry.rhythmProfiles).some(p => p.id === identifier) || RHYTHM_PROFILE_ALIASES[idLower])) {
+      if (!profileFilter && (Object.values(registry.rhythmProfiles).some(p => p.id === identifier) || own(RHYTHM_PROFILE_ALIASES, idLower))) {
         rawRequested = rawRequested ?? identifier;
-        profileFilter = RHYTHM_PROFILE_ALIASES[idLower] ?? identifier;
+        profileFilter = own(RHYTHM_PROFILE_ALIASES, idLower) ?? identifier;
       } else if (!familyFilter) {
         familyFilter = identifier;
       }
     }
-    if (profileFilter && RHYTHM_PROFILE_ALIASES[profileFilter.toLowerCase()]) {
-      profileFilter = RHYTHM_PROFILE_ALIASES[profileFilter.toLowerCase()];
+    if (profileFilter) {
+      profileFilter = own(RHYTHM_PROFILE_ALIASES, profileFilter.toLowerCase()) ?? profileFilter;
     }
     const rawLower = rawRequested?.toLowerCase();
-    const aliasMapped = Boolean(rawLower && RHYTHM_PROFILE_ALIASES[rawLower] && rawLower !== profileFilter);
+    const aliasMapped = Boolean(rawLower && own(RHYTHM_PROFILE_ALIASES, rawLower) && rawLower !== profileFilter);
     const resolvedDensity: 'compact' | 'comfortable' =
       rawLower && ['compact', 'mira', 'lyra'].includes(rawLower) ? 'compact' : 'comfortable';
     const approvedSpacingSteps =
@@ -187,8 +173,8 @@ export async function handleGetRhythmRules(
       border: 'borders',
       layouts: 'layout',
     };
-    if (familyFilter && FAMILY_ALIASES[familyFilter]) {
-      familyFilter = FAMILY_ALIASES[familyFilter];
+    if (familyFilter) {
+      familyFilter = own(FAMILY_ALIASES, familyFilter) ?? familyFilter;
     }
     if (profileFilter && !Object.values(registry.rhythmProfiles).some(profile => profile.id === profileFilter)) {
       throw new MacroError('NOT_FOUND', `Unknown rhythm profile: ${profileFilter}`);
@@ -322,8 +308,8 @@ export async function handleGetFsmRecipe(
     const registry = defaultSemanticsStore.getRegistry();
     const identifier = input.id ?? input.componentId ?? input.name;
     let recipeFilter = input.recipe ?? identifier;
-    if (recipeFilter && FSM_RECIPE_ALIASES[recipeFilter]) {
-      recipeFilter = FSM_RECIPE_ALIASES[recipeFilter];
+    if (recipeFilter) {
+      recipeFilter = own(FSM_RECIPE_ALIASES, recipeFilter) ?? recipeFilter;
     }
     const { section: sectionFilter, limit, cursor } = input;
     if (recipeFilter && !Object.values(registry.fsmRecipes).some(recipe => recipe.id === recipeFilter)) {

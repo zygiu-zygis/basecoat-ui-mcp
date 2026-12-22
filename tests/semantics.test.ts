@@ -16,8 +16,9 @@ import {
   authoringFsmRecipeSchema,
   canonicalJson,
   contentRef,
+  defaultSemanticsStore,
 } from '../src/semantics/index.js';
-import { handleGetFsmRecipe } from '../src/semantics/tools.js';
+import { handleGetFsmRecipe, handleGetRhythmRules } from '../src/semantics/tools.js';
 import { MAX_DETAIL_BYTES } from '../src/tools/budget.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -450,4 +451,47 @@ test('all 22 Basecoat 1.4.5 FSM recipes paginate within 1999 UTF-8 bytes', async
     } while (cursor);
     assert(totalItems >= 3, `${recipe} expected at least 3 FSM items, got ${totalItems}`);
   }
+});
+
+test('every rhythm profile alias sees the same project override', () => {
+  const testDir = mkdtempSync(join(tmpdir(), 'basecoat-rhythm-alias-'));
+  try {
+    const { registry: snapshot } = compileSemantics(DEFAULT_SEMANTICS_INPUT);
+    writeFileSync(join(testDir, 'semantics.snapshot.json'), canonicalJson(snapshot));
+    const store = createSemanticsStore(testDir);
+    mkdirSync(join(testDir, '.basecoat'), { recursive: true });
+    const gapSm = (profile: string) =>
+      store
+        .getEffectiveRhythmProfile(profile, testDir)
+        .families.find(family => family.id === 'spacing')
+        ?.mappings.find(mapping => mapping.id === 'gap-rhythm-sm')?.value;
+
+    for (const baseProfile of ['default', 'comfortable', 'mira']) {
+      writeFileSync(join(testDir, '.basecoat', 'rhythm.json'), JSON.stringify({
+        schemaVersion: 1,
+        baseProfile,
+        overrideMappings: [{ id: 'gap-rhythm-sm', value: 'gap-3', description: 'Project small gap' }],
+      }));
+      for (const profile of ['default', 'comfortable', 'compact', 'mira', 'standard', 'app-default']) {
+        assert.equal(gapSm(profile), 'gap-3', `${baseProfile} override asked as ${profile}`);
+      }
+    }
+  } finally {
+    rmSync(testDir, { recursive: true, force: true });
+  }
+});
+
+test('Object.prototype member names are unknown to rhythm and FSM lookups', async () => {
+  const text = (result: { content: unknown[] }) => (result.content[0] as { text: string }).text;
+  for (const input of [{ id: 'constructor' }, { family: 'constructor' }, { profile: 'constructor' }]) {
+    const packet = JSON.parse(text(await handleGetRhythmRules(input)));
+    assert.equal(packet.error?.code, 'NOT_FOUND', JSON.stringify(packet));
+    assert.match(packet.error.message, /: constructor$/);
+  }
+  const fsm = JSON.parse(text(await handleGetFsmRecipe({ recipe: 'constructor' })));
+  assert.equal(fsm.error?.message, 'Unknown FSM recipe: constructor');
+  assert.throws(
+    () => defaultSemanticsStore.getEffectiveRhythmProfile('constructor'),
+    (error: unknown) => (error as { code?: string }).code === 'PROFILE_NOT_FOUND',
+  );
 });

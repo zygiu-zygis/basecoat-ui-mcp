@@ -10,9 +10,9 @@ Set of mutually exclusive radio buttons grouped under an accessible legend.
 
 ## Anatomy & DOM Structure
 ```html
-<div class="radio-group flex flex-col gap-2" role="radiogroup" aria-label="Plan">
+<div class="flex flex-col gap-2" role="radiogroup" aria-label="Plan">
   <div class="flex items-center gap-2">
-    <input type="radio" id="p1" name="plan" class="radio" checked />
+    <input type="radio" id="p1" name="plan" class="input" checked />
     <label for="p1" class="label text-sm font-medium">Free Plan</label>
   </div>
 </div>
@@ -32,9 +32,9 @@ None.
 
 ## Correct HTML Example
 ```html
-<div class="radio-group flex flex-col gap-2" role="radiogroup" aria-label="Billing cycle">
+<div class="flex flex-col gap-2" role="radiogroup" aria-label="Billing cycle">
   <div class="flex items-center gap-2">
-    <input type="radio" id="cycle-monthly" name="cycle" class="radio" checked />
+    <input type="radio" id="cycle-monthly" name="cycle" class="input" checked />
     <label for="cycle-monthly" class="label text-sm font-medium">Monthly</label>
   </div>
 </div>

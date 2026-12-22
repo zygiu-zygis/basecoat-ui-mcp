@@ -1,8 +1,6 @@
 // Author & maintainer: Žygimantas Jasiulionis / Intellmedia.
 // Load and serve the compiled immutable macro registry with sectioned reads.
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
 import {
   MacroError,
   MAX_DETAIL_BYTES,
@@ -13,18 +11,14 @@ import {
   validateMacroCursor,
 } from './packets.js';
 import { registrySnapshotId } from './compiler.js';
-import { compiledMacroRegistrySchema, type BlockSection } from './schema.js';
+import { compiledMacroRegistrySchema, own, type BlockSection } from './schema.js';
 import type {
-  BlockManifest,
-  BlockSection as CompiledBlockSection,
   CompiledMacroRegistry,
   Id,
   MacroBlock,
   Ref,
 } from './types.js';
 import snapshotJson from './registry.snapshot.json' with { type: 'json' };
-
-const DEFAULT_SNAPSHOT_URL = new URL('./registry.snapshot.json', import.meta.url);
 
 let cached: CompiledMacroRegistry | undefined;
 
@@ -41,13 +35,6 @@ export function loadCompiledRegistry(
   return parsed;
 }
 
-export async function loadCompiledRegistryFromPath(
-  path = fileURLToPath(DEFAULT_SNAPSHOT_URL),
-): Promise<CompiledMacroRegistry> {
-  const raw = JSON.parse(await readFile(path, 'utf8')) as unknown;
-  return loadCompiledRegistry(raw);
-}
-
 export function getCompiledRegistry(): CompiledMacroRegistry {
   if (!cached) {
     return loadCompiledRegistry();
@@ -59,14 +46,13 @@ export function resolveAlias(
   registry: CompiledMacroRegistry,
   idOrRef: Id | Ref,
 ): Ref {
-  if (registry.aliases[idOrRef]) {
-    return registry.aliases[idOrRef]!;
-  }
+  const aliased = own(registry.aliases, idOrRef);
+  if (aliased) return aliased;
   if (
-    registry.blocks[idOrRef] ||
-    registry.recipes[idOrRef] ||
-    registry.profiles[idOrRef] ||
-    registry.rules[idOrRef]
+    own(registry.blocks, idOrRef) ||
+    own(registry.recipes, idOrRef) ||
+    own(registry.profiles, idOrRef) ||
+    own(registry.rules, idOrRef)
   ) {
     return idOrRef;
   }
@@ -97,36 +83,6 @@ export function getBlock(
     throw new MacroError('UNKNOWN_BLOCK', `Unknown macro block: ${idOrRef}`);
   }
   return block;
-}
-
-function sectionCounts(block: MacroBlock): Record<CompiledBlockSection, number> {
-  return {
-    manifest: 1,
-    structure: block.fragments.length + block.mounts.length,
-    slots: block.slots.length,
-    ports: block.ports.length,
-    rules: block.ruleRefs.length,
-    dependencies: block.dependencyRefs.length + block.componentRefs.length,
-    provenance: 1,
-  };
-}
-
-export function blockManifest(
-  registry: CompiledMacroRegistry,
-  idOrRef: Id | Ref,
-): BlockManifest {
-  const ref = resolveAlias(registry, idOrRef);
-  const block = getBlock(registry, ref);
-  return {
-    ref,
-    id: block.id,
-    role: block.role,
-    family: block.family,
-    description: block.description,
-    root: block.root,
-    tags: [...block.tags],
-    sectionCounts: sectionCounts(block),
-  };
 }
 
 export type SectionRecord = Record<string, unknown>;
@@ -277,7 +233,8 @@ export function getBlockSection(
 
   let header = baseHeader;
 
-  if (input.section === 'all') {
+  // Only page 1 repeats manifest and structure: later records need the room.
+  if (input.section === 'all' && start === 0) {
     const candidateManifest = {
       id: block.id,
       role: block.role,
@@ -433,35 +390,4 @@ export function searchMacroBlocks(
     cursorFor,
     { maxItems: limit },
   );
-}
-
-export function listRecipeSummaries(registry: CompiledMacroRegistry) {
-  return Object.entries(registry.recipes)
-    .map(([ref, recipe]) => ({
-      ref,
-      id: recipe.id,
-      kind: recipe.kind,
-      profile: recipe.profile,
-      pageCount: recipe.pages.length,
-      entryPage: recipe.entryPage,
-    }))
-    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-}
-
-export function getRecipe(registry: CompiledMacroRegistry, idOrRef: Id | Ref) {
-  const ref = resolveAlias(registry, idOrRef);
-  const recipe = registry.recipes[ref];
-  if (!recipe) {
-    throw new MacroError('UNKNOWN_RECIPE', `Unknown macro recipe: ${idOrRef}`);
-  }
-  return recipe;
-}
-
-export function getProfile(registry: CompiledMacroRegistry, idOrRef: Id | Ref) {
-  const ref = resolveAlias(registry, idOrRef);
-  const profile = registry.profiles[ref];
-  if (!profile) {
-    throw new MacroError('UNKNOWN_PROFILE', `Unknown design profile: ${idOrRef}`);
-  }
-  return profile;
 }

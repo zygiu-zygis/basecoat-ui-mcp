@@ -12,7 +12,7 @@ Zero-data placeholder guiding users to create their first record or adjust filte
 ```html
 <div class="empty flex flex-col items-center justify-center gap-3 p-8 text-center rounded-xl border border-dashed border-border bg-muted/20">
   <div class="flex size-12 items-center justify-center rounded-full bg-muted">
-    <svg data-icon="inline-start" class="text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+    <svg data-icon="inline-start" class="text-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
   </div>
   <h4 class="text-base font-semibold">No records found</h4>
   <p class="text-sm text-muted-foreground max-w-sm">Get started by creating your first entry.</p>

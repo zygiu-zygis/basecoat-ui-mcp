@@ -16,15 +16,15 @@ Structure all forms using the explicit hierarchy:
 For compound input fields with prefixes, suffixes, or embedded action buttons:
 ```html
 <div class="input-group flex items-center rounded-md border border-input bg-background shadow-xs focus-within:ring-1 focus-within:ring-ring">
-  <span class="input-group-addon px-3 text-sm text-muted-foreground">https://</span>
-  <input type="text" class="input-group-field flex-1 border-0 bg-transparent px-2 py-1.5 text-sm outline-none" placeholder="domain.com" />
+  <span class="px-3 text-sm text-muted-foreground">https://</span>
+  <input type="text" class="flex-1 border-0 bg-transparent px-2 py-1.5 text-sm outline-none" placeholder="domain.com" />
 </div>
 ```
 
 ## 3. ToggleGroup for 2-7 Choices
 When offering 2 to 7 mutually exclusive options, prefer a `ToggleGroup` or `SegmentedToggle` over a dropdown:
 ```html
-<div class="segmented-toggle inline-flex rounded-md border border-border p-1" role="radiogroup">
+<div class="inline-flex rounded-md border border-border p-1" role="radiogroup">
   <button type="button" class="btn" data-variant="ghost" data-state="active" aria-checked="true">Monthly</button>
   <button type="button" class="btn" data-variant="ghost" data-state="default" aria-checked="false">Annual</button>
 </div>
@@ -34,9 +34,9 @@ When offering 2 to 7 mutually exclusive options, prefer a `ToggleGroup` or `Segm
 Group related sets of checkboxes or radio inputs inside a semantic `<fieldset>` with a `<legend>`:
 ```html
 <fieldset class="fieldset flex flex-col gap-3">
-  <legend class="legend text-sm font-semibold">Notification Channels</legend>
+  <legend class="field-legend text-sm font-semibold">Notification Channels</legend>
   <div class="flex items-center gap-2">
-    <input type="checkbox" id="email-notif" class="checkbox" />
+    <input type="checkbox" id="email-notif" class="input" />
     <label for="email-notif" class="label text-sm">Email</label>
   </div>
 </fieldset>

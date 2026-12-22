@@ -37,11 +37,6 @@ export function suggestIds(target: string, ids: readonly string[], max = 3): str
     .map((x) => x.id);
 }
 
-export function formatDidYouMean(ids: readonly string[]): string {
-  if (ids.length === 0) return '';
-  return `Did you mean: ${ids.join(', ')}`;
-}
-
 export function unknownParamError(
   toolName: string,
   param: string,

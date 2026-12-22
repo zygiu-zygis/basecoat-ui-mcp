@@ -1,9 +1,17 @@
 // Author and maintainer: Žygimantas Jasiulionis / Intellmedia.
 import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { compileRegistry, contentRef } from '../src/macros/compiler.js';
 import { buildContextView, selectNextStep } from '../src/macros/context.js';
 import { loadCompiledRegistry } from '../src/macros/registry.js';
+import {
+  handleApplyDesignPatch,
+  handleBeginDesign,
+  handleGetDesignContext,
+} from '../src/macros/tools.js';
 import { validateDesign, validatePage } from '../src/macros/validate.js';
 import type {
   AuthoringMacroBlock,
@@ -1035,4 +1043,61 @@ test('packaged workspace-settings, workspace-detail, marketing-pricing, and auth
       );
     }
   }
+});
+
+async function withDashboardDesign(
+  fn: (context: (input: Record<string, unknown>) => Promise<any>, projectRoot: string) => Promise<void>,
+): Promise<void> {
+  const projectRoot = await mkdtemp(join(tmpdir(), 'basecoat-context-'));
+  try {
+    await handleBeginDesign({ designId: 'dash', profile: 'app-default', operationId: 'op-create' }, projectRoot);
+    await handleApplyDesignPatch(
+      {
+        designId: 'dash',
+        operations: [{ op: 'instantiate_recipe', recipe: 'workspace-dashboard', pagePrefix: 'a' }],
+      },
+      projectRoot,
+    );
+    await fn(async input => {
+      const result = await handleGetDesignContext({ designId: 'dash', ...input }, projectRoot);
+      return JSON.parse((result.content[0] as { text: string }).text);
+    }, projectRoot);
+  } finally {
+    await rm(projectRoot, { recursive: true, force: true });
+  }
+}
+
+test('focus on a shell that lost its canvas paginates its obligations', async () => {
+  await withDashboardDesign(async (context, projectRoot) => {
+    await handleApplyDesignPatch(
+      {
+        designId: 'dash',
+        operations: [{ op: 'remove_block', page: 'a-dashboard', node: 'canvas', removeSubtree: true }],
+      },
+      projectRoot,
+    );
+    const items: any[] = [];
+    let cursor: string | undefined;
+    do {
+      const packet = await context({ view: 'focus', pageId: 'a-dashboard', nodeId: 'shell', cursor });
+      assert.equal(packet.error, undefined, JSON.stringify(packet));
+      items.push(...packet.items);
+      cursor = packet.next ?? undefined;
+    } while (cursor);
+    const focus = items.find(item => item.kind === 'focus');
+    const rows = items.filter(item => item.kind === 'focus-obligation');
+    assert(focus.obligationCount > 0);
+    assert.equal(focus.obligations.length || rows.length, focus.obligationCount);
+  });
+});
+
+test('a pageId that does not exist is refused outside the focus view', async () => {
+  await withDashboardDesign(async context => {
+    for (const view of ['overview', 'decisions', 'graph', 'rules', 'next']) {
+      const packet = await context({ view, pageId: 'a-dashbord' });
+      assert.equal(packet.error?.code, 'NOT_FOUND', `${view}: ${JSON.stringify(packet)}`);
+    }
+    const focus = await context({ view: 'focus', pageId: 'a-dashbord', nodeId: 'shell' });
+    assert.equal(focus.items[0].code, 'UNKNOWN_PAGE');
+  });
 });

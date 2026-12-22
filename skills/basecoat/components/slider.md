@@ -10,8 +10,8 @@ Range slider input for adjusting numeric values along a continuous scale.
 
 ## Anatomy & DOM Structure
 ```html
-<div class="slider flex items-center gap-3">
-  <input type="range" min="0" max="100" value="50" class="slider-input w-full accent-primary" aria-label="Volume" />
+<div class="flex items-center gap-3">
+  <input type="range" min="0" max="100" value="50" class="input w-full" aria-label="Volume" />
   <span class="text-sm tabular-nums text-muted-foreground">50%</span>
 </div>
 ```
@@ -29,8 +29,8 @@ Volume / brightness icon prefix.
 
 ## Correct HTML Example
 ```html
-<div class="slider flex items-center gap-3">
-  <input type="range" min="0" max="100" value="70" class="w-full accent-primary" aria-label="Percentage" />
+<div class="flex items-center gap-3">
+  <input type="range" min="0" max="100" value="70" class="input w-full" aria-label="Percentage" />
   <span class="text-sm tabular-nums">70%</span>
 </div>
 ```

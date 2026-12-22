@@ -25,7 +25,7 @@ import {
   contextViewSchema,
   designPatchOpSchema,
   idSchema,
-  refSchema,
+  own,
   revisionSchema,
   scalarSchema,
 } from './schema.js';
@@ -178,11 +178,21 @@ async function loadSessionRegistry(
   return store.loadRegistry(session.registryRevision);
 }
 
+/** A profile alias, or a recipe alias standing for that recipe's own profile. */
 function resolveProfileRef(
   registry: CompiledMacroRegistry,
   profile: string,
 ): Ref {
-  return resolveAlias(registry, profile);
+  const ref = own(registry.aliases, profile) ?? profile;
+  const resolved = own(registry.recipes, ref)?.profile ?? ref;
+  if (!own(registry.profiles, resolved)) {
+    const aliases = Object.keys(registry.aliases).filter(id => own(registry.profiles, registry.aliases[id]!));
+    throw new MacroError(
+      'UNKNOWN_PROFILE',
+      `Unknown design profile: ${profile}. Profile aliases: ${aliases.join(', ')}.`,
+    );
+  }
+  return resolved;
 }
 
 /** Soft op schema: recipe/block may be human aliases; resolved before store apply. */
@@ -289,7 +299,7 @@ function resolveAndValidateOps(
       try {
         return resolveAlias(registry, rawBlock);
       } catch (err) {
-        if (err instanceof MacroError && err.code === 'NOT_FOUND') {
+        if (err instanceof MacroError && err.code === 'UNKNOWN_ALIAS') {
           const low = rawBlock.trim().toLowerCase();
           if (stacksCatalog.stacks.some(s => s.id === low)) {
             throw new MacroError('NOT_FOUND', `"${rawBlock}" is a stack ID, not a macro block. Use basecoat_compose_stack or search_macro_blocks.`);
@@ -351,15 +361,15 @@ export const searchMacroBlocksInputShape = {
   id: z.string().max(80).optional().describe('Alternative identifier or query alias.'),
   componentId: z.string().max(80).optional().describe('Alternative identifier or query alias.'),
   name: z.string().max(80).optional().describe('Alternative identifier or query alias.'),
-  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment.'),
-  role: z.string().max(LIMITS.roleMax).optional().describe('Macro role filter (e.g. "navigation", "canvas", "header", "region", "form").'),
-  family: z.string().max(LIMITS.idMax).optional().describe('Block family filter (e.g. "layout", "workspace", "auth", "detail").'),
-  tag: z.string().max(LIMITS.tagMax).optional().describe('Specific functional tag to filter by (e.g. "sidebar", "data-table", "kpi").'),
+  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Accepted, unused.'),
+  role: z.string().max(LIMITS.roleMax).optional().describe('Macro role filter (e.g. "navigation", "header", "form", "dashboard").'),
+  family: z.string().max(LIMITS.idMax).optional().describe('Block family filter (e.g. "layout", "workspace", "auth", "data").'),
+  tag: z.string().max(LIMITS.tagMax).optional().describe('Specific functional tag to filter by (e.g. "sidebar", "table", "kpi").'),
   designId: z.string().max(LIMITS.idMax).optional().describe('Active design session ID to search with session-specific block registry overrides.'),
   pageId: z.string().max(LIMITS.idMax).optional().describe('Target page ID in the design session when scoping to a slot.'),
   slotId: z.string().max(LIMITS.idMax).optional().describe('Target parent slot ID to filter compatible blocks by role.'),
   parentNodeId: z.string().max(LIMITS.idMax).optional().describe('Parent node ID hosting the target slot.'),
-  limit: z.number().int().min(1).max(32).optional().describe('Maximum number of block manifests to return per page (1-32, default 10).'),
+  limit: z.number().int().min(1).max(32).optional().describe('Maximum number of block manifests to return per page (1-32, default 8).'),
   cursor: z.string().max(LIMITS.cursorMaxBytes).optional().describe('Pagination cursor returned from a previous search.'),
 };
 
@@ -380,9 +390,9 @@ export async function handleSearchMacroBlocks(
       registry = await loadSessionRegistry(store, session, packaged);
 
       if (input.pageId && input.slotId && input.parentNodeId) {
-        const page = session.pages[idSchema.parse(input.pageId)];
+        const page = own(session.pages, idSchema.parse(input.pageId));
         if (!page) throw new MacroError('NOT_FOUND', `Unknown page: ${input.pageId}`);
-        const parent = page.nodes[idSchema.parse(input.parentNodeId)];
+        const parent = own(page.nodes, idSchema.parse(input.parentNodeId));
         if (!parent) throw new MacroError('NOT_FOUND', `Unknown parent node: ${input.parentNodeId}`);
         const parentBlock = getBlock(registry, parent.block);
         const slot = parentBlock.slots.find(candidate => candidate.id === input.slotId);
@@ -414,7 +424,7 @@ export const getMacroBlockInputShape = {
   id: z.string().min(1).max(80).optional().describe('Alternative block identifier alias matching idOrRef.'),
   componentId: z.string().min(1).max(80).optional().describe('Alternative block identifier alias matching idOrRef.'),
   name: z.string().min(1).max(80).optional().describe('Alternative block identifier alias matching idOrRef.'),
-  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment (defaults to html).'),
+  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Accepted, unused.'),
   section: blockSectionSchema.optional().describe('Specific block section to retrieve: "all", "manifest", "structure", "slots", "ports", "rules", "dependencies", or "provenance". Defaults to "all".'),
   designId: z.string().max(LIMITS.idMax).optional().describe('Active design session ID to retrieve session-bound block variants.'),
   cursor: z.string().max(LIMITS.cursorMaxBytes).optional().describe('Pagination cursor for large section reads exceeding packet limits.'),
@@ -436,7 +446,7 @@ export async function handleGetMacroBlock(
     }
     const targetIdOrRef = input.idOrRef || input.id || input.componentId || input.name;
     if (!targetIdOrRef || targetIdOrRef.trim().length === 0) {
-      return searchMacroBlocks(registry, { limit: 32 });
+      return searchMacroBlocks(registry, { limit: 32, cursor: input.cursor });
     }
     return getBlockSection(registry, {
       idOrRef: targetIdOrRef,
@@ -450,7 +460,7 @@ export async function handleGetMacroBlock(
 
 export const beginDesignInputShape = {
   designId: z.string().min(1).max(LIMITS.idMax).describe('Unique identifier for the new design session (slug format, e.g. "workspace-v1").'),
-  profile: z.string().min(1).max(64).describe('Target rhythm/scaffold profile or recipe alias (e.g. "workspace-dashboard", "executive-dashboard").'),
+  profile: z.string().min(1).max(64).describe('Design profile alias (e.g. "app-default"), or a recipe alias (e.g. "workspace-dashboard") to use that recipe\'s own profile.'),
   operationId: z.string().min(1).max(LIMITS.idMax).describe('Idempotency key for session creation.'),
   decisions: z
     .record(
@@ -470,7 +480,6 @@ export async function handleBeginDesign(
     const operationId = idSchema.parse(input.operationId);
     const registry = getCompiledRegistry();
     const profile = resolveProfileRef(registry, input.profile);
-    refSchema.parse(profile);
 
     const decisions: Record<string, Scalar> | undefined = input.decisions
       ? Object.fromEntries(
@@ -501,10 +510,10 @@ export const getDesignContextInputShape = {
   id: z.string().max(LIMITS.idMax).optional().describe('Alternative design session ID alias matching designId.'),
   componentId: z.string().max(LIMITS.idMax).optional().describe('Alternative design session ID alias matching designId.'),
   name: z.string().max(LIMITS.idMax).optional().describe('Alternative design session ID alias matching designId.'),
-  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment.'),
+  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Accepted, unused.'),
   designId: z.string().max(LIMITS.idMax).optional().describe('Target design session ID (required for all views except "sessions").'),
-  pageId: z.string().max(LIMITS.idMax).optional().describe('Target page ID within the design session (for "page" or "node" view).'),
-  nodeId: z.string().max(LIMITS.idMax).optional().describe('Target node ID within the page (for "node" view).'),
+  pageId: z.string().max(LIMITS.idMax).optional().describe('Target page ID: "decisions" shows that page\'s values, "graph", "rules" and "next" are filtered to it; required with nodeId for "focus".'),
+  nodeId: z.string().max(LIMITS.idMax).optional().describe('Target node ID within the page (required with pageId for "focus").'),
   revision: z.number().int().min(0).max(LIMITS.revisionMax).optional().describe('Target design session revision to inspect (defaults to latest).'),
   cursor: z.string().max(LIMITS.cursorMaxBytes).optional().describe('Pagination cursor for paginated context listings.'),
 };
@@ -564,6 +573,11 @@ export async function handleGetDesignContext(
     const revision =
       input.revision !== undefined ? revisionSchema.parse(input.revision) : undefined;
     const session = await store.read(designId, revision);
+    const pageId = input.pageId ? idSchema.parse(input.pageId) : undefined;
+    // focus reports an unknown page itself, as a focus-error record.
+    if (pageId && view !== 'focus' && !own(session.pages, pageId)) {
+      throw new MacroError('NOT_FOUND', `Unknown page: ${pageId}`);
+    }
     const registry = await loadSessionRegistry(store, session, packaged);
     const snapshot = encodeDesignSnapshot(session.id, session.revision);
     const fingerprint = compactFingerprint([
@@ -578,7 +592,7 @@ export async function handleGetDesignContext(
       {
         view,
         designId,
-        pageId: input.pageId ? idSchema.parse(input.pageId) : undefined,
+        pageId,
         nodeId: input.nodeId ? idSchema.parse(input.nodeId) : undefined,
         revision: session.revision,
         cursor: input.cursor,
@@ -629,7 +643,7 @@ export async function handleGetDesignContext(
 export const applyDesignPatchInputShape = {
   designId: z.string().min(1).max(LIMITS.idMax).describe('Identifier of the design session to mutate.'),
   expectedRevision: z.number().int().min(0).max(LIMITS.revisionMax).optional().describe('Expected current revision for optimistic concurrency (defaults to latest session revision).'),
-  operationId: z.string().min(1).max(LIMITS.idMax).optional().describe('Idempotency key for this patch transaction (auto-generated if omitted).'),
+  operationId: z.string().min(1).max(LIMITS.idMax).optional().describe('Idempotency key for this patch transaction (auto-generated if omitted; when expectedRevision is omitted too, a repeated call is a new operation).'),
   operations: z.array(softPatchOpSchema).min(1).max(LIMITS.operationsMax).describe('Ordered array of patch operations (instantiate_recipe, attach_block, replace_block, remove_block, connect_ports, disconnect_ports, set_decision, record_written, mark_plan_ready).'),
 };
 
@@ -642,17 +656,22 @@ export async function handleApplyDesignPatch(
     const packaged = getCompiledRegistry();
     const store = await openStore(projectRoot, true);
 
-    let currentRevision: number | undefined;
+    let current: DesignSession | undefined;
     let registry = packaged;
     try {
-      const current = await store.read(designId);
-      currentRevision = current.revision;
+      current = await store.read(designId);
       registry = await loadSessionRegistry(store, current, packaged);
     } catch (error) {
       if (!(error instanceof MacroError) || error.code !== 'NOT_FOUND') throw error;
     }
 
-    const expectedRevision = revisionSchema.parse(input.expectedRevision ?? currentRevision ?? 0);
+    // A replay without expectedRevision must hash like the committed call did.
+    const committed =
+      current && input.operationId !== undefined ? own(current.receipts, input.operationId) : undefined;
+    const expectedRevision = revisionSchema.parse(
+      input.expectedRevision ??
+      (committed ? Math.max(0, committed.committedRevision - 1) : current?.revision ?? 0),
+    );
     const operationId = idSchema.parse(
       input.operationId ??
       `auto-${compactFingerprint([designId, String(expectedRevision), JSON.stringify(input.operations)]).slice(0, 20)}`,
@@ -670,9 +689,8 @@ export async function handleApplyDesignPatch(
       return acknowledgeMutation('apply_design_patch', receipt);
     } catch (error) {
       if (error instanceof MacroError && error.code === 'REVISION_CONFLICT') {
-        return macroErrorResult(error, {
-          ...(currentRevision !== undefined ? { currentRevision } : {}),
-        });
+        // Read again: a racing patch may have committed since the first read.
+        return macroErrorResult(error, { currentRevision: (await store.read(designId)).revision });
       }
       throw error;
     }
@@ -707,7 +725,7 @@ export async function handleValidateDesign(
 
     if (input.pageId) {
       idSchema.parse(input.pageId);
-      if (!session.pages[input.pageId]) {
+      if (!own(session.pages, input.pageId)) {
         throw new MacroError('NOT_FOUND', `Unknown page: ${input.pageId}`);
       }
     }

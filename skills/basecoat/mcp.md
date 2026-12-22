@@ -9,7 +9,7 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
    - **Input**: `pageId`, `list` (auto-enabled when `shellKind` or `saasArchetype` is passed alone), `shellKind`, `saasArchetype`, `limit`, `offset`, `intent`, `query`, `recipe`, `block`, `density`. Shell/stack IDs belong to `basecoat_compose_stack`.
    - **Output**: Semantic Basecoat HTML container scaffolds, grid declarations, slot topology, and distilled `antiSlopRequirements`.
 
-2. **`basecoat_rules_enforcer`** (alias: `enforce_rules`)
+2. **`basecoat_rules_enforcer`** (aliases: `enforce_rules`, `get_design_rules`)
    - **Intent**: Retrieves technical rules covering Tailwind CSS v4, FSM state contracts, semantic tokens, and HTML landmarks.
    - **Input**: `category` (`all`, `tailwind-v4`, `fsm-contracts`, `tokens`, `semantic-html`, `dashboard-patterns`), `code`, `html`.
    - **Output**: Technical rule statements, forbidden syntax, and required idioms.
@@ -17,7 +17,7 @@ The `basecoat-ui-mcp` server provides 22 canonical deterministic tools, 3 MCP pr
 3. **`basecoat_creative_director`** (alias: `get_creative_direction`)
    - **Intent**: Surfaces visual design intelligence across 11 creative groups: typography ladders, optical spacing rhythm, anti-slop originality evidence, composition, icons, images, motion, Swiss-minimalist trends, and style packs (`vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea`).
    - **Input**: `topic` (`typography`, `whitespace`, `hierarchy`, `elevation`, `style-packs`, `content-strategy`, `density`, `anti-slop`, `composition`, `icons`, `images`, `motion`, `experience`, `design-trends`, `all` + aliases), `trend`, `intent`, `visitorJob`, `stylePack`, `density`.
-   - **Output**: Prescriptive design constraints, anti-slop rules, token maps, and layout ratios.
+   - **Output**: Prescriptive design constraints, anti-slop rules, token maps, and layout ratios. `topic: "all"` is a digest of typography, whitespace, hierarchy, elevation, and the style pack: request every other topic (`anti-slop`, `composition`, `motion`, ...) by name.
 
 4. **`basecoat_component_syntax`** (alias: `get_component_syntax`)
    - **Intent**: Provides copy-pasteable component markup across all 71 components with pre-configured FSM state variants (`default`, `active`, `loading`, `disabled`, `open`, `closed`, `invalid`).
@@ -75,11 +75,11 @@ CLI notes (v2.3.3, checked 2026-12-18):
 
 12. **`search_macro_blocks`** (alias: `list_blocks`): Search approved macro layout blocks by query, role, family, or tag.
 13. **`get_macro_block`**: Retrieve one section of a compiled macro block blueprint.
-14. **`begin_design`**: Create an idempotent, persistent design session under the host project root.
+14. **`begin_design`**: Create an idempotent, persistent design session under the host project root. Requires `designId`, `operationId`, and `profile` (`app-default` or a recipe name such as `workspace-dashboard`).
 15. **`get_design_context`**: Read a focused design session view (sessions, overview, decisions, graph).
 16. **`apply_design_patch`**: Apply an atomic list of design graph operations with expected revision verification.
 17. **`validate_design`**: Validate design session in draft or complete mode.
-18. **`get_rhythm_rules`** (alias: `get_design_rules`): Read the effective semantic rhythm profile by family and project overrides.
+18. **`get_rhythm_rules`**: Read the effective semantic rhythm profile by family and project overrides.
 19. **`get_fsm_recipe`**: Read finite FSM states, events, guards, actions, transitions, or `section: "controller"` (`section: "controller"` lists all 22 controller imports in one call; `limit` up to `100`).
 
 ---
@@ -91,6 +91,6 @@ CLI notes (v2.3.3, checked 2026-12-18):
   - `basecoat://skills/components/{id}` - Per-component skill reference (all 71 components)
   - `basecoat://skills/files/{path}` - Raw markdown files in the skills vault
   - `basecoat://skills/{id}` - Top-level skill guides (`core`, `dashboard`, `charts`)
-  - `basecoat://design/{topic}` - `rhythm`, `theming`, `integration`, `context`
+  - `basecoat://design/{topic}` - `rhythm`, `theming`
   - `basecoat://catalog/{name}` - `components`, `stacks`, `charts`, `rules`, `pages`, `principles`
 - **Static Resources**: `basecoat://design/rhythm`, `basecoat://design/theming`, `basecoat://integration/frameworks`, `basecoat://project/context`.

@@ -10,16 +10,16 @@ Peer view switcher organizing related content into tabbed panels.
 
 ## Anatomy & DOM Structure
 ```html
-<div class="tabs flex flex-col gap-4" data-state="active" data-fsm-recipe="tabs">
-  <nav role="tablist" class="tabs-list inline-flex h-9 items-center rounded-lg bg-muted p-1 text-muted-foreground" aria-label="Views">
-    <button type="button" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" class="tabs-trigger inline-flex items-center rounded-md px-3 py-1 text-sm font-medium" data-state="active">Overview</button>
+<div class="tabs flex flex-col gap-4" data-state="active" data-fsm-recipe="tabs" data-fsm-state="active">
+  <nav role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" data-state="active">Overview</button>
   </nav>
-  <section role="tabpanel" id="panel-1" aria-labelledby="tab-1" class="tabs-content" data-state="active">Overview panel</section>
+  <section role="tabpanel" id="panel-1" aria-labelledby="tab-1" data-state="active">Overview panel</section>
 </div>
 ```
 
 ## Variants & Modifiers
-Pill tabs (bg-muted), underline tabs (data-variant="line").
+Pill tabs (default), underline tabs (data-variant="line").
 
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |
@@ -32,11 +32,11 @@ data-icon="inline-start" on tab triggers.
 
 ## Correct HTML Example
 ```html
-<div class="tabs flex flex-col gap-4" data-state="active" data-fsm-recipe="tabs">
-  <nav role="tablist" class="tabs-list inline-flex h-9 items-center rounded-lg bg-muted p-1 text-muted-foreground" aria-label="Settings">
-    <button type="button" role="tab" id="t-gen" aria-controls="p-gen" aria-selected="true" class="tabs-trigger inline-flex items-center rounded-md px-3 py-1 text-sm font-medium" data-state="active">General</button>
+<div class="tabs flex flex-col gap-4" data-state="active" data-fsm-recipe="tabs" data-fsm-state="active">
+  <nav role="tablist" aria-label="Settings">
+    <button type="button" role="tab" id="t-gen" aria-controls="p-gen" aria-selected="true" data-state="active">General</button>
   </nav>
-  <section role="tabpanel" id="p-gen" aria-labelledby="t-gen" class="tabs-content" data-state="active">Content</section>
+  <section role="tabpanel" id="p-gen" aria-labelledby="t-gen" data-state="active">Content</section>
 </div>
 ```
 

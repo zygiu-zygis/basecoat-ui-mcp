@@ -11,7 +11,7 @@ Accessible boolean toggle switch control.
 ## Anatomy & DOM Structure
 ```html
 <div class="flex items-center gap-2">
-  <input type="checkbox" id="airplane" role="switch" class="switch" data-state="unchecked" />
+  <input type="checkbox" id="airplane" role="switch" class="input" data-state="unchecked" />
   <label for="airplane" class="label text-sm font-medium">Airplane Mode</label>
 </div>
 ```
@@ -31,7 +31,7 @@ None.
 ## Correct HTML Example
 ```html
 <div class="flex items-center gap-2">
-  <input type="checkbox" id="sw-notif" role="switch" class="switch" data-state="unchecked" />
+  <input type="checkbox" id="sw-notif" role="switch" class="input" data-state="unchecked" />
   <label for="sw-notif" class="label text-sm font-medium">Notifications</label>
 </div>
 ```

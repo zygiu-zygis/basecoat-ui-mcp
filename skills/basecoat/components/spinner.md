@@ -10,7 +10,7 @@ Indeterminate circular loading animation.
 
 ## Anatomy & DOM Structure
 ```html
-<span class="spinner inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent text-muted-foreground" data-icon="inline-start" aria-hidden="true"></span>
+<span class="inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent text-muted-foreground" data-icon="inline-start" aria-hidden="true"></span>
 ```
 
 ## Variants & Modifiers
@@ -26,7 +26,7 @@ data-icon="inline-start" inside buttons.
 
 ## Correct HTML Example
 ```html
-<span class="spinner inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent text-muted-foreground" data-icon="inline-start" aria-hidden="true"></span>
+<span class="inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent text-muted-foreground" data-icon="inline-start" aria-hidden="true"></span>
 ```
 
 ## Incorrect Anti-Pattern HTML Example

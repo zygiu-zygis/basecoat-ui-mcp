@@ -10,7 +10,7 @@ Stacked notification viewport managing multiple transient toast notices.
 
 ## Anatomy & DOM Structure
 ```html
-<div class="sonner fixed bottom-4 right-4 z-50 flex flex-col gap-2" role="region" aria-label="Notifications">
+<div class="fixed bottom-4 right-4 z-50 flex flex-col gap-2" role="region" aria-label="Notifications">
   <div class="toast flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-lg" data-state="open">
     <p class="text-sm font-medium">Notification message</p>
   </div>
@@ -31,7 +31,7 @@ data-icon="inline-start" on status icon.
 
 ## Correct HTML Example
 ```html
-<div class="sonner fixed bottom-4 right-4 z-50 flex flex-col gap-2" role="region" aria-label="Notifications">
+<div class="fixed bottom-4 right-4 z-50 flex flex-col gap-2" role="region" aria-label="Notifications">
   <div class="toast flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-lg" data-state="open">
     <span class="text-sm font-medium">Changes saved</span>
   </div>

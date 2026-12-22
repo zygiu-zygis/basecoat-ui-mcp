@@ -1,6 +1,6 @@
 // Copyright Žygimantas Jasiulionis / Intellmedia.
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 import {
   extractTopLevelClassBranches,
   parseHtmlWithDiagnostics,
@@ -79,14 +79,24 @@ function buildProjectCache(projectRoot?: string): ProjectDiscoveryCacheEntry | n
   if (cached && cached.expiresAt > now) {
     return cached;
   }
+  // A start directory may be, or sit under, a link that leaves the project.
+  const collect = (relDir: string, maxDepth: number, exts: readonly string[], maxFiles: number, collected: string[]) => {
+    const dirPath = join(rootAbs, relDir);
+    try {
+      if (!realpathSync(dirPath).startsWith(join(rootAbs, sep))) return;
+    } catch {
+      return;
+    }
+    collectFilesByExtension(dirPath, 0, maxDepth, exts, maxFiles, collected);
+  };
   const cssFiles: string[] = [];
   for (const relDir of ['src/styles', 'apps/web/src/styles', 'styles', 'assets', 'css', 'app', 'src']) {
     if (cssFiles.length >= 16) break;
-    collectFilesByExtension(join(rootAbs, relDir), 0, 1, ['.css'], 16, cssFiles);
+    collect(relDir, 1, ['.css'], 16, cssFiles);
   }
   for (const relDir of ['theme', 'themes']) {
     if (cssFiles.length >= 16) break;
-    collectFilesByExtension(join(rootAbs, relDir), 0, 2, ['.css'], 16, cssFiles);
+    collect(relDir, 2, ['.css'], 16, cssFiles);
   }
   if (cssFiles.length < 16) {
     collectFilesByExtension(rootAbs, 0, 2, ['.css'], 16, cssFiles);
@@ -118,15 +128,19 @@ function buildProjectCache(projectRoot?: string): ProjectDiscoveryCacheEntry | n
     'apps/web/src/pages',
   ]) {
     if (astroFiles.length >= 120) break;
-    collectFilesByExtension(join(rootAbs, relDir), 0, 2, ['.astro'], 120, astroFiles);
+    collect(relDir, 2, ['.astro'], 120, astroFiles);
   }
   for (const file of astroFiles) {
     try {
       const st = statSync(file);
       if (st.size > 262_144) continue;
       const src = readFileSync(file, 'utf8');
-      for (const styleBlock of src.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
-        for (const match of styleBlock[1]!.matchAll(/\.([a-z][a-z0-9_-]*)\b/g)) {
+      // Split on the closer: a lazy open-to-close regex is quadratic on unclosed "<style " openers.
+      for (const part of src.split(/<\/style>/i).slice(0, -1)) {
+        const open = part.search(/<style\b/i);
+        const openEnd = open < 0 ? -1 : part.indexOf('>', open);
+        if (openEnd < 0) continue;
+        for (const match of part.slice(openEnd + 1).matchAll(/\.([a-z][a-z0-9_-]*)\b/g)) {
           classes.add(match[1]!);
         }
       }
@@ -146,7 +160,7 @@ function buildProjectCache(projectRoot?: string): ProjectDiscoveryCacheEntry | n
     'apps/web/src/components',
   ]) {
     if (scriptFiles.length >= 80) break;
-    collectFilesByExtension(join(rootAbs, relDir), 0, 2, ['.ts', '.js', '.mjs'], 80, scriptFiles);
+    collect(relDir, 2, ['.ts', '.js', '.mjs'], 80, scriptFiles);
   }
   for (const file of scriptFiles) {
     try {
@@ -222,6 +236,8 @@ export interface ValidationOptions {
   allowedOrigins?: readonly string[];
   /** @internal Pre-collected same-origin set from prepareInspectionCode. */
   _preparedOrigins?: ReadonlySet<string>;
+  /** @internal `assetCode` from prepareInspectionCode. */
+  _preparedAssetCode?: string;
   /** @internal Skip redundant prepareInspectionCode pass when already prepared. */
   _skipPrepare?: boolean;
 }
@@ -352,6 +368,8 @@ const CURATED_COMPOSITION_CLASSES = new Set([
   'field-description',
   'field-error',
   'field-label',
+  // Required by chart rule CHART-01 and every chart blueprint.
+  'chart-container',
 ]);
 const ISSUE_CAP = 24;
 const SIZES = new Set(['xs', 'default', 'sm', 'lg', 'icon', 'icon-xs', 'icon-sm', 'icon-lg']);
@@ -405,7 +423,7 @@ const EXPECTED_FOREGROUND_FOR_BG: Record<string, string> = {
   card: 'text-card-foreground (or text-foreground)',
   popover: 'text-popover-foreground (or text-foreground)',
   background: 'text-foreground',
-  muted: 'text-foreground (or text-muted-foreground)',
+  muted: 'text-foreground',
 };
 
 function luminanceToSrgbChannel(y: number): number {
@@ -442,6 +460,17 @@ function parseSemanticColorToken(cls: string, prefix: 'bg' | 'text'): { token: s
   const alpha = alphaPart !== undefined ? Number(alphaPart) / 100 : 1;
   if (Number.isNaN(alpha) || alpha <= 0 || alpha > 1) return null;
   return { token: tokenPart, alpha };
+}
+
+/** A node's resting background: a known token, 'unknown' (palette, custom or image value, inline style) or none declared. */
+function restingBackground(node: HtmlNode): { token: string; alpha: number } | 'unknown' | null { // secret-scan: ignore (CSS colour token)
+  if (/(?:^|;)\s*background(?:-color|-image)?\s*:/i.test(node.attrs.style ?? '')) return 'unknown';
+  const tokens = node.classes // secret-scan: ignore (CSS colour tokens)
+    .filter(isRestingLightUtility)
+    .map(utility)
+    .filter(c => c.startsWith('bg-') && !NON_COLOR_BACKGROUND.test(c.slice(3)) && !/^bg-(?:transparent|current|inherit|none)$/.test(c))
+    .map(c => parseSemanticColorToken(c, 'bg'));
+  return tokens.includes(null) ? 'unknown' : tokens[0] ?? null;
 }
 
 function isMicroChromeContext(node: HtmlNode, nodes: HtmlNode[]): boolean {
@@ -571,11 +600,13 @@ export function hasUnsafeImeEnterSubmit(source: string): boolean {
   );
 }
 
+const EXTERNAL_URL = /^\s*(?:https?:)?\/\//i;
 const WP_CORE_STYLE_ID = /^(?:wp-(?:img-auto-sizes-contain|emoji-styles|block-library|fonts)|global-styles|classic-theme-styles|core-block-supports)(?:-inline-css)?$/i;
 
 function extractOrigin(rawUrl: string): string | null {
   try {
-    const parsed = new URL(rawUrl.trim());
+    const url = rawUrl.trim();
+    const parsed = new URL(url.startsWith('//') ? `https:${url}` : url);
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
     return parsed.origin.toLowerCase();
   } catch {
@@ -589,7 +620,7 @@ function collectDocumentOrigins(code: string, allowedOrigins?: readonly string[]
     const origin = extractOrigin(raw);
     if (origin) origins.add(origin);
   }
-  for (const match of code.matchAll(/<link\b[^>]*>/gi)) {
+  for (const match of code.matchAll(/<link\b[^<>]*>/gi)) {
     const tag = match[0];
     const rel = /\brel\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(tag);
     const rels = (rel?.[1] ?? rel?.[2] ?? rel?.[3] ?? '').toLowerCase().split(/\s+/);
@@ -598,7 +629,7 @@ function collectDocumentOrigins(code: string, allowedOrigins?: readonly string[]
     const origin = extractOrigin(href?.[1] ?? href?.[2] ?? href?.[3] ?? '');
     if (origin) origins.add(origin);
   }
-  for (const match of code.matchAll(/<meta\b[^>]*>/gi)) {
+  for (const match of code.matchAll(/<meta\b[^<>]*>/gi)) {
     const tag = match[0];
     const prop = /\bproperty\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(tag);
     if ((prop?.[1] ?? prop?.[2] ?? prop?.[3] ?? '').toLowerCase() !== 'og:url') continue;
@@ -606,7 +637,7 @@ function collectDocumentOrigins(code: string, allowedOrigins?: readonly string[]
     const origin = extractOrigin(content?.[1] ?? content?.[2] ?? content?.[3] ?? '');
     if (origin) origins.add(origin);
   }
-  for (const match of code.matchAll(/<base\b[^>]*>/gi)) {
+  for (const match of code.matchAll(/<base\b[^<>]*>/gi)) {
     const tag = match[0];
     const href = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(tag);
     const origin = extractOrigin(href?.[1] ?? href?.[2] ?? href?.[3] ?? '');
@@ -656,19 +687,52 @@ function maskBalancedDivByRegex(html: string, openTagPattern: RegExp): string {
   return out + html.slice(pos);
 }
 
+/** CSS without comments, PHP, CDO/CDC, strings and @layer blocks, so only unlayered rules remain. One pass, brace matched. */
+function unlayeredCss(css: string): string {
+  let out = '';
+  let kept = 0;
+  let depth = 0;
+  for (const match of css.matchAll(/\/\*[\s\S]*?(?:\*\/|$)|<\?[\s\S]*?(?:\?>|$)|<!--|-->|(?<![^\s{};])\/\/[^\n]*|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|@layer\b[^{};@]*\{|[{}]/g)) {
+    const token = match[0]; // secret-scan: ignore (CSS brace or at-rule text)
+    const end = match.index + token.length;
+    if (depth) {
+      if (token === '}') depth--;
+      else if (token === '{' || token.startsWith('@')) depth++;
+      if (!depth) kept = end;
+    } else if (token !== '{' && token !== '}') {
+      out += `${css.slice(kept, match.index)} `;
+      kept = end;
+      if (token.startsWith('@')) depth = 1;
+    }
+  }
+  return depth ? out : out + css.slice(kept);
+}
+
 export interface PreparedInspection {
   code: string;
   origins: Set<string>;
+  /** Whole document when scope "main" narrowed `code`: its <style> and <script> nodes still apply to <main>. */
+  assetCode?: string;
 }
+
+// The comment body may not reach the next opener, which keeps the scan linear.
+const JSX_COMMENT = /\{\s*\/\*(?:(?!\*\/|\{\s*\/\*)[\s\S])*\*\/\s*\}/g;
 
 /** Isolate <main> (scope: "main") and mask third-party CMS embeds (cms: true) while preserving 1-based line numbers. */
 export function prepareInspectionCode(code: string, options: ValidationOptions = {}): PreparedInspection {
   const origins = collectDocumentOrigins(code, options.allowedOrigins);
   let prepared = code;
 
+  // Only the opening fence: matching the whole frontmatter block here would add another costly scan.
+  if (options.environment === 'astro' || /^\uFEFF?---\s*\n/.test(prepared)) {
+    prepared = prepared.replace(JSX_COMMENT, maskNonLineChars);
+  }
+
+  let assetCode: string | undefined;
   if (options.scope === 'main') {
     const mainMatch = /<main\b[\s\S]*?<\/main>/i.exec(prepared);
     if (mainMatch) {
+      assetCode = prepared;
       const start = mainMatch.index;
       const end = start + mainMatch[0].length;
       prepared = maskNonLineChars(prepared.slice(0, start)) + mainMatch[0] + maskNonLineChars(prepared.slice(end));
@@ -683,7 +747,7 @@ export function prepareInspectionCode(code: string, options: ValidationOptions =
     prepared = prepared.replace(/<form\b[^>]*\bid\s*=\s*["']gform_\d+["'][^>]*>[\s\S]*?<\/form>/gi, maskNonLineChars);
   }
 
-  return { code: prepared, origins };
+  return { code: prepared, origins, assetCode };
 }
 
 export function validateComposition(rawCode: string, options: ValidationOptions = {}) {
@@ -743,7 +807,7 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
     return { valid: false, issues, truncated: true, limitations: LIMITATIONS };
   }
   const prepared = options._skipPrepare
-    ? { code: rawCode, origins: options._preparedOrigins ?? collectDocumentOrigins(rawCode, options.allowedOrigins) }
+    ? { code: rawCode, origins: options._preparedOrigins ?? collectDocumentOrigins(rawCode, options.allowedOrigins), assetCode: options._preparedAssetCode }
     : prepareInspectionCode(rawCode, options);
   const code = prepared.code;
   const documentOrigins = prepared.origins;
@@ -753,14 +817,17 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
   const isAstro = options.environment === 'astro' || Boolean(astroFrontmatter);
   const templateBody = astroFrontmatter ? code.slice(astroFrontmatter[0].length) : code;
 
-  const emojiScanText = (isScriptModule ? code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '') : code).replace(
-    /[\u2194-\u2199\u21a9\u21aa](?!\uFE0F)/g,
-    '',
+  // Arrows and legal signs are text symbols. Comments are masked, not removed, so the match index gives the line.
+  const emojiScanText = (isScriptModule ? code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, maskNonLineChars) : code).replace(
+    /[\u00a9\u00ae\u2122\u2194-\u2199\u21a9\u21aa](?!\uFE0F)/g,
+    ' ',
   );
-  if (/\p{Extended_Pictographic}/u.test(emojiScanText)) {
-    report('emoji-usage', 'error', 'Emojis are strictly forbidden. Use inline SVG (e.g., Phosphor Icons) instead.', 1);
+  const emojiAt = emojiScanText.search(/\p{Extended_Pictographic}/u);
+  if (emojiAt >= 0) {
+    report('emoji-usage', 'error', 'Emojis are strictly forbidden. Use inline SVG (e.g., Phosphor Icons) instead.', emojiScanText.slice(0, emojiAt).split('\n').length);
   }
-  if (!isScriptModule && (REACT_IMPORTS_OR_HOOKS.test(code) || (!isAstro && JSX_COMPONENT_TAG.test(templateBody)))) {
+  const componentTagsAllowed = isAstro || options.environment === 'vue' || options.environment === 'svelte';
+  if (!isScriptModule && (REACT_IMPORTS_OR_HOOKS.test(code) || (!componentTagsAllowed && JSX_COMPONENT_TAG.test(templateBody.replace(/<!--[\s\S]*?(?:-->|$)/g, ''))))) {
     report(
       'react-runtime',
       'error',
@@ -781,16 +848,19 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
   const projectBranches = discoverProjectClassBranches(options.projectRoot);
   const parsedHtml = parseHtmlWithDiagnostics(code, projectBranches, { scriptModule: isScriptModule });
   const nodes = parsedHtml.nodes;
+  const isExternalAsset = (url: string) => {
+    if (!EXTERNAL_URL.test(url)) return false;
+    const origin = extractOrigin(url);
+    const isSameOrigin = origin !== null && documentOrigins.has(origin);
+    const isCmsPluginAsset = Boolean(options.cms) && /\/wp-(?:includes|content\/plugins)\//i.test(url);
+    return !isSameOrigin && !isCmsPluginAsset;
+  };
+  const reportExternalAsset = (line: number) =>
+    report('cdn-dependency', 'error', 'External dependencies (e.g. CDNs) for scripts or stylesheets are forbidden. Use local modules or inline SVGs.', line);
   for (const node of nodes) {
-    if (node.tag === 'script' && /^https?:\/\//i.test(node.attrs.src ?? '')) {
-      const src = node.attrs.src!;
-      const origin = extractOrigin(src);
-      const isSameOrigin = origin !== null && documentOrigins.has(origin);
-      const isCmsPluginAsset = Boolean(options.cms) && /\/wp-(?:includes|content\/plugins)\//i.test(src);
-      if (!isSameOrigin && !isCmsPluginAsset) {
-        report('cdn-dependency', 'error', 'External dependencies (e.g. CDNs) for scripts or stylesheets are forbidden. Use local modules or inline SVGs.', node.line);
-      }
-    } else if (node.tag === 'link' && /^https?:\/\//i.test(node.attrs.href ?? '')) {
+    if (node.tag === 'script') {
+      if (isExternalAsset(node.attrs.src ?? '')) reportExternalAsset(node.line);
+    } else if (node.tag === 'link') {
       const rels = (node.attrs.rel ?? '').toLowerCase().split(/\s+/).filter(Boolean);
       const asAttr = (node.attrs.as ?? '').toLowerCase();
       if (
@@ -798,13 +868,7 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
         rels.includes('modulepreload') ||
         (rels.includes('preload') && (asAttr === 'style' || asAttr === 'script'))
       ) {
-        const href = node.attrs.href!;
-        const origin = extractOrigin(href);
-        const isSameOrigin = origin !== null && documentOrigins.has(origin);
-        const isCmsPluginAsset = Boolean(options.cms) && /\/wp-(?:includes|content\/plugins)\//i.test(href);
-        if (!isSameOrigin && !isCmsPluginAsset) {
-          report('cdn-dependency', 'error', 'External dependencies (e.g. CDNs) for scripts or stylesheets are forbidden. Use local modules or inline SVGs.', node.line);
-        }
+        if (isExternalAsset(node.attrs.href ?? '')) reportExternalAsset(node.line);
       }
     }
   }
@@ -818,7 +882,21 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
       { column: diagnostic.column },
     );
   }
-  const scripts = nodes.filter(node => node.tag === 'script' && ['', 'module', 'text/javascript', 'application/javascript', 'text/ecmascript', 'application/ecmascript'].includes((node.attrs.type ?? '').trim().toLowerCase()));
+  const isExecutableScript = (node: HtmlNode) => node.tag === 'script' && ['', 'module', 'text/javascript', 'application/javascript', 'text/ecmascript', 'application/ecmascript'].includes((node.attrs.type ?? '').trim().toLowerCase());
+  const scripts = nodes.filter(isExecutableScript);
+  // Lint rules read `nodes`; declared classes and loaded modules come from the whole document.
+  const assetNodes = prepared.assetCode
+    ? parseHtmlWithDiagnostics(prepared.assetCode, projectBranches, { scriptModule: isScriptModule }).nodes
+    : nodes;
+  const assetScripts = assetNodes.filter(isExecutableScript);
+  // URL imports load from a CDN just like script src; a JS/TS module has no script node of its own.
+  // The cap bounds the line lookup, which rescans the source for every hit.
+  for (const url of (isScriptModule ? scriptImports(code) : []).filter(isExternalAsset).slice(0, ISSUE_CAP)) {
+    reportExternalAsset(code.slice(0, code.indexOf(url)).split('\n').length);
+  }
+  for (const script of scripts) {
+    for (const url of scriptImports(script.content ?? '').filter(isExternalAsset)) reportExternalAsset(script.line);
+  }
   if (!isAstro && !isScriptModule && !options.cms) {
     const netScript = scripts.find(script => RUNTIME_NETWORK.test(script.content ?? ''));
     const netInlineAttrNode = netScript
@@ -839,7 +917,7 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
       );
     }
   }
-  const hasCustomRangeController = scripts.some(script => /--(?:slider-value|range-fill)\b/.test(script.content ?? ''));
+  const hasCustomRangeController = assetScripts.some(script => /--(?:slider-value|range-fill)\b/.test(script.content ?? ''));
   const usesNativeAccordionHtml = (accNode: HtmlNode): boolean => {
     if (accNode.attrs['data-multiple'] !== undefined) return true;
     let hasDetails = false;
@@ -866,10 +944,10 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
   };
   const importOrder = isScriptModule
     ? scriptImports(code)
-    : scripts.flatMap(node => node.attrs.src ? [node.attrs.src] : scriptImports(node.content ?? ''));
+    : assetScripts.flatMap(node => node.attrs.src ? [node.attrs.src] : scriptImports(node.content ?? ''));
   const imported = new Set(importOrder);
   // A literal script src identifies an actual script, unlike a URL in prose or comments.
-  for (const script of scripts) if (script.attrs.src) imported.add(script.attrs.src);
+  for (const script of assetScripts) if (script.attrs.src) imported.add(script.attrs.src);
 
   // Initialize semantic validation if profile is specified
   let semanticMappings: SemanticContext | null = null;
@@ -905,19 +983,22 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
   if (darkMedia && (darkScript || /\.dark(?![\w-])/.test(darkMedia.content ?? ''))) {
     report('theme-strategy-mixed', 'warning', 'Both @media (prefers-color-scheme: dark) and a .dark class strategy are present; dark tokens leak into light mode on dark-OS clients.', darkMedia.line, 'Keep class-based html.dark only. See basecoat://design/theming.');
   }
-  const hasCompatImport = nodes.some(
+  const hasCompatImport = assetNodes.some(
     node => node.tag === 'style' && /@import\s+['"]basecoat-css\/compat(?:\.css)?['"]/.test(node.content ?? ''),
   );
   const localStyleClasses = new Set<string>([
     ...(options.allowClasses ?? []),
     ...discoverProjectCssClasses(options.projectRoot),
   ]);
+  for (const styleNode of assetNodes) {
+    if (styleNode.tag !== 'style') continue;
+    for (const match of (styleNode.content ?? '').matchAll(/\.([a-z][a-z0-9_-]*)\b/g)) {
+      localStyleClasses.add(match[1]!);
+    }
+  }
   for (const styleNode of nodes) {
     if (styleNode.tag !== 'style') continue;
     const css = styleNode.content ?? '';
-    for (const match of css.matchAll(/\.([a-z][a-z0-9_-]*)\b/g)) {
-      localStyleClasses.add(match[1]!);
-    }
     const stylePackMatches = [...css.matchAll(/@import\s+['"]basecoat-css(?:\/(vega|nova|maia|lyra|mira|luma|sera|rhea))?(?:\.css)?['"]/g)];
     if (stylePackMatches.length >= 2) {
       report(
@@ -936,7 +1017,7 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
         'Call basecoat_setup_config with components=[...] for lean granular imports.',
       );
     }
-    for (const blockMatch of css.matchAll(/(?::root|\.dark)\s*\{([^}]*)\}/g)) {
+    for (const blockMatch of css.matchAll(/(?::root|\.dark)\s*\{(?=([^{}]*))/g)) {
       const block = blockMatch[1] ?? '';
       const cardVal = /--card\s*:\s*([^;}\n]+)/.exec(block)?.[1]?.trim().toLowerCase();
       const secondaryVal = /--secondary\s*:\s*([^;}\n]+)/.exec(block)?.[1]?.trim().toLowerCase();
@@ -955,7 +1036,7 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
     const isCmsCoreStyle = WP_CORE_STYLE_ID.test(styleId) || (Boolean(options.cms) && /-inline-css$/i.test(styleId));
     let warnedSelectAppearance = false;
     let warnedPrematureInvalid = false;
-    for (const ruleMatch of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+    for (const ruleMatch of css.matchAll(/(?<![^{}])([^{}]+)\{(?=([^{}]*))/g)) {
       const selector = (ruleMatch[1] ?? '').trim();
       const body = ruleMatch[2] ?? '';
       if (
@@ -990,9 +1071,10 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
       }
       if (warnedSelectAppearance && (warnedPrematureInvalid || isCmsCoreStyle)) break;
     }
-    const strippedCss = css.replace(/@layer\s+[^{]+\{[\s\S]*?\}\s*\}/g, '');
     const requiresBaseLayerReset = !isAstro || 'is:global' in styleNode.attrs;
-    if (!isCmsCoreStyle && requiresBaseLayerReset && /(?:^|[}\s;])(?:a|button|svg|input|select|textarea)\s*\{/i.test(strippedCss) && !/@layer\s+base\b/.test(css)) {
+    // Only a rule's selector list counts: ", Input," inside a font stack is not a reset.
+    const preludes = unlayeredCss(css).match(/(?<![^{};])[^{};]+(?=\{)/g) ?? [];
+    if (!isCmsCoreStyle && requiresBaseLayerReset && preludes.some(list => /(?:^|,)\s*(?:a|button|svg|input|select|textarea)\s*(?:,|$)/i.test(list))) {
       report(
         'unlayered-css-reset',
         'warning',
@@ -1002,7 +1084,7 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
       );
     }
   }
-  for (const script of scripts) {
+  for (const script of assetScripts) {
     if (script.content) addDomHookClasses(script.content, localStyleClasses);
   }
   if (isScriptModule) {
@@ -1326,7 +1408,8 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
 
       const hasLargeText = classes.some(c => /^text-[2-5]xl$/.test(c));
       const directText = (node.textContent ?? '').replace(/\{[^{}]*\}/g, '').trim();
-      const isKpiNumeral = directText.length > 0 && KPI_NUMERIC_TEXT.test(directText);
+      // The length guard keeps the backtracking regex off long whitespace runs.
+      const isKpiNumeral = directText.length > 0 && directText.length <= 40 && KPI_NUMERIC_TEXT.test(directText);
       if (hasLargeText && isKpiNumeral && !hasTabularNumsInAncestry(node, nodes)) {
         report(
           'kpi-metric-tabular-nums',
@@ -1509,25 +1592,17 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
 
     // --- WCAG 2.1 & APCA Semantic Token Contrast Validation ---
     const restingClasses = node.classes.filter(isRestingLightUtility).map(utility);
-    const bgColorInfo = restingClasses.map(c => parseSemanticColorToken(c, 'bg')).find(Boolean) ?? null;
     const textColorInfo = restingClasses.map(c => parseSemanticColorToken(c, 'text')).find(Boolean) ?? null;
-    let effectiveBg = bgColorInfo;
-    if (!effectiveBg && textColorInfo) {
-      let p = node.parent;
-      while (p !== null) {
-        const ancestorBg = nodes[p]!.classes
-          .filter(isRestingLightUtility)
-          .map(utility)
-          .map(c => parseSemanticColorToken(c, 'bg'))
-          .find(Boolean);
-        if (ancestorBg) {
-          effectiveBg = ancestorBg;
-          break;
-        }
-        p = nodes[p]!.parent;
+    let effectiveBg: { token: string; alpha: number } | null = null; // secret-scan: ignore (CSS colour token)
+    if (textColorInfo) {
+      let background: ReturnType<typeof restingBackground> = null;
+      for (let p: number | null = node.index; p !== null && !background; p = nodes[p]!.parent) {
+        background = restingBackground(nodes[p]!);
       }
-      if (!effectiveBg) {
-        effectiveBg = { token: 'background', alpha: 1 };
+      // With no declared background, light text most likely sits on component CSS (.btn, .badge).
+      const isLightText = /^(?:white|background|(?!muted-)[\w-]+-foreground)$/.test(textColorInfo.token);
+      if (background !== 'unknown') {
+        effectiveBg = background ?? (isLightText ? null : { token: 'background', alpha: 1 }); // secret-scan: ignore (CSS colour token)
       }
     }
     if (effectiveBg && textColorInfo) {
@@ -1810,7 +1885,7 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
       'drawer', 'command', 'toast', 'range', 'input-otp', 'menubar', 'navigation-menu',
       'context-menu', 'resizable', 'date-picker',
     ]) {
-      if (component === 'accordion' && usesNativeAccordionHtml(node)) continue;
+      if (component === 'accordion' && classes.includes('accordion') && usesNativeAccordionHtml(node)) continue;
       if (component === 'range' && hasCustomRangeController) continue;
       const isRangeInput = component === 'range' && node.tag === 'input' && node.attrs.type?.toLowerCase() === 'range';
       if ((classes.includes(component) || (component === 'range' && classes.includes('slider')) || isRangeInput) && !(component === 'select' && node.tag === 'select') && !required.has(component)) required.set(component, node.line);
