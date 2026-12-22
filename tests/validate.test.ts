@@ -21,6 +21,9 @@ describe('HTML lexer', () => {
   it('does not take a path or a lone "<?" in an attribute for a comment or a PHP block', () => {
     const tags = (code: string) => parseHtml(code).map(node => node.tag);
     assert.deepEqual(tags('<button onClick={() => {\n // see src/*\n go() }}>x</button><img src="x.png">{/* end */}'), ['button', 'img']);
+    for (const line of ['s.split(/[/*]/);', "// don't match /*.css", '// (/*) glob', '// src/{a,b}/* files']) {
+      assert.deepEqual(tags(`<button onClick={() => {\n ${line}\n go() }}>x</button><img src="x.png"><style>.a{/* x */}</style>`), ['button', 'img', 'style'], line);
+    }
     assert.deepEqual(tags('<div title="a <? b">x</div><img src="x.png"><p>why?></p>'), ['div', 'img', 'p']);
     assert.deepEqual(tags('<p data-x={a /* it\'s */ + b}>y</p><b>z</b>'), ['p', 'b']);
   });

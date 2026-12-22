@@ -635,25 +635,21 @@ export function runComposeStack(input: ComposeStackInput): ComposeStackOutput | 
       (stack.slotTarget ? [targetSlot, stack.slotTarget] : [targetSlot]);
 
     if (targetSlot === 'drawer' || targetSlot === 'overlay' || stack.slotTarget === 'overlays') {
-      const slotReplace = placeInSlot(composedHtml, candidateSlots, stack.html, placed);
+      // An overlay stack carries the overlays slot itself, so inserting into that slot would nest two dialogs.
+      const slotReplace = placeInSlot(composedHtml, [...candidateSlots, 'overlays'], stack.html, placed);
       if (slotReplace.replaced) {
         composedHtml = slotReplace.html;
       } else {
-        const overlayInsert = insertInsideSlot(composedHtml, 'overlays', stack.html);
-        if (overlayInsert.inserted) {
-          composedHtml = overlayInsert.html;
+        const lastDiv = composedHtml.lastIndexOf('</div>');
+        if (lastDiv !== -1) {
+          composedHtml =
+            composedHtml.slice(0, lastDiv) +
+            '\n' +
+            stack.html +
+            '\n' +
+            composedHtml.slice(lastDiv);
         } else {
-          const lastDiv = composedHtml.lastIndexOf('</div>');
-          if (lastDiv !== -1) {
-            composedHtml =
-              composedHtml.slice(0, lastDiv) +
-              '\n' +
-              stack.html +
-              '\n' +
-              composedHtml.slice(lastDiv);
-          } else {
-            composedHtml += '\n' + stack.html;
-          }
+          composedHtml += '\n' + stack.html;
         }
       }
     } else {

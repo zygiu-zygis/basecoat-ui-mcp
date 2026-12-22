@@ -1,6 +1,6 @@
 // Author & maintainer: Žygimantas Jasiulionis / Intellmedia.
 // Hostile inputs must not stall the single-threaded stdio server. The limit is
-// generous on purpose: most quadratic scans took tens of seconds. "flat" is only a smoke check.
+// generous on purpose: many quadratic scans took tens of seconds. "flat" is only a smoke check.
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -48,6 +48,7 @@ describe('hostile input timing', () => {
   const openers: Record<string, string> = {
     'PHP openers in a tag': `<div ${fill('<?= ')}>`,
     'comment openers in braces': `<div data-x={${fill('/* ')}}>`,
+    'line comments in braces': `<div data-x={${fill('// ')}}>`,
     'HTML comment openers': fill('<!-- '),
     'Astro comment openers': `---\n---\n${fill('{/* ')}`,
     'Astro comment openers with a late closer': `---\n---\n${fill('{/*')}*/ }`,

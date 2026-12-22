@@ -21,6 +21,14 @@ test('a stack listed several times keeps every copy when another stack follows',
   }
 });
 
+test('two overlays sent to other slots do not nest, on every shell', () => {
+  const [a, b] = ['detail-drawer', 'confirmation-alert-dialog'];
+  for (const shell of shells) {
+    const html = bare(runComposeStack({ shellId: shell.id, stacks: { chart: a!, kpi: b! } }).html);
+    assert(html.includes(stackHtml(a!)) && html.includes(stackHtml(b!)), shell.id);
+  }
+});
+
 test('two stacks aimed at one slot are both kept, on every shell', () => {
   const lost: string[] = [];
   for (const shell of shells) {

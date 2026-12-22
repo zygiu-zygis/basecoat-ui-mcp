@@ -996,15 +996,22 @@ export function parseHtmlWithDiagnostics(
     let end = start + 1;
     let quote = '';
     let braces = 0;
-    // PHP blocks and brace comments are cut out of the tag: their quotes and ">" are not markup.
+    // PHP blocks and comments in braces are cut out of the tag: their quotes and ">" are not markup.
     let cut = '';
     let copied = start + 1;
     for (; end < code.length; end++) {
       const char = code[end]!;
       // shortcut: a "?>" inside a PHP string ends the block, scan PHP strings if a real template needs it.
       const isPhp = char === '<' && (code.startsWith('<?php', end) || code.startsWith('<?=', end)) && end + 2 <= lastPhpClose;
-      // A path such as src/* in a line comment is not an opener: a comment starts after a space or punctuation.
-      const isComment = braces > 0 && !quote && char === '/' && code[end + 1] === '*' && /[\s{}()[\],;:=>?&|]/.test(code[end - 1]!) && end + 2 <= lastCommentClose;
+      // A path such as src/* in a line comment is not an opener: a comment may not follow a word or path character.
+      const isComment = braces > 0 && !quote && char === '/' && code[end + 1] === '*' && !/[\w*./\\$@[-]/.test(code[end - 1]!) && end + 2 <= lastCommentClose;
+      const isLineComment = braces > 0 && !quote && char === '/' && code[end + 1] === '/' && /\s/.test(code[end - 1]!) && end < lineStarts.at(-1)!;
+      if (isLineComment) {
+        cut += code.slice(copied, end);
+        copied = code.indexOf('\n', end);
+        end = copied - 1;
+        continue;
+      }
       if (isPhp || isComment) {
         const close = code.indexOf(isPhp ? '?>' : '*/', end + 2);
         cut += code.slice(copied, end) + (isPhp ? '{dynamic}' : ' ');
