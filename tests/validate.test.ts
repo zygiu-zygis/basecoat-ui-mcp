@@ -24,14 +24,28 @@ describe('HTML lexer', () => {
     for (const line of ['s.split(/[/*]/);', "// don't match /*.css", '// (/*) glob', '// src/{a,b}/* files']) {
       assert.deepEqual(tags(`<button onClick={() => {\n ${line}\n go() }}>x</button><img src="x.png"><style>.a{/* x */}</style>`), ['button', 'img', 'style'], line);
     }
+    for (const attr of ['title={`${`a // b`}`}', 'label={<i>a // b</i>}', 'title={s.split(/[ //]/)}', 'title={/[^/*]/.test(s)}', 'x={"<?="}']) {
+      assert.deepEqual(tags(`<div ${attr} class="a">x</div>\n<img src="x.png">\n<style>.a{/* x */}</style><p>why?></p>\n`), ['div', 'img', 'style', 'p'], attr);
+    }
     assert.deepEqual(tags('<div title="a <? b">x</div><img src="x.png"><p>why?></p>'), ['div', 'img', 'p']);
     assert.deepEqual(tags('<p data-x={a /* it\'s */ + b}>y</p><b>z</b>'), ['p', 'b']);
+  });
+
+  it('ends a PHP block in a tag at its own "?>", not at one in a string or comment', () => {
+    for (const php of ["echo $a ? 'x?>' : '';", 'echo "\\"?>";', "/* it's ?> */ echo 1;"]) {
+      const result = parseHtmlWithDiagnostics(`<div <?php ${php} ?> class="a">x</div><img src="x.png">`);
+      assert.deepEqual(result.nodes.map(node => [node.tag, node.classes]), [['div', ['a']], ['img', []]], php);
+      assert.deepEqual(result.diagnostics, [], php);
+    }
+    assert.deepEqual(parseHtml(`<div <?php echo <<<X\nit's\nX; ?> class="a">x</div><p>don't</p><p <?php echo 1; ?> class="b">z</p>`).map(node => node.classes), [['a'], [], ['b']]);
+    assert.deepEqual(parseHtml('<div <?php it\'s ?> id="a">x</div><img src="x.png">').map(node => node.tag), ['div', 'img']);
   });
 
   it('keeps a capitalised void tag without a closer void', () => {
     const codes = (code: string) => parseHtmlWithDiagnostics(code).diagnostics.map(item => item.code);
     assert.deepEqual(codes('<div><Img src="a.png" alt="a"><Br><p>x</p></div>'), []);
     assert.deepEqual(codes('<div><Link to="/a">x</Link></div>'), []);
+    assert.deepEqual(codes('<p>a<Br>b</p><!-- </Br> -->'), []);
   });
 
   it('ignores comments, frontmatter, and script/style markup strings', () => {

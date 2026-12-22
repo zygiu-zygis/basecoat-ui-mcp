@@ -29,6 +29,28 @@ export interface ParseResult {
 
 const VOID = new Set('area base br col embed hr img input link meta param source track wbr'.split(' '));
 
+/** Index of the "?>" that ends a PHP block, or -1; strings and block comments may hold a "?>" of their own. Heredocs are not scanned. */
+function phpBlockEnd(code: string, from: number): number {
+  let quote = '';
+  for (let i = from; i < code.length; i++) {
+    const char = code[i]!;
+    if (quote) {
+      if (char === '\\') i++;
+      else if (char === quote) quote = '';
+    } else if (char === '?' && code[i + 1] === '>') return i;
+    else if (char === '<' && code.startsWith('<<<', i)) return -1;
+    else if (char === '"' || char === "'" || char === '`') quote = char;
+    else if (char === '/' && code[i + 1] === '*') {
+      const close = code.indexOf('*/', i + 2);
+      if (close < 0) return -1;
+      i = close + 1;
+    } else if ((char === '#' && code[i + 1] !== '[') || (char === '/' && code[i + 1] === '/')) {
+      while (i + 1 < code.length && code[i + 1] !== '\n' && !(code[i + 1] === '?' && code[i + 2] === '>')) i++;
+    }
+  }
+  return -1;
+}
+
 /** Precompute newline offsets so line/column lookup stays O(log lines) per position. */
 function buildLineStarts(code: string): number[] {
   const starts = [0];
@@ -911,10 +933,18 @@ export function parseHtmlWithDiagnostics(
   const lineStarts = buildLineStarts(code);
   const lastPhpClose = code.lastIndexOf('?>');
   const lastCommentClose = code.lastIndexOf('*/');
+  // One scan that finds no end is enough: later blocks then end at the first "?>", so hostile input stays linear.
+  let phpUnbalanced = false;
+  // A closing tag in an HTML comment closes nothing. The slice ends at the last "-->", so the regex stays linear.
+  let uncommented: string | undefined;
   const closingTags = new Map<string, number>();
   const lastClosingTag = (name: string): number => {
     let at = closingTags.get(name);
-    if (at === undefined) closingTags.set(name, (at = code.lastIndexOf(`</${name}>`)));
+    if (at === undefined) {
+      const commentsEnd = code.lastIndexOf('-->') + 3;
+      uncommented ??= code.slice(0, commentsEnd).replace(/<!--[\s\S]*?-->/g, comment => ' '.repeat(comment.length)) + code.slice(commentsEnd);
+      closingTags.set(name, (at = uncommented.lastIndexOf(`</${name}>`)));
+    }
     return at;
   };
   let cursor = 0;
@@ -1001,11 +1031,12 @@ export function parseHtmlWithDiagnostics(
     let copied = start + 1;
     for (; end < code.length; end++) {
       const char = code[end]!;
-      // shortcut: a "?>" inside a PHP string ends the block, scan PHP strings if a real template needs it.
-      const isPhp = char === '<' && (code.startsWith('<?php', end) || code.startsWith('<?=', end)) && end + 2 <= lastPhpClose;
-      // A path such as src/* in a line comment is not an opener: a comment may not follow a word or path character.
-      const isComment = braces > 0 && !quote && char === '/' && code[end + 1] === '*' && !/[\w*./\\$@[-]/.test(code[end - 1]!) && end + 2 <= lastCommentClose;
-      const isLineComment = braces > 0 && !quote && char === '/' && code[end + 1] === '/' && /\s/.test(code[end - 1]!) && end < lineStarts.at(-1)!;
+      const isPhp = char === '<' && !(quote && braces) && (code.startsWith('<?php', end) || code.startsWith('<?=', end)) && end + 2 <= lastPhpClose;
+      // Regexes and paths (/[^/*]/, src/*) hold "/*" too: a comment follows a space or plain punctuation.
+      const isComment = braces > 0 && !quote && char === '/' && code[end + 1] === '*' && /[\s{}(),;:=]/.test(code[end - 1]!) && end + 2 <= lastCommentClose;
+      // shortcut: no JS parsing here, so rare regexes and JSX text can still pass for comments; use a real tokenizer if that bites.
+      // "//" is also text in JSX and templates: only one that starts a line or follows ";", "{" or "," is a comment.
+      const isLineComment = braces > 0 && !quote && char === '/' && code[end + 1] === '/' && end < lineStarts.at(-1)! && /[\n;{,][ \t]*$/.test(code.slice(Math.max(0, end - 200), end));
       if (isLineComment) {
         cut += code.slice(copied, end);
         copied = code.indexOf('\n', end);
@@ -1013,7 +1044,11 @@ export function parseHtmlWithDiagnostics(
         continue;
       }
       if (isPhp || isComment) {
-        const close = code.indexOf(isPhp ? '?>' : '*/', end + 2);
+        let close = isPhp && !phpUnbalanced ? phpBlockEnd(code, end + 2) : -1;
+        if (close < 0) {
+          phpUnbalanced ||= isPhp;
+          close = code.indexOf(isPhp ? '?>' : '*/', end + 2);
+        }
         cut += code.slice(copied, end) + (isPhp ? '{dynamic}' : ' ');
         copied = close + 2;
         end = close + 1;

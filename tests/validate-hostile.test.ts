@@ -47,6 +47,8 @@ describe('hostile input timing', () => {
 
   const openers: Record<string, string> = {
     'PHP openers in a tag': `<div ${fill('<?= ')}>`,
+    'PHP blocks with an open string': `<div ${fill('<?= \\" ?>')}>`,
+    'open comments after a component': `<Br></Br>${fill('<!--')}`,
     'comment openers in braces': `<div data-x={${fill('/* ')}}>`,
     'line comments in braces': `<div data-x={${fill('// ')}}>`,
     'HTML comment openers': fill('<!-- '),
