@@ -34,7 +34,7 @@ export const qualityInspectorInputShape = {
     .string()
     .max(64)
     .optional()
-    .describe('Semantic token rhythm profile to validate against (defaults to "default").'),
+    .describe('Semantic token rhythm profile to validate against; omit to skip semantic token checks.'),
   densityProfile: z
     .enum(['comfortable', 'compact'])
     .optional()
@@ -240,6 +240,7 @@ export function runQualityInspector(
     checkLegacySyntax: true,
     maxBytes: options.maxBytes ?? QUALITY_INSPECTOR_MAX_BYTES,
     _preparedOrigins: prepared.origins,
+    _preparedAssetCode: prepared.assetCode,
     _skipPrepare: true,
   });
   const allIssues: CompositionIssue[] = [...base.issues];
@@ -626,6 +627,9 @@ export function runQualityInspectorBatch(
       });
     }
   }
+
+  // Worst first: the byte compactor keeps only the head of the list.
+  problemFiles.sort((a, b) => b.errors - a.errors || a.score - b.score);
 
   return {
     stage: '4-quality-inspector' as const,

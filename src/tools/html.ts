@@ -749,7 +749,7 @@ function extractJsHtmlChunks(
       const litEnd = Math.min(rangeEnd, skipJsQuotedLiteral(source, i));
       const inner = source.slice(i + 1, litEnd > i + 1 && source[litEnd - 1] === ch ? litEnd - 1 : litEnd);
       if (HTML_FRAGMENT_TAG_RE.test(inner) && !isReplaceNeedleArg(source, i)) {
-        chunks.push({ offset: baseOffset + i + 1, html: inner });
+        chunks.push({ offset: baseOffset + i + 1, html: unescapeJsHtml(inner) });
       }
       i = litEnd;
       canStartRegex = false;
@@ -819,7 +819,7 @@ function extractJsHtmlChunks(
           k++;
         }
         if (hasHtml && HTML_FRAGMENT_TAG_RE.test(out)) {
-          chunks.push({ offset: baseOffset + i + 1, html: out });
+          chunks.push({ offset: baseOffset + i + 1, html: unescapeJsHtml(out) });
         }
       }
       i = litEnd;
@@ -841,6 +841,11 @@ function extractJsHtmlChunks(
     }
     i++;
   }
+}
+
+/** Same-length unescape of HTML held in a JS string; the spaces land outside attribute values. */
+function unescapeJsHtml(html: string): string {
+  return html.replace(/=\\(["'])/g, '= $1').replace(/\\(["'])/g, '$1 ').replaceAll('<\\/', '</ ');
 }
 
 function parseJsModuleHtml(
@@ -904,6 +909,8 @@ export function parseHtmlWithDiagnostics(
   const stack: number[] = [];
   const nodeOffsets: number[] = [];
   const lineStarts = buildLineStarts(code);
+  const lastPhpClose = code.lastIndexOf('?>');
+  const lastCommentClose = code.lastIndexOf('*/');
   let cursor = 0;
   const fm = /^\uFEFF?---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/.exec(code);
   const frontmatterConsts = fm
@@ -983,8 +990,20 @@ export function parseHtmlWithDiagnostics(
     let end = start + 1;
     let quote = '';
     let braces = 0;
+    // PHP blocks and brace comments are cut out of the tag: their quotes and ">" are not markup.
+    let cut = '';
+    let copied = start + 1;
     for (; end < code.length; end++) {
       const char = code[end]!;
+      const isPhp = char === '<' && code[end + 1] === '?' && end + 2 <= lastPhpClose;
+      const isComment = braces > 0 && !quote && char === '/' && code[end + 1] === '*' && code[end - 1] !== '\\' && end + 2 <= lastCommentClose;
+      if (isPhp || isComment) {
+        const close = code.indexOf(isPhp ? '?>' : '*/', end + 2);
+        cut += code.slice(copied, end) + (isPhp ? '{dynamic}' : ' ');
+        copied = close + 2;
+        end = close + 1;
+        continue;
+      }
       if (quote) {
         if (char === quote && (!braces || code[end - 1] !== '\\')) quote = '';
       } else if (char === '"' || char === "'" || (braces && char === '`')) quote = char;
@@ -994,11 +1013,11 @@ export function parseHtmlWithDiagnostics(
     }
     if (end >= code.length) {
       if (!options?.fragment) {
-        addDiagnostic('unclosed-tag', 'warning', 'Unclosed tag found at end of input', start);
+        addDiagnostic('unclosed-tag', 'error', 'Unclosed tag found at end of input; the rest of the input was not audited', start);
       }
       break;
     }
-    const raw = code.slice(start + 1, end);
+    const raw = cut + code.slice(copied, end);
     cursor = end + 1;
     const closing = /^\s*\/\s*(?:([\w:-]+)|\$\{([\s\S]+)\})/.exec(raw);
     if (closing) {
@@ -1117,7 +1136,8 @@ export function parseHtmlWithDiagnostics(
       attrs[key] = value;
     }
     const line = lineAt(lineStarts, start);
-    const rawStaticClass = attrs.class && !attrs.class.startsWith('{') ? attrs.class : '';
+    const literalClass = (attrs.class ?? '').replaceAll('{dynamic}', ' ');
+    const rawStaticClass = literalClass.startsWith('{') ? '' : literalClass;
     const templateAttrBranches = rawStaticClass.includes('${')
       ? expandTemplateLiteralBranches(rawStaticClass, frontmatterConsts)
       : null;
@@ -1164,7 +1184,9 @@ export function parseHtmlWithDiagnostics(
     };
     nodes.push(node);
     nodeOffsets.push(start);
-    const isSelfClosing = /\/\s*$/.test(raw);
+    // A trailing slash of an unquoted value (href=/lt/) does not close the tag; components are never void.
+    const isSelfClosing = /\/\s*$/.test(raw) && !/=[^\s"'{}=]*\/\s*$/.test(raw);
+    const isComponent = /^[A-Z][a-z]/.test(opening?.[1] ?? '');
     if (tag === 'script' || tag === 'style') {
       if (isSelfClosing) {
         node.content = '';
@@ -1175,7 +1197,10 @@ export function parseHtmlWithDiagnostics(
         node.content = code.slice(cursor, match?.index ?? code.length);
         cursor = match ? close.lastIndex : code.length;
       }
-    } else if (!VOID.has(tag) && !isSelfClosing) stack.push(node.index);
+    } else if ((isComponent || !VOID.has(tag)) && !isSelfClosing) {
+      // Browsers cap tree depth too; unbounded nesting makes every ancestor walk quadratic.
+      if (stack.length < 512) stack.push(node.index);
+    }
   }
 
   // Report unclosed tags

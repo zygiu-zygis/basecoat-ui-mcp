@@ -1,5 +1,6 @@
 // Copyright Žygimantas Jasiulionis / Intellmedia.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { parseHtml, parseHtmlWithDiagnostics, scriptImports } from '../src/tools/html.js';
 import { validateComposition } from '../src/tools/validate.js';
@@ -628,5 +629,177 @@ describe('Basecoat 1.4.5 validation rules', () => {
       rules('<div class="code-block"><button type="button">Copy</button></div><script>import "basecoat-css/basecoat"; import "basecoat-css/code-block";</script>'),
       [],
     );
+  });
+});
+
+describe('CSS rule traps', () => {
+  const css = (body: string) => rules(`<style>${body}</style>`);
+
+  it('sees the first rule inside an at-rule block', () => {
+    assert(css('@layer base { input:invalid { color: red; } }').includes('premature-css-invalid'));
+    assert(css('@media (min-width: 40rem) { .select { appearance: none; background-image: url(a.svg); } }').includes('select-webkit-appearance'));
+    assert(css('.select { appearance: none; background-image: url(a.svg); &:hover { color: red; } }').includes('select-webkit-appearance'));
+  });
+
+  it('keeps the token collision check when :root holds a nested rule', () => {
+    assert(css(':root { --card: #fff; --secondary: #fff; @media (min-width: 40rem) { color: red; } }').includes('secondary-card-surface-collision'));
+  });
+
+  it('warns on an unlayered reset even when the block also uses @layer base', () => {
+    assert(css('@layer base { a { color: inherit; } } button { background: transparent; }').includes('unlayered-css-reset'));
+    assert(css('@layer theme, base;\nbutton { background: transparent; }').includes('unlayered-css-reset'));
+    assert(css('/* reset */\nbutton { background: transparent; }').includes('unlayered-css-reset'));
+    assert(css('.x, a { color: inherit; }').includes('unlayered-css-reset'));
+    assert(!css('@layer base { @media print { a { color: #000; } } .x::after { content: "}"; } button { margin: 0; } }').includes('unlayered-css-reset'));
+  });
+
+  it('warns on a reset that follows PHP, an HTML CDO wrapper or a line comment', () => {
+    for (const body of [
+      '\n<?php if (is_admin()) : ?>\nbutton { margin:0 }\n<?php endif; ?>\n',
+      '.x{color:<?php echo $c; ?>}\n<?php echo $extra; ?>\nbutton { margin:0 }',
+      '<!--\nbutton { margin:0 }\n-->',
+      '\n// reset\nbutton { margin:0 }',
+      '@layer base {\n// old {\n}\nbutton { margin:0 }',
+    ]) {
+      assert(css(body).includes('unlayered-css-reset'), body);
+    }
+    assert(!css('@layer base {\n<?php if ($a) { ?>\nbutton { margin:0 }\n<?php } ?>\n}').includes('unlayered-css-reset'));
+  });
+
+  it('does not treat a descendant selector as an element reset', () => {
+    assert(!css('.nav a { color: red; }').includes('unlayered-css-reset'));
+    assert(!css('@layer base { a { color: inherit; } }\n.nav a { color: red; }').includes('unlayered-css-reset'));
+    assert(!css('.x { font-family: Menlo, Input, monospace; }').includes('unlayered-css-reset'));
+  });
+});
+
+describe('markup that used to hide the rest of a tag or file', () => {
+  it('keeps the attributes after PHP inside an opening tag', () => {
+    const button = rules('<button <?php echo $item->attr; ?> class="btn btn-wide" data-size="icon">x</button>');
+    assert(button.includes('invalid-basecoat-class'));
+    assert(button.includes('a11y-button-icon-label'));
+    assert(rules('<article id=post-<?= $id ?> <?php post_class(); ?> class="card border">x</article>').includes('card-double-border'));
+    assert(rules('<div <?php echo $x ?> class="card border"></div>').includes('card-double-border'));
+    assert(rules('<div class="<?php echo $a["k"]; ?> card border"></div>').includes('card-double-border'));
+  });
+
+  it('does not judge a PHP value in an enum attribute', () => {
+    assert.deepEqual(rules('<button class="btn" data-variant="<?php echo $v; ?>" data-size="<?= $s ?>">Go</button>'), []);
+  });
+
+  it('reports a tag that swallows the rest of the input as an error', () => {
+    const result = validateComposition('<div class="a>x</div>\n<div class="card border"></div>');
+    const issue = result.issues.find(candidate => candidate.rule === 'html-parser-unclosed-tag');
+    assert.equal(result.valid, false);
+    assert.equal(issue?.severity, 'error');
+    assert.match(issue?.message ?? '', /not audited/);
+  });
+
+  it('skips block comments inside attribute braces', () => {
+    for (const code of [
+      "<div data-x={value /* don't drop */}></div>\n<div class=\"card border\"></div>",
+      "<div data-x={v /* don't */} class=\"card border\"></div>",
+    ]) {
+      assert(rules(code).includes('card-double-border'), code);
+      assert(!rules(code).includes('html-parser-unclosed-tag'), code);
+    }
+  });
+
+  it('reads an unquoted href ending in a slash as a value, not as self-closing', () => {
+    assert(rules('<a href=/lt/><button class="btn">LT</button></a>').includes('a11y-nested-interactive'));
+    assert.deepEqual(parseHtmlWithDiagnostics('<br class=x /><div class=y/><p>a</p></div>').diagnostics, []);
+    assert.equal(parseHtml('<img src=a.png /><p>a</p>')[1]!.parent, null);
+  });
+
+  it('does not treat PascalCase components as void elements', () => {
+    assert.deepEqual(parseHtmlWithDiagnostics('<Link href="/a">Go</Link><Source>x</Source>').diagnostics, []);
+  });
+
+  it('ignores Astro expression comments but keeps the markup between them', () => {
+    const astro = (body: string) => validateComposition(body, { environment: 'astro' }).issues.map(issue => issue.rule);
+    const commented = '{/* <div class="card border">old</div> */}\n{/* <h1>old</h1> */}\n<h1>New</h1>';
+    assert.deepEqual(astro(commented), []);
+    assert.deepEqual(rules(`---\nconst a = 1;\n---\n${commented}`), []);
+    assert(astro('<p>{/* note */ title}</p>\n<div class="card border"></div>\n{/* end */}').includes('card-double-border'));
+  });
+});
+
+describe('false verdicts on valid markup', () => {
+  const contrast = (code: string) => validateComposition(code).issues.filter(issue => issue.rule === 'color-contrast-wcag');
+
+  it('does not guess a background it cannot know', () => {
+    for (const code of [
+      '<span class="bg-green-600 text-white">x</span>',
+      '<div class="bg-slate-900"><p class="text-white">x</p></div>',
+      '<div class="bg-brand"><span class="text-background">x</span></div>',
+      '<div class="bg-linear-to-r from-black"><p class="text-white">x</p></div>',
+      '<div style="background-color:#111"><p class="text-white">x</p></div>',
+      '<div style="color: red; background: url(a.png)"><p class="text-muted-foreground">x</p></div>',
+      '<button type="button" class="btn"><span class="text-primary-foreground">x</span></button>',
+      '<p class="text-white">x</p>',
+    ]) {
+      assert.deepEqual(contrast(code), [], code);
+    }
+  });
+
+  it('still rejects pairings with a known or default background', () => {
+    for (const code of [
+      '<div class="bg-white"><p class="text-white">x</p></div>',
+      '<div class="bg-card bg-cover" style="background-size: cover"><p class="text-card">x</p></div>',
+      '<p class="text-secondary">x</p>',
+    ]) {
+      assert.equal(contrast(code).length, 1, code);
+    }
+    const muted = contrast('<div class="bg-muted"><p class="text-muted-foreground">x</p></div>');
+    assert.match(muted[0]?.repair ?? '', /'text-foreground'/);
+  });
+
+  it('leaves Vue and Svelte component tags and HTML comments alone', () => {
+    const code = '<main>\n  <Button>Go</Button>\n</main>';
+    for (const environment of ['vue', 'svelte'] as const) {
+      assert(!validateComposition(code, { environment }).issues.some(issue => issue.rule === 'react-runtime'), environment);
+    }
+    assert(!rules('<!-- uses <Button> later -->\n<p>x</p>').includes('react-runtime'));
+    assert(rules(code).includes('react-runtime'));
+    assert(validateComposition('import React from "react";', { environment: 'vue' }).issues.some(issue => issue.rule === 'react-runtime'));
+  });
+
+  it('accepts legal signs and reports the line of a real emoji', () => {
+    const signs = String.fromCharCode(0x00a9, 0x0020, 0x00ae, 0x0020, 0x2122);
+    assert(!rules(`<footer><p>${signs} 2026 Acme</p></footer>`).includes('emoji-usage'));
+    const code = `<!-- one\ntwo -->\n<p>x</p>\n<p>${String.fromCodePoint(0x1f680)}</p>`;
+    assert.equal(validateComposition(code).issues.find(issue => issue.rule === 'emoji-usage')?.line, 4);
+    const script = `/* one\ntwo */\nconst label = '${String.fromCodePoint(0x1f680)}';`;
+    assert.equal(validateComposition(script, { environment: 'js' }).issues.find(issue => issue.rule === 'emoji-usage')?.line, 3);
+  });
+
+  it('accepts the chart-container class that every chart blueprint requires', () => {
+    const catalog = JSON.parse(readFileSync(new URL('../src/data/catalog/charts-catalog.json', import.meta.url), 'utf8')) as {
+      charts: Record<string, { html: string; apexHtml?: string }>;
+    };
+    const flagged = Object.entries(catalog.charts).filter(([, chart]) =>
+      [chart.html, chart.apexHtml ?? ''].some(html => rules(html).includes('invalid-basecoat-class')),
+    );
+    assert.deepEqual(flagged.map(([id]) => id), []);
+  });
+});
+
+describe('external dependency ban', () => {
+  const cdn = (code: string, options: Parameters<typeof validateComposition>[1] = {}) =>
+    validateComposition(code, options).issues.filter(issue => issue.rule === 'cdn-dependency').length;
+
+  it('covers protocol-relative URLs', () => {
+    assert.equal(cdn('<script src="//cdn.jsdelivr.net/npm/x.js"></script><link rel="stylesheet" href="//cdn.jsdelivr.net/npm/x.css">'), 2);
+    assert.equal(cdn('<link rel="canonical" href="//www.example.com/"><script src="https://www.example.com/a.js"></script>'), 0);
+    assert.equal(cdn('<script src="//www.example.com/a.js"></script>', { allowedOrigins: ['//www.example.com'] }), 0);
+    assert.equal(cdn('<script src="//host.example/wp-includes/js/a.js"></script>', { cms: true }), 0);
+  });
+
+  it('covers URL imports in module scripts and JS modules', () => {
+    assert.equal(cdn('<script type="module">\nimport "https://esm.sh/basecoat-css/tabs.min.js";\nawait import("//esm.sh/x");\n</script>'), 2);
+    const module = 'const a = 1;\nimport x from "https://esm.sh/x";';
+    assert.equal(validateComposition(module, { environment: 'js' }).issues.find(issue => issue.rule === 'cdn-dependency')?.line, 2);
+    assert.equal(cdn('import x from "https://www.example.com/x.js";', { environment: 'ts', allowedOrigins: ['https://www.example.com'] }), 0);
+    assert.equal(cdn('<script type="module">import "./local.js"; import "basecoat-css/basecoat";</script>'), 0);
   });
 });
