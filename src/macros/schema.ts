@@ -31,7 +31,7 @@ export const LIMITS = {
   rulesMax: 64,
   pagesMax: 32,
   routeLinksMax: 64,
-  checkpointsMax: 256,
+  checkpointsMax: 4096,
   operationsMax: 32,
   orderMax: 10_000,
   revisionMax: 1_000_000,
@@ -50,6 +50,11 @@ export const LIMITS = {
   registryProfilesMax: 32,
   registryRulesMax: 128,
 } as const;
+
+/** Plain-object maps inherit "constructor" and friends: look up own keys only. */
+export function own<T>(record: Record<string, T>, key: string): T | undefined {
+  return Object.hasOwn(record, key) ? record[key] : undefined;
+}
 
 export const idSchema = z
   .string()
@@ -595,40 +600,6 @@ export const applyDesignPatchInputSchema = z
   })
   .strict();
 
-export const repairSuggestionSchema = z
-  .object({
-    kind: z.enum(['attach_block', 'connect_ports', 'set_decision', 'replace_block', 'other']),
-    message: z.string().min(1).max(LIMITS.messageMax),
-    candidateRefs: z.array(refSchema).max(8).optional(),
-    slot: idSchema.optional(),
-    port: idSchema.optional(),
-  })
-  .strict();
-
-export const diagnosticSchema = z
-  .object({
-    code: z.string().min(1).max(LIMITS.codeMax),
-    severity: z.enum(['error', 'obligation', 'warning']),
-    page: idSchema.optional(),
-    node: idSchema.optional(),
-    slot: idSchema.optional(),
-    rule: idSchema.optional(),
-    message: z.string().min(1).max(LIMITS.messageMax),
-    repairs: z.array(repairSuggestionSchema).max(8),
-  })
-  .strict();
-
-export const validationReportSchema = z
-  .object({
-    mode: z.enum(['draft', 'complete']),
-    ok: z.boolean(),
-    errorCount: nonNegativeIntSchema,
-    obligationCount: nonNegativeIntSchema,
-    warningCount: nonNegativeIntSchema,
-    diagnostics: z.array(diagnosticSchema).max(512),
-  })
-  .strict();
-
 export const contextViewSchema = z.enum([
   'sessions',
   'overview',
@@ -638,17 +609,6 @@ export const contextViewSchema = z.enum([
   'focus',
   'next',
 ]);
-
-export const contextRequestSchema = z
-  .object({
-    view: contextViewSchema,
-    designId: idSchema.optional(),
-    pageId: idSchema.optional(),
-    nodeId: idSchema.optional(),
-    revision: revisionSchema.optional(),
-    cursor: z.string().min(1).max(LIMITS.cursorMaxBytes).optional(),
-  })
-  .strict();
 
 export const macroCursorPayloadSchema = z
   .object({

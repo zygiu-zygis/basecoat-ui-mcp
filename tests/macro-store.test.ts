@@ -16,6 +16,7 @@ import {
   openFilesystemDesignStore,
   publishImmutableJson,
 } from '../src/macros/store.js';
+import { validatePage } from '../src/macros/validate.js';
 import type {
   AuthoringMacroBlock,
   AuthoringRegistryInput,
@@ -724,5 +725,46 @@ test('rejected decision keys list profile allowlist', async () => {
         error.message.includes('Decision key is not allowed by profile: surface') &&
         error.message.includes('Allowed keys: density'),
     );
+  });
+});
+
+test('mark_plan_ready is refused while the page has an open obligation', async () => {
+  await withProject(async projectRoot => {
+    // The packaged snapshot: earlier tests here swap the process-wide cached registry.
+    const registry = loadCompiledRegistry();
+    const store = await openDesignStore(projectRoot, { create: true });
+    await store.create({
+      designId: 'session-open',
+      profile: registry.aliases['app-default']!,
+      operationId: 'op-create',
+      registry,
+    });
+    await store.apply({
+      designId: 'session-open',
+      expectedRevision: 0,
+      operationId: 'op-build',
+      operations: [
+        { op: 'instantiate_recipe', recipe: registry.aliases['workspace-dashboard']!, pagePrefix: 'a' },
+        // Without its tabs the page has one open obligation and no error.
+        { op: 'remove_block', page: 'a-dashboard', node: 'tabs', removeSubtree: true },
+      ],
+    });
+    const session = await store.read('session-open');
+    const report = validatePage(session.pages['a-dashboard']!, session, registry, 'complete');
+    assert.equal(report.errorCount, 0);
+    assert(report.obligationCount > 0);
+    await assert.rejects(
+      () =>
+        store.apply({
+          designId: 'session-open',
+          expectedRevision: 1,
+          operationId: 'op-ready',
+          operations: [{ op: 'mark_plan_ready', page: 'a-dashboard' }],
+        }),
+      (error: unknown) => error instanceof MacroError && error.code === 'HARD_VIOLATION',
+    );
+    const after = await store.read('session-open');
+    assert.equal(after.revision, 1);
+    assert.equal(after.pages['a-dashboard']!.status, 'draft');
   });
 });

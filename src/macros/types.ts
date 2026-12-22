@@ -198,27 +198,6 @@ export interface DesignSession {
   receipts: Record<Id, OperationReceipt>;
 }
 
-/** Independently retrievable sections of a compiled block. */
-export type BlockSection =
-  | 'manifest'
-  | 'structure'
-  | 'slots'
-  | 'ports'
-  | 'rules'
-  | 'dependencies'
-  | 'provenance';
-
-export interface BlockManifest {
-  ref: Ref;
-  id: Id;
-  role: string;
-  family: Id;
-  description: string;
-  root: Id;
-  tags: string[];
-  sectionCounts: Record<BlockSection, number>;
-}
-
 export type DecisionValueType = 'string' | 'number' | 'boolean' | 'null' | 'enum';
 
 export interface DecisionSpec {
@@ -536,27 +515,3 @@ export interface NextStep {
   node?: Id;
   suggestedOps?: DesignPatchOp[];
 }
-
-/** Distinct graph edge kinds kept separate from each other. */
-export type RelationKind = 'dependency' | 'containment' | 'connection';
-
-export interface DependencyEdge {
-  kind: 'dependency';
-  fromBlock: Ref | Id;
-  toBlock: Ref | Id;
-}
-
-export interface ContainmentEdge {
-  kind: 'containment';
-  parentNode: Id;
-  childNode: Id;
-  slot: Id;
-  order: number;
-}
-
-export interface ConnectionEdge {
-  kind: 'connection';
-  connection: Connection;
-}
-
-export type GraphEdge = DependencyEdge | ContainmentEdge | ConnectionEdge;

@@ -355,3 +355,47 @@ test('P0 checkpoint contract: reload and repeating operation maintains idempoten
     assert.equal(reloadedSession.checkpoints[0]?.node, node);
   });
 });
+
+test('a design with more than 256 nodes can checkpoint every node and complete', async () => {
+  await withStore(async store => {
+    const registry = getCompiledRegistry();
+    await store.create({
+      designId: 'session-large',
+      profile: registry.aliases['app-default']!,
+      operationId: 'op-init',
+      registry,
+    });
+    await store.apply({
+      designId: 'session-large',
+      expectedRevision: 0,
+      operationId: 'op-pages',
+      operations: Array.from({ length: 18 }, (_, index) => ({
+        op: 'instantiate_recipe' as const,
+        recipe: registry.aliases['workspace-dashboard']!,
+        pagePrefix: `p${index}`,
+      })),
+    });
+    let session = await store.read('session-large');
+    const writes = Object.values(session.pages).flatMap(page =>
+      Object.keys(page.nodes).map(node => ({
+        op: 'record_written' as const,
+        page: page.id,
+        node,
+        sourcePath: `src/${page.id}/${node}.astro`,
+        planDigest: calculateNodePlanDigest(session, page, node),
+      })),
+    );
+    assert(writes.length > 256);
+    for (let start = 0; start < writes.length; start += 32) {
+      await store.apply({
+        designId: 'session-large',
+        expectedRevision: session.revision,
+        operationId: `op-write-${start}`,
+        operations: writes.slice(start, start + 32),
+      });
+      session = await store.read('session-large');
+    }
+    assert.equal(session.checkpoints.length, writes.length);
+    assert.equal(selectNextStep(session, registry).code, 'DESIGN_COMPLETE');
+  });
+});

@@ -12,6 +12,7 @@ import {
   realpathSync,
 } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
+import { own } from '../macros/schema.js';
 import { compileSemantics, contentRef } from './compiler.js';
 import { compiledSemanticsRegistrySchema } from './schema.js';
 import type {
@@ -23,6 +24,28 @@ import type {
 import { projectRhythmOverrideSchema } from './schema.js';
 
 export const PROJECT_RHYTHM_OVERRIDE_MAX_BYTES = 65_536;
+
+/** Density and style-pack names that all stand for the one packaged rhythm profile. */
+export const RHYTHM_PROFILE_ALIASES: Record<string, string> = {
+  'app-default': 'default',
+  compact: 'default',
+  comfortable: 'default',
+  standard: 'default',
+  spacious: 'default',
+  mira: 'default',
+  lyra: 'default',
+  kanso: 'default',
+  vega: 'default',
+  nova: 'default',
+  maia: 'default',
+  luma: 'default',
+  sera: 'default',
+  rhea: 'default',
+};
+
+function canonicalProfileId(name: string): Id {
+  return (own(RHYTHM_PROFILE_ALIASES, name.toLowerCase()) ?? name) as Id;
+}
 
 function isInsideRoot(rootReal: string, candidateReal: string): boolean {
   return candidateReal === rootReal || candidateReal.startsWith(rootReal + sep);
@@ -196,8 +219,8 @@ export class FileSemanticsStore implements SemanticsStore {
 
   getEffectiveRhythmProfile(profileId: Id, projectRoot?: string): CompiledRhythmProfile {
     const registry = this.getRegistry();
-    const resolvedId = (profileId === 'comfortable' || profileId === 'app-default' ? 'default' : profileId) as Id;
-    const profileRef = registry.aliases[resolvedId] ?? registry.aliases[profileId];
+    const resolvedId = canonicalProfileId(profileId);
+    const profileRef = own(registry.aliases, resolvedId) ?? own(registry.aliases, profileId);
 
     if (!profileRef) {
       throw new SemanticsError('PROFILE_NOT_FOUND', `Rhythm profile not found: ${profileId}`);
@@ -222,7 +245,7 @@ export class FileSemanticsStore implements SemanticsStore {
       const override = projectRhythmOverrideSchema.parse(overrideData);
 
       // Verify override targets this profile
-      if (override.baseProfile !== profileId) {
+      if (canonicalProfileId(override.baseProfile) !== resolvedId) {
         return baseProfile;
       }
 

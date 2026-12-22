@@ -22,9 +22,8 @@ function packagedSemanticsDirectory(): string {
 const SEMANTICS_DIR = packagedSemanticsDirectory();
 export const defaultSemanticsStore = createSemanticsStore(SEMANTICS_DIR);
 
-// Compile and generate the initial snapshot
-const { registry: defaultRegistry, diagnostics: defaultDiagnostics } =
-  compileSemantics(DEFAULT_SEMANTICS_INPUT);
+// Fail at load when the authored default semantics do not compile.
+const { diagnostics: defaultDiagnostics } = compileSemantics(DEFAULT_SEMANTICS_INPUT);
 
 if (defaultDiagnostics.some(d => d.severity === 'error')) {
   throw new Error(
@@ -34,9 +33,6 @@ if (defaultDiagnostics.some(d => d.severity === 'error')) {
       .join('; ')}`
   );
 }
-
-// Export compiled registry for direct access
-export { defaultRegistry };
 
 // Export types and utilities (avoid SemanticsError conflicts)
 export type * from './types.js';
