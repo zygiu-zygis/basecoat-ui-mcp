@@ -556,13 +556,9 @@ test('fragment packet budget enforcement prevents truncation', () => {
   });
 
   const oversizedResult = compileRegistry(inputWith([oversizedBlock]));
-  const atomErrors = oversizedResult.diagnostics.filter(d => d.code === 'ATOM_TOO_LARGE');
-
-  if (atomErrors.length > 0) {
-    assert.equal(atomErrors[0]!.severity, 'error');
-    // Block should not be included in final registry
-    assert.equal(oversizedResult.registry.aliases['over-sized'], undefined);
-  }
+  assert(oversizedResult.diagnostics.some(d => d.code === 'SCHEMA_INVALID' && d.severity === 'error'));
+  // Block should not be included in final registry
+  assert.equal(oversizedResult.registry.aliases['over-sized'], undefined);
 
   // Verify original emmet content was not truncated during validation
   assert.equal(overEmmet.length, LIMITS.emmetMax + 100);

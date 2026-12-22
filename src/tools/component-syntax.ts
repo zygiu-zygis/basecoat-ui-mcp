@@ -71,7 +71,7 @@ export const componentSyntaxInputShape = {
   icon: z
     .enum(['plus', 'edit', 'trash', 'search', 'chevron-down', 'check', 'external-link'])
     .optional()
-    .describe('Lucide icon returned as iconSvg with data-icon set; markup is unchanged, so place it yourself.'),
+    .describe('Lucide icon returned as iconSvg with data-icon set, not inserted; a large one can trim markup.'),
   components: z
     .array(z.string().max(80))
     .min(1)

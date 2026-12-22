@@ -31,7 +31,7 @@ export const getRhythmRulesInputShape = {
   id: idSchema.optional().describe('Alternative identifier alias for profile or family.'),
   componentId: idSchema.optional().describe('Alternative identifier alias for profile or family.'),
   name: idSchema.optional().describe('Alternative identifier alias for profile or family.'),
-  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment.'),
+  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Accepted, unused.'),
   limit: z.number().int().min(1).max(100).optional().describe('Maximum number of rhythm mappings to return per page (1-100; omitted returns as many as fit the packet).'),
   cursor: z.string().min(1).max(LIMITS.cursorMaxBytes).optional().describe('Pagination cursor for bounded continuation of rhythm rules.'),
 };
@@ -41,7 +41,7 @@ export const getFsmRecipeInputShape = {
   id: idSchema.optional().describe('Alternative recipe identifier alias.'),
   componentId: idSchema.optional().describe('Alternative recipe identifier alias.'),
   name: idSchema.optional().describe('Alternative recipe identifier alias.'),
-  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment.'),
+  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Accepted, unused.'),
   section: z.enum(['states', 'events', 'guards', 'actions', 'transitions', 'controller']).optional().describe('Specific FSM recipe contract section to inspect ("states", "events", "guards", "actions", "transitions", or "controller").'),
   limit: z.number().int().min(1).max(100).optional().describe('Maximum number of FSM entries to return per page (1-100; omitted returns as many as fit the packet, enough for all 22 controllers).'),
   cursor: z.string().min(1).max(LIMITS.cursorMaxBytes).optional().describe('Pagination cursor for bounded continuation of FSM recipe details.'),

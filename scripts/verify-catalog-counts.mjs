@@ -7,7 +7,7 @@
  * catalogs, semantic snapshots, and skill files in Basecoat UI MCP:
  * 1. src/registry/components.json (index length >= 71, 57 primitives + 9 Basecoat 1.4.5 components, details match)
  * 2. src/macros/registry.snapshot.json & authoring blocks/recipes (>= 49 blocks, >= 11 recipes)
- * 3. src/data/catalog/component-stacks.json (totalStacks >= 28, 7 categories, shell stacks)
+ * 3. src/data/catalog/component-stacks.json (totalStacks >= 62, 9 categories, shell stacks)
  * 4. src/data/catalog/charts-catalog.json (totalCharts >= 50, 7 categories, cssTokens, 5 framework mounts)
  * 5. skills/ Vault (daisyui-dashboard-skill absent, all basecoat skills present, >= 104 md files)
  * 6. src/semantics/semantics.snapshot.json (fsmRecipes >= 18) & Stage 6 catalogs/principles
@@ -28,6 +28,13 @@ let passedCount = 0;
 function fail(message) {
   console.error(`verify-catalog-counts: FAIL: ${message}`);
   process.exitCode = 1;
+}
+
+/** Counts the entries themselves: a declared total alone would hide a truncated catalog. */
+function countEntries(file, catalog, totalKey, listKey) {
+  const count = catalog[listKey]?.length ?? 0;
+  if (catalog[totalKey] !== count) fail(`${file}: ${totalKey}=${catalog[totalKey]} but ${listKey} has ${count} entries`);
+  return count;
 }
 
 function ok(message) {
@@ -217,7 +224,7 @@ if (snapshot) {
 // ---------------------------------------------------------------------------
 const stacksCatalog = loadJson("src/data/catalog/component-stacks.json");
 if (stacksCatalog) {
-  const totalStacks = stacksCatalog.totalStacks ?? (Array.isArray(stacksCatalog.stacks) ? stacksCatalog.stacks.length : 0);
+  const totalStacks = countEntries("component-stacks.json", stacksCatalog, "totalStacks", "stacks");
   if (totalStacks < 62) {
     fail(`component-stacks.json: expected totalStacks >= 62, got ${totalStacks}`);
   } else {
@@ -286,7 +293,7 @@ if (stacksCatalog) {
 // ---------------------------------------------------------------------------
 const chartsCatalog = loadJson("src/data/catalog/charts-catalog.json");
 if (chartsCatalog) {
-  const totalCharts = chartsCatalog.totalCharts ?? (Array.isArray(chartsCatalog.charts) ? chartsCatalog.charts.length : 0);
+  const totalCharts = countEntries("charts-catalog.json", chartsCatalog, "totalCharts", "charts");
   if (totalCharts < 50) {
     fail(`charts-catalog.json: expected totalCharts >= 50, got ${totalCharts}`);
   } else {
@@ -388,11 +395,11 @@ if (chartsCatalog) {
 // ---------------------------------------------------------------------------
 // 5. skills/ Vault
 // ---------------------------------------------------------------------------
-const prohibitedSkill = join(ROOT_DIR, ".cursor/skills/daisyui-dashboard-skill");
+const prohibitedSkill = join(ROOT_DIR, "skills/daisyui-dashboard-skill");
 if (existsSync(prohibitedSkill)) {
-  fail(`.cursor/skills/daisyui-dashboard-skill must NOT exist`);
+  fail(`skills/daisyui-dashboard-skill must NOT exist`);
 } else {
-  ok(`.cursor/skills/daisyui-dashboard-skill does not exist`);
+  ok(`skills/daisyui-dashboard-skill does not exist`);
 }
 
 const REQUIRED_BASECOAT_FILES = [
@@ -511,7 +518,7 @@ if (semanticsSnapshot) {
 
 const componentsCatalog = loadJson("src/data/catalog/components-catalog.json");
 if (componentsCatalog) {
-  const total = componentsCatalog.totalComponents ?? (Array.isArray(componentsCatalog.components) ? componentsCatalog.components.length : 0);
+  const total = countEntries("components-catalog.json", componentsCatalog, "totalComponents", "components");
   if (total < 71) {
     fail(`components-catalog.json: expected totalComponents >= 71, got ${total}`);
   } else {
@@ -521,7 +528,7 @@ if (componentsCatalog) {
 
 const implementationRules = loadJson("src/data/catalog/implementation-rules.json");
 if (implementationRules) {
-  const total = implementationRules.totalRules ?? (Array.isArray(implementationRules.rules) ? implementationRules.rules.length : 0);
+  const total = countEntries("implementation-rules.json", implementationRules, "totalRules", "rules");
   if (total < 30) {
     fail(`implementation-rules.json: expected totalRules >= 30, got ${total}`);
   } else {

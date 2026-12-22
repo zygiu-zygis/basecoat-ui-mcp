@@ -843,7 +843,7 @@ function extractJsHtmlChunks(
   }
 }
 
-/** Same-length unescape of HTML held in a JS string; the spaces land outside attribute values. */
+/** Same-length unescape of HTML held in a JS string; nested quotes can add spaces inside a value. */
 function unescapeJsHtml(html: string): string {
   return html.replace(/=\\(["'])/g, '= $1').replace(/\\(["'])/g, '$1 ').replaceAll('<\\/', '</ ');
 }

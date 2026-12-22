@@ -8,7 +8,7 @@ The Basecoat MCP registry is an immutable, content-addressed catalog of componen
 - **Component Registry**: `src/registry/components.json` (71 curated components: 66 upstream Basecoat 1.4.5 primitives + 5 MCP-authored leaves `field-group`, `form`, `segmented-toggle`, `sonner`, `svg-area-chart`)
 - **Components Catalog**: `src/data/catalog/components-catalog.json` (71 full entries with orientations, states, dependencies, templates, and rules)
 - **Macro Registry**: `src/macros/registry.snapshot.json` (storing layout blocks, slot targets, and compositional recipes)
-- **Semantics Registry**: `src/semantics/data/semantics.snapshot.json` (storing 20+ FSM recipes, state charts, and rhythm profiles)
+- **Semantics Registry**: `src/semantics/semantics.snapshot.json` (storing 20+ FSM recipes, state charts, and rhythm profiles)
 
 ## Deterministic Compilation & Hash Verification
 

@@ -109,7 +109,7 @@ const SearchComponentsSchema = z.strictObject({
   componentId: z.string().max(80).optional().describe('Alternative component identifier alias.'),
   component: z.string().max(80).optional().describe('Component identifier alias (matches basecoat_component_syntax).'),
   name: z.string().max(80).optional().describe('Alternative component identifier alias.'),
-  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Target environment (defaults to html).'),
+  environment: z.enum(['html', 'astro', 'react', 'vue', 'svelte']).optional().describe('Accepted, unused.'),
 });
 
 const ComponentDetailsSchema = z.strictObject({

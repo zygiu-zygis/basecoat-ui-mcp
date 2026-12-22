@@ -43,9 +43,9 @@ export const qualityInspectorInputShape = {
     .boolean()
     .optional()
     .describe('Whether to strictly enforce FSM data-state bindings and field-group hierarchies on interactive controls.'),
-  id: z.string().optional().describe('Alternative component identifier alias to inspect.'),
-  componentId: z.string().optional().describe('Alternative component identifier alias to inspect.'),
-  name: z.string().optional().describe('Alternative component identifier alias to inspect.'),
+  id: z.string().optional().describe('Accepted, unused.'),
+  componentId: z.string().optional().describe('Accepted, unused.'),
+  name: z.string().optional().describe('Accepted, unused.'),
   environment: z
     .enum(['html', 'astro', 'js', 'ts', 'react', 'vue', 'svelte'])
     .optional()

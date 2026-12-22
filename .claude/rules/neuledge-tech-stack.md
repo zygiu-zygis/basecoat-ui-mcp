@@ -6,5 +6,5 @@ Always call `neuledge-context` `get_docs(library="<id>", topic="<short keyword>"
 - `basecoat@latest`
 - `mcp-typescript-sdk@main`
 - `tailwindcss@latest`
-- `zod@4.6.5`
+- `zod@4.6.7`
 - `nodejs@22.14.0`

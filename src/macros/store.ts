@@ -59,7 +59,7 @@ const SESSIONS_DIR = 'sessions';
 const REVISIONS_DIR = 'revisions';
 const DIR_MODE = 0o700;
 const FILE_MODE = 0o600;
-/** Far above any legal session or registry; a larger file is refused, not loaded into memory. */
+/** Far above any normal session or registry; a larger file is refused, not loaded into memory. */
 const FILE_MAX_BYTES = 16 * 1024 * 1024;
 const OPEN_READ = constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK;
 const OPEN_WRITE = constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW;

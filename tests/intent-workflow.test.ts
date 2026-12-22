@@ -672,7 +672,8 @@ test('basecoat_rules_enforcer says when it shortens the rules or ignores a filte
 
 test('basecoat_rules_enforcer KPI check stays linear on a long run of spaces', () => {
   const code = `<p class="text-2xl">1${' '.repeat(15_900)}x</p>`;
-  const started = performance.now();
+  // CPU time, not wall time: a loaded machine must not turn this red.
+  const started = process.cpuUsage();
   runRulesEnforcer({ code });
-  assert(performance.now() - started < 200, 'KPI_NUMERIC_TEXT backtracked over the whole text');
+  assert(process.cpuUsage(started).user / 1000 < 200, 'KPI_NUMERIC_TEXT backtracked over the whole text');
 });

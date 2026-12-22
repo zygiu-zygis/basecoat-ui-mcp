@@ -101,6 +101,17 @@ describe('shipped component stacks', () => {
   });
 });
 
+describe('shipped rule files', () => {
+  it('give FSM contracts that pass the auditor', () => {
+    for (const file of ['.claude/rules/basecoat.md', 'templates/cursor/basecoat-designer.mdc']) {
+      const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+      const contracts = [...text.matchAll(/^- `[\w-]+`[^:]*: `(<[^`]*\bdata-fsm-recipe=[^`]*>)`/gm)].map(match => match[1]!);
+      assert(contracts.length >= 3, `${file}: only ${contracts.length} contracts found`);
+      for (const contract of contracts) assert.match(contract, /\bdata-fsm-state="/, `${file}: ${contract}`);
+    }
+  });
+});
+
 describe('shipped skill examples', () => {
   it('passes the auditor in every html block that is not marked as wrong', () => {
     assert(htmlBlocks.length >= 140, `only ${htmlBlocks.length} blocks found`);

@@ -443,7 +443,7 @@ export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRo
       surfaces: sections.elevation.surfaces,
     },
     stylePack: sections.stylePack,
-    // No longer than a plain pointer: the mira digest has only a few bytes to spare.
+    // Keep this short: the digest has a hard byte budget (MAX_DETAIL_BYTES).
     nextStep: 'No anti-slop/composition/motion/trend/density: ask by topic.',
   };
   assertDetailBudget(compact);

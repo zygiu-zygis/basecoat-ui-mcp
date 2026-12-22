@@ -197,7 +197,7 @@ Follow the Cheap-First 4-Stage Intent Workflow before hand-writing Basecoat mark
 | `basecoat://skills/components/{id}` | Resource Template | Dynamic component guide lookup across all 71 Basecoat 1.4.5 components | `text/markdown` |
 | `basecoat://skills/files/{path}` | Resource Template | Dynamic file access across the 105+ markdown files in the 3-pillar Skill Vault | `text/markdown` |
 | `basecoat://skills/{id}` | Resource Template | Pillar lookup (`core`, `dashboard`, `charts`) | `text/markdown` |
-| `basecoat://design/{topic}` | Resource Template | Design contract lookup (`rhythm`, `theming`, `frameworks`, `context`) | `text/markdown` / `application/json` |
+| `basecoat://design/{topic}` | Resource Template | Design contract lookup (`rhythm`, `theming`) | `text/markdown` |
 | `basecoat://catalog/{name}` | Resource Template | Read-only catalog summaries (`components`, `stacks`, `charts`, `rules`, `pages`, `principles`) | `application/json` |
 | `basecoat://skills/core` | Skill Vault | Core Basecoat UI design philosophy, Kanso minimalism, and 71-component reference | `text/markdown` |
 | `basecoat://skills/dashboard` | Skill Vault | Enterprise dashboard architecture, layout patterns, page types, and audit checklists | `text/markdown` |

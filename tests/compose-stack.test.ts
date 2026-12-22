@@ -103,7 +103,7 @@ test('an over-budget composition is returned whole or refused, never cut', async
 
     const huge = await call({ stacks: content.slice(0, 12).map(s => s.id) });
     assert.equal(huge.isError, true);
-    assert.match(huge.data.error, /Pass at most 4 stacks/);
+    assert.match(huge.data.error, /Pass fewer stacks/);
 
     const small = await call({ shellId: 'sidebar-02' });
     assert(Object.keys(small.data.availableStacksByCategory).length > 0);

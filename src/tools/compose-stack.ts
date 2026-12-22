@@ -454,7 +454,7 @@ export function fitComposeStackOutput(
   }
   if (size(fitted) > DEFAULT_STAGE_MAX_BYTES) {
     throw new Error(
-      `Composed page is ${size(fitted)} bytes, over the ${DEFAULT_STAGE_MAX_BYTES} byte limit. Pass at most 4 stacks per call.`,
+      `Composed page is ${size(fitted)} bytes, over the ${DEFAULT_STAGE_MAX_BYTES} byte limit. Pass fewer stacks per call.`,
     );
   }
   return fitted;
