@@ -11,12 +11,12 @@ Vertically stacked list of interactive disclosure headings built with native <de
 ## Anatomy & DOM Structure
 ```html
 <section class="accordion flex flex-col divide-y divide-border" data-state="closed">
-  <details class="accordion-item group py-3" data-state="closed">
-    <summary class="accordion-trigger flex cursor-pointer list-none items-center justify-between text-sm font-medium hover:underline">
+  <details class="group py-3" data-state="closed">
+    <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-medium hover:underline">
       <span>Section Title</span>
       <svg data-icon="inline-end" class="transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
-    <div class="accordion-content pt-2 text-sm text-muted-foreground">
+    <div class="pt-2 text-sm text-muted-foreground">
       Section content.
     </div>
   </details>
@@ -39,12 +39,12 @@ data-icon="inline-end" on chevron icon inside summary. Zero manual sizing classe
 ## Correct HTML Example
 ```html
 <section class="accordion flex flex-col divide-y divide-border">
-  <details class="accordion-item group py-3" data-state="closed">
-    <summary class="accordion-trigger flex cursor-pointer list-none items-center justify-between text-sm font-medium hover:underline">
+  <details class="group py-3" data-state="closed">
+    <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-medium hover:underline">
       <span>Can I use Basecoat without React?</span>
       <svg data-icon="inline-end" class="transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </summary>
-    <div class="accordion-content pt-2 text-sm text-muted-foreground">
+    <div class="pt-2 text-sm text-muted-foreground">
       Yes, Basecoat UI is purely semantic HTML and Tailwind CSS v4.
     </div>
   </details>

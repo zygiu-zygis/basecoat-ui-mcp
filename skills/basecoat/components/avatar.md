@@ -12,7 +12,7 @@ Visual representation of a user or organization with automatic accessible fallba
 ```html
 <span class="avatar size-10 rounded-full" data-state="loaded">
   <img src="/avatar.jpg" alt="Jane Doe" class="size-full rounded-full object-cover" />
-  <span class="avatar-fallback flex size-full items-center justify-center bg-muted text-sm font-medium">JD</span>
+  <span class="flex size-full items-center justify-center bg-muted text-sm font-medium">JD</span>
 </span>
 ```
 
@@ -31,7 +31,7 @@ data-icon="inline-start" if placing icon in fallback.
 ## Correct HTML Example
 ```html
 <span class="avatar size-10 rounded-full" data-state="fallback">
-  <span class="avatar-fallback flex size-full items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">JD</span>
+  <span class="flex size-full items-center justify-center rounded-full bg-muted text-sm font-medium text-foreground">JD</span>
 </span>
 ```
 

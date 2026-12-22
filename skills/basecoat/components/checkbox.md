@@ -11,7 +11,7 @@ Two-state or indeterminate control allowing users to toggle binary options.
 ## Anatomy & DOM Structure
 ```html
 <div class="flex items-center gap-2">
-  <input type="checkbox" id="terms" class="checkbox" data-state="unchecked" />
+  <input type="checkbox" id="terms" class="input" data-state="unchecked" />
   <label for="terms" class="label text-sm font-medium">Accept terms</label>
 </div>
 ```
@@ -32,7 +32,7 @@ None.
 ## Correct HTML Example
 ```html
 <div class="flex items-center gap-2">
-  <input type="checkbox" id="marketing" class="checkbox" data-state="unchecked" />
+  <input type="checkbox" id="marketing" class="input" data-state="unchecked" />
   <label for="marketing" class="label text-sm font-medium">Receive updates</label>
 </div>
 ```

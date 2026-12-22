@@ -10,16 +10,19 @@ Native HTML5 modal overlay with backdrop blur and escape dismissal.
 
 ## Anatomy & DOM Structure
 ```html
-<dialog id="modal-1" class="dialog rounded-xl bg-card p-6 text-card-foreground shadow-xl border border-border backdrop:bg-black/50" data-state="closed" data-fsm-recipe="dialog" aria-labelledby="dlg-title">
-  <header class="mb-4">
-    <h2 id="dlg-title" class="text-lg font-semibold">Dialog Title</h2>
-  </header>
-  <div class="mb-6 text-sm">Dialog body content.</div>
-  <footer class="flex justify-end gap-2">
-    <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Close</button>
-  </footer>
+<dialog id="modal-1" class="dialog" data-state="closed" data-fsm-recipe="dialog" data-fsm-state="closed" aria-labelledby="dlg-title">
+  <div>
+    <header>
+      <h2 id="dlg-title">Dialog Title</h2>
+    </header>
+    <section>Dialog body content.</section>
+    <footer>
+      <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Close</button>
+    </footer>
+  </div>
 </dialog>
 ```
+`.dialog` styles its single child as the panel, so wrap the header, body and footer in one `<div>`.
 
 ## Variants & Modifiers
 Standard modal, max-w-2xl wide modal, fullscreen modal, and `closedby="any"` light-dismiss modal (`command="show-modal" commandfor="<id>"` declarative trigger). Native `<dialog>` provides top-layer modal semantics via `showModal()`; omit redundant `role="dialog"` and `aria-modal="true"`.
@@ -35,10 +38,11 @@ data-icon on action buttons.
 
 ## Correct HTML Example
 ```html
-<dialog id="terms-dlg" class="dialog rounded-xl bg-card p-6 text-card-foreground shadow-xl border border-border backdrop:bg-black/50 max-w-md w-full" data-state="closed" data-fsm-recipe="dialog" aria-labelledby="t-title">
-  <h2 id="t-title" class="text-lg font-semibold mb-2">Terms</h2>
-  <p class="text-sm text-muted-foreground mb-4">Please read carefully.</p>
-  <button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Close</button>
+<dialog id="terms-dlg" class="dialog" data-state="closed" data-fsm-recipe="dialog" data-fsm-state="closed" aria-labelledby="t-title" aria-describedby="t-help">
+  <div>
+    <header><h2 id="t-title">Terms</h2><p id="t-help">Please read carefully.</p></header>
+    <footer><button type="button" class="btn" data-variant="outline" onclick="this.closest('dialog').close()">Close</button></footer>
+  </div>
 </dialog>
 ```
 

@@ -11,7 +11,7 @@ Visual progress bar communicating task completion percentage.
 ## Anatomy & DOM Structure
 ```html
 <div class="progress relative h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100">
-  <div class="progress-bar size-full bg-primary transition-all" style="width: 60%"></div>
+  <span style="width: 60%"></span>
 </div>
 ```
 
@@ -29,7 +29,7 @@ None.
 ## Correct HTML Example
 ```html
 <div class="progress relative h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">
-  <div class="size-full bg-primary" style="width: 75%"></div>
+  <span style="width: 75%"></span>
 </div>
 ```
 

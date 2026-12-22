@@ -10,10 +10,8 @@ Custom styled scrolling container preserving cross-browser scrollbar aesthetics.
 
 ## Anatomy & DOM Structure
 ```html
-<div class="scroll-area relative overflow-hidden rounded-md border border-border h-72">
-  <div class="scroll-area-viewport size-full overflow-y-auto p-4">
-    <!-- content -->
-  </div>
+<div class="scrollbar h-72 overflow-y-auto rounded-md border border-border p-4">
+  <!-- content -->
 </div>
 ```
 
@@ -30,9 +28,7 @@ None.
 
 ## Correct HTML Example
 ```html
-<div class="scroll-area relative overflow-hidden rounded-md border border-border h-64">
-  <div class="size-full overflow-y-auto p-4">List items...</div>
-</div>
+<div class="scrollbar h-64 overflow-y-auto rounded-md border border-border p-4">List items...</div>
 ```
 
 ## Incorrect Anti-Pattern HTML Example

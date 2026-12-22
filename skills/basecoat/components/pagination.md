@@ -10,7 +10,7 @@ Multi-page navigation controls with previous, numbered page buttons, ellipsis, a
 
 ## Anatomy & DOM Structure
 ```html
-<nav role="navigation" aria-label="Pagination" class="pagination flex items-center justify-center gap-1">
+<nav role="navigation" aria-label="Pagination" class="flex items-center justify-center gap-1">
   <button type="button" class="btn h-9 px-3 text-sm" data-variant="outline" aria-label="Previous page">Previous</button>
   <button type="button" class="btn size-9 text-sm" data-variant="outline" aria-current="page">1</button>
   <button type="button" class="btn size-9 text-sm" data-variant="ghost">2</button>
@@ -32,7 +32,7 @@ Chevron arrows with data-icon="inline-start" / data-icon="inline-end".
 
 ## Correct HTML Example
 ```html
-<nav role="navigation" aria-label="Pagination" class="pagination flex items-center gap-1">
+<nav role="navigation" aria-label="Pagination" class="flex items-center gap-1">
   <button type="button" class="btn size-9" data-variant="outline" aria-current="page">1</button>
   <button type="button" class="btn size-9" data-variant="ghost">2</button>
 </nav>

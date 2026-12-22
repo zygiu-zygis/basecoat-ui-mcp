@@ -10,11 +10,11 @@ Interactive disclosure section using native semantic HTML5 <details>.
 
 ## Anatomy & DOM Structure
 ```html
-<details class="collapsible" data-state="closed">
-  <summary class="collapsible-trigger flex items-center justify-between cursor-pointer py-2 text-sm font-medium">
+<details data-state="closed">
+  <summary class="flex items-center justify-between cursor-pointer py-2 text-sm font-medium">
     <span>Toggle details</span>
   </summary>
-  <div class="collapsible-content pt-2 text-sm text-muted-foreground">Hidden content</div>
+  <div class="pt-2 text-sm text-muted-foreground">Hidden content</div>
 </details>
 ```
 
@@ -32,7 +32,7 @@ Chevron with data-icon="inline-end".
 
 ## Correct HTML Example
 ```html
-<details class="collapsible py-2" data-state="closed">
+<details class="py-2" data-state="closed">
   <summary class="flex cursor-pointer items-center justify-between text-sm font-medium">
     <span>Advanced Options</span>
   </summary>

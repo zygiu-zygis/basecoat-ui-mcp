@@ -96,7 +96,7 @@ import '../styles/global.css';
     <script is:inline>
       try {
         var m = localStorage.getItem('themeMode');
-        document.documentElement.classList.toggle('dark', m === 'dark' || (!m && matchMedia('(prefers-color-scheme: dark)').matches));
+        document.documentElement.classList.toggle('dark', m === 'dark' || (m !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
       } catch (e) {}
     </script>
   </head>
@@ -161,7 +161,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var m=localStorage.getItem('themeMode');document.documentElement.classList.toggle('dark',m==='dark'||(!m&&matchMedia('(prefers-color-scheme: dark)').matches));}catch(e){}`,
+            __html: `try{var m=localStorage.getItem('themeMode');document.documentElement.classList.toggle('dark',m==='dark'||(m!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches));}catch(e){}`,
           }}
         />
       </head>

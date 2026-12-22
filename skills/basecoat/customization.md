@@ -45,7 +45,7 @@ Insert this inline script in the `<head>` of every server-rendered page before s
 <script>
   try {
     var m = localStorage.getItem('themeMode');
-    document.documentElement.classList.toggle('dark', m === 'dark' || (!m && window.matchMedia('(prefers-color-scheme: dark)').matches));
+    document.documentElement.classList.toggle('dark', m === 'dark' || (m !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches));
   } catch (e) {}
 </script>
 ```

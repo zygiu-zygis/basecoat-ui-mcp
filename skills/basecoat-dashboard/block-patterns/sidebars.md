@@ -41,16 +41,16 @@ Basecoat UI defines 16 distinct sidebar architectures catering to diverse enterp
   </header>
 
   <!-- Slot: #sidebar-nav -->
-  <nav class="flex-1 overflow-y-auto p-3 space-y-1" aria-label="Main Navigation">
-    <a href="/dashboard" class="sidebar-item flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" data-state="active">
+  <nav class="flex flex-1 flex-col gap-1 overflow-y-auto p-3" aria-label="Main Navigation">
+    <a href="/dashboard" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" data-state="active">
       <svg data-icon="inline-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
       Dashboard
     </a>
-    <a href="/analytics" class="sidebar-item flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" data-state="default">
+    <a href="/analytics" class="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" data-state="default">
       <svg data-icon="inline-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
       Analytics
     </a>
-    <a href="/orders" class="sidebar-item flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" data-state="default">
+    <a href="/orders" class="flex items-center justify-between rounded-md px-3 py-2 text-sm font-medium hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" data-state="default">
       <div class="flex items-center gap-3">
         <svg data-icon="inline-start" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
         Orders
@@ -63,7 +63,7 @@ Basecoat UI defines 16 distinct sidebar architectures catering to diverse enterp
   <footer class="border-t border-sidebar-border p-3">
     <div class="flex items-center gap-3 rounded-md p-2 hover:bg-sidebar-accent cursor-pointer">
       <span class="avatar size-8 rounded-full" data-state="loaded">
-        <span class="avatar-fallback flex size-full items-center justify-center bg-muted text-xs font-medium">JD</span>
+        <span class="flex size-full items-center justify-center bg-muted text-xs font-medium">JD</span>
       </span>
       <div class="flex flex-col overflow-hidden">
         <span class="truncate text-sm font-medium">Jane Doe</span>

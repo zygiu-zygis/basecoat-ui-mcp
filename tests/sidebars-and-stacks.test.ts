@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ensureMacroRegistryLoaded } from '../src/macros/tools.js';
 import { getBlock } from '../src/macros/registry.js';
-import { runComposeStack } from '../src/tools/compose-stack.js';
+import { runComposeStack, stacksCatalog } from '../src/tools/compose-stack.js';
 import { validateComposition } from '../src/tools/validate.js';
 
 // Canonical daisyUI utility & component classes prohibited in Basecoat UI
@@ -411,7 +411,7 @@ describe('Stage 4 Fidelity: Dashboard-01, Sidebar Semantics, and Modular Stack C
       assert(shellOutput.html.includes('<aside'), `Shell stack ${sidebarId} must include <aside>`);
       assert(shellOutput.html.includes('<nav'), `Shell stack ${sidebarId} must include <nav>`);
       assert(
-        shellOutput.html.includes('aria-current="page"'),
+        /<(?:a|button)\b[^>]*\saria-current="page"/.test(shellOutput.html),
         `Shell stack ${sidebarId} must include aria-current="page" on active item`,
       );
     }
@@ -425,6 +425,42 @@ describe('Stage 4 Fidelity: Dashboard-01, Sidebar Semantics, and Modular Stack C
 
     const s1 = runComposeStack({ shellId: 'sidebar-01' });
     assert(s1.html.includes('<details'), 'sidebar-01 must specify <details> for collapsible sections');
+  });
+
+  it('puts aria-current="page" only on links and buttons, and keeps the title hook', () => {
+    for (const shell of stacksCatalog.stacks.filter(s => s.category === 'shell-stacks')) {
+      for (const [, tag] of shell.html.matchAll(/<([a-z0-9-]+)\b[^>]*\saria-current="page"/g)) {
+        assert(tag === 'a' || tag === 'button', `${shell.id} marks a <${tag}> as the current page`);
+      }
+    }
+    for (const shellId of ['sidebar-11', 'sidebar-12', 'sidebar-14']) {
+      const titled = runComposeStack({ shellId, title: 'Ledger' });
+      assert(titled.html.includes('<span class="font-medium text-foreground">Ledger</span></a>'), shellId);
+    }
+  });
+
+  it('ships dialogs closed and out of the way', () => {
+    for (const stack of stacksCatalog.stacks) {
+      for (const [tag] of stack.html.matchAll(/<dialog\b[^>]*>/g)) {
+        assert(!tag.includes('data-state="open"'), `${stack.id}: ${tag}`);
+        // An unprefixed display utility overrides the browser rule that hides a closed dialog.
+        assert(!/class="(?:[^"]*\s)?(?:flex|inline-flex|grid|block)(?:\s[^"]*)?"/.test(tag), `${stack.id}: ${tag}`);
+      }
+    }
+  });
+
+  it('gives each modal an opener and a close button that survive a second overlay stack', () => {
+    for (const id of ['sidebar-13', 'command-palette-dialog', 'multi-step-wizard-modal', 'confirmation-alert-dialog']) {
+      const { html } = runComposeStack(id === 'sidebar-13' ? { shellId: id } : { shellId: 'sidebar-07', stacks: [id] });
+      const dialogId = /<dialog id="([^"]+)"/.exec(html)?.[1];
+      assert(dialogId, `${id} dialog needs an id`);
+      assert(html.includes(`commandfor="${dialogId}" command="show-modal"`), `${id} has no opener`);
+      assert(html.includes(`commandfor="${dialogId}" command="close"`), `${id} cannot be closed`);
+    }
+    const { html } = runComposeStack({ shellId: 'sidebar-07', stacks: ['command-palette-dialog', 'confirmation-alert-dialog'] });
+    for (const [, target] of html.matchAll(/commandfor="([^"]+)"/g)) {
+      assert(html.includes(`<dialog id="${target}"`), `opener points at a missing dialog ${target}`);
+    }
   });
 
   it('runs runComposeStack with empty object {} returning default sidebar-01 and hydrated stacks', () => {

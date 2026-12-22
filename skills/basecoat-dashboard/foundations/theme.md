@@ -13,7 +13,7 @@ Basecoat dashboards rely on class-based theming (`html.dark`). All surfaces must
 <script>
   try {
     var m = localStorage.getItem('themeMode');
-    document.documentElement.classList.toggle('dark', m === 'dark' || (!m && window.matchMedia('(prefers-color-scheme: dark)').matches));
+    document.documentElement.classList.toggle('dark', m === 'dark' || (m !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches));
   } catch (e) {}
 </script>
 ```

@@ -10,14 +10,14 @@ Fast keyboard-driven command palette dialog with search filter and item groups.
 
 ## Anatomy & DOM Structure
 ```html
-<dialog class="dialog command-dialog max-w-lg w-full rounded-xl bg-popover p-0 shadow-2xl border border-border" data-state="closed" data-fsm-recipe="dialog">
+<dialog class="dialog command-dialog max-w-lg w-full rounded-xl bg-popover p-0 shadow-2xl border border-border" data-state="closed" data-fsm-recipe="dialog" data-fsm-state="closed">
   <div class="flex flex-col">
     <div class="flex items-center border-b border-border px-3">
       <svg data-icon="inline-start" class="text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input class="w-full bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground" placeholder="Type a command or search..." />
     </div>
-    <div class="max-h-80 overflow-y-auto p-2 space-y-1">
-      <div class="command-group">
+    <div class="max-h-80 overflow-y-auto p-2 flex flex-col gap-1">
+      <div role="group" aria-label="Navigation">
         <span class="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Navigation</span>
         <div class="item flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm cursor-pointer hover:bg-muted">Dashboard</div>
       </div>
@@ -40,7 +40,7 @@ Search icon with data-icon="inline-start".
 
 ## Correct HTML Example
 ```html
-<dialog class="dialog command-dialog max-w-lg w-full rounded-xl bg-popover p-0 shadow-2xl border border-border" data-state="closed" data-fsm-recipe="dialog">
+<dialog class="dialog command-dialog max-w-lg w-full rounded-xl bg-popover p-0 shadow-2xl border border-border" data-state="closed" data-fsm-recipe="dialog" data-fsm-state="closed">
   <div class="flex items-center border-b border-border px-3">
     <input class="w-full bg-transparent py-3 text-sm outline-none" placeholder="Search..." />
   </div>

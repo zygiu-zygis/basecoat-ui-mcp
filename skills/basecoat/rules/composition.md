@@ -2,15 +2,13 @@
 
 ## 1. Group Wrapping
 Always wrap grouped controls inside semantic group wrappers:
-- `SelectGroup` for option clusters with `<div class="select-group">`.
-- `DropdownMenuGroup` with `<div class="dropdown-menu-group" role="group">`.
-- `CommandGroup` with `<div class="command-group">`.
+- `SelectGroup`, `DropdownMenuGroup` and `CommandGroup` are each a `<div role="group">`; none has a class of its own.
 
 ## 2. Primitives Over Custom Divs
 Do NOT invent custom div structures for common feedback or layout idioms:
 - Use `<div role="alert" class="alert">` instead of custom notice divs.
 - Use `<div class="empty">` for zero-data states.
-- Use `<hr class="separator" />` instead of custom bordered divider divs.
+- Use `<hr />` instead of custom bordered divider divs.
 - Use `<div class="skeleton">` instead of raw gray loading boxes.
 - Use `<span class="badge">` instead of custom rounded pill tags.
 
@@ -23,7 +21,7 @@ Every modal dialog, sheet, or drawer MUST include an accessible title:
 When a button is loading, pair `data-state="loading"` and `disabled` with an inline spinner:
 ```html
 <button type="submit" class="btn" data-variant="default" data-state="loading" disabled>
-  <span class="spinner" data-icon="inline-start" aria-hidden="true"></span>
+  <svg data-icon="inline-start" class="animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
   Saving...
 </button>
 ```
@@ -32,7 +30,7 @@ When a button is loading, pair `data-state="loading"` and `disabled` with an inl
 Always provide an accessible fallback inside `<span class="avatar">`:
 ```html
 <span class="avatar size-10 rounded-full" data-state="fallback">
-  <span class="avatar-fallback flex size-full items-center justify-center bg-muted text-sm font-medium">JD</span>
+  <span class="flex size-full items-center justify-center bg-muted text-sm font-medium">JD</span>
 </span>
 ```
 

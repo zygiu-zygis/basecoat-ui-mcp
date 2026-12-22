@@ -12,7 +12,7 @@ Compound container for grouping related form fields, fieldsets, or controls (e.g
 ```
 FieldGroup (role="group" or <form>)
 └── FieldSet (<fieldset class="fieldset">)
-    ├── FieldLegend (<legend class="legend">)
+    ├── FieldLegend (<legend class="field-legend">)
     └── Field (role="group" class="field")
         ├── FieldLabel (<label for="{id}" class="label">)
         ├── Control (<input id="{id}" class="input"> | <textarea> | <select>)
@@ -24,7 +24,7 @@ FieldGroup (role="group" or <form>)
 ```html
 <div class="field-group flex flex-col gap-6" data-orientation="vertical">
   <fieldset class="fieldset flex flex-col gap-4 border-0 p-0 m-0">
-    <legend class="legend text-base font-semibold leading-none mb-1">Billing Details</legend>
+    <legend class="field-legend text-base font-semibold leading-none mb-1">Billing Details</legend>
     <p class="text-xs text-muted-foreground -mt-1 mb-2">Enter your primary invoicing information.</p>
 
     <!-- First Name & Last Name (Horizontal row of vertical fields) -->
@@ -67,7 +67,7 @@ FieldGroup (role="group" or <form>)
 ```html
 <form class="field-group flex flex-col gap-6" data-orientation="vertical" novalidate>
   <fieldset class="fieldset flex flex-col gap-4 border-0 p-0 m-0">
-    <legend class="legend text-base font-semibold">Account Security</legend>
+    <legend class="field-legend text-base font-semibold">Account Security</legend>
 
     <div role="group" class="field flex flex-col gap-1.5" data-orientation="vertical" data-invalid="true">
       <label for="sec-password" class="label text-sm font-medium">New Password</label>

@@ -33,7 +33,7 @@
       <div class="flex size-8 items-center justify-center rounded-lg bg-primary-foreground text-primary font-bold">A</div>
       <span>Acme Platform</span>
     </div>
-    <div class="space-y-2">
+    <div class="flex flex-col gap-2">
       <blockquote class="text-lg font-medium leading-relaxed">
         &ldquo;Basecoat UI enabled us to deliver high-performance enterprise dashboards with zero JavaScript runtime overhead.&rdquo;
       </blockquote>
@@ -43,13 +43,13 @@
 
   <!-- Right Column: Login Form -->
   <div class="flex items-center justify-center p-8">
-    <div class="w-full max-w-sm space-y-6">
-      <header class="flex flex-col space-y-2 text-center">
+    <div class="flex w-full max-w-sm flex-col gap-6">
+      <header class="flex flex-col gap-2 text-center">
         <h1 class="text-2xl font-semibold tracking-tight">Welcome back</h1>
         <p class="text-sm text-muted-foreground">Enter your credentials to access your workspace</p>
       </header>
 
-      <form class="space-y-4" novalidate>
+      <form class="flex flex-col gap-4" novalidate>
         <div class="field flex flex-col gap-2" data-invalid="false">
           <label for="email" class="label text-sm font-medium">Email</label>
           <input id="email" type="email" class="input" placeholder="name@company.com" required />

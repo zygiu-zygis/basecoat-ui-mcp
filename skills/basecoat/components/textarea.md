@@ -10,7 +10,7 @@ Multi-line text input field styled with semantic tokens.
 
 ## Anatomy & DOM Structure
 ```html
-<textarea class="textarea flex min-h-[80px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring" placeholder="Enter notes..."></textarea>
+<textarea class="textarea flex min-h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring" placeholder="Enter notes..."></textarea>
 ```
 
 ## Variants & Modifiers
@@ -27,7 +27,7 @@ None.
 
 ## Correct HTML Example
 ```html
-<textarea class="textarea flex min-h-[80px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring" placeholder="Write feedback..."></textarea>
+<textarea class="textarea flex min-h-20 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs focus-visible:ring-1 focus-visible:ring-ring" placeholder="Write feedback..."></textarea>
 ```
 
 ## Incorrect Anti-Pattern HTML Example
