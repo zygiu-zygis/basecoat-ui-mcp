@@ -1,6 +1,7 @@
 import { metadata } from '../registry/index.js';
 
-const synonyms: Record<string, string[]> = {
+// Null-prototype: a query word such as "constructor" must not hit Object.prototype.
+const synonyms: Record<string, string[]> = Object.assign(Object.create(null), {
   modal: ['dialog'], confirm: ['dialog'], confirmation: ['dialog'], destructive: ['dialog'],
   action: ['button'], submit: ['button'], cta: ['button'],
   field: ['input'], email: ['input'], text: ['input'],
@@ -56,7 +57,7 @@ const synonyms: Record<string, string[]> = {
   bidi: ['direction'],
   i18n: ['direction'],
   shimmer: ['marker'],
-};
+});
 function words(value: string): string[] {
   return value.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}-]+/gu) ?? [];
 }
@@ -81,10 +82,13 @@ export function searchComponents(input: SearchComponentsInput = {}) {
     return [];
   }
   const expanded = [...new Set(terms.flatMap(term => [term, ...(synonyms[term] ?? [])]))];
+  const phrases = new Set([intent, query].map(text => words(text).join(' ')));
   return metadata.map(component => {
     const fields = words([component.id, component.name, component.intent, ...component.categories, ...component.keywords].join(' '));
     const score = expanded.reduce((sum, term) => sum +
-      (term === component.id ? 12 : fields.includes(term) ? 3 : 0), 0);
+      (term === component.id ? 12 : fields.includes(term) ? 3 : 0), 0)
+      // The component named outright beats any pile of synonym hits.
+      + (phrases.has(component.id) || phrases.has(words(component.name).join(' ')) ? 100 : 0);
     return { component, score };
   }).filter(item => item.score > 0)
     .sort((a, b) => b.score - a.score || (a.component.id < b.component.id ? -1 : a.component.id > b.component.id ? 1 : 0))

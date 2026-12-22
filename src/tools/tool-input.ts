@@ -22,7 +22,8 @@ export function formatToolInputError(toolName: string, schema: ZodType, err: z.Z
     if (issue.code === 'unrecognized_keys') {
       const keys = (issue as z.ZodIssue & { keys?: string[] }).keys ?? [];
       for (const key of keys) {
-        parts.push(unknownParamError(toolName, key, valid));
+        // A nested key has nothing to do with the top-level list.
+        parts.push(issue.path.length > 0 ? `${issue.path.join('.')}: unknown key "${key}"` : unknownParamError(toolName, key, valid));
       }
       continue;
     }

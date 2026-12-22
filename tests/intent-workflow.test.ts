@@ -9,8 +9,9 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { registry } from '../src/registry/index.js';
 import { MAX_DETAIL_BYTES, responseBytes } from '../src/tools/budget.js';
 import { COMPONENT_STATES, runComponentSyntax } from '../src/tools/component-syntax.js';
+import { getCompiledRegistry } from '../src/macros/registry.js';
 import { runCreativeDirector } from '../src/tools/creative-director.js';
-import { runPageArchitect } from '../src/tools/page-architect.js';
+import { pageBlueprintsCatalog, runPageArchitect } from '../src/tools/page-architect.js';
 import { runQualityInspector } from '../src/tools/quality-inspector.js';
 import { runRulesEnforcer } from '../src/tools/rules-enforcer.js';
 import { validateComposition } from '../src/tools/validate.js';
@@ -413,7 +414,7 @@ test('Phase 5 verification: 5 dashboard scaffolds, density profiles, and creativ
       name: 'Analytics Workspace',
       intents: ['Analytics Workspace', 'analytics'],
       recipes: ['analytics-workspace'],
-      expectedRecipe: 'workspace-dashboard',
+      expectedRecipe: 'analytics-workspace',
       expectedSlot: 'chart',
     },
     {
@@ -608,4 +609,70 @@ test('Phase 5 verification: dashboard audit rules (MET-01, TBL-01, FRM-01, NAV-0
   assert.equal(inspectorResult.valid, true);
   assert.equal(inspectorResult.score, 100);
   assert.equal(inspectorResult.grade, 'A');
+});
+
+test('basecoat_page_architect returns the exact recipe or page before any alias or keyword match', () => {
+  const { recipes } = getCompiledRegistry();
+  for (const recipe of Object.values(recipes)) {
+    const page = recipe.pages.find(p => p.id === recipe.entryPage) ?? recipe.pages[0]!;
+    for (const input of [{ recipe: recipe.id }, { intent: recipe.id }]) {
+      const res = runPageArchitect(input) as { recipe: string; route: string };
+      assert.equal(res.recipe, recipe.id);
+      assert.equal(res.route, page.route, `${recipe.id} returns another recipe's contents`);
+    }
+  }
+  for (const recipe of ['mail-workspace', 'tasks-table-workspace']) {
+    assert((runPageArchitect({ recipe }) as { scaffoldHtml: string }).scaffoldHtml.includes('data-slot="table"'), recipe);
+  }
+  const missed: string[] = [];
+  for (const pageId of Object.keys(pageBlueprintsCatalog.pages)) {
+    for (const input of [{ intent: pageId }, { query: `pages/${pageId}` }, { id: pageId }]) {
+      const res = runPageArchitect(input) as { pageId?: string; recipe?: string | null };
+      // A block or recipe of the same name keeps its own answer.
+      if (res.pageId !== pageId && res.recipe !== pageId) missed.push(`${JSON.stringify(input)}`);
+    }
+  }
+  assert.deepEqual(missed.slice(0, 5), [], `${missed.length} exact page ids answered with something else`);
+});
+
+test('basecoat_page_architect list honours a limit below 5', () => {
+  for (const limit of [1, 4]) {
+    const res = runPageArchitect({ list: true, limit });
+    assert.equal(res.pageIds.length, limit);
+    assert.equal(res.limit, limit);
+  }
+});
+
+test('basecoat_creative_director says what the "all" digest leaves out', () => {
+  const digest = runCreativeDirector({ topic: 'all', trend: true, density: 'compact' }) as { nextStep: string };
+  assert.match(digest.nextStep, /anti-slop\/composition\/motion\/trend\/density/);
+  for (const stylePack of ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] as const) {
+    for (const visitorJob of ['operate', 'persuade', 'read', 'experience'] as const) {
+      assert(responseBytes(runCreativeDirector({ topic: 'all', stylePack, visitorJob })) <= MAX_DETAIL_BYTES);
+    }
+  }
+});
+
+test('basecoat_rules_enforcer says when it shortens the rules or ignores a filter', () => {
+  const pointer = /Cut: id=<ruleId>; all in basecoat:\/\/catalog\/rules/;
+  for (const category of ['all', 'tailwind-v4', 'fsm-contracts', 'tokens', 'semantic-html', 'dashboard-patterns'] as const) {
+    const res = runRulesEnforcer({ category }) as { nextStep: string };
+    assert.match(res.nextStep, pointer, category);
+    assert(responseBytes(res) <= MAX_DETAIL_BYTES);
+  }
+  const one = runRulesEnforcer({ id: 'TW4-01' }) as { ruleCount: number; nextStep: string };
+  assert.equal(one.ruleCount, 1);
+  assert.doesNotMatch(one.nextStep, /Cut:|No rule matches/);
+  for (const input of [{ id: 'NOPE-99' }, { id: 'NOPE-99', category: 'tokens' as const, code: '<div></div>' }]) {
+    const res = runRulesEnforcer(input) as { nextStep: string };
+    assert.match(res.nextStep, /No rule matches the filter \(ignored\)/);
+    assert(responseBytes(res) <= MAX_DETAIL_BYTES);
+  }
+});
+
+test('basecoat_rules_enforcer KPI check stays linear on a long run of spaces', () => {
+  const code = `<p class="text-2xl">1${' '.repeat(15_900)}x</p>`;
+  const started = performance.now();
+  runRulesEnforcer({ code });
+  assert(performance.now() - started < 200, 'KPI_NUMERIC_TEXT backtracked over the whole text');
 });

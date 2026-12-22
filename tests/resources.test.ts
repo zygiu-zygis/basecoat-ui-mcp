@@ -4,6 +4,10 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { registry } from '../src/registry/index.js';
+import { createServer } from '../src/server/index.js';
+import { runComponentSyntax } from '../src/tools/component-syntax.js';
 
 const serverPath = fileURLToPath(new URL('../dist/server/stdio.js', import.meta.url));
 const offlineFixture = fileURLToPath(new URL('./fixtures/offline.mjs', import.meta.url));
@@ -125,5 +129,23 @@ test('MCP resources protocol: lists and reads skills vault resources and baselin
     );
   } finally {
     await client.close();
+  }
+});
+
+test('every component_syntax skillUri is a readable resource, composites included', { timeout: 30_000 }, async () => {
+  const server = createServer(process.cwd());
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'basecoat-skill-uri-test', version: '1.0.0' });
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  try {
+    for (const component of [...registry.index.map(c => c.id), 'metric-card', 'sidebar-shell', 'data-table']) {
+      const { skillUri } = runComponentSyntax({ component });
+      const { contents } = await client.readResource({ uri: skillUri });
+      assert(contents.length > 0, `${component}: ${skillUri}`);
+    }
+  } finally {
+    await client.close();
+    await server.close();
   }
 });

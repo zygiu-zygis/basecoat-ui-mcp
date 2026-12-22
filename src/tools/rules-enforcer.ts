@@ -155,7 +155,8 @@ function checkCodeViolations(
     }
 
     const directText = (node.textContent ?? '').replace(/\{[^{}]*\}/g, '').trim();
-    const isKpiNumeral = directText.length > 0 && KPI_NUMERIC_TEXT.test(directText);
+    // The length cap keeps KPI_NUMERIC_TEXT from backtracking over a long run of spaces.
+    const isKpiNumeral = directText.length > 0 && directText.length <= 40 && KPI_NUMERIC_TEXT.test(directText);
     if (!metFound && baseClasses.some(c => /^(?:text-[2-5]xl)$/.test(c)) && isKpiNumeral && !hasTabularNumsInAncestry(node.index, parsed.nodes)) {
       metFound = true;
       violations.push({
@@ -447,6 +448,7 @@ export function runRulesEnforcer(input: RulesEnforcerInput = {}) {
   }));
 
   let rules = TECHNICAL_RULES.filter(r => category === 'all' || r.category === category);
+  let ignored = false;
   if (query) {
     const filtered = rules.filter(r =>
       [r.id, r.category, r.rule, ...r.forbidden, ...r.required]
@@ -455,7 +457,12 @@ export function runRulesEnforcer(input: RulesEnforcerInput = {}) {
         .includes(query),
     );
     if (filtered.length > 0) rules = filtered;
+    else ignored = true;
   }
+  // Short, and the filter is not echoed: every extra byte here can cost a returned rule.
+  const shortened = ignored
+    ? 'No rule matches the filter (ignored); id=<ruleId>'
+    : 'Cut: id=<ruleId>; all in basecoat://catalog/rules';
 
   const codeToAudit = input.code ?? input.html;
   const violations = codeToAudit !== undefined && codeToAudit.trim().length > 0
@@ -472,7 +479,7 @@ export function runRulesEnforcer(input: RulesEnforcerInput = {}) {
     ruleCount: rules.length,
     rules,
     fsmContracts: fsmRecipes,
-    nextStep: 'Pair with basecoat_creative_director, then retrieve markup via basecoat_component_syntax.',
+    nextStep: `${ignored ? 'No rule matches the filter (ignored). ' : ''}Pair with basecoat_creative_director, then retrieve markup via basecoat_component_syntax.`,
   };
 
   if (responseBytes(fullResult) <= MAX_DETAIL_BYTES) {
@@ -504,7 +511,7 @@ export function runRulesEnforcer(input: RulesEnforcerInput = {}) {
           required: (r.required ?? []).slice(0, Math.max(1, sliceCount)).map(s => s.slice(0, 50)),
         })),
         fsmContracts: fsmRecipes.map(f => sliceCount >= 2 ? `${f.recipe}:${f.initialState}` : f.recipe),
-        nextStep: 'Call basecoat_component_syntax for FSM-bound HTML.',
+        nextStep: shortened,
       };
       if (responseBytes(candidate) <= MAX_DETAIL_BYTES) {
         return candidate;
@@ -526,7 +533,7 @@ export function runRulesEnforcer(input: RulesEnforcerInput = {}) {
       required: r.required.slice(0, 1).map(s => s.slice(0, 30)),
     })),
     fsmContracts: fsmRecipes.map(f => f.recipe),
-    nextStep: 'Call basecoat_component_syntax.',
+    nextStep: shortened,
   };
   assertDetailBudget(minimal);
   return minimal;

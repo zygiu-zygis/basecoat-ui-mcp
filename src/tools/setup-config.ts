@@ -1,6 +1,8 @@
 // Author & maintainer: Žygimantas Jasiulionis / Intellmedia.
 import { z } from 'zod';
+import { metadata } from '../registry/index.js';
 import { resolveComponentId } from './component-id.js';
+import { suggestIds } from './suggest.js';
 
 const CSS_COMPONENT_FILES = new Set([
   'accordion', 'alert', 'attachment', 'avatar', 'badge', 'breadcrumb',
@@ -13,7 +15,8 @@ const CSS_COMPONENT_FILES = new Set([
   'table', 'tabs', 'textarea', 'toast', 'tooltip', 'trace',
 ]);
 
-const COMPONENT_TO_CSS_FILE: Record<string, string[]> = {
+// Null-prototype lookup tables: component ids come from the caller.
+const COMPONENT_TO_CSS_FILE: Record<string, string[]> = Object.assign(Object.create(null), {
   'alert-dialog': ['dialog'],
   'radio-group': ['radio'],
   slider: ['range'],
@@ -28,9 +31,22 @@ const COMPONENT_TO_CSS_FILE: Record<string, string[]> = {
   'scroll-area': ['scrollbar'],
   'segmented-toggle': ['button-group'],
   'svg-area-chart': ['card'],
-};
+  pagination: ['button'],
+  'toggle-group': ['button'],
+  'metric-card': ['card', 'badge'],
+  'sidebar-shell': ['sidebar', 'button'],
+  // Other spellings basecoat_component_syntax accepts for the composites above.
+  'kpi-card': ['card', 'badge'],
+  'metrics-card': ['card', 'badge'],
+  'metrics-summary': ['card', 'badge'],
+  datatable: ['table'],
+  'sidebar-dashboard-shell': ['sidebar', 'button'],
+  'aspect-ratio': [],
+  direction: [],
+  separator: [],
+});
 
-const CSS_COMPONENT_CODEPS: Record<string, readonly string[]> = {
+const CSS_COMPONENT_CODEPS: Record<string, readonly string[]> = Object.assign(Object.create(null), {
   'hover-card': ['popover'],
   'dropdown-menu': ['popover'],
   combobox: ['popover'],
@@ -38,7 +54,7 @@ const CSS_COMPONENT_CODEPS: Record<string, readonly string[]> = {
   'navigation-menu': ['popover'],
   menubar: ['popover'],
   'date-picker': ['popover'],
-};
+});
 
 export function resolveGranularCssComponents(components: readonly string[]): string[] {
   const files = new Set<string>();
@@ -257,7 +273,7 @@ const OKLCH_VARIABLES_BLOCK = `:root {
 const THEME_BOOTSTRAP_SCRIPT = `<script>
   try {
     var m = localStorage.getItem('themeMode');
-    document.documentElement.classList.toggle('dark', m === 'dark' || (!m && window.matchMedia('(prefers-color-scheme: dark)').matches));
+    document.documentElement.classList.toggle('dark', m === 'dark' || (m !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches));
   } catch (e) {}
 </script>
 <script>
@@ -281,8 +297,17 @@ const THEME_BOOTSTRAP_SCRIPT = `<script>
 
 function getFrameworkSetup(
   framework: 'astro' | 'vanilla' | 'nextjs' | 'sveltekit' | 'vite' | 'htmx' | 'php' | 'wordpress',
-  stylePack: string,
+  cssImports: string,
+  includeDarkThemeScript: boolean,
 ): string {
+  const dark = (block: string) => (includeDarkThemeScript ? block : '');
+  const script = (open: string, pad: string) => dark(`${pad}${open}
+${pad}  try {
+${pad}    var m = localStorage.getItem('themeMode');
+${pad}    document.documentElement.classList.toggle('dark', m === 'dark' || (m !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches));
+${pad}  } catch (e) {}
+${pad}</script>
+`);
   switch (framework) {
     case 'astro':
       return `### Astro Integration Setup
@@ -306,8 +331,7 @@ export default defineConfig({
 
 3. **Create \`src/styles/global.css\`**:
 \`\`\`css
-@import "tailwindcss";
-@import "basecoat-css/${stylePack}";
+${cssImports}
 
 /* Optional @theme inline & custom OKLCH tokens */
 \`\`\`
@@ -322,13 +346,7 @@ import '../styles/global.css';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline>
-      try {
-        var m = localStorage.getItem('themeMode');
-        document.documentElement.classList.toggle('dark', m === 'dark' || (!m && window.matchMedia('(prefers-color-scheme: dark)').matches));
-      } catch (e) {}
-    </script>
-  </head>
+${script('<script is:inline>', '    ')}  </head>
   <body class="bg-background text-foreground min-h-screen antialiased">
     <slot />
   </body>
@@ -345,25 +363,24 @@ npm install basecoat-css tailwindcss@4 @tailwindcss/postcss@4
 
 2. **Configure \`src/app/globals.css\`**:
 \`\`\`css
-@import "tailwindcss";
-@import "basecoat-css/${stylePack}";
+${cssImports}
 \`\`\`
 
-3. **Inject Theme Bootstrap in \`src/app/layout.tsx\`**:
+3. **${includeDarkThemeScript ? 'Inject Theme Bootstrap in' : 'Root layout'} \`src/app/layout.tsx\`**:
 \`\`\`tsx
 import './globals.css';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
+${dark(`      <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: \`try{var m=localStorage.getItem('themeMode');document.documentElement.classList.toggle('dark',m==='dark'||(!m&&window.matchMedia('(prefers-color-scheme: dark)').matches));}catch(e){}\`,
+            __html: \`try{var m=localStorage.getItem('themeMode');document.documentElement.classList.toggle('dark',m==='dark'||(m!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches));}catch(e){}\`,
           }}
         />
       </head>
-      <body class="bg-background text-foreground min-h-screen antialiased">
+`)}      <body className="bg-background text-foreground min-h-screen antialiased">
         {children}
       </body>
     </html>
@@ -390,17 +407,11 @@ export default defineConfig({
 });
 \`\`\`
 
-3. **In \`src/app.html\` <head>**:
+${dark(`3. **In \`src/app.html\` <head>**:
 \`\`\`html
-<script>
-  try {
-    var m = localStorage.getItem('themeMode');
-    document.documentElement.classList.toggle('dark', m === 'dark' || (!m && window.matchMedia('(prefers-color-scheme: dark)').matches));
-  } catch (e) {}
-</script>
-\`\`\`
+${script('<script>', '')}\`\`\`
 
-4. **Import in \`src/routes/+layout.svelte\`**:
+`)}${includeDarkThemeScript ? 4 : 3}. **Import in \`src/routes/+layout.svelte\`**:
 \`\`\`svelte
 <script>
   import '../app.css';
@@ -436,13 +447,7 @@ export default defineConfig({
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/src/styles/global.css" />
-    <script>
-      try {
-        var m = localStorage.getItem('themeMode');
-        document.documentElement.classList.toggle('dark', m === 'dark' || (!m && window.matchMedia('(prefers-color-scheme: dark)').matches));
-      } catch (e) {}
-    </script>
-  </head>
+${script('<script>', '    ')}  </head>
   <body class="bg-background text-foreground min-h-screen antialiased">
     <div id="app"></div>
   </body>
@@ -468,13 +473,7 @@ npx @tailwindcss/cli -i src/input.css -o public/assets/basecoat.css --minify
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="/assets/basecoat.css" />
-    <script>
-      try {
-        var m = localStorage.getItem('themeMode');
-        document.documentElement.classList.toggle('dark', m === 'dark' || (!m && window.matchMedia('(prefers-color-scheme: dark)').matches));
-      } catch (e) {}
-    </script>
-    <script src="/assets/htmx.min.js" defer></script>
+${script('<script>', '    ')}    <script src="/assets/htmx.min.js" defer></script>
     <script src="/assets/basecoat.min.js" defer></script>
   </head>
   <body class="bg-background text-foreground min-h-screen antialiased">
@@ -506,15 +505,9 @@ npx @tailwindcss/cli -i src/input.css -o assets/app.css --minify
 4. **Enqueue / Link in PHP** (with \`filemtime()\` cache busting):
 \`\`\`php
 wp_enqueue_style( 'app-basecoat', get_stylesheet_directory_uri() . '/assets/app.css', array(), (string) filemtime( get_stylesheet_directory() . '/assets/app.css' ) );
-\`\`\`
+\`\`\`${dark(`
 \`\`\`html
-<script>
-  try {
-    var m = localStorage.getItem('themeMode');
-    document.documentElement.classList.toggle('dark', m === 'dark' || (!m && window.matchMedia('(prefers-color-scheme: dark)').matches));
-  } catch (e) {}
-</script>
-\`\`\``;
+${script('<script>', '')}\`\`\``)}`;
 
     case 'vanilla':
     default:
@@ -532,15 +525,9 @@ wp_enqueue_style( 'app-basecoat', get_stylesheet_directory_uri() . '/assets/app.
 npm install basecoat-css@1.4.5 tailwindcss@4 @tailwindcss/vite@4
 \`\`\`
 
-3. **Theme Bootstrap in <head>**:
+${dark(`3. **Theme Bootstrap in <head>**:
 \`\`\`html
-<script>
-  try {
-    var m = localStorage.getItem('themeMode');
-    document.documentElement.classList.toggle('dark', m === 'dark' || (!m && window.matchMedia('(prefers-color-scheme: dark)').matches));
-  } catch (e) {}
-</script>
-\`\`\``;
+${script('<script>', '')}\`\`\``)}`;
   }
 }
 
@@ -550,16 +537,27 @@ export function runSetupConfig(input: SetupConfigInput = {}): SetupConfigOutput 
   const KNOWN_STYLE_PACKS = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] as const;
 
   let framework: 'astro' | 'vanilla' | 'nextjs' | 'sveltekit' | 'vite' | 'htmx' | 'php' | 'wordpress' = input.framework ?? 'astro';
+  const ENVIRONMENT_FRAMEWORKS = new Map<string, typeof framework>([
+    ['react', 'nextjs'], ['svelte', 'sveltekit'], ['html', 'vanilla'], ['php', 'php'], ['astro', 'astro'], ['vue', 'vite'],
+  ]);
+  if (identifier && !ENVIRONMENT_FRAMEWORKS.has(identifier)
+    && !(KNOWN_FRAMEWORKS as readonly string[]).includes(identifier)
+    && !(KNOWN_STYLE_PACKS as readonly string[]).includes(identifier)) {
+    const known = [...KNOWN_FRAMEWORKS, ...KNOWN_STYLE_PACKS];
+    throw new Error(`Unknown framework or style pack "${identifier}". Did you mean "${suggestIds(identifier, known, 1)[0]}"? Valid: ${known.join(', ')}.`);
+  }
   if (!input.framework) {
     if (identifier && (KNOWN_FRAMEWORKS as readonly string[]).includes(identifier)) {
       framework = identifier as typeof framework;
-    } else if (input.environment) {
-      if (input.environment === 'react') framework = 'nextjs';
-      else if (input.environment === 'svelte') framework = 'sveltekit';
-      else if (input.environment === 'html') framework = 'vanilla';
-      else if (input.environment === 'php') framework = 'php';
-      else if (input.environment === 'astro') framework = 'astro';
-      else framework = 'vite';
+    } else {
+      framework = ENVIRONMENT_FRAMEWORKS.get(input.environment ?? identifier) ?? framework;
+    }
+  }
+  for (const raw of input.components ?? []) {
+    const id = resolveComponentId(raw.trim().toLowerCase());
+    if (!CSS_COMPONENT_FILES.has(id) && !(id in COMPONENT_TO_CSS_FILE) && !metadata.some(c => c.id === id)) {
+      const known = [...CSS_COMPONENT_FILES, ...metadata.map(c => c.id)];
+      throw new Error(`Unknown component "${raw.trim()}". Did you mean "${suggestIds(id, known, 1)[0]}"? Use search_components.`);
     }
   }
 
@@ -586,7 +584,7 @@ export function runSetupConfig(input: SetupConfigInput = {}): SetupConfigOutput 
         ...(input.includeTypeset ? [`@import "basecoat-css/typeset";`] : []),
       ].join('\n')
     : `@import "tailwindcss";\n@import "basecoat-css/${stylePack}";${typesetImport}`;
-  const frameworkSetup = getFrameworkSetup(framework, stylePack);
+  const frameworkSetup = getFrameworkSetup(framework, cssImports, includeDarkThemeScript);
   const themeBootstrapScript = includeDarkThemeScript ? THEME_BOOTSTRAP_SCRIPT : '';
 
   return {

@@ -117,7 +117,7 @@ export const pageArchitectInputShape = {
   environment: z
     .enum(['html', 'astro', 'react', 'vue', 'svelte'])
     .optional()
-    .describe('Target framework/environment template (defaults to html).'),
+    .describe('Accepted, unused: the scaffold is HTML.'),
   density: z
     .enum(['comfortable', 'compact'])
     .optional()
@@ -196,7 +196,8 @@ const INTENT_MAP: Array<{ id: string; keywords: string[]; label: string; scaffol
   },
 ];
 
-const RECIPE_ALIASES: Record<string, { recipeId: string; label: string; variant: string }> = {
+// Null-prototype: the key is caller input.
+const RECIPE_ALIASES: Record<string, { recipeId: string; label: string; variant: string }> = Object.assign(Object.create(null), {
   'executive-dashboard': { recipeId: 'workspace-dashboard', label: 'Executive Dashboard', variant: 'executive-dashboard' },
   'dashboard': { recipeId: 'workspace-dashboard', label: 'Executive Dashboard', variant: 'executive-dashboard' },
   'ecommerce-overview': { recipeId: 'workspace-dashboard', label: 'E-commerce Overview', variant: 'ecommerce-overview' },
@@ -209,7 +210,7 @@ const RECIPE_ALIASES: Record<string, { recipeId: string; label: string; variant:
   'tasks': { recipeId: 'workspace-detail', label: 'Data Table Detail', variant: 'data-table-detail' },
   'settings-split-screen': { recipeId: 'workspace-settings', label: 'Settings Split-Screen', variant: 'settings-split-screen' },
   'settings': { recipeId: 'workspace-settings', label: 'Settings Split-Screen', variant: 'settings-split-screen' },
-};
+});
 
 function tokenize(text: string): string[] {
   return text.toLowerCase().split(/[^a-z0-9-]+/).filter(Boolean);
@@ -238,13 +239,13 @@ function resolveRecipe(
 
   if (recipeParam) {
     const clean = recipeParam.trim().toLowerCase();
-    const alias = RECIPE_ALIASES[clean];
-    if (alias && recipesById.has(alias.recipeId)) {
-      return { recipe: recipesById.get(alias.recipeId)!, label: alias.label, resultId: clean, variant: alias.variant };
-    }
     const direct = recipesById.get(clean);
     if (direct) {
       return { recipe: direct, label: formatRecipeLabel(direct.id), variant: direct.id };
+    }
+    const alias = RECIPE_ALIASES[clean];
+    if (alias && recipesById.has(alias.recipeId)) {
+      return { recipe: recipesById.get(alias.recipeId)!, label: alias.label, resultId: clean, variant: alias.variant };
     }
     const byMatch = INTENT_MAP.find(
       m => m.id === clean || m.label.toLowerCase() === clean || m.keywords.includes(clean),
@@ -256,6 +257,9 @@ function resolveRecipe(
 
   if (intentParam && intentParam.trim().length > 0) {
     const cleanIntent = intentParam.trim().toLowerCase();
+    if (recipesById.has(cleanIntent)) {
+      return { recipe: recipesById.get(cleanIntent)!, label: formatRecipeLabel(cleanIntent), variant: cleanIntent };
+    }
     const alias = RECIPE_ALIASES[cleanIntent];
     if (alias && recipesById.has(alias.recipeId)) {
       return { recipe: recipesById.get(alias.recipeId)!, label: alias.label, variant: alias.variant };
@@ -263,12 +267,12 @@ function resolveRecipe(
 
     const tokens = tokenize(intentParam);
     const joined = tokens.join('-');
+    if (recipesById.has(joined)) {
+      return { recipe: recipesById.get(joined)!, label: formatRecipeLabel(joined), variant: joined };
+    }
     const joinedAlias = RECIPE_ALIASES[joined];
     if (joinedAlias && recipesById.has(joinedAlias.recipeId)) {
       return { recipe: recipesById.get(joinedAlias.recipeId)!, label: joinedAlias.label, variant: joinedAlias.variant };
-    }
-    if (recipesById.has(joined)) {
-      return { recipe: recipesById.get(joined)!, label: formatRecipeLabel(joined), variant: joined };
     }
 
     let best: { id: string; label: string; score: number; variant?: string } | undefined;
@@ -382,7 +386,7 @@ function buildSemanticScaffold(
     return `<div class="min-h-dvh bg-background text-foreground flex">${aside}<div class="flex-1 min-w-0"><header class="flex ${hdr} items-center justify-between border-b border-border/60" data-slot="header"><nav aria-label="Breadcrumb" class="breadcrumb text-sm flex gap-1 text-muted-foreground"><span>Analytics</span>/<span>Metrics</span></nav><div class="flex gap-2" data-slot="header-actions"><!-- SLOT: actions --></div></header><main class="grid grid-cols-1 md:grid-cols-12 ${pad}" data-slot="content"><section class="col-span-12 flex justify-between gap-4" data-slot="filters"><!-- SLOT: filter-toolbar --></section><section class="col-span-12 lg:col-span-8 card p-4" data-slot="chart"><!-- SLOT: chart --></section><section class="col-span-12 lg:col-span-4 card p-4" data-slot="cohorts"><!-- SLOT: cohorts --> ${slotsComment}</section></main></div></div>`;
   }
 
-  if (variantOrRecipeId === 'workspace-detail' || variantOrRecipeId === 'data-table-detail' || variantOrRecipeId === 'data-records' || variantOrRecipeId === 'table-detail' || variantOrRecipeId === 'tasks') {
+  if (variantOrRecipeId === 'workspace-detail' || variantOrRecipeId === 'data-table-detail' || variantOrRecipeId === 'data-records' || variantOrRecipeId === 'table-detail' || variantOrRecipeId === 'tasks' || variantOrRecipeId === 'mail-workspace' || variantOrRecipeId === 'tasks-table-workspace') {
     return `<div class="min-h-dvh bg-background text-foreground flex">${aside}<div class="flex-1 min-w-0"><header class="flex ${hdr} items-center justify-between border-b border-border/60" data-slot="header"><nav aria-label="Breadcrumb" class="breadcrumb text-sm flex gap-1 text-muted-foreground"><span>Admin</span>/<span>Records</span></nav><div class="flex gap-2" data-slot="header-actions"><!-- SLOT: actions --></div></header><main class="grid grid-cols-1 md:grid-cols-12 ${pad}" data-slot="content"><section class="col-span-12 flex justify-between gap-4" data-slot="toolbar"><!-- SLOT: table-toolbar --></section><section class="col-span-12 lg:col-span-8 card overflow-x-auto" data-slot="table"><!-- SLOT: data-table --></section><section class="col-span-12 lg:col-span-4 card p-4" data-slot="drawer"><!-- SLOT: detail-drawer --> ${slotsComment}</section></main></div></div>`;
   }
 
@@ -515,8 +519,7 @@ function buildBlueprintScaffold(
 function resolvePageBlueprint(query: string): PageBlueprintEntry | undefined {
   const clean = query.trim().toLowerCase().replace(/^pages\//, '');
   if (!clean) return undefined;
-  const direct = pageBlueprintsCatalog.pages[clean];
-  if (direct) return direct;
+  if (Object.hasOwn(pageBlueprintsCatalog.pages, clean)) return pageBlueprintsCatalog.pages[clean];
 
   const queryParts = tokenize(clean);
   if (queryParts.length === 0) return undefined;
@@ -718,7 +721,7 @@ function runPageArchitectImpl(input: PageArchitectInput = {}) {
       };
     }
     let limit = input.limit;
-    while (limit >= 5) {
+    while (limit >= 1) {
       const candidate = {
         stage: '1-page-architect' as const,
         list: true as const,
@@ -736,8 +739,8 @@ function runPageArchitectImpl(input: PageArchitectInput = {}) {
       list: true as const,
       total: filtered.length,
       offset,
-      limit: 5,
-      pageIds: filtered.slice(offset, offset + 5),
+      limit: Math.min(5, input.limit),
+      pageIds: filtered.slice(offset, offset + Math.min(5, input.limit)),
       nextStep: 'Pass pageId="<id>" for details.',
     };
     assertDetailBudget(minList);
@@ -746,7 +749,7 @@ function runPageArchitectImpl(input: PageArchitectInput = {}) {
 
   if (input.pageId && input.pageId.trim().length > 0) {
     const normalized = input.pageId.trim().toLowerCase().replace(/^pages\//, '');
-    const exact = pageBlueprintsCatalog.pages[normalized];
+    const exact = Object.hasOwn(pageBlueprintsCatalog.pages, normalized) ? pageBlueprintsCatalog.pages[normalized] : undefined;
     if (exact) {
       return buildBlueprintResult(exact, requestedDensity);
     }
@@ -774,6 +777,13 @@ function runPageArchitectImpl(input: PageArchitectInput = {}) {
     if (resolvedBlock && !resolvePageBlueprint(targetBlock)) {
       return buildBlockResult(resolvedBlock, requestedDensity);
     }
+  }
+
+  // An exact page id beats the fuzzy recipe match; recipe ids and aliases keep their recipe.
+  const exactId = (targetRecipe ?? effectiveIntent ?? '').trim().toLowerCase().replace(/^pages\//, '');
+  if (Object.hasOwn(pageBlueprintsCatalog.pages, exactId) && !(exactId in RECIPE_ALIASES)
+    && !Object.values(registry.recipes).some(r => r.id === exactId)) {
+    return buildBlueprintResult(pageBlueprintsCatalog.pages[exactId]!, requestedDensity);
   }
 
   const matched = resolveRecipe(registry, targetRecipe, effectiveIntent);

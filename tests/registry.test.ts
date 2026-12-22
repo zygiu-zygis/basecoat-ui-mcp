@@ -5,7 +5,7 @@ import { registrySchema } from '../src/registry/schema.js';
 import { searchComponents } from '../src/tools/search.js';
 import { getComponentDetails } from '../src/tools/details.js';
 import { resolveComponentId } from '../src/tools/component-id.js';
-import { runComponentSyntax } from '../src/tools/component-syntax.js';
+import { COMPONENT_SIZES, COMPONENT_STATES, componentSyntaxInputShape, runComponentSyntax } from '../src/tools/component-syntax.js';
 import { responseBytes, assertDetailBudget } from '../src/tools/budget.js';
 import { validateComposition } from '../src/tools/validate.js';
 
@@ -179,4 +179,38 @@ test('HTML uses local ordered scripts; Astro imports runtime before granular mod
   for (const { id } of metadata) assert.deepEqual(getComponentDetails(id, 'astro').dependencies.css, ['basecoat-css/base']);
   assert.equal(getComponentDetails('dialog', 'astro').dependencies.js.length, 0);
   assert.match(getComponentDetails('dialog', 'astro').markup, /\.showModal\(\)/);
+});
+
+test('react, vue and svelte keep the component script in the setup comment', () => {
+  for (const environment of ['react', 'vue', 'svelte'] as const) {
+    for (const id of ['dialog', 'alert-dialog', 'toggle', 'toggle-group', 'chart']) {
+      for (const { markup } of [getComponentDetails(id, environment), runComponentSyntax({ component: id, environment })]) {
+        assert.match(markup, /<!-- Framework script setup:\n/, `${id}/${environment}`);
+        assert.match(markup, /addEventListener/, `${id}/${environment} lost its script`);
+        if (id === 'chart') assert(markup.includes("import 'basecoat-css/chart';") && markup.includes("chart('#metrics')"));
+      }
+    }
+  }
+});
+
+test('an icon never pushes a dialog or alert-dialog reply over budget', () => {
+  const icons = [undefined, ...componentSyntaxInputShape.icon.unwrap().options];
+  for (const component of ['dialog', 'alert-dialog'])
+    for (const environment of ['html', 'astro', 'react', 'vue', 'svelte'] as const)
+      for (const state of COMPONENT_STATES)
+        for (const size of [undefined, ...COMPONENT_SIZES])
+          for (const icon of icons) {
+            // Throws when the reply is over 1999 bytes.
+            const { markup } = runComponentSyntax({ component, environment, state, size, icon });
+            if (!icon) assert(!markup.includes('Script omitted'), `${component}/${environment}/${state}/${size}`);
+          }
+});
+
+test('search ranks an exact component id or name first', () => {
+  for (const { id, name } of metadata) {
+    for (const query of [id, name]) {
+      assert.equal(searchComponents({ query })[0]?.id, id, `query "${query}"`);
+      assert.equal(searchComponents({ intent: query })[0]?.id, id, `intent "${query}"`);
+    }
+  }
 });

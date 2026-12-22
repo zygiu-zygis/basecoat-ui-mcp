@@ -1,5 +1,6 @@
 // Author & maintainer: Žygimantas Jasiulionis / Intellmedia.
 import { z } from 'zod';
+import { byteLength, DEFAULT_STAGE_MAX_BYTES } from './budget.js';
 import {
   type ChartAccessibilitySpec,
   type ChartCategory,
@@ -74,7 +75,7 @@ export interface GetChartBlueprintOutput {
   allFrameworksAvailable: ['vanilla', 'astro', 'react', 'vue', 'svelte'];
 }
 
-const CATEGORY_DEFAULT_MAP: Record<string, string> = {
+const CATEGORY_DEFAULT_MAP: Record<string, string> = Object.assign(Object.create(null), {
   area: 'area-default',
   bar: 'bar-default',
   line: 'line-default',
@@ -82,9 +83,9 @@ const CATEGORY_DEFAULT_MAP: Record<string, string> = {
   radar: 'radar-default',
   radial: 'radial-default',
   tooltip: 'tooltip-default',
-};
+});
 
-const CHART_ALIASES: Record<string, string> = {
+const CHART_ALIASES: Record<string, string> = Object.assign(Object.create(null), {
   'radial-gauge': 'radial-half',
   gauge: 'radial-half',
   'radial-semi': 'radial-half',
@@ -93,7 +94,7 @@ const CHART_ALIASES: Record<string, string> = {
   sparkline: 'area-linear',
   gradient: 'area-gradient',
   stacked: 'area-stacked',
-};
+});
 
 function applyThemeTokens(text: string, themeTokens?: Record<string, string>): string {
   if (!themeTokens || Object.keys(themeTokens).length === 0) return text;
@@ -119,6 +120,15 @@ function applyThemeTokensToOptions(
   } catch {
     return options;
   }
+}
+
+/** Over the stage budget the mount code is sent once; mountCode can embed the markup too. */
+export function fitChartBlueprintOutput(out: GetChartBlueprintOutput): GetChartBlueprintOutput {
+  const fits = (value: unknown) => byteLength(JSON.stringify(value)) <= DEFAULT_STAGE_MAX_BYTES;
+  if (fits(out)) return out;
+  const fitted = { ...out, code: 'see mountCode' };
+  if (!fits(fitted) && out.mountCode.includes(out.html)) fitted.html = 'see mountCode';
+  return fitted;
 }
 
 export function runGetChartBlueprint(input: GetChartBlueprintInput = {}): GetChartBlueprintOutput {

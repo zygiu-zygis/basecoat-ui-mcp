@@ -163,3 +163,31 @@ test('owned source files contain zero network imports and zero http(s):// litera
   }
   assert(walkTsFiles(join(root, 'src')).length > 0);
 });
+
+test('build_page sends a template id as pageId, anything else as intent, and asks for the guidance topics', async () => {
+  const server = createServer(root);
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'build-page-test', version: '1.0.0' });
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  try {
+    const text = async (pageType: string) => {
+      const { messages } = await client.getPrompt({ name: 'build_page', arguments: { pageType } });
+      return (messages[0]!.content as { text: string }).text;
+    };
+    const template = await text('admin-dashboard');
+    assert.match(template, /basecoat_page_architect \{ pageId: "admin-dashboard" \} for scaffold \+ antiSlopRequirements/);
+
+    const other = await text('auth-split-flow');
+    assert.match(other, /basecoat_page_architect \{ intent: "auth-split-flow" \}/);
+    // list: true filters by substring, so a non-template intent would list nothing.
+    assert.match(other, /\{ list: true \} browses page ids/);
+    assert.doesNotMatch(other, /antiSlopRequirements/);
+
+    assert.match(other, /\{ topic: "anti-slop" \}.*\{ topic: "composition" \}/);
+    assert.doesNotMatch(other, /trend: true/);
+  } finally {
+    await client.close();
+    await server.close();
+  }
+});

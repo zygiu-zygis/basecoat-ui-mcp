@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import { byteLength, DEFAULT_STAGE_MAX_BYTES } from './budget.js';
 
 export interface ComponentStackItem {
   id: string;
@@ -87,17 +88,17 @@ export const composeStackInputShape = {
     ])
     .optional()
     .describe(
-      'Ordered list or record of component stack IDs to hydrate into the shell slots (e.g., ["kpi-4-col", "area-chart-overview", "data-table-full-crud", "recent-sales-feed", "detail-drawer"]). Also accepts category shorthands: "kpi", "chart", "table", "form", "overlay".',
+      'Ordered list or record of component stack IDs to hydrate into the shell slots (e.g., ["kpi-4-col", "area-chart-overview", "data-table-full-crud", "recent-sales-feed"]). Also accepts category shorthands: "kpi", "chart", "table", "form", "overlay".',
     ),
   environment: z
     .enum(['html', 'astro', 'react', 'vue', 'svelte'])
     .optional()
-    .describe('Target output environment/framework. Defaults to html.'),
+    .describe('Markup stays HTML; this only changes controllerScript delivery. Defaults to html.'),
   title: z
     .string()
     .max(120)
     .optional()
-    .describe('Optional workspace/page title to inject into the shell header.'),
+    .describe('Shell header title. Without headerId, sidebar-16, topbar-shell and the saas-multi-tenant, saas-settings-billing, saas-inbox-triage and editorial-portal shells ignore it.'),
   density: z
     .enum(['compact', 'standard', 'comfortable'])
     .optional()
@@ -105,7 +106,7 @@ export const composeStackInputShape = {
   includeController: z
     .boolean()
     .optional()
-    .describe('When true, append canonical Basecoat <script> imports (basecoat-css/basecoat + granular modules), expose controllerScript, and deduplicate #toaster.'),
+    .describe('When true, append Basecoat scripts (html: script src tags; other environments: imports) and expose controllerScript.'),
   list: z
     .boolean()
     .optional()
@@ -144,7 +145,7 @@ export interface ComposeStackListOutput {
   nextStep: string;
 }
 
-const STACK_ALIASES: Record<string, string> = {
+const STACK_ALIASES: Record<string, string> = Object.assign(Object.create(null), {
   'kpi-4-col': 'kpi-4-col',
   'kpi-4-col-delta': 'kpi-4-col-delta',
   'area-chart-overview': 'area-chart-overview',
@@ -176,9 +177,9 @@ const STACK_ALIASES: Record<string, string> = {
   toolbar: 'saas-filter-command-toolbar-stack',
   preferences: 'saas-profile-preferences-form-stack',
   audit: 'saas-audit-log-inspector-stack',
-};
+});
 
-const CANONICAL_SLOT_MAP: Record<string, string> = {
+const CANONICAL_SLOT_MAP: Record<string, string> = Object.assign(Object.create(null), {
   'kpi-4-col': 'kpi',
   'kpi-4-col-delta': 'kpi',
   'kpi-sparkline-grid': 'kpi',
@@ -240,9 +241,9 @@ const CANONICAL_SLOT_MAP: Record<string, string> = {
   header: 'header',
   'saas-filter-command-toolbar-stack': 'header',
   toolbar: 'header',
-};
+});
 
-const SLOT_CANDIDATES: Record<string, string[]> = {
+const SLOT_CANDIDATES: Record<string, string[]> = Object.assign(Object.create(null), {
   kpi: ['kpi', 'metrics', 'billing'],
   metrics: ['metrics', 'kpi', 'billing'],
   chart: ['chart', 'charts', 'stream'],
@@ -256,7 +257,7 @@ const SLOT_CANDIDATES: Record<string, string[]> = {
   forms: ['forms', 'form', 'onboarding'],
   header: ['header', 'topbar', 'toolbar'],
   topbar: ['topbar', 'header', 'toolbar'],
-};
+});
 
 function resolveStack(idOrAlias: string): ComponentStackItem | undefined {
   const normalized = idOrAlias.toLowerCase();
@@ -268,28 +269,20 @@ function resolveStack(idOrAlias: string): ComponentStackItem | undefined {
   );
 }
 
-function replaceSlot(
-  html: string,
-  slotName: string,
-  replacementHtml: string,
-): { html: string; replaced: boolean } {
+function findSlot(html: string, slotName: string): [start: number, end: number] | undefined {
+  const escaped = slotName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const regex = new RegExp(
-    `<([a-zA-Z0-9\\-]+)([^>]*\\bdata-slot=["']${slotName}["'][^>]*)>`,
+    `<([a-zA-Z0-9\\-]+)([^>]*\\bdata-slot=["']${escaped}["'][^>]*)>`,
     'i',
   );
   const match = regex.exec(html);
-  if (!match) return { html, replaced: false };
+  if (!match) return undefined;
 
   const startIndex = match.index;
   const tagName = match[1]!.toLowerCase();
   const startTagEnd = startIndex + match[0].length;
 
-  if (match[0].endsWith('/>')) {
-    return {
-      html: html.slice(0, startIndex) + replacementHtml + html.slice(startTagEnd),
-      replaced: true,
-    };
-  }
+  if (match[0].endsWith('/>')) return [startIndex, startTagEnd];
 
   let depth = 1;
   const openOrClose = new RegExp(`<\/${tagName}[^>]*>|<${tagName}\\b[^>]*>`, 'gi');
@@ -299,29 +292,45 @@ function replaceSlot(
   while ((tagMatch = openOrClose.exec(html)) !== null) {
     if (tagMatch[0].startsWith('</')) {
       depth--;
-      if (depth === 0) {
-        const endIndex = tagMatch.index + tagMatch[0].length;
-        return {
-          html: html.slice(0, startIndex) + replacementHtml + html.slice(endIndex),
-          replaced: true,
-        };
-      }
+      if (depth === 0) return [startIndex, tagMatch.index + tagMatch[0].length];
     } else {
       if (!tagMatch[0].endsWith('/>')) depth++;
     }
   }
 
-  return { html, replaced: false };
+  return undefined;
 }
 
-function replaceAnySlot(
+/**
+ * Puts a stack into the first matching slot. A region that overlaps an already placed
+ * stack is kept and the new stack goes after it, in call order.
+ */
+function placeInSlot(
   html: string,
   slotNames: string[],
-  replacementHtml: string,
+  stackHtml: string,
+  placed: readonly string[],
 ): { html: string; replaced: boolean } {
   for (const name of slotNames) {
-    const res = replaceSlot(html, name, replacementHtml);
-    if (res.replaced) return res;
+    // main-content is <main> itself: the caller only ever inserts inside it.
+    if (name.toLowerCase() === 'main-content') continue;
+    const region = findSlot(html, name);
+    if (!region) continue;
+    let [start, end] = region;
+    let taken = false;
+    for (const prev of placed) {
+      const at = html.indexOf(prev);
+      if (at !== -1 && at < end && at + prev.length > start) {
+        end = Math.max(end, at + prev.length);
+        taken = true;
+      }
+    }
+    if (!taken) {
+      return { html: html.slice(0, start) + stackHtml + html.slice(end), replaced: true };
+    }
+    let next: string | undefined;
+    while ((next = placed.find(prev => html.startsWith(prev, end + 1)))) end += 1 + next.length;
+    return { html: `${html.slice(0, end)}\n${stackHtml}${html.slice(end)}`, replaced: true };
   }
   return { html, replaced: false };
 }
@@ -409,15 +418,46 @@ function buildControllerScript(jsDeps: readonly string[], environment: string): 
   for (const dep of jsDeps) {
     const bare = dep.replace(/^basecoat-css\//, '').replace(/\.min\.js$|\.js$/, '');
     if (bare && bare !== 'basecoat' && bare !== 'all') {
-      modules.add(`basecoat-css/${bare}`);
+      modules.add(bare);
     }
   }
-  if (jsDeps.length === 0 && modules.size === 0) return undefined;
-  const imports = ['import "basecoat-css/basecoat";', ...[...modules].sort().map(m => `import "${m}";`)];
+  if (jsDeps.length === 0) return undefined;
+  const names = ['basecoat', ...[...modules].sort()];
+  // A classic page script cannot hold bare import statements.
+  if (environment === 'html') {
+    return names.map(n => `<script src="/assets/${n}.min.js" defer></script>`).join('\n');
+  }
+  const imports = names.map(n => `import "basecoat-css/${n}";`);
   if (environment === 'react') {
     return `// Mount once client-side in effect:\n${imports.join('\n')}`;
   }
   return `<script>\n${imports.map(line => `  ${line}`).join('\n')}\n</script>`;
+}
+
+/**
+ * Keeps a composition inside the stage budget without cutting it: drops the stack list,
+ * then line indentation, then refuses.
+ */
+export function fitComposeStackOutput(
+  out: ComposeStackOutput | ComposeStackListOutput,
+): ComposeStackOutput | ComposeStackListOutput {
+  const size = (value: unknown) => byteLength(JSON.stringify(value));
+  if (!('html' in out) || size(out) <= DEFAULT_STAGE_MAX_BYTES) return out;
+  const fitted = {
+    ...out,
+    availableStacksByCategory: {},
+    nextStep: `${out.nextStep} Stack list omitted for size; list=true returns it.`,
+  };
+  if (size(fitted) > DEFAULT_STAGE_MAX_BYTES) {
+    // <pre> and <textarea> keep their whitespace.
+    fitted.html = fitted.html.replace(/(<(pre|textarea)\b[\s\S]*?<\/\2>)|^[ \t]+/gim, (_match, kept?: string) => kept ?? '');
+  }
+  if (size(fitted) > DEFAULT_STAGE_MAX_BYTES) {
+    throw new Error(
+      `Composed page is ${size(fitted)} bytes, over the ${DEFAULT_STAGE_MAX_BYTES} byte limit. Pass at most 4 stacks per call.`,
+    );
+  }
+  return fitted;
 }
 
 export function runComposeStack(input: ComposeStackInput & { list: true }): ComposeStackListOutput;
@@ -523,15 +563,18 @@ export function runComposeStack(input: ComposeStackInput): ComposeStackOutput | 
   const fsmContracts = new Set<string>(shell.fsmContracts);
   const jsDependencies = new Set<string>(shell.dependencies?.js ?? []);
 
+  const placed: string[] = [];
+
   // Hydrate header if specified
   if (headerStack) {
-    const headerReplace = replaceSlot(composedHtml, 'header', headerStack.html);
+    const headerReplace = placeInSlot(composedHtml, ['header'], headerStack.html, placed);
     if (headerReplace.replaced) {
       composedHtml = headerReplace.html;
     } else {
       const headerInsert = insertInsideSlot(composedHtml, 'main-content', headerStack.html);
       if (headerInsert.inserted) composedHtml = headerInsert.html;
     }
+    placed.push(headerStack.html);
     appliedStacks.push(headerStack.id);
     for (const c of headerStack.components) componentsUsed.add(c);
     for (const f of headerStack.fsmContracts) fsmContracts.add(f);
@@ -560,7 +603,11 @@ export function runComposeStack(input: ComposeStackInput): ComposeStackOutput | 
       itemsToHydrate.push({ targetSlot: slot, stackId: rawStackId });
     }
   } else if (typeof effectiveStacks === 'object') {
-    for (const [slot, rawStackId] of Object.entries(effectiveStacks)) {
+    const entries = Object.entries(effectiveStacks);
+    if (input.stack && !promotedShellId) {
+      entries.unshift([CANONICAL_SLOT_MAP[input.stack.toLowerCase()] ?? 'main-content', input.stack]);
+    }
+    for (const [slot, rawStackId] of entries) {
       itemsToHydrate.push({ targetSlot: slot, stackId: rawStackId });
     }
   }
@@ -577,12 +624,16 @@ export function runComposeStack(input: ComposeStackInput): ComposeStackOutput | 
       );
     }
 
+    if (stack.category === 'shell-stacks') {
+      throw new Error(`"${stack.id}" is a shell ID: pass it as shellId, not in stacks.`);
+    }
+
     const candidateSlots =
       SLOT_CANDIDATES[targetSlot.toLowerCase()] ??
       (stack.slotTarget ? [targetSlot, stack.slotTarget] : [targetSlot]);
 
     if (targetSlot === 'drawer' || targetSlot === 'overlay' || stack.slotTarget === 'overlays') {
-      const slotReplace = replaceAnySlot(composedHtml, candidateSlots, stack.html);
+      const slotReplace = placeInSlot(composedHtml, candidateSlots, stack.html, placed);
       if (slotReplace.replaced) {
         composedHtml = slotReplace.html;
       } else {
@@ -604,7 +655,7 @@ export function runComposeStack(input: ComposeStackInput): ComposeStackOutput | 
         }
       }
     } else {
-      const slotReplace = replaceAnySlot(composedHtml, candidateSlots, stack.html);
+      const slotReplace = placeInSlot(composedHtml, candidateSlots, stack.html, placed);
       if (slotReplace.replaced) {
         composedHtml = slotReplace.html;
       } else {
@@ -627,6 +678,7 @@ export function runComposeStack(input: ComposeStackInput): ComposeStackOutput | 
       }
     }
 
+    placed.push(stack.html);
     appliedStacks.push(stack.id);
     for (const c of stack.components) componentsUsed.add(c);
     for (const f of stack.fsmContracts) fsmContracts.add(f);
@@ -635,15 +687,16 @@ export function runComposeStack(input: ComposeStackInput): ComposeStackOutput | 
 
   // Inject title if specified
   if (input.title) {
+    const title = input.title.replace(/[&<>"]/g, c => (c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : '&quot;'));
     if (/<span class="font-medium text-foreground">[^<]+<\/span>/i.test(composedHtml)) {
       composedHtml = composedHtml.replace(
         /<span class="font-medium text-foreground">[^<]+<\/span>/i,
-        `<span class="font-medium text-foreground">${input.title}</span>`,
+        () => `<span class="font-medium text-foreground">${title}</span>`,
       );
     } else if (/<h1[^>]*>[^<]+<\/h1>/i.test(composedHtml)) {
       composedHtml = composedHtml.replace(
         /<h1([^>]*)>[^<]+<\/h1>/i,
-        `<h1$1>${input.title}</h1>`,
+        (_match, attrs: string) => `<h1${attrs}>${title}</h1>`,
       );
     }
   }

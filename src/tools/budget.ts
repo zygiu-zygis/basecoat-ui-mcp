@@ -4,10 +4,6 @@
 export const MAX_DETAIL_BYTES = 1999;
 export const DEFAULT_STAGE_MAX_BYTES = 24_000;
 
-const TRUNCATION_SUFFIX = '\n... [truncated]';
-export const TRUNCATION_ACTION_HINT =
-  '\nHint: narrow with filter, limit, section, or cursor parameters to reduce payload.';
-
 const encoder = new TextEncoder();
 
 export function byteLength(text: string): number {
@@ -30,30 +26,6 @@ export function assertDetailBudget(value: unknown): void {
   if (responseBytes(value) > MAX_DETAIL_BYTES) {
     throw new Error('Component response exceeds 1999 UTF-8 bytes; shorten the registry template before serving it.');
   }
-}
-
-export function truncateToBytes(text: string, maxBytes: number): string {
-  if (byteLength(text) <= maxBytes) {
-    return text;
-  }
-
-  const suffixBytes = byteLength(TRUNCATION_SUFFIX);
-  if (maxBytes <= suffixBytes) {
-    return TRUNCATION_SUFFIX.slice(0, Math.max(0, maxBytes));
-  }
-
-  const budget = maxBytes - suffixBytes;
-  let low = 0;
-  let high = text.length;
-  while (low < high) {
-    const mid = Math.ceil((low + high) / 2);
-    if (byteLength(text.slice(0, mid)) <= budget) {
-      low = mid;
-    } else {
-      high = mid - 1;
-    }
-  }
-  return text.slice(0, low) + TRUNCATION_SUFFIX;
 }
 
 function largestArrayRef(
@@ -116,7 +88,7 @@ export function toMCPJsonText(
     if (target !== null && typeof target === 'object' && !Array.isArray(target)) {
       const rec = target as Record<string, unknown>;
       rec.truncated = true;
-      rec.hint = 'Narrow with filter, limit, section, or cursor parameters to reduce payload.';
+      rec.hint = 'Trimmed to fit the byte limit: ask for less per call (one category or id, fewer files).';
     }
   };
 
@@ -149,21 +121,4 @@ export function toMCPJsonText(
     return serialized;
   }
   return JSON.stringify({ truncated: true });
-}
-
-export function toMCPText(
-  serialized: string,
-  maxBytes: number = DEFAULT_STAGE_MAX_BYTES,
-  options?: { jsonStructured?: unknown },
-): string {
-  if (options?.jsonStructured !== undefined) {
-    return toMCPJsonText(options.jsonStructured, maxBytes);
-  }
-
-  const hintBytes = byteLength(TRUNCATION_ACTION_HINT);
-  const room = maxBytes - hintBytes;
-  if (room <= 0 || byteLength(serialized) <= room) {
-    return byteLength(serialized) <= maxBytes ? serialized : truncateToBytes(serialized, maxBytes);
-  }
-  return truncateToBytes(serialized, room) + TRUNCATION_ACTION_HINT;
 }

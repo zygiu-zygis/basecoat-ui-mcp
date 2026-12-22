@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { CANONICAL_TOOLS, TOOL_ALIASES, createServer } from '../src/server/index.js';
@@ -9,6 +10,7 @@ import { runListCharts } from '../src/tools/list-charts.js';
 import { runGetChartBlueprint } from '../src/tools/get-chart-blueprint.js';
 import { runRulesEnforcer } from '../src/tools/rules-enforcer.js';
 import { runComposeStack } from '../src/tools/compose-stack.js';
+import { runSetupConfig } from '../src/tools/setup-config.js';
 import { handleGetMacroBlock } from '../src/macros/tools.js';
 
 test('Poka-Yoke: empty {} calls return catalog summaries or sensible defaults without throwing', async () => {
@@ -177,5 +179,105 @@ test('Poka-Yoke: ListTools exposes exact 22 canonical tools and CallTool execute
   } finally {
     await client.close();
     await server.close();
+  }
+});
+
+async function withClient(run: (call: (name: string, args: Record<string, unknown>) => Promise<{ isError: boolean; text: string }>) => Promise<void>) {
+  const server = createServer(process.cwd());
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: 'poka-yoke-test', version: '1.0.0' });
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  try {
+    await run(async (name, args) => {
+      const res = await client.callTool({ name, arguments: args });
+      return { isError: res.isError === true, text: (res.content as Array<{ text: string }>)[0]!.text };
+    });
+  } finally {
+    await client.close();
+    await server.close();
+  }
+}
+
+test('Poka-Yoke: Object.prototype member names are ordinary unknown input, never a crash or a match', async () => {
+  await withClient(async call => {
+    for (const key of ['constructor', '__proto__']) {
+      const cases: Array<[tool: string, args: Record<string, unknown>, expected: RegExp]> = [
+        ['search_components', { intent: `form ${key}` }, /"id":"field"|"id":"input"|"id":"form"/],
+        ['basecoat_get_chart_blueprint', { chartId: key }, /Unknown chart ID/],
+        ['basecoat_page_architect', { pageId: key }, /Unknown pageId/],
+        ['basecoat_page_architect', { intent: key }, /"matched":false/],
+        ['basecoat_page_architect', { recipe: key }, /"matched":false/],
+        ['basecoat_creative_director', { topic: key }, /Unknown topic/],
+        ['basecoat_compose_stack', { stacks: [key] }, /Unknown stack ID/],
+        // zod drops a literal "__proto__" record key before the tool sees it.
+        ['basecoat_compose_stack', { stacks: { constructor: 'kpi-4-col' } }, /"appliedStacks":\["kpi-4-col"\]/],
+        ['basecoat_setup_config', { components: [key] }, /Unknown component/],
+        ['basecoat_component_syntax', { component: key }, /Unknown component: \S+\.(?! .*macro block)/],
+        ['basecoat_component_syntax', { component: key, state: 'open' }, /Unknown component/],
+        ['get_component_details', { id: key }, /Unknown component/],
+      ];
+      for (const [tool, args, expected] of cases) {
+        // A literal "__proto__" record key has to survive object spread, so build it through JSON.
+        const { text } = await call(tool, JSON.parse(JSON.stringify(args)));
+        assert.match(text, expected, `${tool} ${JSON.stringify(args)}: ${text.slice(0, 160)}`);
+        assert.doesNotMatch(text, /is not a function|is not iterable|native code|macro block ID/, `${tool} ${key}`);
+      }
+    }
+  });
+});
+
+test('Poka-Yoke: an unknown key inside a list entry is reported with its path', async () => {
+  await withClient(async call => {
+    const { isError, text } = await call('basecoat_quality_inspector', { snippets: [{ name: 'x', code: '<div></div>' }] });
+    assert.equal(isError, true);
+    assert.match(text, /snippets\.0: unknown key "name"/);
+    assert.doesNotMatch(text, /Valid parameters/);
+  });
+});
+
+test('Poka-Yoke: setup_config refuses ids it would otherwise drop', () => {
+  assert.throws(() => runSetupConfig({ components: ['buton', 'card'] }), /Unknown component "buton".*button/);
+  assert.throws(() => runSetupConfig({ name: 'nxtjs' }), /Unknown framework or style pack "nxtjs".*nextjs/);
+  assert.equal(runSetupConfig({ id: 'react' }).framework, 'nextjs');
+  assert.equal(runSetupConfig({ name: 'mira' }).stylePack, 'mira');
+  assert.deepEqual(runSetupConfig({ components: ['pagination', 'toggle-group', 'card'] }).granularComponents, ['button', 'card']);
+  assert.deepEqual(runSetupConfig({ components: ['metric-card', 'sidebar-shell'] }).granularComponents, ['badge', 'button', 'card', 'sidebar']);
+  for (const [alias, files] of [
+    ['kpi-card', ['badge', 'card']],
+    ['metrics-card', ['badge', 'card']],
+    ['metrics-summary', ['badge', 'card']],
+    ['datatable', ['table']],
+    ['sidebar-dashboard-shell', ['button', 'sidebar']],
+  ] as const) {
+    assert.deepEqual(runSetupConfig({ components: [alias] }).granularComponents, files, alias);
+  }
+  for (const { id } of getComponentDetails().components) {
+    assert.doesNotThrow(() => runSetupConfig({ components: [id] }), id);
+  }
+});
+
+test('setup_config snippets honour components, the dark script switch and the stored system mode', () => {
+  for (const framework of ['astro', 'vanilla', 'nextjs', 'sveltekit', 'vite', 'htmx', 'php', 'wordpress'] as const) {
+    const lean = runSetupConfig({ framework, components: ['button', 'card'], includeDarkThemeScript: false });
+    assert(!lean.frameworkSetup.includes('@import "basecoat-css/vega";'), `${framework} imports the full pack`);
+    assert(!lean.frameworkSetup.includes('themeMode'), `${framework} embeds the dark script`);
+    assert.equal(lean.themeBootstrapScript, '');
+    const dark = runSetupConfig({ framework });
+    assert.match(dark.frameworkSetup, framework === 'nextjs' ? /m!=='light'&&/ : /themeMode/);
+    assert.doesNotMatch(dark.frameworkSetup, /!m ?&&/, `${framework} ignores the stored system mode`);
+  }
+  const next = runSetupConfig({ framework: 'nextjs' }).frameworkSetup;
+  assert(next.includes('<body className=') && !next.includes('<body class='));
+
+  const { themeBootstrapScript } = runSetupConfig({});
+  for (const [stored, expected] of [['system', true], [null, true], ['light', false]] as const) {
+    let dark: boolean | undefined;
+    runInNewContext(/<script>([\s\S]*?)<\/script>/.exec(themeBootstrapScript)![1]!, {
+      localStorage: { getItem: () => stored },
+      window: { matchMedia: () => ({ matches: true }) },
+      document: { documentElement: { classList: { toggle: (_name: string, on: boolean) => { dark = on; } } } },
+    });
+    assert.equal(dark, expected, `stored themeMode ${stored} on a dark OS`);
   }
 });

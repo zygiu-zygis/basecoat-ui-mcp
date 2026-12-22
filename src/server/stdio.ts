@@ -105,8 +105,9 @@ async function callOneShot(
     console.log(text);
     if (failOnInvalidReport) {
       try {
-        const parsed = JSON.parse(text) as { failedCount?: number };
-        if (typeof parsed.failedCount === 'number' && parsed.failedCount > 0) return 1;
+        // A batch report counts failures; a single-file report carries `passed`.
+        const parsed = JSON.parse(text) as { failedCount?: number; passed?: boolean };
+        if (parsed.passed === false || (typeof parsed.failedCount === 'number' && parsed.failedCount > 0)) return 1;
       } catch {
         // Non-JSON output is treated as exited cleanly.
       }
@@ -254,7 +255,7 @@ async function main() {
         ...(scope ? { scope } : {}),
         ...(cms ? { cms: true } : {}),
       };
-      process.exitCode = await callOneShot(projectRoot, 'basecoat_quality_inspector', toolArgs);
+      process.exitCode = await callOneShot(projectRoot, 'basecoat_quality_inspector', toolArgs, true);
       return;
     }
 
@@ -271,7 +272,7 @@ async function main() {
         ...(scope ? { scope } : {}),
         ...(cms ? { cms: true } : {}),
       };
-      process.exitCode = await callOneShot(projectRoot, 'basecoat_quality_inspector', toolArgs);
+      process.exitCode = await callOneShot(projectRoot, 'basecoat_quality_inspector', toolArgs, true);
       return;
     }
 
