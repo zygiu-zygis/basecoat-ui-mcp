@@ -239,6 +239,7 @@ test('Poka-Yoke: an unknown key inside a list entry is reported with its path', 
 test('Poka-Yoke: setup_config refuses ids it would otherwise drop', () => {
   assert.throws(() => runSetupConfig({ components: ['buton', 'card'] }), /Unknown component "buton".*button/);
   assert.throws(() => runSetupConfig({ name: 'nxtjs' }), /Unknown framework or style pack "nxtjs".*nextjs/);
+  assert.equal(runSetupConfig({ name: ' wordpress ' }).framework, 'wordpress');
   assert.equal(runSetupConfig({ id: 'react' }).framework, 'nextjs');
   assert.equal(runSetupConfig({ name: 'mira' }).stylePack, 'mira');
   assert.deepEqual(runSetupConfig({ components: ['pagination', 'toggle-group', 'card'] }).granularComponents, ['button', 'card']);

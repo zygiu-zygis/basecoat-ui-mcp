@@ -32,3 +32,6 @@ paths:
 - **2026-12-22 Stale generators**: Never run `scripts/build-catalogs.mjs` (writes 41 stacks over the current 62) or `scripts/ingest-shadcn-blocks.mjs` (fetches `ui.shadcn.com`, broken). Edit `component-stacks.json` directly.
 - **2026-12-22 Secret scan and CSS tokens**: Variables named `token` in `src/tools/*.ts` also trip the commit hook. Mark the line `// secret-scan: ignore (<reason>)`; do not rename code to pass it.
 - **2026-12-22 Timing tests**: Assert on `process.cpuUsage()`, not wall clock. A loaded machine turned a wall-clock limit red.
+- **2026-12-22 Loops in tests**: A test that asserts inside a loop over regex matches also asserts the match count. One catalog check had a single match and would have passed on zero.
+- **2026-12-22 Parser changes**: Compare old and new `parseHtmlWithDiagnostics` on odd but valid input (`// src/*` in a handler, `<Img>` without a closer, `<?` in an attribute). The project corpus was green while these three hid the rest of a file or raised a false warning.
+- **2026-12-22 Performance limits**: CPU time also moves with load: the same old code took 1357 ms and 3498 ms on one input. A timing test needs an input on which the old code is far over the limit.

@@ -12,6 +12,15 @@ const content = stacksCatalog.stacks.filter(s => s.category !== 'shell-stacks');
 const bare = (html: string) => html.replace(/<div\b[^>]*\bid="toaster"[^>]*>[\s\S]*?<\/div>\s*/g, '');
 const stackHtml = (id: string) => bare(stacksCatalog.stacks.find(s => s.id === id)!.html);
 
+test('a stack listed several times keeps every copy when another stack follows', () => {
+  const [d, g] = ['date-range-export-header', 'agent-composer-attachments-stack'];
+  const out = runComposeStack({ shellId: 'saas-multi-tenant-shell', stacks: { main: d!, kpi: d!, table: d!, 'recent-sales': g!, metrics: g! } });
+  for (const id of [d!, g!]) {
+    const copies = bare(out.html).split(stackHtml(id)).length - 1;
+    assert.equal(copies, out.appliedStacks.filter(applied => applied === id).length, id);
+  }
+});
+
 test('two stacks aimed at one slot are both kept, on every shell', () => {
   const lost: string[] = [];
   for (const shell of shells) {

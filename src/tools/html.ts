@@ -911,6 +911,12 @@ export function parseHtmlWithDiagnostics(
   const lineStarts = buildLineStarts(code);
   const lastPhpClose = code.lastIndexOf('?>');
   const lastCommentClose = code.lastIndexOf('*/');
+  const closingTags = new Map<string, number>();
+  const lastClosingTag = (name: string): number => {
+    let at = closingTags.get(name);
+    if (at === undefined) closingTags.set(name, (at = code.lastIndexOf(`</${name}>`)));
+    return at;
+  };
   let cursor = 0;
   const fm = /^\uFEFF?---\s*\r?\n[\s\S]*?\r?\n---\s*(?:\r?\n|$)/.exec(code);
   const frontmatterConsts = fm
@@ -995,8 +1001,10 @@ export function parseHtmlWithDiagnostics(
     let copied = start + 1;
     for (; end < code.length; end++) {
       const char = code[end]!;
-      const isPhp = char === '<' && code[end + 1] === '?' && end + 2 <= lastPhpClose;
-      const isComment = braces > 0 && !quote && char === '/' && code[end + 1] === '*' && code[end - 1] !== '\\' && end + 2 <= lastCommentClose;
+      // shortcut: a "?>" inside a PHP string ends the block, scan PHP strings if a real template needs it.
+      const isPhp = char === '<' && (code.startsWith('<?php', end) || code.startsWith('<?=', end)) && end + 2 <= lastPhpClose;
+      // A path such as src/* in a line comment is not an opener: a comment starts after a space or punctuation.
+      const isComment = braces > 0 && !quote && char === '/' && code[end + 1] === '*' && /[\s{}()[\],;:=>?&|]/.test(code[end - 1]!) && end + 2 <= lastCommentClose;
       if (isPhp || isComment) {
         const close = code.indexOf(isPhp ? '?>' : '*/', end + 2);
         cut += code.slice(copied, end) + (isPhp ? '{dynamic}' : ' ');
@@ -1186,7 +1194,8 @@ export function parseHtmlWithDiagnostics(
     nodeOffsets.push(start);
     // A trailing slash of an unquoted value (href=/lt/) does not close the tag; components are never void.
     const isSelfClosing = /\/\s*$/.test(raw) && !/=[^\s"'{}=]*\/\s*$/.test(raw);
-    const isComponent = /^[A-Z][a-z]/.test(opening?.[1] ?? '');
+    // <Link>...</Link> is a component; <Br> or <Img> without a closing tag is the void element.
+    const isComponent = VOID.has(tag) && /^[A-Z][a-z]/.test(opening?.[1] ?? '') && lastClosingTag(opening![1]!) > start;
     if (tag === 'script' || tag === 'style') {
       if (isSelfClosing) {
         node.content = '';

@@ -18,6 +18,19 @@ describe('HTML lexer', () => {
     assert.equal(nodes[0]!.column, 1);
   });
 
+  it('does not take a path or a lone "<?" in an attribute for a comment or a PHP block', () => {
+    const tags = (code: string) => parseHtml(code).map(node => node.tag);
+    assert.deepEqual(tags('<button onClick={() => {\n // see src/*\n go() }}>x</button><img src="x.png">{/* end */}'), ['button', 'img']);
+    assert.deepEqual(tags('<div title="a <? b">x</div><img src="x.png"><p>why?></p>'), ['div', 'img', 'p']);
+    assert.deepEqual(tags('<p data-x={a /* it\'s */ + b}>y</p><b>z</b>'), ['p', 'b']);
+  });
+
+  it('keeps a capitalised void tag without a closer void', () => {
+    const codes = (code: string) => parseHtmlWithDiagnostics(code).diagnostics.map(item => item.code);
+    assert.deepEqual(codes('<div><Img src="a.png" alt="a"><Br><p>x</p></div>'), []);
+    assert.deepEqual(codes('<div><Link to="/a">x</Link></div>'), []);
+  });
+
   it('ignores comments, frontmatter, and script/style markup strings', () => {
     const code = `---
 const example = '<div class="card">';

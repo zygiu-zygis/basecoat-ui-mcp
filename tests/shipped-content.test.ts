@@ -93,11 +93,16 @@ describe('shipped component stacks', () => {
   });
 
   it('keeps hover-revealed controls visible on keyboard focus', () => {
+    let found = 0;
     for (const stack of stacksCatalog.stacks) {
-      for (const [, classes] of stack.html.matchAll(/class="([^"]*\bopacity-0 group-hover:opacity-100[^"]*)"/g)) {
-        assert(classes!.includes('focus-visible:opacity-100'), `${stack.id}: ${classes}`);
+      for (const [, classes] of stack.html.matchAll(/class="([^"]*)"/g)) {
+        const names = classes!.split(/\s+/);
+        if (!names.includes('opacity-0') || !names.includes('group-hover:opacity-100')) continue;
+        found++;
+        assert(names.includes('focus-visible:opacity-100'), `${stack.id}: ${classes}`);
       }
     }
+    assert(found > 0, 'the catalog has no hover-revealed control to check');
   });
 });
 

@@ -532,7 +532,7 @@ ${script('<script>', '')}\`\`\``)}`;
 }
 
 export function runSetupConfig(input: SetupConfigInput = {}): SetupConfigOutput {
-  const identifier = (input.id ?? input.componentId ?? input.name ?? '').toLowerCase();
+  const identifier = (input.id ?? input.componentId ?? input.name ?? '').trim().toLowerCase();
   const KNOWN_FRAMEWORKS = ['astro', 'vanilla', 'nextjs', 'sveltekit', 'vite', 'htmx', 'php', 'wordpress'] as const;
   const KNOWN_STYLE_PACKS = ['vega', 'nova', 'maia', 'lyra', 'mira', 'luma', 'sera', 'rhea'] as const;
 

@@ -319,10 +319,12 @@ function placeInSlot(
     let [start, end] = region;
     let taken = false;
     for (const prev of placed) {
-      const at = html.indexOf(prev);
-      if (at !== -1 && at < end && at + prev.length > start) {
-        end = Math.max(end, at + prev.length);
-        taken = true;
+      // Every copy counts: the same stack may be placed twice.
+      for (let at = html.indexOf(prev); at !== -1; at = html.indexOf(prev, at + 1)) {
+        if (at < end && at + prev.length > start) {
+          end = Math.max(end, at + prev.length);
+          taken = true;
+        }
       }
     }
     if (!taken) {

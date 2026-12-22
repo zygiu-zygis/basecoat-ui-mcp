@@ -260,9 +260,10 @@ are not silently converted into Basecoat components.
 Layout contracts in `slots`, `ports`, `rules`, `layout`, and recipes are this
 project's curated macro layer. They are not supplied by shadcn or by MCP.
 
-`npm run sync -- --ref <40-character-commit-sha>` is the only supported network boundary.
-`scripts/ingest-shadcn-blocks.mjs` has no npm script, but it also fetches `ui.shadcn.com`.
+`scripts/ingest-shadcn-blocks.mjs` has no npm script, but it fetches `ui.shadcn.com`.
 It is an old, broken generator of macro authoring blocks; do not run it.
+
+`npm run sync -- --ref <40-character-commit-sha>` is the only supported network boundary.
 The command requires an explicit immutable commit SHA; it never resolves a moving
 `latest` source:
 
