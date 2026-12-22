@@ -156,7 +156,7 @@ test('cross-tool ergonomics: quality inspector stylePack/filePath, batch compone
   try {
     const fileRes = await client.callTool({
       name: 'basecoat_quality_inspector',
-      arguments: { filePath: 'tests/fixtures/offline-dashboard/src/pages/index.astro', stylePack: 'mira' },
+      arguments: { filePath: 'tests/fixtures/inspect-page.astro', stylePack: 'mira' },
     });
     assert.notEqual(fileRes.isError, true);
     const parsed = JSON.parse(((fileRes.content as Array<{ text: string }>)[0]!).text);
@@ -191,7 +191,7 @@ test('CLI one-shot flags --help, --call, and --inspect execute cleanly', () => {
 
   const inspOut = execFileSync(
     process.execPath,
-    [serverBin, '--inspect', join(root, 'tests/fixtures/offline-dashboard/src/pages/index.astro'), '--style-pack', 'mira'],
+    [serverBin, '--inspect', join(root, 'tests/fixtures/inspect-page.astro'), '--style-pack', 'mira'],
     { encoding: 'utf8' },
   );
   const insp = JSON.parse(inspOut);
