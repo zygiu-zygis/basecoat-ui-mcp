@@ -2,17 +2,39 @@
 
 Maintained by **Žygimantas Jasiulionis / Intellmedia**.
 
-## Unreleased
+## 2.4.0 - 2026-12-29
+
+### Added
+- **Basecoat UI 1.5.2 upstream sync** (`dcb9261d0909a5bb11d14caaf19b96c5088db31c`): JS-free `<nav class="tabs">` link navigation (`aria-current="page|true"`), `resizable` `group.refresh()` JS API and dynamic separator preservation, calendar `.cur-month` selector, and explicit per-side tooltip origin fix. Zero removed or renamed components, classes, `data-*` attributes, events, or exports.
+- **Dependency refresh**: `@modelcontextprotocol/sdk` `1.32.3`, `@types/node` `^22.20.8` (22.x line matching `engines.node >=22.14.0`), and `tsx` `^4.23.16` (`typescript` stays on `5.9.3`; TS 7.1.2 Go rewrite deferred to a separate PR).
 
 ### Fixed
 - **Static auditor**: fewer false contrast, emoji, React runtime, and chart container errors on valid markup; `<?php` and `<?=` inside a tag, Astro comments, and escaped HTML in scripts are read correctly; an unclosed tag or quoted attribute that swallows the rest of a file is an error; protocol-relative URLs and JavaScript module imports from a CDN count as `cdn-dependency`; class discovery stays inside `projectRoot` when a source directory is a symlink; hostile 256 KiB inputs no longer stall the audit.
+- **Session-mined validator & tool fixes**:
+  - `cms: true` allowlists standard WordPress/WooCommerce classes (`attachment-*`, `input-text`, `item-\d+`) to prevent false `invalid-basecoat-class` errors (M-01).
+  - `emoji-usage` masks HTML comments and `<script>`/`<style>` blocks and reports the offending codepoint (M-02).
+  - `basecoat_quality_inspector` includes per-rule violation counts and avoids duplicating `ariaOmissions`/`autoFixSuggestions` aliases inside tight `1,999 B` budgets (M-03, M-04).
+  - `basecoat_rules_enforcer` truncates at word boundaries with `truncated`/`next` cursor metadata (M-06).
+  - `basecoat_creative_director` truncates at word boundaries and labels `4px (p-1 / gap-1)` as `compact density only` (M-07).
+  - `<nav class="tabs">` link navigation no longer triggers false `missing-js-module` / `missing-js-runtime` warnings (M-09).
+  - `basecoat_component_syntax` inserts `data-state` before the self-closing `/>` on `slider` (M-10).
+  - Prose mentions like `useState(` inside HTML text no longer trigger `react-runtime` errors (M-11), and unclosed `<!--`, `<script>`, or `<style>` blocks are flagged instead of swallowing the rest of the file (M-12).
+  - `ValidateCompositionSchema` accepts the advertised `markup` alias (A-04), and `unknownParamError` caps Levenshtein edit distance to suppress unrelated `Did you mean` suggestions (A-05).
+- **Build & integrity gates**: `npm run build` cleans `dist/` before compiling to prevent stale leftover files (A-01; the 3 JSON files re-emitted by `tsc` are runtime-required static imports matching `src/`); `verify-catalog-counts.mjs` checks `markup_template` instead of nonexistent `templates.{html,astro}`, and `space-y-4` is replaced with `flex flex-col gap-4` in `data-table` and `FRM-04` (A-02).
 - **Macro sessions**: `begin_design` accepts `app-default` and every recipe name; `get_macro_block` pages every section; a patch replayed with its `operationId` returns the stored receipt; a revision conflict reports the current revision; session files over 16 MiB are refused with `FILE_TOO_LARGE`.
 - **Stage tools**: `basecoat_compose_stack` keeps every requested stack and never cuts markup at the 24,000 B budget; `basecoat_get_chart_blueprint` replies stay complete; `basecoat_component_syntax` returns the component script for React, Vue, and Svelte; `basecoat_setup_config` rejects an unknown framework instead of returning the Astro setup; `.vue` and `.svelte` files are no longer audited as React modules.
-- **Catalog & Skill Vault**: `sidebar-13`, `command-palette-dialog`, `multi-step-wizard-modal`, and `confirmation-alert-dialog` stay closed until opened and have a wired opener; skill examples that the auditor rejected are corrected against the registry; the dark-mode bootstrap follows the OS when `system` is stored.
+- **Catalog, Skill Vault & docs**: `sidebar-13`, `command-palette-dialog`, `multi-step-wizard-modal`, and `confirmation-alert-dialog` stay closed until opened and have a wired opener; `skills/basecoat/components/command.md` (`<div class="command">` with `command` recipe) and `alert.md` (`<h2>`/`<section>`) align with `src/registry/components.json` (M-13); skill examples that the auditor rejected are corrected against the registry; the dark-mode bootstrap follows the OS when `system` is stored; clarified single-file `basecoat_quality_inspector` (`1,999 B`) vs batch/Stage 1-4 (`24,000 B`) budgets (M-05), empty-`{}` `get_component_details` index exception (A-08), exact counts (`22` FSM recipes, `109` Skill Vault markdown files, A-09), and `basecoat_page_architect({ list: true })` over raw `basecoat://catalog/pages` (A-07).
 - **Rules & docs**: tool descriptions, prompts, rule files, and resource tables match the behavior of the server.
 
 ### Changed
 - The integrity gate counts catalog entries instead of trusting the declared totals.
+
+### Deferred
+- Negative margin alignment policy for optical utilities like `-ml-2` (M-08).
+- Chart catalog regeneration for `charts-catalog.json` / `list_charts` pagination (M-14).
+- Raw `basecoat://catalog/pages` 1.72 MiB resource payload (A-07; use `basecoat_page_architect({ list: true })` instead).
+- Upstream literal repository URL in `src/registry/schema.ts` validation schema (A-06).
+- TypeScript 7.1.2 Go compiler rewrite (kept on `5.9.3` for `v2.4.0`).
 
 ## 2.3.3 - 2026-12-18
 

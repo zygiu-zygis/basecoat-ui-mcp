@@ -4,15 +4,15 @@ The Basecoat MCP registry is an immutable, content-addressed catalog of componen
 
 ## Schema Version & Standards
 
-- **Pinned Upstream Version**: Basecoat `1.4.5` (commit `21df3387d96586bbc63d4329f619ad44ce6f3489`)
-- **Component Registry**: `src/registry/components.json` (71 curated components: 66 upstream Basecoat 1.4.5 primitives + 5 MCP-authored leaves `field-group`, `form`, `segmented-toggle`, `sonner`, `svg-area-chart`)
+- **Pinned Upstream Version**: Basecoat `1.5.2` (commit `dcb9261d0909a5bb11d14caaf19b96c5088db31c`)
+- **Component Registry**: `src/registry/components.json` (71 curated components: 66 upstream Basecoat 1.5.2 primitives + 5 MCP-authored leaves `field-group`, `form`, `segmented-toggle`, `sonner`, `svg-area-chart`)
 - **Components Catalog**: `src/data/catalog/components-catalog.json` (71 full entries with orientations, states, dependencies, templates, and rules)
 - **Macro Registry**: `src/macros/registry.snapshot.json` (storing layout blocks, slot targets, and compositional recipes)
-- **Semantics Registry**: `src/semantics/semantics.snapshot.json` (storing 20+ FSM recipes, state charts, and rhythm profiles)
+- **Semantics Registry**: `src/semantics/semantics.snapshot.json` (storing 22 FSM recipes, state charts, and rhythm profiles)
 
 ## Deterministic Compilation & Hash Verification
 
-Every upstream component doc, macro block, and recipe has a content-addressed SHA-256 hash. When a design session begins via `begin_design`, the server verifies the integrity of the registry against pinned snapshots. Every `get_component_details` and `basecoat_component_syntax` response is strictly bounded to `<= 1999` UTF-8 bytes across all 5 environments (`html`, `astro`, `react`, `vue`, `svelte`).
+Every upstream component doc, macro block, and recipe has a content-addressed SHA-256 hash. When a design session begins via `begin_design`, the server verifies the integrity of the registry against pinned snapshots. Single-component `get_component_details`, `get_component_html`, and `basecoat_component_syntax` responses are strictly bounded to `<= 1999` UTF-8 bytes across all 5 environments (`html`, `astro`, `react`, `vue`, `svelte`). Calling `get_component_details` or `get_component_html` with empty `{}` returns the 71-component summary index (~12.6 KB).
 
 ## Key Registry Entities
 

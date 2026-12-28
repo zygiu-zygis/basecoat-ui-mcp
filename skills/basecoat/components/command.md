@@ -6,49 +6,49 @@ description: Basecoat UI Command component reference, DOM anatomy, FSM states, a
 # Command (`command`)
 
 ## Overview & Intent
-Fast keyboard-driven command palette dialog with search filter and item groups.
+Fast keyboard-driven command palette menu with search filter (`<div class="command">`). For a modal palette, wrap `.command` inside `<dialog class="dialog command-dialog">` and control it with `showModal()`/`close()`.
 
 ## Anatomy & DOM Structure
 ```html
-<dialog class="dialog command-dialog max-w-lg w-full rounded-xl bg-popover p-0 shadow-2xl border border-border" data-state="closed" data-fsm-recipe="dialog" data-fsm-state="closed">
-  <div class="flex flex-col">
-    <div class="flex items-center border-b border-border px-3">
-      <svg data-icon="inline-start" class="text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input class="w-full bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground" placeholder="Type a command or search..." />
-    </div>
-    <div class="max-h-80 overflow-y-auto p-2 flex flex-col gap-1">
-      <div role="group" aria-label="Navigation">
-        <span class="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Navigation</span>
-        <div class="item flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm cursor-pointer hover:bg-muted">Dashboard</div>
-      </div>
-    </div>
+<div id="cmd" class="command" aria-label="Command menu" data-fsm-recipe="command" data-fsm-state="open">
+  <header>
+    <input type="text" id="cmd-input" aria-label="Search commands" placeholder="Search" autocomplete="off" autocorrect="off" spellcheck="false" aria-autocomplete="list" role="combobox" aria-expanded="true" aria-controls="cmd-menu" />
+  </header>
+  <div role="menu" id="cmd-menu" aria-orientation="vertical" data-empty="No results">
+    <div id="cmd-a" role="menuitem">Open</div>
+    <div id="cmd-b" role="menuitem" aria-disabled="true">Unavailable</div>
   </div>
-</dialog>
+</div>
 ```
 
 ## Variants & Modifiers
-Command dialog, inline embedded command list.
+Standalone inline `.command` (stays expanded), modal `<dialog class="dialog command-dialog">` wrapping `.command` (`showModal()`/`close()`). Disabled items use `aria-disabled="true"`.
 
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |
 |---|---|---|
-| closed | data-state="closed" | Initial state |
-| open | data-state="open" | Cmd+K shortcut invoked |
+| open | `data-fsm-recipe="command" data-fsm-state="open"` | Standalone expanded palette or opened modal dialog |
+| closed | `data-state="closed"` on `<dialog class="dialog command-dialog">` | Modal wrapper before Cmd+K / Escape dismiss |
+| active item | `aria-activedescendant` managed by `basecoat-css/command` | Arrow keys / pointer hover |
 
 ## `data-icon` Placement
-Search icon with data-icon="inline-start".
+Search icon with `data-icon="inline-start"`.
 
 ## Correct HTML Example
 ```html
-<dialog class="dialog command-dialog max-w-lg w-full rounded-xl bg-popover p-0 shadow-2xl border border-border" data-state="closed" data-fsm-recipe="dialog" data-fsm-state="closed">
-  <div class="flex items-center border-b border-border px-3">
-    <input class="w-full bg-transparent py-3 text-sm outline-none" placeholder="Search..." />
+<div id="cmd" class="command" aria-label="Command menu" data-fsm-recipe="command" data-fsm-state="open">
+  <header>
+    <input type="text" id="cmd-input" aria-label="Search commands" placeholder="Search" autocomplete="off" autocorrect="off" spellcheck="false" aria-autocomplete="list" role="combobox" aria-expanded="true" aria-controls="cmd-menu" />
+  </header>
+  <div role="menu" id="cmd-menu" aria-orientation="vertical" data-empty="No results">
+    <div id="cmd-open" role="menuitem">Open</div>
+    <div id="cmd-settings" role="menuitem">Settings</div>
   </div>
-</dialog>
+</div>
 ```
 
 ## Incorrect Anti-Pattern HTML Example
 ```html
-<!-- Anti-Pattern: Non-modal overlay lacking keyboard trap and escape dismiss -->
+<!-- Anti-Pattern: Non-modal overlay lacking keyboard trap, or listbox/option instead of menu/menuitem -->
 <div class="fixed top-20 left-1/2 -translate-x-1/2 bg-white p-4 shadow z-50">Search</div>
 ```

@@ -1,5 +1,5 @@
 ---
-description: Mandatory 4-Stage Intent-Driven Basecoat UI MCP workflow for layout architecture, rules enforcement, Kanso design direction, FSM component syntax, dashboard generation, and quality inspection (Basecoat 1.4.5, 71 components).
+description: Mandatory 4-Stage Intent-Driven Basecoat UI MCP workflow for layout architecture, rules enforcement, Kanso design direction, FSM component syntax, dashboard generation, and quality inspection (Basecoat 1.5.2, 71 components).
 paths:
   - "**/*.{html,astro,jsx,tsx,vue,svelte,php,js,ts}"
 ---
@@ -11,16 +11,16 @@ Always execute the 4-stage MCP toolchain before hand-writing Basecoat markup or 
 1. **Step 1: Consult `basecoat_setup_config` & `basecoat_page_architect` for Setup & Layout Structure**
    Generate framework setup (`astro`, `vanilla`, `nextjs`, `sveltekit`, `vite`, `htmx`, `php`, `wordpress`) and retrieve the target scaffold (`workspace-dashboard`, `auth-split-flow`, `workspace-detail`, `workspace-settings`, `data-records`, `auth-flow`, `marketing-pricing`) or macro block with explicit slot topology, container grid contracts, semantic HTML skeleton, and leaf component IDs.
 2. **Step 2: Verify Guidelines via `basecoat_rules_enforcer` & `basecoat_creative_director`**
-   - `basecoat_rules_enforcer`: Enforce strict Tailwind CSS v4 syntax (no `bg-opacity-*`, `flex-shrink-*`, `@tailwind` directives, or arbitrary dimensions like `w-[327px]`), FSM `data-state` / `data-fsm-*` bindings, Basecoat 1.4.5 attributes (`class="btn" data-variant="default"` instead of pre-1.0 `btn-primary`), semantic CSS variables (`--color-primary` / `--primary`, `--color-surface` / `--background`), and semantic HTML landmarks (`<header>`, `<main>`, `<nav>`, `<aside>`, `<footer>`).
+   - `basecoat_rules_enforcer`: Enforce strict Tailwind CSS v4 syntax (no `bg-opacity-*`, `flex-shrink-*`, `@tailwind` directives, or arbitrary dimensions like `w-[327px]`), FSM `data-state` / `data-fsm-*` bindings, Basecoat 1.5.2 attributes (`class="btn" data-variant="default"` instead of pre-1.0 `btn-primary`), semantic CSS variables (`--color-primary` / `--primary`, `--color-surface` / `--background`), and semantic HTML landmarks (`<header>`, `<main>`, `<nav>`, `<aside>`, `<footer>`).
    - `basecoat_creative_director`: Apply Kanso minimalism, 4px/8px optical rhythm (`gap-2`, `gap-4`, `gap-6`, `gap-12`), typography ladders (`text-3xl` -> `text-xl` -> `text-lg` -> `text-base` -> `text-sm text-muted-foreground` -> `text-xs`), border-contrast ratios, and 1px card ring rules (never add `border` to `.card`). `topic: "all"` is a digest of typography, whitespace, hierarchy, elevation, and the style pack: request every other topic (`anti-slop`, `composition`, `motion`, ...) by name.
 3. **Step 3: Retrieve Exact FSM Markup using `basecoat_compose_stack`, `basecoat_component_syntax`, & Chart Tools**
-   Request state-bound markup (`default`, `active`, `loading`, `disabled`, `open`, `closed`, `open/closed`) across all 71 Basecoat 1.4.5 components (including `attachment`, `bubble`, `code-block`, `direction`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`, plus native `<dialog class="sheet">` and `<dialog class="alert-dialog">`), compose component stacks, and fetch SVG/ApexCharts blueprints via `basecoat_list_charts` and `basecoat_get_chart_blueprint`.
+   Request state-bound markup (`default`, `active`, `loading`, `disabled`, `open`, `closed`, `open/closed`) across all 71 Basecoat 1.5.2 components (including `attachment`, `bubble`, `code-block`, `direction`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`, plus native `<dialog class="sheet">` and `<dialog class="alert-dialog">`), compose component stacks, and fetch SVG/ApexCharts blueprints via `basecoat_list_charts` and `basecoat_get_chart_blueprint`.
 4. **Step 4: Audit Final Code via `basecoat_quality_inspector` / `validate_composition`**
    Validate the complete HTML/Astro/PHP composition (or Antigravity `scratch/*.html` `filePaths`) to verify a `0-100` score (`grade: "A"`, `valid: true`), `syntaxViolations`, `ariaOmissions`, WCAG 2.1 / APCA contrast pairings, keyboard focus traps, `aria-expanded`/`aria-controls` bindings, and Modern Web Platform guards (`:user-invalid`, IME `!event.isComposing`, unnested `<form>`, plain `<summary>`, native `<dialog closedby="any">` without `role="dialog"`/`aria-modal`), applying all returned `autoFixSuggestions`. For rendered CMS/SSR live-page audits (WordPress/Drupal/Shopify), pass `scope: "main"`, `cms: true`, and optional `allowedOrigins` so host core/plugin embeds and same-origin site assets do not cause false positives.
 
 ---
 
-## Basecoat 1.4.5 Contract & Runtime Lifecycle
+## Basecoat 1.5.2 Contract & Runtime Lifecycle
 
 - **Buttons, Variants & Control Heights**: Always use `class="btn"` with `data-variant="default|secondary|destructive|outline|ghost|link"` and `data-size="xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg"`. Note Mira `.btn` heights (`xs=20px`, `sm=24px`, `default=28px`, `lg=32px`; `form-bar` height utility `h-9=36px`) vs Vega (`sm=32px`, `default=36px`, `lg=40px`) and match sibling `<input>`/`<select>` heights in flex/grid bars. Legacy pre-1.0 classes such as `btn-primary` or `btn-xs` are forbidden.
 - **Overlays & Drawers**: Use native `<dialog class="dialog">`, `<dialog class="alert-dialog">`, and `<dialog class="sheet">` (imported from `basecoat-css/drawer`).
@@ -58,7 +58,7 @@ Always execute the 4-stage MCP toolchain before hand-writing Basecoat markup or 
 - `dialog`: `<dialog class="dialog" data-state="closed" data-fsm-recipe="dialog" data-fsm-state="closed">`
 - `sheet`: `<dialog class="sheet" data-state="closed" data-fsm-recipe="sheet" data-fsm-state="closed">`
 - `dropdown-menu`: `<div class="dropdown-menu" data-state="closed">` with trigger `aria-expanded="false"` and `aria-controls`
-- `tabs`: `<div class="tabs" data-state="active" data-fsm-recipe="tabs" data-fsm-state="active">` with `role="tablist"` on its inner `<nav>`
+- `tabs`: `<div class="tabs" data-state="active" data-fsm-recipe="tabs" data-fsm-state="active">` with `role="tablist"` on its inner `<nav>` (or JS-free link navigation `<nav class="tabs"><a href="..." aria-current="page">...</a></nav>`, no `basecoat-css/tabs` import needed)
 - `accordion`: `<section class="accordion" data-state="closed">` using `<details>` and `<summary>`
 - `button` (submit): `<button type="submit" class="btn" data-variant="default" data-state="default">` transitioning to `data-state="loading"` with `disabled` attribute and inline SVG spinner
 - `sidebar`: `<aside class="sidebar" data-component="sidebar" data-state="expanded|collapsed">`

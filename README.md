@@ -5,7 +5,7 @@
 <h1 align="center">Basecoat UI MCP</h1>
 
 <p align="center">
-  <strong>Offline Model Context Protocol server for Basecoat UI 1.4.5 (shadcn/ui look without bundling or requiring React).</strong><br>
+  <strong>Offline Model Context Protocol server for Basecoat UI 1.5.2 (shadcn/ui look without bundling or requiring React).</strong><br>
   71 curated components (100% stack and blueprint coverage), 211 SaaS &amp; editorial page blueprints, 84 macro blocks, 62 stacks, 56 SVG/ApexCharts, 22 FSM recipes, 3 MCP prompts, and WCAG/APCA static audit for HTML, Astro, PHP/WordPress, JS, TS, Next.js, and Tailwind CSS 4.
 </p>
 
@@ -18,7 +18,7 @@
   <img src="https://img.shields.io/badge/Network-0KB_Offline-09090b?style=flat&logo=shield&logoColor=emerald" alt="Offline Safe" />
 </p>
 
-The canonical scoped npm package is `@intellmedia/basecoat-ui-mcp` (MCP Registry ID `io.github.zygiu-zygis/basecoat-ui-mcp`). The server exposes a deterministic, offline registry for AI coding agents instead of requiring clients to scrape documentation. It runs over local stdio with **zero runtime network requests**, bounded JSON responses (**<= 1,999 UTF-8 bytes** for component/macro/semantic lookups; structure-preserving **<= 24,000 UTF-8 bytes** for Stage 1-4 synthesis tools), strict Did-You-Mean parameter validation, and bounded lexical/heuristic static source validation. The host application remains responsible for rendering, data access, authentication, sessions, credentials, OAuth, captcha, and other runtime behavior.
+The canonical scoped npm package is `@intellmedia/basecoat-ui-mcp` (MCP Registry ID `io.github.zygiu-zygis/basecoat-ui-mcp`). The server exposes a deterministic, offline registry for AI coding agents instead of requiring clients to scrape documentation. It runs over local stdio with **zero runtime network requests**, bounded JSON responses (**<= 1,999 UTF-8 bytes** for single-component/macro/semantic lookups and single-file `basecoat_quality_inspector`; structure-preserving **<= 24,000 UTF-8 bytes** for Stage 1-4 synthesis tools and batch inspections), strict Did-You-Mean parameter validation, and bounded lexical/heuristic static source validation. The host application remains responsible for rendering, data access, authentication, sessions, credentials, OAuth, captcha, and other runtime behavior.
 
 ## Install
 
@@ -149,9 +149,9 @@ Only that exact directory is used. The server does not walk parent directories o
 Follow the Cheap-First 4-Stage Intent Workflow before hand-writing Basecoat markup or grepping `node_modules/basecoat-css`:
 
 1. **Stage 1 - Architect**: Run `basecoat_setup_config` (framework boilerplate, Tailwind 4 OKLCH tokens, 8 style packs `vega..rhea`, no-flash dark mode script) and `basecoat_page_architect` (layout scaffold + slot topology).
-2. **Stage 2 - Rules & Rhythm**: Run `basecoat_rules_enforcer` (Tailwind v4, Basecoat 1.4.5 attributes, FSM `data-state`, landmark invariants) and `basecoat_creative_director` (Kanso 4px/8px optical rhythm, density profiles, typography ladder, contrast pairings).
+2. **Stage 2 - Rules & Rhythm**: Run `basecoat_rules_enforcer` (Tailwind v4, Basecoat 1.5.2 attributes, FSM `data-state`, landmark invariants) and `basecoat_creative_director` (Kanso 4px/8px optical rhythm, density profiles, typography ladder, contrast pairings).
 3. **Stage 3 - Syntax, Stacks & Charts**: Run `basecoat_compose_stack` (62 composable stacks across 9 categories into 24 canonical shells), `basecoat_component_syntax` (FSM-bound markup + `skillUri`), and `basecoat_list_charts` / `basecoat_get_chart_blueprint` (56 SVG Bezier & ApexCharts blueprints).
-4. **Stage 4 - Quality Audit**: Run `basecoat_quality_inspector` (or `validate_composition` / `validate_markup`) to verify 0-100 score, WCAG 2.1 / APCA contrast, ARIA bindings, unlayered CSS resets, and Basecoat 1.4.5 class compliance.
+4. **Stage 4 - Quality Audit**: Run `basecoat_quality_inspector` (or `validate_composition` / `validate_markup`) to verify 0-100 score, WCAG 2.1 / APCA contrast, ARIA bindings, unlayered CSS resets, and Basecoat 1.5.2 class compliance.
 
 ## Basecoat MCP tools (22 Canonical + Symmetrical Aliases)
 
@@ -171,7 +171,7 @@ Follow the Cheap-First 4-Stage Intent Workflow before hand-writing Basecoat mark
 | `basecoat_get_chart_blueprint` | `get_chart_blueprint` | Charts & Data Viz | Retrieves chart HTML (`--chart-1..5`), layout footprint, and mount scripts for 5 frameworks | Read-only |
 | `basecoat_quality_inspector` | `inspect_quality` | Quality & Audit | Audits HTML, Astro, PHP, JS, TS & XML/CMS pages (`scope="main"`, `cms=true`, `scratch/` paths, batch up to 1,000, snippets up to 200) with Score (0-100), grade, 21 traps, and auto-fixes | Read-only |
 | `search_components` | `basecoat_search_components` | Components | Searches up to 8 compact summaries by intent and/or query across 71 curated components | Read-only |
-| `get_component_details` | `basecoat_get_component_details` | Components | Retrieves minimal template, dependencies, and composition rules (<= 1,999 UTF-8 bytes) | Read-only |
+| `get_component_details` | `basecoat_get_component_details` | Components | Retrieves minimal template, dependencies, and composition rules (<= 1,999 UTF-8 bytes single lookup; empty `{}` returns the 71-component index, ~12.6 KB) | Read-only |
 | `get_component_html` | `basecoat_get_component_html` | Components | Retrieves HTML markup template and dependencies for any curated component | Read-only |
 | `validate_composition` | `basecoat_validate_composition` | Static Analysis | Checks up to 256 KiB of HTML/Astro/JS/TS source for migration errors, rhythm, FSM bindings, CSS resets, and WCAG/APCA | Read-only |
 | `validate_markup` | `basecoat_validate_markup` | Static Analysis | Validates HTML/Astro/JS/TS markup syntax, structure, landmark ordering, and semantic constraints | Read-only |
@@ -182,23 +182,23 @@ Follow the Cheap-First 4-Stage Intent Workflow before hand-writing Basecoat mark
 | `apply_design_patch` | `basecoat_apply_design_patch` | Macro Graph | Applies atomic graph mutations with `expectedRevision` and idempotent `operationId` | Mutation (idempotent) |
 | `validate_design` | `basecoat_validate_design` | Macro Graph | Validates draft or complete design graphs, returning diagnostic totals and paginated issues | Read-only |
 | `get_rhythm_rules` | `basecoat_get_rhythm_rules` | Semantics & Tokens | Reads effective semantic rhythm profiles and approved utilities by family, supporting `.basecoat/rhythm.json` | Read-only |
-| `get_fsm_recipe` | `basecoat_get_fsm_recipe` | Semantics & State | Reads FSM states, events, transitions, guards, and actions across 20+ recipes | Read-only |
+| `get_fsm_recipe` | `basecoat_get_fsm_recipe` | Semantics & State | Reads FSM states, events, transitions, guards, and actions across 22 recipes | Read-only |
 
 ### MCP Prompts (`ListPrompts` / `GetPrompt`)
 
 - `build_page` (`pageType` required, `stylePack` optional, `density` optional) - guides full page assembly via the 4-Stage Workflow.
-- `audit_markup` (`markup` required, `densityProfile` optional) - audits existing markup against Basecoat 1.4.5, Tailwind v4, FSM, and WCAG/APCA rules.
-- `build_agent_chat` (`features` optional) - composes Basecoat 1.4.5 AI/agent chat and trace interfaces using `message-scroller`, `message`, `bubble`, `trace`, `code-block`, `attachment`, `questionnaire`, and `marker`.
+- `audit_markup` (`markup` required, `densityProfile` optional) - audits existing markup against Basecoat 1.5.2, Tailwind v4, FSM, and WCAG/APCA rules.
+- `build_agent_chat` (`features` optional) - composes Basecoat 1.5.2 AI/agent chat and trace interfaces using `message-scroller`, `message`, `bubble`, `trace`, `code-block`, `attachment`, `questionnaire`, and `marker`.
 
 ### MCP Resource Templates (5 Templates) & Authoritative Resources
 
 | URI / Template | Kind | Description | MIME Type |
 | --- | --- | --- | --- |
-| `basecoat://skills/components/{id}` | Resource Template | Dynamic component guide lookup across all 71 Basecoat 1.4.5 components | `text/markdown` |
-| `basecoat://skills/files/{path}` | Resource Template | Dynamic file access across the 105+ markdown files in the 3-pillar Skill Vault | `text/markdown` |
+| `basecoat://skills/components/{id}` | Resource Template | Dynamic component guide lookup across all 71 Basecoat 1.5.2 components | `text/markdown` |
+| `basecoat://skills/files/{path}` | Resource Template | Dynamic file access across the 109 markdown files in the 3-pillar Skill Vault | `text/markdown` |
 | `basecoat://skills/{id}` | Resource Template | Pillar lookup (`core`, `dashboard`, `charts`) | `text/markdown` |
 | `basecoat://design/{topic}` | Resource Template | Design contract lookup (`rhythm`, `theming`) | `text/markdown` |
-| `basecoat://catalog/{name}` | Resource Template | Read-only catalog summaries (`components`, `stacks`, `charts`, `rules`, `pages`, `principles`) | `application/json` |
+| `basecoat://catalog/{name}` | Resource Template | Read-only catalog summaries (`components`, `stacks`, `charts`, `rules`, `pages`, `principles`). Prefer `basecoat_page_architect({ list: true })` (5.2 KB) over raw `basecoat://catalog/pages` (1.72 MiB). | `application/json` |
 | `basecoat://skills/core` | Skill Vault | Core Basecoat UI design philosophy, Kanso minimalism, and 71-component reference | `text/markdown` |
 | `basecoat://skills/dashboard` | Skill Vault | Enterprise dashboard architecture, layout patterns, page types, and audit checklists | `text/markdown` |
 | `basecoat://skills/charts` | Skill Vault | Theme-aware chart blueprints, `--chart-1..5` mapping, and multi-framework mounts | `text/markdown` |
@@ -209,11 +209,11 @@ Follow the Cheap-First 4-Stage Intent Workflow before hand-writing Basecoat mark
 
 Unknown `basecoat://` URIs return `-32002` with ranked `suggestResourceUris` candidates.
 
-## Basecoat 1.4.5 Catalog & Capabilities
+## Basecoat 1.5.2 Catalog & Capabilities
 
 ### Authoritative Catalog Counts
 
-- **71 Curated Components**: All 57 `shadcn/ui` new-york-v4 primitives, 5 Basecoat/MCP extensions (`field-group`, `native-select`, `segmented-toggle`, `svg-area-chart`, `theme-switcher`), plus 9 Basecoat 1.4.5 AI/agent chat and layout primitives (`attachment`, `bubble`, `code-block`, `direction`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`).
+- **71 Curated Components**: All 57 `shadcn/ui` new-york-v4 primitives, 5 Basecoat/MCP extensions (`field-group`, `native-select`, `segmented-toggle`, `svg-area-chart`, `theme-switcher`), plus 9 AI/agent chat and layout primitives (`attachment`, `bubble`, `code-block`, `direction`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`).
 - **211 SaaS & Editorial Page Blueprints**: Accessible via `basecoat_page_architect` (`list: true`, `shellKind`, `saasArchetype`, `pageId`) with container grid contracts, slot topology, and `antiSlopRequirements`.
 - **84 Macro Blocks & Aliases**: `sidebar-01..16`, `dashboard-01..07`, `login-01..05`, `signup-01..05`, `otp-01..05`, `mail`, `tasks`, `forms`, `products`, `analytics`, `billing`, `settings`, and workspace/auth partials.
 - **11 Page Recipes & 11 Creative Direction Groups**: `workspace-dashboard`, `ecommerce-overview`, `analytics-workspace`, `workspace-settings`, `workspace-detail`, `tasks-table-workspace`, `mail-workspace`, `auth-flow`, `auth-split-flow`, `data-records`, and `marketing-pricing`, paired with 11 Kanso & anti-slop direction groups (`anti-slop`, `composition`, `design-trends`, `icons`, `images`, `motion`, `experience`, `typography`, `whitespace`, `hierarchy`, `style-packs`).
@@ -222,11 +222,11 @@ Unknown `basecoat://` URIs return `-32002` with ranked `suggestResourceUris` can
 - **22 Deterministic FSM Recipes**: Covering `dialog`, `alert-dialog`, `drawer`, `sheet`, `navigation`, `collapsible-navigation`, `auth-flow`, `tabs`, `dropdown-menu`, `popover`, `select`, `combobox`, `command`, `toast`, `accordion`, `slider`, `carousel`, `context-menu`, `menubar`, `navigation-menu`, `resizable`, and `input-otp`.
 - **109 Markdown Files across the 3-Pillar Skill Vault**: `skills/basecoat`, `skills/basecoat-dashboard`, and `skills/basecoat-charts`.
 
-### Basecoat 1.4.5 Runtime & Markup Contract
+### Basecoat 1.5.2 Runtime & Markup Contract
 
 - **Buttons, Variants & Style Pack Heights**: Use `class="btn"` with `data-variant="default|secondary|destructive|outline|ghost|link"` and `data-size="xs|sm|default|lg|icon|icon-xs|icon-sm|icon-lg"`. Note Mira heights (`xs=20px`, `sm=24px`, `default=28px`, `lg=32px`; match `h-9` `36px` inputs with explicit `h-9`) vs Vega (`sm=32px`, `default=36px`, `lg=40px`). Legacy pre-1.0 classes such as `btn-primary` or `btn-xs` are rejected.
 - **Native Dialogs & Sheets**: `<dialog class="dialog">`, `<dialog class="alert-dialog">`, and `<dialog class="sheet">` (powered by `basecoat-css/drawer`; `sheet` resolves directly to `sheet`, not `drawer`).
-- **Controller Lifecycle & Granular CSS**: Import granular CSS/JS modules only (pass `components: [...]` to `basecoat_setup_config` to keep inline Astro CSS `< 85 KB` for Mobile PageSpeed 100; never combine `@import "basecoat-css"` with `@import "basecoat-css/<pack>"` or import `basecoat-css/all`). Use `window.basecoat.deferMutations()` around batched DOM swaps and `window.basecoat.initAll({ force: true })` after hydration or client router swaps.
+- **Controller Lifecycle & Granular CSS**: Import granular CSS/JS modules only (pass `components: [...]` to `basecoat_setup_config` to keep inline Astro CSS `< 85 KB` for Mobile PageSpeed 100; never combine `@import "basecoat-css"` with `@import "basecoat-css/<pack>"` or import `basecoat-css/all`). In Basecoat 1.5.2, `<nav class="tabs">` link navigation (`aria-current="page|true"`) requires no JS, and `resizable` exposes `group.refresh()` while preserving the split on dynamic separator replacement. Use `window.basecoat.deferMutations()` around batched DOM swaps and `window.basecoat.initAll({ force: true })` after hydration or client router swaps.
 - **Static Quality Audit & Auto-Discovery**: `basecoat_quality_inspector` audits HTML, `.astro`, `.php`/`.phtml`, `.js`/`.ts` client binders/SSR builders, and XML/CDATA feeds (`--include-scripts`, `--scope main`, `--cms` in CLI); supports sanctioned Antigravity `brain/*/scratch/` `filePaths`, `scope: "main"`, `cms: true`, `allowedOrigins` + auto `canonical`/`og:url`/`base` same-origin asset detection, and zero-JS `<details name>` / `--slider-value` patterns; auto-discovers project CSS (including `theme/`, `themes/`, `assets/`), `<style>` blocks across `layouts/`/`components/`/`pages/`, DOM hooks, exported `src/{lib,scripts,components}` class constants, and Astro frontmatter ternaries; allows `-m*-px` 1px hairline overlap; and catches 21 layout/theme/a11y/modern-web traps (`.btn` SVG missing `data-icon`, raw `:invalid` CSS, IME-unsafe `Enter` submit, nested `<form>`, heading in `<summary>`, redundant `<dialog role="dialog" aria-modal>`, `.card` + `max-w-prose`, `.fieldset` + `items-center`, `.field > [role="group"].flex-wrap`, `--secondary == --card`, monolithic CSS, `select` `-webkit-appearance: none`, inline height mismatches, grid `<li>` `min-w-0`, nested `<a>`/`<button>`, `hidden` flex/grid conflict, `<select onchange="...submit()">`, empty stretched `<a>`, wrapped `.touch-target-44` overhang, `role="listbox"` missing `role="option"`, and `<label title="...">` hints).
 - **CSS & Templates**: Supports `basecoat-css/typeset`, warns on `legacy-compat-class` and `surface-double-framing`, and documents `node_modules/basecoat-css/templates/{nunjucks,jinja}` (replacing deprecated `basecoat-cli`).
 

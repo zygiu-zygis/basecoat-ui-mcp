@@ -18,7 +18,7 @@ MCP client --stdio--> dist/server/stdio.js -> dist/server/index.js
                                                 |- tools/charts.js -> 56 SVG Bezier & ApexCharts blueprints
                                                 |- tools/quality-inspector.js -> HTML/Astro/JS/TS/XML audit + auto-fix
                                                 |- tools/search.js -> registry.index (71 components)
-                                                |- tools/details.js -> registry.details[id] (<= 1,999 bytes)
+                                                |- tools/details.js -> registry.details[id] (<= 1,999 B single; {} = 71-item index)
                                                 |- tools/validate.js -> HTML/script lexer + TW4/a11y/compat checks
                                                 |- macros/* -> design sessions + 84 block blueprints + 11 recipes
                                                 |- semantics/* -> rhythm profiles + 22 FSM recipes
@@ -31,7 +31,7 @@ Maintainer only: scripts/compile-semantics.ts -> src/semantics/semantics.snapsho
 Maintainer only: scripts/import-blocks.ts --local files--> src/macros/authoring/blocks
 ```
 
-The build compiles `src/` into the ignored `dist/` directory and sets executable permissions (`0o755`) on `dist/server/stdio.js`. The server never imports the sync entry and has no HTTP client, remote documentation dependency, frontend framework runtime, vector store, or cache service (`tests/no-network.test.ts` enforces zero network imports or calls under `src/`). Production dependencies are `@modelcontextprotocol/sdk` (`1.32.2`) and `zod` (`4.6.7`); TypeScript and tsx are development-only.
+The build compiles `src/` into the ignored `dist/` directory and sets executable permissions (`0o755`) on `dist/server/stdio.js`. The server never imports the sync entry and has no HTTP client, remote documentation dependency, frontend framework runtime, vector store, or cache service (`tests/no-network.test.ts` enforces zero network imports or calls under `src/`). Production dependencies are `@modelcontextprotocol/sdk` (`1.32.3`) and `zod` (`4.6.7`); TypeScript (`5.9.3`) and tsx are development-only.
 
 The package-facing commands are:
 
@@ -65,7 +65,7 @@ The package-facing commands are:
 | `basecoat_get_chart_blueprint` | Charts & Data Viz | Retrieves chart HTML using semantic CSS tokens (`--chart-1..5`) and mount scripts for 5 frameworks | Read-only |
 | `basecoat_quality_inspector` | Quality & Audit | Audits HTML/Astro/PHP/JS/TS and live CMS pages (`scope="main"`, `cms=true`, `scratch/` paths) with Score (0-100), letter grade, 21 traps, syntax violations, a11y omissions, and auto-fix suggestions | Read-only |
 | `search_components` | Components | Searches up to 8 compact component summaries by intent and/or query across 71 curated components | Read-only |
-| `get_component_details` | Components | Retrieves minimal component template, dependencies, and composition guidance (<= 1,999 UTF-8 bytes) | Read-only |
+| `get_component_details` | Components | Retrieves minimal component template, dependencies, and composition guidance (<= 1,999 UTF-8 bytes single lookup; empty `{}` returns the 71-component index, ~12.6 KB) | Read-only |
 | `get_component_html` | Components | Retrieves HTML markup template and dependencies for any curated component | Read-only |
 | `validate_composition` | Static Analysis | Statically checks up to 256 KiB of markup for migration errors, rhythm, FSM bindings, and accessibility | Read-only |
 | `validate_markup` | Static Analysis | Validates HTML/Astro markup syntax, structure, landmark ordering, and semantic constraints | Read-only |
@@ -83,23 +83,23 @@ The package-facing commands are:
 | Prompt Name | Arguments | Purpose |
 | --- | --- | --- |
 | `build_page` | `pageType` (required), `stylePack` (optional), `density` (optional) | Guides an agent through the 4-Stage Intent Workflow to assemble a complete page |
-| `audit_markup` | `markup` (required), `densityProfile` (optional) | Guides an agent to audit and repair HTML/Astro markup against Basecoat 1.4.5, Tailwind v4, FSM, and WCAG/APCA rules |
-| `build_agent_chat` | `features` (optional) | Composes Basecoat 1.4.5 AI/agent chat and trace interfaces (`message-scroller`, `message`, `bubble`, `trace`, `code-block`, `attachment`, `questionnaire`, `marker`) |
+| `audit_markup` | `markup` (required), `densityProfile` (optional) | Guides an agent to audit and repair HTML/Astro markup against Basecoat 1.5.2, Tailwind v4, FSM, and WCAG/APCA rules |
+| `build_agent_chat` | `features` (optional) | Composes Basecoat 1.5.2 AI/agent chat and trace interfaces (`message-scroller`, `message`, `bubble`, `trace`, `code-block`, `attachment`, `questionnaire`, `marker`) |
 
 ### MCP Resource Templates (5 Templates) & Core Resources
 
 | Resource / Template URI | Category | Description | MIME Type |
 | --- | --- | --- | --- |
-| `basecoat://skills/components/{id}` | Skill Template | Dynamic component guide lookup across all 71 Basecoat 1.4.5 components | `text/markdown` |
+| `basecoat://skills/components/{id}` | Skill Template | Dynamic component guide lookup across all 71 Basecoat 1.5.2 components | `text/markdown` |
 | `basecoat://skills/files/{path}` | Skill Template | Dynamic lookup across the 109 markdown files in the 3-pillar Skill Vault | `text/markdown` |
 | `basecoat://skills/{id}` | Skill Template | Top-level pillar lookup (`core`, `dashboard`, `charts`) | `text/markdown` |
 | `basecoat://design/{topic}` | Design Template | Design contract lookup (`rhythm`, `theming`) | `text/markdown` |
-| `basecoat://catalog/{name}` | Catalog Template | Read-only catalog summaries (`components`, `stacks`, `charts`, `rules`, `pages`, `principles`) | `application/json` |
+| `basecoat://catalog/{name}` | Catalog Template | Read-only catalog summaries (`components`, `stacks`, `charts`, `rules`, `pages`, `principles`). Prefer `basecoat_page_architect({ list: true })` (5.2 KB) over reading raw `basecoat://catalog/pages` (1.72 MiB). | `application/json` |
 | `basecoat://skills/core` | Skill Vault | Core Basecoat UI design philosophy, Kanso minimalism, and 71-component reference | `text/markdown` |
 | `basecoat://skills/dashboard` | Skill Vault | Dashboard architecture, layout patterns, page types, sidebar configurations, and audit checklists | `text/markdown` |
 | `basecoat://skills/charts` | Skill Vault | Theme-aware chart blueprints, CSS token mapping (`--chart-1..5`), and multi-framework integration | `text/markdown` |
 | `basecoat://design/rhythm` | Design System | Content hierarchy, 4px/8px optical spacing rhythm, typography ladders, and density profiles | `text/markdown` |
-| `basecoat://design/theming` | Theming & Dark Mode | Basecoat 1.4.5 OKLCH token contract, 8 style packs (`Vega..Rhea`), `html.dark` (`themeMode`), and CSS pitfall rules | `text/markdown` |
+| `basecoat://design/theming` | Theming & Dark Mode | Basecoat 1.5.2 OKLCH token contract, 8 style packs (`Vega..Rhea`), `html.dark` (`themeMode`), and CSS pitfall rules | `text/markdown` |
 | `basecoat://integration/frameworks` | Integration Guide | Production integration guide covering Astro, Next.js, Express, Vite, Tailwind CSS 4, `deferMutations()`, and `initAll({ force: true })` | `text/markdown` |
 | `basecoat://project/context` | Project Context | Live on-demand read of the host project's `DESIGN.md` (bounded to 6,000 UTF-8 bytes) | `application/json` |
 
@@ -115,7 +115,7 @@ by MCP itself. Design sessions persist under
 
 The semantic registry provides compiled rhythm profiles and 22 FSM recipes from `src/semantics/semantics.snapshot.json`. Runtime startup reads this packaged snapshot from the source package layout, including when execution begins in `dist/`. It never creates or rewrites package files. Only the explicit `compile:semantics` authoring command writes the snapshot.
 
-Rhythm profiles keep a semantic ID separate from its approved Tailwind utility. The ID is design metadata; the utility is executable class text. FSM recipes define states, events, transitions, guards, and metadata-only actions. They are not runtime implementations. The packaged semantic snapshot covers Basecoat 1.4.5 interactive controllers including `dialog`, `alert-dialog`, `drawer`, `sheet`, `navigation` (alias `collapsible-navigation`), `auth-flow`, `tabs`, `dropdown-menu`, `popover`, `select`, `combobox`, `command`, `toast`, `accordion`, `slider`, `carousel`, `context-menu`, `menubar`, `navigation-menu`, `resizable`, and `input-otp`.
+Rhythm profiles keep a semantic ID separate from its approved Tailwind utility. The ID is design metadata; the utility is executable class text. FSM recipes define states, events, transitions, guards, and metadata-only actions. They are not runtime implementations. The packaged semantic snapshot covers Basecoat 1.5.2 interactive controllers including `dialog`, `alert-dialog`, `drawer`, `sheet`, `navigation` (alias `collapsible-navigation`), `auth-flow`, `tabs`, `dropdown-menu`, `popover`, `select`, `combobox`, `command`, `toast`, `accordion`, `slider`, `carousel`, `context-menu`, `menubar`, `navigation-menu`, `resizable`, and `input-otp`.
 
 Both semantic tools use content-addressed refs, bounded pagination, and immutable snapshots like macro tools. The loader verifies every record key against its canonical content hash, checks alias targets and identities, then verifies the registry revision. Project-local rhythm overrides at `<projectRoot>/.basecoat/rhythm.json` produce an effective profile ref and revision without mutating the packaged snapshot. Overrides are limited to 65,536 UTF-8 bytes. The loader refuses a symlinked `.basecoat` directory, a symlinked or non-regular override file, paths that resolve outside the project root, and oversized or schema-invalid content. Matching override IDs replace base mappings in place and keep the packaged mapping order. Missing or rejected overrides leave the packaged profile unchanged. Changed valid overrides invalidate prior cursors.
 
@@ -155,17 +155,17 @@ Search never returns markup. Details never participate in search scoring. Resour
 
 ## Curated templates vs discovered inventory
 
-The registry ships **71 curated components** aligned with Basecoat 1.4.5: all 57 `shadcn/ui` New York v4 primitives adapted for pure Basecoat CSS without React, Basecoat extensions (`field-group`, `native-select`, `segmented-toggle`, `svg-area-chart`, `theme-switcher`), and all 9 Basecoat 1.4.5 AI/agent chat and layout primitives (`attachment`, `bubble`, `code-block`, `direction`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`).
+The registry ships **71 curated components** aligned with Basecoat 1.5.2: all 57 `shadcn/ui` New York v4 primitives adapted for pure Basecoat CSS without React, Basecoat extensions (`field-group`, `native-select`, `segmented-toggle`, `svg-area-chart`, `theme-switcher`), and all 9 AI/agent chat and layout primitives (`attachment`, `bubble`, `code-block`, `direction`, `marker`, `message`, `message-scroller`, `questionnaire`, `trace`).
 
 ### Authoritative Catalog Counts
 
-- **71 Curated Components**: 57 `shadcn/ui` new-york-v4 primitives, 5 Basecoat/MCP extensions, and 9 Basecoat 1.4.5 chat/trace primitives with verified HTML/Astro markup templates, zero React bundling requirements, and FSM contracts.
+- **71 Curated Components**: 57 `shadcn/ui` new-york-v4 primitives, 5 Basecoat/MCP extensions, and 9 AI/agent chat/trace primitives with verified HTML/Astro markup templates, zero React bundling requirements, and FSM contracts.
 - **211 SaaS & Editorial Page Blueprints**: Page scaffolds across container grid contracts, slot topology, and `antiSlopRequirements`.
 - **84 Macro Blocks & Aliases**: Layout blueprints covering `sidebar-01..16`, `dashboard-01..07`, `login-01..05`, `signup-01..05`, `otp-01..05`, `mail`, `tasks`, `forms`, `products`, `analytics`, `billing`, and `settings`.
 - **11 Page Recipes**: End-to-end multi-page layout graphs (`workspace-dashboard`, `ecommerce-overview`, `analytics-workspace`, `workspace-settings`, `workspace-detail`, `tasks-table-workspace`, `mail-workspace`, `auth-flow`, `auth-split-flow`, `data-records`, `marketing-pricing`).
 - **62 Composable Component Stacks & 24 Canonical Shells**: Composable stacks across 9 categories (`shell-stacks`, `header-stacks`, `kpi-stacks`, `chart-stacks`, `table-stacks`, `overlay-stacks`, `form-stacks`, `saas-workspace-stacks`, `ai-agent-stacks`) covering 71/71 Basecoat components with slot hydration.
 - **56 Theme-Aware Chart Blueprints**: Visualizations across 7 categories (`area`, `bar`, `line`, `pie`, `radar`, `radial`, `tooltip`) mapped to CSS tokens (`var(--chart-1)` through `var(--chart-5)`) with mounts for 5 frameworks (`vanilla`, `astro`, `react`, `vue`, `svelte`).
-- **22 FSM Recipes**: Deterministic state machines covering Basecoat 1.4.5 interactive controllers (`dialog`, `alert-dialog`, `drawer`, `sheet`, `navigation`, `collapsible-navigation`, `auth-flow`, `tabs`, `dropdown-menu`, `popover`, `select`, `combobox`, `command`, `toast`, `accordion`, `slider`, `carousel`, `context-menu`, `menubar`, `navigation-menu`, `resizable`, `input-otp`).
+- **22 FSM Recipes**: Deterministic state machines covering Basecoat 1.5.2 interactive controllers (`dialog`, `alert-dialog`, `drawer`, `sheet`, `navigation`, `collapsible-navigation`, `auth-flow`, `tabs`, `dropdown-menu`, `popover`, `select`, `combobox`, `command`, `toast`, `accordion`, `slider`, `carousel`, `context-menu`, `menubar`, `navigation-menu`, `resizable`, `input-otp`).
 - **109 Markdown Files across the 3-Pillar Skill Vault**: Distributed across `skills/basecoat` (core foundations and component guides), `skills/basecoat-dashboard` (dashboard architecture, block patterns, and audit checklist), and `skills/basecoat-charts` (ApexCharts blueprints and token mapping).
 
 New upstream components are not auto-promoted into `index` or `details`. Sync updates `upstream.components`, variants, classes, and hashes while preserving curated templates. Promotion requires:
@@ -181,10 +181,11 @@ This keeps tool output deterministic and bounded. Upstream demo pages are refere
 
 | Surface | Cap | On exceed |
 | --- | --- | --- |
-| `get_component_details` JSON (full MCP content wrapper) | 1,999 UTF-8 bytes | Tool error; no truncation |
+| `get_component_details` / `get_component_html` JSON (single-component lookup) | 1,999 UTF-8 bytes | Tool error; no truncation (empty `{}` returns the 71-component index, ~12.6 KB) |
+| `basecoat_quality_inspector` (single-file / single-snippet audit) | 1,999 UTF-8 bytes | Deduplicates violations with counts; omits redundant alias arrays when tight |
 | Macro tool results (full `CallToolResult`, including `isError`) | 1,999 UTF-8 bytes | Domain error (`PACKET_TOO_LARGE` / pagination) for reads; committed mutations acknowledge with optional `truncated: true` instead of hiding the commit |
 | Semantic tool results (`get_rhythm_rules`, `get_fsm_recipe`) | 1,999 UTF-8 bytes | Domain error (`PACKET_TOO_LARGE` / pagination); no truncation |
-| Stage 1-4 synthesis tools (`basecoat_setup_config`, `basecoat_page_architect`, `basecoat_compose_stack`, `basecoat_get_chart_blueprint`, `basecoat_quality_inspector`) | `DEFAULT_STAGE_MAX_BYTES = 24,000` UTF-8 bytes | Structure-preserving compaction via `toMCPJsonText` (no sliced mid-JSON); `basecoat_compose_stack` never cuts markup: it drops the stack list, then indentation, then returns an error; `basecoat_get_chart_blueprint` sends the mount code once when a reply is too large |
+| Stage 1-4 synthesis tools (`basecoat_setup_config`, `basecoat_page_architect`, `basecoat_compose_stack`, `basecoat_get_chart_blueprint`, batch `basecoat_quality_inspector`) | `DEFAULT_STAGE_MAX_BYTES = 24,000` UTF-8 bytes | Structure-preserving compaction via `toMCPJsonText` (no sliced mid-JSON); `basecoat_compose_stack` never cuts markup: it drops the stack list, then indentation, then returns an error; `basecoat_get_chart_blueprint` sends the mount code once when a reply is too large |
 | `search_components` | 8 summaries, schema-bounded fields | N/A |
 | `validate_composition` / `validate_markup` input | 256 KiB (262,144 UTF-8 bytes) | Error issue |
 | `validate_composition` / `validate_markup` output | 24 issues max | `truncated: true`, `errorsOmitted` when capped errors were dropped |

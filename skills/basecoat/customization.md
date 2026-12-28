@@ -1,6 +1,6 @@
 # Basecoat UI Customization, Style Packs & Typeset
 
-Tailwind CSS v4 introduces `@theme inline` to bind design tokens directly into your CSS build. Basecoat UI 1.4.5 pairs this with 8 curated style packs, optional `typeset.css` for rich prose/Markdown, and an optional `compat` migration layer.
+Tailwind CSS v4 introduces `@theme inline` to bind design tokens directly into your CSS build. Basecoat UI 1.5.2 pairs this with 8 curated style packs, optional `typeset.css` for rich prose/Markdown, and an optional `compat` migration layer.
 
 ## Tailwind CSS v4 @theme inline
 
@@ -37,7 +37,7 @@ Tailwind CSS v4 introduces `@theme inline` to bind design tokens directly into y
 
 ## Dark Mode Class Strategy & Single Resolver
 
-Basecoat UI 1.4.5 uses `@custom-variant dark (&:is(html.dark *));` and relies on a single class-based dark mode resolver (`html.dark`). Do NOT mix with `@media (prefers-color-scheme: dark)` in CSS, and do NOT put unlayered element resets (`a`, `button`, `svg`) outside `@layer base`.
+Basecoat UI 1.5.2 uses `@custom-variant dark (&:is(html.dark *));` and relies on a single class-based dark mode resolver (`html.dark`). Do NOT mix with `@media (prefers-color-scheme: dark)` in CSS, and do NOT put unlayered element resets (`a`, `button`, `svg`) outside `@layer base`.
 
 ### 1. No-Flash Head Bootstrap Script
 Insert this inline script in the `<head>` of every server-rendered page before styles paint:

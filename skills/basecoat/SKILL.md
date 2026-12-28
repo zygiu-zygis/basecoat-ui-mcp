@@ -1,12 +1,12 @@
 ---
 name: basecoat
-description: Master UI/UX protocol and 71-component reference for Basecoat UI 1.4.5 (pure Basecoat CSS, headless Tailwind CSS v4, Kanso minimalism, and mandatory FSM data-state contracts).
+description: Master UI/UX protocol and 71-component reference for Basecoat UI 1.5.2 (pure Basecoat CSS, headless Tailwind CSS v4, Kanso minimalism, and mandatory FSM data-state contracts).
 dependencies: basecoat-ui-mcp
 ---
 
 # Basecoat UI Master Protocol
 
-Basecoat UI is a lightweight, headless component library built on pure Basecoat CSS 1.4.5 and Tailwind CSS v4. It delivers the refined aesthetic of shadcn/ui with ZERO React runtime dependencies, ZERO client-side JavaScript framework bloat, and strict semantic HTML5.
+Basecoat UI is a lightweight, headless component library built on pure Basecoat CSS 1.5.2 and Tailwind CSS v4. It delivers the refined aesthetic of shadcn/ui with ZERO React runtime dependencies, ZERO client-side JavaScript framework bloat, and strict semantic HTML5.
 
 ## When to Use This Skill
 
@@ -28,7 +28,7 @@ Before authoring custom markup, execute the 4-stage `basecoat-ui-mcp` workflow:
 1. **Stage 1: Setup & Layout Scaffold (`basecoat_setup_config` + `basecoat_page_architect`)**: Generate the CSS/pack imports (`framework`, `stylePack`, `components: [...]` so `@import "basecoat-css/base";` and `@import "basecoat-css/styles/<pack>";` are never skipped), then retrieve structural scaffolds (e.g. `workspace-dashboard`, `auth-split-flow`, `workspace-detail`, `workspace-settings`).
 2. **Stage 2a: Technical Rules (`basecoat_rules_enforcer`)**: Retrieve Tailwind v4 constraints, FSM contracts, semantic token pairings, and HTML landmark requirements.
 3. **Stage 2b: Creative Direction (`basecoat_creative_director`)**: Apply typography ladders, optical spacing rhythm (4px/8px), style packs (`vega`, `nova`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea`), and Kanso minimalism.
-4. **Stage 3: Component Syntax (`basecoat_component_syntax`)**: Batch-retrieve copy-pasteable component markup (`components: [...]`) pre-configured with Basecoat 1.4.5 attributes (`data-variant`/`data-size` instead of pre-1.0 `btn-lg`/`btn-primary`), FSM state variants, and `skillUri` pointers (`basecoat://skills/components/<id>`). Native `<details name="...">` accordions and custom `--slider-value` range controllers require zero extra Basecoat JS imports.
+4. **Stage 3: Component Syntax (`basecoat_component_syntax`)**: Batch-retrieve copy-pasteable component markup (`components: [...]`) pre-configured with Basecoat 1.5.2 attributes (`data-variant`/`data-size` instead of pre-1.0 `btn-lg`/`btn-primary`), FSM state variants, and `skillUri` pointers (`basecoat://skills/components/<id>`). JS-free `<nav class="tabs">` link navigation (`aria-current="page|true"`), native `<details name="...">` accordions, and custom `--slider-value` range controllers require zero extra Basecoat JS imports.
 5. **Stage 4: Quality Inspection (`basecoat_quality_inspector`)**: Audit inline code, workspace files, or Antigravity `scratch/*.html` captures (`filePaths`) for accessibility, syntax compliance, and token integrity (target score: 90+). For rendered live CMS/SSR pages (WordPress/Drupal/Shopify), pass `scope: "main"`, `cms: true`, and optional `allowedOrigins` so core/plugin embeds and same-origin assets do not pollute the audit.
 
 ## Master Directives & Guides

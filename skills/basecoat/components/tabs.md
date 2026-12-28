@@ -19,7 +19,15 @@ Peer view switcher organizing related content into tabbed panels.
 ```
 
 ## Variants & Modifiers
-Pill tabs (default), underline tabs (data-variant="line").
+- Pill tabs (default), underline tabs (`data-variant="line"`).
+- **JS-free link navigation (Basecoat 1.5.2)**: use `<nav class="tabs" aria-label="Sections">` with `<a href="..." aria-current="page">` (or `aria-current="true"`). When there is no `[role="tablist"]`, `basecoat-css/tabs` is not required and does not initialize the nav element.
+
+```html
+<nav class="tabs" aria-label="Settings">
+  <a href="/settings/general" aria-current="page">General</a>
+  <a href="/settings/billing">Billing</a>
+</nav>
+```
 
 ## FSM `data-*` / `aria-*` State Matrix
 | State | Contract | Trigger |

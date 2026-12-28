@@ -1,11 +1,11 @@
-# Basecoat UI Installation & Framework Integration (v1.4.5)
+# Basecoat UI Installation & Framework Integration (v1.5.2)
 
 Basecoat UI is framework-agnostic. It compiles to zero runtime overhead for plain HTML, Astro, Next.js, SvelteKit, Vite, Nunjucks/Jinja, and HTMX.
 
 ## Core Packages
 
 ```bash
-npm install basecoat-css@1.4.5 tailwindcss@4 @tailwindcss/vite@4
+npm install basecoat-css@1.5.2 tailwindcss@4 @tailwindcss/vite@4
 ```
 
 ## Global Stylesheet Setup
@@ -29,7 +29,7 @@ Do not load another full Tailwind build after Basecoat, and do not import two st
 
 ---
 
-## JavaScript Modules & Lifecycle (Basecoat 1.4.5)
+## JavaScript Modules & Lifecycle (Basecoat 1.5.2)
 
 Most components are CSS-only. For interactive controllers, import the runtime (`basecoat-css/basecoat`) once before individual component modules:
 
@@ -37,13 +37,13 @@ Most components are CSS-only. For interactive controllers, import the runtime (`
 - `basecoat-css/combobox`, `basecoat-css/command`, `basecoat-css/context-menu`, `basecoat-css/date-picker` (requires Flatpickr + `popover`)
 - `basecoat-css/drawer` (registers both `.drawer` and `.sheet`), `basecoat-css/dropdown-menu`, `basecoat-css/input-otp`
 - `basecoat-css/menubar`, `basecoat-css/navigation-menu`, `basecoat-css/popover`, `basecoat-css/range`, `basecoat-css/resizable`
-- `basecoat-css/select`, `basecoat-css/sidebar`, `basecoat-css/tabs`, `basecoat-css/toast`
+- `basecoat-css/select`, `basecoat-css/sidebar`, `basecoat-css/tabs` (only for stateful `[role="tablist"]`; JS-free `<nav class="tabs">` link navigation uses `aria-current="page|true"`), `basecoat-css/toast`
 
 ### Runtime Lifecycle API
 
 - `window.basecoat.initAll()`: initializes newly inserted Basecoat components that are not already live.
 - `window.basecoat.initAll({ force: true })`: destroys existing component instances before reinitializing them (use after HTMX history restore or cached DOM swaps; resets transient state like open menus).
-- `window.basecoat.refresh(element)`: updates an initialized instance after programmatic DOM or value changes (for example `input-otp` or `context-menu`).
+- `window.basecoat.refresh(element)`: updates an initialized instance after programmatic DOM or value changes (for example `input-otp` or `context-menu`). `resizable` groups also expose `group.refresh()` and preserve the current split when a separator is replaced dynamically.
 - `window.basecoat.deferMutations()`: returns a `release()` lease function so Basecoat holds mutation initialization/cleanup until multi-step DOM swaps settle:
 
 ```js

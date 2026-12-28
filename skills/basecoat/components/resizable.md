@@ -18,7 +18,7 @@ Two panels separated by a keyboard- and pointer-draggable separator handle (`bas
 ```
 
 ## Dependencies & Modifiers
-- JS: `basecoat-css/basecoat` + `basecoat-css/resizable` (exposes `group.setSize(percent)`).
+- JS: `basecoat-css/basecoat` + `basecoat-css/resizable` (exposes `group.setSize(percent)` and Basecoat 1.5.2 `group.refresh()`; dynamic separator replacement preserves the current split).
 - Set `--resizable-size` (0-100) for initial primary panel percentage; set `aria-valuemin`/`aria-valuemax` to clamp bounds.
 - Use `aria-orientation="horizontal"` to stack panels vertically; supports nested `.resizable` groups and `dir="rtl"`.
 
