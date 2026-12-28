@@ -806,7 +806,7 @@
         ],
         "js": []
       },
-      "markup_template": "<div class=\"w-full space-y-4\">\n  <div class=\"overflow-x-auto rounded-md border border-border\">\n    <table class=\"table w-full text-sm\">\n      <thead>\n        <tr class=\"border-b border-border text-muted-foreground\">\n          <th class=\"p-4 text-left font-medium\">Invoice</th>\n          <th class=\"p-4 text-left font-medium\">Status</th>\n          <th class=\"p-4 text-right font-medium\">Amount</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr class=\"border-b border-border\">\n          <td class=\"p-4 font-medium\">INV-001</td>\n          <td class=\"p-4\">Paid</td>\n          <td class=\"p-4 text-right\">$250.00</td>\n        </tr>\n      </tbody>\n    </table>\n  </div>\n</div>",
+      "markup_template": "<div class=\"w-full flex flex-col gap-4\">\n  <div class=\"overflow-x-auto rounded-md border border-border\">\n    <table class=\"table w-full text-sm\">\n      <thead>\n        <tr class=\"border-b border-border text-muted-foreground\">\n          <th class=\"p-4 text-left font-medium\">Invoice</th>\n          <th class=\"p-4 text-left font-medium\">Status</th>\n          <th class=\"p-4 text-right font-medium\">Amount</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr class=\"border-b border-border\">\n          <td class=\"p-4 font-medium\">INV-001</td>\n          <td class=\"p-4\">Paid</td>\n          <td class=\"p-4 text-right\">$250.00</td>\n        </tr>\n      </tbody>\n    </table>\n  </div>\n</div>",
       "composition_rules": "Always enclose table inside an overflow-x-auto container. Align numeric currency and metric columns to the right."
     },
     {

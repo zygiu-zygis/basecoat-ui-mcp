@@ -30,8 +30,8 @@ const MCP_ONLY_IDS = [
 ] as const;
 
 test('registry links metadata and details, preserves upstream provenance', () => {
-  assert.equal(registry.upstream.version, '1.4.5');
-  assert.equal(registry.upstream.revision, '21df3387d96586bbc63d4329f619ad44ce6f3489');
+  assert.equal(registry.upstream.version, '1.5.2');
+  assert.equal(registry.upstream.revision, 'dcb9261d0909a5bb11d14caaf19b96c5088db31c');
   assert(registry.upstream.components.length >= 5);
   for (const item of metadata) assert(!('markup_template' in item));
   const broken = structuredClone(registry);
@@ -42,7 +42,7 @@ test('registry links metadata and details, preserves upstream provenance', () =>
   assert.equal(registrySchema.safeParse(duplicate).success, false);
 });
 
-test('registry preserves the exact curated and discovered component boundary for Basecoat 1.4.5', () => {
+test('registry preserves the exact curated and discovered component boundary for Basecoat 1.5.2', () => {
   const curatedIds = new Set(registry.index.map(component => component.id));
   const discoveredIds = new Set(registry.upstream.components.map(component => component.id));
   assert.equal(registry.index.length, 71);
@@ -87,7 +87,7 @@ test('search uses intent synonyms, stable ties, unknown queries and metadata onl
   for (const item of searchComponents({ intent: '', query: 'forms' })) assert.deepEqual(Object.keys(item), ['id', 'name', 'intent']);
 });
 
-test('search matches curated intents and Basecoat 1.4.5 synonyms without unrelated fallbacks', () => {
+test('search matches curated intents and Basecoat 1.5.2 synonyms without unrelated fallbacks', () => {
   for (const [query, id] of [['dropdown', 'dropdown-menu'], ['empty state', 'empty']] as const) {
     assert.deepEqual(searchComponents({ intent: '', query }).map(item => item.id), [id]);
     assert.deepEqual(searchComponents({ intent: query, query: '' }).map(item => item.id), [id]);

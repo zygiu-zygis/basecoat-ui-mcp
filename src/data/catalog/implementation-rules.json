@@ -314,7 +314,7 @@
         "<fieldset> containers missing an accessible <legend> element"
       ],
       "required": [
-        "<fieldset class=\"fieldset space-y-4\"><legend class=\"field-legend\">Choice</legend><div class=\"field\" ...>...</div></fieldset>"
+        "<fieldset class=\"fieldset flex flex-col gap-4\"><legend class=\"field-legend\">Choice</legend><div class=\"field\" ...>...</div></fieldset>"
       ]
     },
     {

@@ -17,7 +17,7 @@ function fixtures() {
   ];
   const sources: Record<string, string> = {
     'package.json': JSON.stringify({
-      version: '1.4.5',
+      version: '1.5.2',
       exports: {
         '.': './dist/basecoat.css',
         './base': './dist/basecoat-base.css',
@@ -99,7 +99,7 @@ test('sync refuses truncated or moved upstream trees, missing exports and major 
   await assert.rejects(buildSnapshot(registry, { ...fixture.tree, tree: [] }, fixture.read), /paths changed/);
   fixture.sources['package.json'] = JSON.stringify({ version: '2.0.0', exports: {} });
   await assert.rejects(buildSnapshot(registry, fixture.tree, fixture.read), /major version/);
-  fixture.sources['package.json'] = JSON.stringify({ version: '1.4.6', exports: { '.': 'css' } });
+  fixture.sources['package.json'] = JSON.stringify({ version: '1.5.3', exports: { '.': 'css' } });
   await assert.rejects(buildSnapshot(registry, fixture.tree, fixture.read), /export disappeared/);
 });
 
@@ -114,7 +114,7 @@ test('sync preserves the original registry when upstream fetch fails', async () 
 test('sync refuses a stale release that would downgrade the registry', async () => {
   const fixture = fixtures();
   const current = structuredClone(registry);
-  current.upstream.version = '1.4.5';
-  fixture.sources['package.json'] = JSON.stringify({ version: '1.4.4', exports: {} });
+  current.upstream.version = '1.5.2';
+  fixture.sources['package.json'] = JSON.stringify({ version: '1.5.1', exports: {} });
   await assert.rejects(buildSnapshot(current, fixture.tree, fixture.read), /downgrade/);
 });

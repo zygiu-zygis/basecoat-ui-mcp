@@ -5,7 +5,7 @@
  *
  * Deterministically loads and asserts exact counts and integrity of all offline
  * catalogs, semantic snapshots, and skill files in Basecoat UI MCP:
- * 1. src/registry/components.json (index length >= 71, 57 primitives + 9 Basecoat 1.4.5 components, details match)
+ * 1. src/registry/components.json (index length >= 71, 57 primitives + 9 Basecoat 1.5.2 components, details match)
  * 2. src/macros/registry.snapshot.json & authoring blocks/recipes (>= 49 blocks, >= 11 recipes)
  * 3. src/data/catalog/component-stacks.json (totalStacks >= 62, 9 categories, shell stacks)
  * 4. src/data/catalog/charts-catalog.json (totalCharts >= 50, 7 categories, cssTokens, 5 framework mounts)
@@ -124,12 +124,12 @@ if (components) {
   if (missingPrimitives.length > 0) {
     fail(`components.json index missing required components: ${missingPrimitives.join(", ")}`);
   } else {
-    ok(`components.json contains all 57 primitives plus 9 Basecoat 1.4.5 components`);
+    ok(`components.json contains all 57 primitives plus 9 Basecoat 1.5.2 components`);
   }
 
   const legacySpaceTemplates = [];
   for (const [id, detail] of Object.entries(details)) {
-    const htmlSample = `${detail?.templates?.html ?? ""}\n${detail?.templates?.astro ?? ""}`;
+    const htmlSample = `${detail?.markup_template ?? ""}`;
     if (/\bspace-[xy]-/.test(htmlSample)) {
       legacySpaceTemplates.push(id);
     }
@@ -215,7 +215,7 @@ if (snapshot) {
   ) {
     fail("registry.snapshot.json contains legacy pre-1.0 classes or Unicode emojis");
   } else {
-    ok("registry.snapshot.json uses Basecoat 1.4.5 attributes with zero legacy classes or emojis");
+    ok("registry.snapshot.json uses Basecoat 1.5.2 attributes with zero legacy classes or emojis");
   }
 }
 

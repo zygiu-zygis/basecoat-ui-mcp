@@ -2,8 +2,8 @@
   "schema_version": 1,
   "upstream": {
     "repository": "https://github.com/hunvreus/basecoat",
-    "version": "1.4.5",
-    "revision": "21df3387d96586bbc63d4329f619ad44ce6f3489",
+    "version": "1.5.2",
+    "revision": "dcb9261d0909a5bb11d14caaf19b96c5088db31c",
     "license": "MIT",
     "components": [
       {
@@ -1291,13 +1291,16 @@
           "secondary"
         ],
         "classes": [
+          "-mx-4",
           "badge",
+          "max-[360px]:[&_button]:px-1",
+          "max-w-full",
           "menubar",
           "w-44",
           "w-64",
           "w-72"
         ],
-        "source_sha256": "3f339e2efae0d1b631fbb53125eb925bf68d7f4a8b59b03feff5fe0c94eb7018"
+        "source_sha256": "d320ed8cc5c3a5e0b7bd7f4057eb3d50d3daf5134e0dee9414a654b058b20693"
       },
       {
         "id": "message-scroller",
@@ -1562,7 +1565,7 @@
           "rounded-lg",
           "w-full"
         ],
-        "source_sha256": "9dd87a550be4fdea53b27486f0504ee6c32d789edb617d0ae8a16521197c04e6"
+        "source_sha256": "cf8767d934583437d9ecc12c3749bcb62513b2acd571035fc08a63b6951186b4"
       },
       {
         "id": "scroll-area",
@@ -1860,7 +1863,7 @@
           "text-sm",
           "w-full"
         ],
-        "source_sha256": "dd967fd7f8cd0ada7866ea22ae3cb3365b133e87715cd5cd020c84b1b90e2667"
+        "source_sha256": "327306d8260a331476fb9ed86af3c0ae0b639e586a47542d57c70974b8cd6469"
       },
       {
         "id": "textarea",
@@ -2071,6 +2074,7 @@
       "command-dialog",
       "context-menu",
       "css",
+      "cur-month",
       "cur-year",
       "dark",
       "date-picker",
@@ -3340,7 +3344,7 @@
         ],
         "js": []
       },
-      "markup_template": "<div class=\"w-full space-y-4\">\n  <div class=\"overflow-x-auto rounded-md border border-border\">\n    <table class=\"table w-full text-sm\">\n      <thead>\n        <tr class=\"border-b border-border text-muted-foreground\">\n          <th class=\"p-4 text-left font-medium\">Invoice</th>\n          <th class=\"p-4 text-left font-medium\">Status</th>\n          <th class=\"p-4 text-right font-medium\">Amount</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr class=\"border-b border-border\">\n          <td class=\"p-4 font-medium\">INV-001</td>\n          <td class=\"p-4\">Paid</td>\n          <td class=\"p-4 text-right\">$250.00</td>\n        </tr>\n      </tbody>\n    </table>\n  </div>\n</div>",
+      "markup_template": "<div class=\"w-full flex flex-col gap-4\">\n  <div class=\"overflow-x-auto rounded-md border border-border\">\n    <table class=\"table w-full text-sm\">\n      <thead>\n        <tr class=\"border-b border-border text-muted-foreground\">\n          <th class=\"p-4 text-left font-medium\">Invoice</th>\n          <th class=\"p-4 text-left font-medium\">Status</th>\n          <th class=\"p-4 text-right font-medium\">Amount</th>\n        </tr>\n      </thead>\n      <tbody>\n        <tr class=\"border-b border-border\">\n          <td class=\"p-4 font-medium\">INV-001</td>\n          <td class=\"p-4\">Paid</td>\n          <td class=\"p-4 text-right\">$250.00</td>\n        </tr>\n      </tbody>\n    </table>\n  </div>\n</div>",
       "composition_rules": "Always enclose table inside an overflow-x-auto container. Align numeric currency and metric columns to the right."
     },
     "date-picker": {
