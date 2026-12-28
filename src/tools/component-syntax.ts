@@ -244,10 +244,10 @@ export function applyStateVariant(
   const hasDialog = /<dialog\b/i.test(markup);
   const hasNestedPopover = !hasDialog && /<div\b[^>]*\bclass=["'][^"']*\bpopover\b[^"']*["']/i.test(markup);
   const tagPattern = hasDialog
-    ? /(<dialog\b)([^>]*)(>)/i
+    ? /(<dialog\b)([^>]*?)(\s*\/?>)/i
     : hasNestedPopover
-      ? /(<div\b[^>]*\bclass=["'][^"']*\bpopover\b[^"']*["'])([^>]*)(>)/i
-      : /^(\s*<[a-zA-Z][a-zA-Z0-9-]*\b)([^>]*)(>)/;
+      ? /(<div\b[^>]*\bclass=["'][^"']*\bpopover\b[^"']*["'])([^>]*?)(\s*\/?>)/i
+      : /^(\s*<[a-zA-Z][a-zA-Z0-9-]*\b)([^>]*?)(\s*\/?>)/;
 
   let result = markup.replace(tagPattern, (_match, prefix: string, attrs: string, close: string) => {
     const tagMatch = /^\s*<([a-zA-Z][a-zA-Z0-9-]*)\b/.exec(prefix);
@@ -315,7 +315,7 @@ export function applyStateVariant(
 
   if (state === 'open') {
     result = result.replace(/\baria-expanded="false"/g, 'aria-expanded="true"');
-    result = result.replace(/<(dialog|details)\b(?![^>]*\bopen\b)([^>]*)>/i, '<$1$2 open>');
+    result = result.replace(/<(dialog|details)\b(?![^>]*\bopen\b)([^>]*?)(\s*\/?>)/i, '<$1$2 open$3');
   } else if (state === 'closed') {
     result = result.replace(/\baria-expanded="true"/g, 'aria-expanded="false"');
     result = result.replace(/(<(?:dialog|details)\b[^>]*?)\s+open(?==["'][^"']*["']|\s|>)/gi, '$1');

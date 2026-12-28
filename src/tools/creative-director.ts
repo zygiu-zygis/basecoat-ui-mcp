@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { RHYTHM } from '../design/rhythm.js';
 import { THEMING } from '../design/theming.js';
 import { defaultSemanticsStore } from '../semantics/index.js';
-import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
+import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes, truncateAtWord } from './budget.js';
 import { suggestIds } from './suggest.js';
 
 interface CreativeGroupEntry {
@@ -294,7 +294,7 @@ export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRo
         comfortable: 'p-6 md:p-8 gap-6 md:gap-8, header h-14 (content reading & marketing)',
       },
       rhythmScale: [
-        '4px (p-1 / gap-1): micro-chrome, badge padding, compact toolbar cells',
+        '4px (p-1 / gap-1): micro-chrome, badge padding, compact toolbar cells (compact density only)',
         '8px (gap-2 / 0.5rem): label/control pairs, inline icon+text, compact actions',
         '16px (gap-4 / 1rem): neighboring fields, related control rows, card grid gaps',
         '24px (gap-6 / 1.5rem): section heading to content, standard card p-6',
@@ -341,7 +341,7 @@ export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRo
     return {
       title: g.title ?? g.name ?? groupKey,
       description: g.description ?? '',
-      guidance: (g.guidance ?? []).slice(0, cap).map(s => (s.length <= 160 ? s : s.slice(0, 157) + '...')),
+      guidance: (g.guidance ?? []).slice(0, cap).map(s => truncateAtWord(s, 160)),
     };
   };
 
@@ -349,9 +349,9 @@ export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRo
   const trendSummary = trendGroup
     ? {
         name: trendGroup.name ?? 'Swiss Style',
-        signatureElements: (trendGroup.signature_elements ?? '').slice(0, 220),
+        signatureElements: truncateAtWord(trendGroup.signature_elements ?? '', 220),
         suggestedFonts: trendGroup.suggested_fonts ?? '',
-        layoutPrinciples: (trendGroup.layout_priniciples ?? '').slice(0, 220),
+        layoutPrinciples: truncateAtWord(trendGroup.layout_priniciples ?? '', 220),
       }
     : undefined;
 
@@ -421,7 +421,7 @@ export function runCreativeDirector(input: CreativeDirectorInput = {}, projectRo
       guidance: Array.isArray((topicGuidance as { guidance?: unknown[] }).guidance)
         ? {
             ...(topicGuidance as Record<string, unknown>),
-            guidance: ((topicGuidance as { guidance: string[] }).guidance).slice(0, 3).map(s => s.slice(0, 120)),
+            guidance: ((topicGuidance as { guidance: string[] }).guidance).slice(0, 3).map(s => truncateAtWord(s, 120)),
           }
         : topicGuidance,
       nextStep: 'Retrieve exact HTML via basecoat_component_syntax.',

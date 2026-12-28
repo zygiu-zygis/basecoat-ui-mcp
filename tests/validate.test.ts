@@ -614,7 +614,7 @@ describe('dashboard audit rules and modern design tokens', () => {
   });
 });
 
-describe('Basecoat 1.4.5 validation rules', () => {
+describe('Basecoat 1.5.2 validation rules', () => {
   const rules = (code: string) => validateComposition(code).issues.map(i => i.rule);
 
   it('warns on legacy compat classes while preserving compat import suppression', () => {
@@ -638,7 +638,7 @@ describe('Basecoat 1.4.5 validation rules', () => {
     assert(!rules('<style>@layer base { button { background: transparent; } }</style>').includes('unlayered-css-reset'));
   });
 
-  it('recognizes Basecoat 1.4.5 classes and JS controller requirements', () => {
+  it('recognizes Basecoat 1.5.2 classes and JS controller requirements', () => {
     assert.deepEqual(
       rules('<div class="message-scroller typeset"><article class="message"><div class="bubble">Hi</div><div class="trace">Step 1</div></article></div>'),
       [],

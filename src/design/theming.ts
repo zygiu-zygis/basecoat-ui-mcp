@@ -1,11 +1,11 @@
 // Author and maintainer: Žygimantas Jasiulionis / Intellmedia.
-export const THEMING = `# Basecoat 1.4.5 theming contract (light/dark, tokens, controls, layers)
+export const THEMING = `# Basecoat 1.5.2 theming contract (light/dark, tokens, controls, layers)
 
 Use this before restyling, auditing, or "making it look like shadcn". Do not
 grep minified basecoat CSS in node_modules; the facts below are the contract.
 
 ## Tokens & Typeset
-- basecoat-css 1.4.5 ships the shadcn/ui neutral oklch palette on :root and .dark:
+- basecoat-css 1.5.2 ships the shadcn/ui neutral oklch palette on :root and .dark:
   --background --foreground --card --popover --primary --secondary --muted
   --accent --destructive --border --input --ring --chart-1..5 --sidebar-*,
   plus --radius. .dark also sets color-scheme: dark.
@@ -21,7 +21,7 @@ grep minified basecoat CSS in node_modules; the facts below are the contract.
   in both scopes.
 
 ## CSS Cascade Layers (Unlayered Reset Pitfall)
-- Tailwind v4 + Basecoat 1.4.5 place utilities in @layer utilities and components
+- Tailwind v4 + Basecoat 1.5.2 place utilities in @layer utilities and components
   in @layer components.
 - NEVER write unlayered element resets such as \`a { color: inherit; }\`,
   \`button { background: transparent; }\`, or \`svg { display: block; }\` outside
@@ -29,7 +29,7 @@ grep minified basecoat CSS in node_modules; the facts below are the contract.
   \`<a class="btn text-primary-foreground">\` and \`<svg class="hidden dark:block">\`.
 
 ## Dark mode: one strategy, one resolver
-- Basecoat 1.4.5 base.css uses \`@custom-variant dark (&:is(html.dark *));\`.
+- Basecoat 1.5.2 base.css uses \`@custom-variant dark (&:is(html.dark *));\`.
 - Strategy is class-based: html.dark. Do not also ship
   @media (prefers-color-scheme: dark) token blocks; mixing both leaks dark
   values into light mode for users with a dark OS.

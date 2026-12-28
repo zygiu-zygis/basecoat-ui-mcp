@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import rulesCatalog from '../data/catalog/implementation-rules.json' with { type: 'json' };
 import { defaultSemanticsStore } from '../semantics/index.js';
-import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes } from './budget.js';
+import { assertDetailBudget, MAX_DETAIL_BYTES, responseBytes, truncateAtWord } from './budget.js';
 import { parseHtmlWithDiagnostics, type HtmlNode } from './html.js';
 import { hasUnsafeImeEnterSubmit, INTERACTIVE_PRIMITIVES, SEMANTIC_TAGS, TW3_DEPRECATED_UTILITY } from './validate.js';
 
@@ -496,6 +496,14 @@ export function runRulesEnforcer(input: RulesEnforcerInput = {}) {
 
   for (const sliceCount of [5, 4, 3, 2, 1]) {
     for (const ruleLimit of [35, 33, 28, 25, 20, 15, 12, 10, 8, 6, 5, 4, 3]) {
+      const returned = rules.slice(0, ruleLimit).map(r => ({
+        id: r.id,
+        category: r.category,
+        rule: truncateAtWord(r.rule, 60),
+        forbidden: (r.forbidden ?? []).slice(0, Math.max(1, sliceCount)).map(s => truncateAtWord(s, 50)),
+        required: (r.required ?? []).slice(0, Math.max(1, sliceCount)).map(s => truncateAtWord(s, 50)),
+      }));
+      const isTruncated = returned.length < rules.length;
       const candidate = {
         stage: '2a-rules-enforcer',
         category,
@@ -503,13 +511,8 @@ export function runRulesEnforcer(input: RulesEnforcerInput = {}) {
           ? { valid: violations.length === 0, violations: violations.slice(0, 6) }
           : {}),
         ruleCount: rules.length,
-        rules: rules.slice(0, ruleLimit).map(r => ({
-          id: r.id,
-          category: r.category,
-          rule: r.rule.slice(0, 60),
-          forbidden: (r.forbidden ?? []).slice(0, Math.max(1, sliceCount)).map(s => s.slice(0, 50)),
-          required: (r.required ?? []).slice(0, Math.max(1, sliceCount)).map(s => s.slice(0, 50)),
-        })),
+        ...(isTruncated ? { returnedCount: returned.length, truncated: true } : {}),
+        rules: returned,
         fsmContracts: fsmRecipes.map(f => sliceCount >= 2 ? `${f.recipe}:${f.initialState}` : f.recipe),
         nextStep: shortened,
       };
@@ -519,6 +522,12 @@ export function runRulesEnforcer(input: RulesEnforcerInput = {}) {
     }
   }
 
+  const minimalRules = rules.slice(0, 4).map(r => ({
+    id: r.id,
+    category: r.category,
+    forbidden: r.forbidden.slice(0, 1).map(s => truncateAtWord(s, 30)),
+    required: r.required.slice(0, 1).map(s => truncateAtWord(s, 30)),
+  }));
   const minimal = {
     stage: '2a-rules-enforcer',
     category,
@@ -526,12 +535,8 @@ export function runRulesEnforcer(input: RulesEnforcerInput = {}) {
       ? { valid: violations.length === 0, violations: violations.slice(0, 4) }
       : {}),
     ruleCount: rules.length,
-    rules: rules.slice(0, 4).map(r => ({
-      id: r.id,
-      category: r.category,
-      forbidden: r.forbidden.slice(0, 1).map(s => s.slice(0, 30)),
-      required: r.required.slice(0, 1).map(s => s.slice(0, 30)),
-    })),
+    ...(minimalRules.length < rules.length ? { returnedCount: minimalRules.length, truncated: true } : {}),
+    rules: minimalRules,
     fsmContracts: fsmRecipes.map(f => f.recipe),
     nextStep: shortened,
   };

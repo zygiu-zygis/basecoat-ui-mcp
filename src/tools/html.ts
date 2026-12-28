@@ -999,7 +999,14 @@ export function parseHtmlWithDiagnostics(
     }
     if (code.startsWith('<!--', start)) {
       const end = code.indexOf('-->', start + 4);
-      cursor = end < 0 ? code.length : end + 3;
+      if (end < 0) {
+        if (!options?.fragment) {
+          addDiagnostic('unclosed-comment', 'error', 'Unclosed HTML comment <!-- found at end of input; the rest of the input was not audited', start);
+        }
+        cursor = code.length;
+        continue;
+      }
+      cursor = end + 3;
       continue;
     }
     if (code.startsWith('<?', start)) {
@@ -1245,6 +1252,9 @@ export function parseHtmlWithDiagnostics(
         const close = new RegExp('</\\s*' + tag + '\\s*>', 'ig');
         close.lastIndex = cursor;
         const match = close.exec(code);
+        if (!match && !options?.fragment) {
+          addDiagnostic('unclosed-tag', 'error', `Unclosed <${tag}> tag found at end of input; the rest of the input was not audited`, start);
+        }
         node.content = code.slice(cursor, match?.index ?? code.length);
         cursor = match ? close.lastIndex : code.length;
       }

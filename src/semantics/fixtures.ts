@@ -781,7 +781,7 @@ export const DRAWER_FSM_RECIPE: AuthoringFsmRecipe = {
   ],
 };
 
-/** Sheet FSM recipe for Basecoat 1.4.5 edge-anchored dialog panels. */
+/** Sheet FSM recipe for Basecoat 1.5.2 edge-anchored dialog panels. */
 export const SHEET_FSM_RECIPE: AuthoringFsmRecipe = {
   schemaVersion: 1,
   id: 'sheet',
@@ -1021,7 +1021,7 @@ export const SLIDER_FSM_RECIPE: AuthoringFsmRecipe = {
   ],
 };
 
-/** Carousel FSM recipe for Basecoat 1.4.5 scroll-snap track and buttons. */
+/** Carousel FSM recipe for Basecoat 1.5.2 scroll-snap track and buttons. */
 export const CAROUSEL_FSM_RECIPE: AuthoringFsmRecipe = {
   schemaVersion: 1,
   id: 'carousel',
@@ -1128,7 +1128,7 @@ export const NAVIGATION_MENU_FSM_RECIPE: AuthoringFsmRecipe = {
 export const RESIZABLE_FSM_RECIPE: AuthoringFsmRecipe = {
   schemaVersion: 1,
   id: 'resizable',
-  description: 'Resizable split-pane FSM for pointer drag and arrow-key ratio adjustment.',
+  description: 'Resizable split-pane FSM for pointer drag, arrow-key ratio adjustment, and group.refresh() after dynamic separator or ARIA updates.',
   states: [
     { id: 'idle', description: 'Panels settled at current split percentage', initial: true },
     { id: 'resizing', description: 'Handle actively dragged or stepped via keyboard' },

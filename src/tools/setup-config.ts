@@ -455,7 +455,7 @@ ${script('<script>', '    ')}  </head>
 \`\`\``;
 
     case 'htmx':
-      return `### HTMX Server-Rendered Setup (Basecoat 1.4.5)
+      return `### HTMX Server-Rendered Setup (Basecoat 1.5.2)
 
 1. **Static Stylesheet Compilation**:
 Compile Tailwind CSS v4 and Basecoat into your server's static assets directory:
@@ -484,11 +484,11 @@ ${script('<script>', '    ')}    <script src="/assets/htmx.min.js" defer></scrip
 
     case 'php':
     case 'wordpress':
-      return `### ${framework === 'wordpress' ? 'WordPress Theme/Plugin' : 'PHP'} Static Tailwind v4 + Basecoat 1.4.5 Setup
+      return `### ${framework === 'wordpress' ? 'WordPress Theme/Plugin' : 'PHP'} Static Tailwind v4 + Basecoat 1.5.2 Setup
 
 1. **Install Dev Build Dependencies (zero Node runtime in production)**:
 \`\`\`bash
-npm install -D tailwindcss@4 @tailwindcss/cli@4 basecoat-css@1.4.5
+npm install -D tailwindcss@4 @tailwindcss/cli@4 basecoat-css@1.5.2
 \`\`\`
 
 2. **Author \`src/input.css\` with \`@source\` template scanning**:
@@ -511,7 +511,7 @@ ${script('<script>', '')}\`\`\``)}`;
 
     case 'vanilla':
     default:
-      return `### Vanilla HTML Setup (Basecoat 1.4.5)
+      return `### Vanilla HTML Setup (Basecoat 1.5.2)
 
 1. **Option A: Local Standalone Bundle (Copy from node_modules/basecoat-css/dist/)**:
 \`\`\`html
@@ -522,7 +522,7 @@ ${script('<script>', '')}\`\`\``)}`;
 
 2. **Option B: Production Vite Build**:
 \`\`\`bash
-npm install basecoat-css@1.4.5 tailwindcss@4 @tailwindcss/vite@4
+npm install basecoat-css@1.5.2 tailwindcss@4 @tailwindcss/vite@4
 \`\`\`
 
 ${dark(`3. **Theme Bootstrap in <head>**:

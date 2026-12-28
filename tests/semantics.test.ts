@@ -424,7 +424,7 @@ test('semantic rhythm text generation preserves core guidance', () => {
   assert(profile.rhythmText.length < 10000);
 });
 
-test('all 22 Basecoat 1.4.5 FSM recipes paginate within 1999 UTF-8 bytes', async () => {
+test('all 22 Basecoat 1.5.2 FSM recipes paginate within 1999 UTF-8 bytes', async () => {
   const expectedRecipes = [
     'dialog', 'alert-dialog', 'drawer', 'sheet', 'navigation', 'collapsible-navigation',
     'auth-flow', 'tabs', 'dropdown-menu', 'popover', 'select', 'combobox', 'command',

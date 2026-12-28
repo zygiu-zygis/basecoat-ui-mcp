@@ -10,6 +10,17 @@ export function byteLength(text: string): number {
   return encoder.encode(text).length;
 }
 
+/** Truncate text at a word boundary with "..." so the result stays within maxLen characters. */
+export function truncateAtWord(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  if (maxLen <= 3) return text.slice(0, maxLen);
+  const bodyMax = maxLen - 3;
+  const sliced = text.slice(0, bodyMax);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const cut = lastSpace >= Math.floor(bodyMax * 0.5) ? sliced.slice(0, lastSpace) : sliced;
+  return `${cut.replace(/[\s,;:.(\-]+$/, '')}...`;
+}
+
 export function jsonResult(value: unknown) {
   return { content: [{ type: 'text' as const, text: JSON.stringify(value) }] };
 }

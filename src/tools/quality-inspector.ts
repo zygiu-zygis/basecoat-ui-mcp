@@ -144,7 +144,7 @@ function defaultRepairForIssue(issue: CompositionIssue): string {
     case 'invalid-basecoat-class':
       return 'Use canonical Basecoat classes (.btn, .card, .input, .field, .tabs, .dialog) and data-variant/data-size.';
     case 'legacy-compat-class':
-      return 'Migrate legacy class to modern Basecoat 1.4.5 .btn/.badge/.alert with data-variant/data-size.';
+      return 'Migrate legacy class to modern Basecoat 1.5.2 .btn/.badge/.alert with data-variant/data-size.';
     case 'surface-double-framing':
       return 'Remove redundant outer border/ring framing or .card inside overlay surfaces.';
     case 'unlayered-css-reset':
@@ -438,37 +438,41 @@ export function runQualityInspector(
     score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 60 ? 'D' : 'F';
   const valid = base.valid && errors === 0;
 
-  const seenSyntax = new Set<string>();
-  const syntaxViolationsRaw: Array<{ line: number; severity: 'error' | 'warning'; rule: string; message: string }> = [];
-  for (const i of reportableIssues) {
-    if (i.severity !== 'info' && !A11Y_RULE_PREFIX.test(i.rule)) {
-      if (!seenSyntax.has(i.rule)) {
-        seenSyntax.add(i.rule);
-        syntaxViolationsRaw.push({
-          line: i.line,
-          severity: i.severity,
-          rule: i.rule,
-          message: i.message,
-        });
-      }
-    }
-  }
+  type GroupedViolation = {
+    line: number;
+    severity: 'error' | 'warning';
+    rule: string;
+    message: string;
+    count: number;
+    lines: number[];
+  };
 
-  const seenA11y = new Set<string>();
-  const accessibilityOmissionsRaw: Array<{ line: number; severity: 'error' | 'warning'; rule: string; message: string }> = [];
-  for (const i of reportableIssues) {
-    if (i.severity !== 'info' && A11Y_RULE_PREFIX.test(i.rule)) {
-      if (!seenA11y.has(i.rule)) {
-        seenA11y.add(i.rule);
-        accessibilityOmissionsRaw.push({
+  const groupByRule = (predicate: (rule: string) => boolean): GroupedViolation[] => {
+    const byRule = new Map<string, GroupedViolation>();
+    for (const i of reportableIssues) {
+      if (i.severity === 'info' || !predicate(i.rule)) continue;
+      const existing = byRule.get(i.rule);
+      if (existing) {
+        existing.count += 1;
+        if (!existing.lines.includes(i.line) && existing.lines.length < 6) {
+          existing.lines.push(i.line);
+        }
+      } else {
+        byRule.set(i.rule, {
           line: i.line,
           severity: i.severity,
           rule: i.rule,
           message: i.message,
+          count: 1,
+          lines: [i.line],
         });
       }
     }
-  }
+    return [...byRule.values()];
+  };
+
+  const syntaxViolationsRaw = groupByRule(rule => !A11Y_RULE_PREFIX.test(rule));
+  const accessibilityOmissionsRaw = groupByRule(rule => A11Y_RULE_PREFIX.test(rule));
 
   const seenFixes = new Set<string>();
   const autoFixSuggestionsRaw: Array<{ line: number; rule: string; fix: string }> = [];
@@ -482,45 +486,62 @@ export function runQualityInspector(
     });
   }
 
+  const formatGrouped = (rows: GroupedViolation[], maxMsgLen: number, includeLines: boolean) =>
+    rows.map(v => ({
+      line: v.line,
+      severity: v.severity,
+      rule: v.rule,
+      message: v.message.slice(0, maxMsgLen),
+      ...(v.count > 1 ? { count: v.count } : {}),
+      ...(includeLines && v.count > 1 && v.lines.length > 1 ? { lines: v.lines } : {}),
+    }));
+
+  // Preserve violation rows first; drop optional autoFixes alias and line arrays before dropping rules.
   for (const cap of [10, 8, 6, 5, 4, 3, 2, 1, 0]) {
-    for (const msgLen of [120, 80, 45]) {
-      const fixCap = Math.min(cap, msgLen >= 100 ? 3 : 1);
-      const syntaxViolations = syntaxViolationsRaw.slice(0, cap).map(v => ({
-        ...v,
-        message: v.message.slice(0, msgLen === 45 ? 50 : msgLen),
-      }));
-      const accessibilityOmissions = accessibilityOmissionsRaw.slice(0, cap).map(v => ({
-        ...v,
-        message: v.message.slice(0, msgLen),
-      }));
-      const autoFixSuggestions = autoFixSuggestionsRaw.slice(0, fixCap).map(v => ({
-        ...v,
-        fix: v.fix.slice(0, msgLen),
-      }));
-      const candidate = {
-        stage: '4-quality-inspector',
-        score,
-        grade,
-        valid,
-        passed: valid,
-        summary: {
-          errors,
-          warnings,
-          info,
-          truncated:
-            base.truncated ||
-            syntaxViolationsRaw.length > cap ||
-            accessibilityOmissionsRaw.length > cap ||
-            autoFixSuggestionsRaw.length > fixCap,
-        },
-        syntaxViolations,
-        ariaOmissions: accessibilityOmissions,
-        accessibilityOmissions,
-        autoFixSuggestions,
-        autoFixes: autoFixSuggestions,
-      };
-      if (responseBytes(candidate) <= MAX_DETAIL_BYTES) {
-        return candidate;
+    for (const includeAutoFixesAlias of [true, false]) {
+      for (const includeLines of [true, false]) {
+        for (const msgLen of [120, 80, 45]) {
+          const fixCap = Math.min(cap, msgLen >= 100 ? 3 : 1);
+          const syntaxViolations = formatGrouped(
+            syntaxViolationsRaw.slice(0, cap),
+            msgLen === 45 ? 50 : msgLen,
+            includeLines,
+          );
+          const accessibilityOmissions = formatGrouped(
+            accessibilityOmissionsRaw.slice(0, cap),
+            msgLen,
+            includeLines,
+          );
+          const autoFixSuggestions = autoFixSuggestionsRaw.slice(0, fixCap).map(v => ({
+            ...v,
+            fix: v.fix.slice(0, msgLen),
+          }));
+          const candidate = {
+            stage: '4-quality-inspector',
+            score,
+            grade,
+            valid,
+            passed: valid,
+            summary: {
+              errors,
+              warnings,
+              info,
+              truncated:
+                base.truncated ||
+                syntaxViolationsRaw.length > cap ||
+                accessibilityOmissionsRaw.length > cap ||
+                autoFixSuggestionsRaw.length > fixCap,
+            },
+            syntaxViolations,
+            ariaOmissions: accessibilityOmissions,
+            accessibilityOmissions,
+            autoFixSuggestions,
+            ...(includeAutoFixesAlias ? { autoFixes: autoFixSuggestions } : {}),
+          };
+          if (responseBytes(candidate) <= MAX_DETAIL_BYTES) {
+            return candidate;
+          }
+        }
       }
     }
   }
@@ -536,7 +557,6 @@ export function runQualityInspector(
     ariaOmissions: [],
     accessibilityOmissions: [],
     autoFixSuggestions: [],
-    autoFixes: [],
   };
   assertDetailBudget(minimal);
   return minimal;

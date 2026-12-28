@@ -300,7 +300,7 @@ export const VALIDATE_COMPOSITION_MAX_BYTES = 262_144;
 
 const LIMITATIONS = 'Static HTML/Framework heuristic: cannot resolve dynamic classes, imported layouts, external scripts, CSS overrides or runtime DOM. Missing imports may be supplied by a parent layout. This is not an accessibility or browser conformance audit.';
 const RUNTIME_NETWORK = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource)\s*\(|\b(?:axios|ky|graphql)\s*\(/;
-const REACT_IMPORTS_OR_HOOKS = /(?:^|[<\s;])(?:import\s+React\b|from\s+['"]react(?:['"]|\/)|createRoot\s*\(|hydrateRoot\s*\(|useState\s*\(|useEffect\s*\()/;
+const REACT_IMPORTS_OR_HOOKS = /(?:^|[<\s;{])(?:import\s+React\b|from\s+['"]react(?:['"]|\/)|createRoot\s*\(|hydrateRoot\s*\(|useState\s*\(|useEffect\s*\()/;
 const JSX_COMPONENT_TAG = /(?:^|[<\s(\n])<\s*[A-Z][\w.]*(?:\s|\/?>)/;
 const KPI_NUMERIC_TEXT = /^[-+~≈]?\s*(?:[$€£¥]\s*)?\d[\d.,' /:%+-]*(?:\s*(?:[$€£¥%]|k|m|b|ms|s|kb|mb|gb|pts?))?$/i;
 const INTERACTIVE_OR_DARK_VARIANT = /^(?:hover|focus|focus-visible|focus-within|active|visited|dark|disabled|open|closed|checked|selected|indeterminate|placeholder|aria-[^:]+|data-[^:]+|group-[^:]+|peer-[^:]+|not-[^:]+|has-[^:]+)$/;
@@ -312,7 +312,7 @@ const ITEM_ANATOMY_CLASSES = new Set([
   'item-title', 'item-description', 'item-media', 'item-content', 'item-actions', 'item-header',
   'card-compact', 'subcard',
 ]);
-// Basecoat 1.4.5 component and anatomy classes recognized offline regardless of registry sync timing.
+// Basecoat 1.5.2 component and anatomy classes recognized offline regardless of registry sync timing.
 const BASECOAT_145_CLASSES = new Set([
   'attachment', 'attachment-icon', 'attachment-meta', 'attachment-name', 'attachment-size',
   'bubble', 'carousel', 'carousel-track', 'carousel-item', 'carousel-prev', 'carousel-next',
@@ -377,6 +377,67 @@ const BASECOAT_CLASSES = new Set([...registry.upstream.css_classes, ...BASECOAT_
 const TAILWIND_OVERLAP = /^(?:table-(?:auto|fixed|caption|cell|column|column-group|footer-group|header-group|row|row-group)|select-(?:auto|all|none|text)|field-sizing-(?:content|fixed))$/;
 // Reserve Basecoat component namespaces; unrelated project and Tailwind classes are allowed.
 const COMPONENT_FAMILY = /^(?:ui-(?:card|button|input|dialog|tabs|table|select|textarea|badge|alert)(?:-[\w-]+)?|(?:btn|card|dialog|tabs|alert|alert-dialog|attachment|avatar|badge|breadcrumb|bubble|button-group|calendar|carousel|chart|code-block|collapsible|combobox|command|context-menu|data-table|date-picker|direction|drawer|dropdown-menu|empty|field|hover-card|input|input-group|input-otp|item|kbd|label|marker|menubar|message|message-scroller|navigation-menu|popover|progress|questionnaire|resizable|scroll-area|scrollbar|select|separator|sheet|sidebar|skeleton|slider|sonner|spinner|switch|table|textarea|toast|toaster|toggle|toggle-group|trace|typeset)-[\w-]+)$/;
+const CMS_ALLOWED_CLASSES = /^(?:attachment-(?:thumbnail|medium|medium_large|large|full|woocommerce_[\w-]+|\d+x\d+)|input-text|item-\d+|(?:menu|page|cat)-item(?:-[\w-]+)?)$/;
+const VOID_HTML_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+
+/** Keep top-level JS/TS text (depth 0) and `{...}` expressions while masking HTML prose and comments/rawtext blocks. */
+function extractReactScanText(template: string): string {
+  const masked = template.replace(
+    /<!--[\s\S]*?(?:-->|$)|<(script|style)\b[^>]*>[\s\S]*?(?:<\/\s*\1\s*>|$)/gi,
+    maskNonLineChars,
+  );
+  const lastGt = masked.lastIndexOf('>');
+  let out = '';
+  let tagDepth = 0;
+  let braceDepth = 0;
+  let i = 0;
+  while (i < masked.length) {
+    const ch = masked[i]!;
+    if (ch === '{') {
+      braceDepth++;
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === '}') {
+      braceDepth = Math.max(0, braceDepth - 1);
+      out += ch;
+      i++;
+      continue;
+    }
+    if (ch === '<' && braceDepth === 0 && i < lastGt) {
+      const next = masked[i + 1] ?? '';
+      if (next === '/' || /[a-zA-Z]/.test(next)) {
+        let j = i + (next === '/' ? 2 : 1);
+        const nameStart = j;
+        while (j < masked.length && /[\w:.-]/.test(masked[j]!)) j++;
+        const tag = masked.slice(nameStart, j).toLowerCase();
+        let q = '';
+        while (j < masked.length) {
+          const c = masked[j]!;
+          if (q) { if (c === q) q = ''; }
+          else if (c === '"' || c === "'") q = c;
+          else if (c === '>' || c === '<') break;
+          j++;
+        }
+        if (j < masked.length && masked[j] === '>') {
+          const isSelfClose = masked[j - 1] === '/' || /\s\/\s*$/.test(masked.slice(Math.max(nameStart, j - 4), j));
+          if (next === '/') tagDepth = Math.max(0, tagDepth - 1);
+          else if (!isSelfClose && !VOID_HTML_TAGS.has(tag)) tagDepth++;
+          out += maskNonLineChars(masked.slice(i, j + 1));
+          i = j + 1;
+          continue;
+        }
+        out += maskNonLineChars(masked.slice(i, j));
+        i = j;
+        continue;
+      }
+    }
+    out += tagDepth === 0 || braceDepth > 0 ? ch : (ch === '\n' ? '\n' : ' ');
+    i++;
+  }
+  return out;
+}
 const SEMANTIC_TOKEN = /^(?:p-density-|gap-rhythm-|text-(?:heading-|body$|muted$)|bg-surface-|border-subtle$)/;
 const SAFE_ANCHOR = /^[a-z][a-z0-9-]*$/;
 const TYPOGRAPHY_UTILITY = /^text-(?:xs|sm|base|lg|xl|[2-9]xl)$/;
@@ -817,25 +878,29 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
   const isAstro = options.environment === 'astro' || Boolean(astroFrontmatter);
   const templateBody = astroFrontmatter ? code.slice(astroFrontmatter[0].length) : code;
 
-  // Arrows and legal signs are text symbols. Comments are masked, not removed, so the match index gives the line.
-  const emojiScanText = (isScriptModule ? code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, maskNonLineChars) : code).replace(
+  // Arrows and legal signs are text symbols. Comments/rawtext blocks are masked, not removed, so the match index gives the line.
+  const emojiSource = isScriptModule
+    ? code.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, maskNonLineChars)
+    : code.replace(
+        /<!--[\s\S]*?(?:-->|$)|<(script|style)\b[^>]*>[\s\S]*?(?:<\/\s*\1\s*>|$)/gi,
+        maskNonLineChars,
+      );
+  const emojiScanText = emojiSource.replace(
     /[\u00a9\u00ae\u2122\u2194-\u2199\u21a9\u21aa](?!\uFE0F)/g,
     ' ',
   );
-  const emojiAt = emojiScanText.search(/\p{Extended_Pictographic}/u);
-  if (emojiAt >= 0) {
-    report('emoji-usage', 'error', 'Emojis are strictly forbidden. Use inline SVG (e.g., Phosphor Icons) instead.', emojiScanText.slice(0, emojiAt).split('\n').length);
-  }
-  const componentTagsAllowed = isAstro || options.environment === 'vue' || options.environment === 'svelte';
-  if (!isScriptModule && (REACT_IMPORTS_OR_HOOKS.test(code) || (!componentTagsAllowed && JSX_COMPONENT_TAG.test(templateBody.replace(/<!--[\s\S]*?(?:-->|$)/g, ''))))) {
+  const emojiMatch = /\p{Extended_Pictographic}/u.exec(emojiScanText);
+  if (emojiMatch) {
+    const codePoint = emojiMatch[0].codePointAt(0)!;
+    const hex = `U+${codePoint.toString(16).toUpperCase().padStart(4, '0')}`;
     report(
-      'react-runtime',
+      'emoji-usage',
       'error',
-      'React imports, runtime mounting, hooks, and JSX component output are forbidden in Basecoat compositions.',
-      1,
-      'Use framework-neutral Astro/HTML and keep runtime behavior in the host application.',
+      `Emojis are strictly forbidden (found ${hex}). Use inline SVG (e.g., Phosphor Icons) instead.`,
+      emojiScanText.slice(0, emojiMatch.index).split('\n').length,
     );
   }
+  const componentTagsAllowed = isAstro || options.environment === 'vue' || options.environment === 'svelte';
   if (Buffer.byteLength(code, 'utf8') <= maxBytes && /@tailwind\s+(?:base|components|utilities)\b/.test(code)) {
     report(
       'tailwind-v3-directive',
@@ -884,6 +949,24 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
   }
   const isExecutableScript = (node: HtmlNode) => node.tag === 'script' && ['', 'module', 'text/javascript', 'application/javascript', 'text/ecmascript', 'application/ecmascript'].includes((node.attrs.type ?? '').trim().toLowerCase());
   const scripts = nodes.filter(isExecutableScript);
+  if (!isScriptModule) {
+    const hasReactHooks =
+      (astroFrontmatter !== null && REACT_IMPORTS_OR_HOOKS.test(astroFrontmatter[0])) ||
+      scripts.some(s => REACT_IMPORTS_OR_HOOKS.test(s.content ?? '')) ||
+      REACT_IMPORTS_OR_HOOKS.test(extractReactScanText(templateBody));
+    if (
+      hasReactHooks ||
+      (!componentTagsAllowed && JSX_COMPONENT_TAG.test(templateBody.replace(/<!--[\s\S]*?(?:-->|$)/g, '')))
+    ) {
+      report(
+        'react-runtime',
+        'error',
+        'React imports, runtime mounting, hooks, and JSX component output are forbidden in Basecoat compositions.',
+        1,
+        'Use framework-neutral Astro/HTML and keep runtime behavior in the host application.',
+      );
+    }
+  }
   // Lint rules read `nodes`; declared classes and loaded modules come from the whole document.
   const assetNodes = prepared.assetCode
     ? parseHtmlWithDiagnostics(prepared.assetCode, projectBranches, { scriptModule: isScriptModule }).nodes
@@ -1438,7 +1521,7 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
         report(
           'legacy-compat-class',
           'warning',
-          `Pre-1.0 legacy class '${token}' belongs to basecoat-css/compat; migrate to Basecoat 1.4.5 data-variant/data-size attributes.`,
+          `Pre-1.0 legacy class '${token}' belongs to basecoat-css/compat; migrate to Basecoat 1.5.2 data-variant/data-size attributes.`,
           node.line,
           'Replace legacy modifier classes with .btn/.badge/.alert and data-variant/data-size.',
         );
@@ -1450,6 +1533,7 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
         !ITEM_ANATOMY_CLASSES.has(token) &&
         !CURATED_COMPOSITION_CLASSES.has(token) &&
         !localStyleClasses.has(token) &&
+        !(options.cms && CMS_ALLOWED_CLASSES.test(token)) &&
         !(hasCompatImport && LEGACY_COMPAT_CLASSES.has(token))
       ) {
         const migrationHint = DAISYUI_MIGRATION_HINTS[token];
@@ -1879,18 +1963,30 @@ export function validateComposition(rawCode: string, options: ValidationOptions 
       const group = primaryByParent.get(node.parent) ?? [];
       group.push(node); primaryByParent.set(node.parent, group);
     }
-    // These components have dedicated Basecoat 1.4.5 JS controllers; native dialog/alert-dialog use application JS.
+    // These components have dedicated Basecoat 1.5.2 JS controllers; native dialog/alert-dialog use application JS.
     for (const component of [
       'tabs', 'accordion', 'select', 'combobox', 'dropdown-menu', 'popover', 'sidebar',
       'drawer', 'command', 'toast', 'range', 'input-otp', 'menubar', 'navigation-menu',
       'context-menu', 'resizable', 'date-picker',
     ]) {
+      if (component === 'tabs' && node.tag === 'nav' && node.attrs.role !== 'tablist') {
+        const hasTablistDescendant = nodes.some(n => {
+          if (n.attrs.role !== 'tablist') return false;
+          let ptr = n.parent;
+          while (ptr !== null) {
+            if (nodes[ptr] === node) return true;
+            ptr = nodes[ptr]!.parent;
+          }
+          return false;
+        });
+        if (!hasTablistDescendant) continue;
+      }
       if (component === 'accordion' && classes.includes('accordion') && usesNativeAccordionHtml(node)) continue;
       if (component === 'range' && hasCustomRangeController) continue;
       const isRangeInput = component === 'range' && node.tag === 'input' && node.attrs.type?.toLowerCase() === 'range';
       if ((classes.includes(component) || (component === 'range' && classes.includes('slider')) || isRangeInput) && !(component === 'select' && node.tag === 'select') && !required.has(component)) required.set(component, node.line);
     }
-    // Basecoat 1.4.5 .sheet uses the drawer controller (basecoat-css/drawer).
+    // Basecoat 1.5.2 .sheet uses the drawer controller (basecoat-css/drawer).
     if (classes.includes('sheet') && !required.has('drawer')) {
       required.set('drawer', node.line);
     }

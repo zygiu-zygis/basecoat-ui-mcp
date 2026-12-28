@@ -1,7 +1,7 @@
 // Author and maintainer: Žygimantas Jasiulionis / Intellmedia.
-export const FRAMEWORK_INTEGRATION = `# Basecoat 1.4.5 + Modern Frameworks (Astro / Next.js / Express) + Tailwind CSS 4
+export const FRAMEWORK_INTEGRATION = `# Basecoat 1.5.2 + Modern Frameworks (Astro / Next.js / Express) + Tailwind CSS 4
 
-This registry targets Basecoat 1.4.5. Basecoat is HTML, CSS, and small vanilla
+This registry targets Basecoat 1.5.2. Basecoat is HTML, CSS, and small vanilla
 JavaScript controllers; no frontend framework runtime or client hydration
 directive is required. Install these dependencies in the consuming application,
 not in this offline MCP server. Basecoat works seamlessly with Astro, Next.js,
@@ -9,7 +9,7 @@ Express/Nunjucks/Jinja templates, or pure HTML.
 
 ## Production: Vite/Tailwind 4 build
 
-Install: npm install basecoat-css@1.4.5 tailwindcss@4 @tailwindcss/vite@4
+Install: npm install basecoat-css@1.5.2 tailwindcss@4 @tailwindcss/vite@4
 Use your framework's supported Tailwind version. Tailwind 4 uses the Vite plugin;
 do not add the old integrations if migrating to v4.
 
@@ -45,7 +45,7 @@ Only load the browser controllers the page uses, in a plain Astro script:
     </script>
 
 The runtime ("basecoat-css/basecoat") must precede individual controller imports.
-Granular Basecoat 1.4.5 controller exports include:
+Granular Basecoat 1.5.2 controller exports include:
 accordion, carousel, code-block, combobox, command, context-menu, date-picker,
 drawer (also drives .sheet), dropdown-menu, input-otp, menubar, navigation-menu,
 popover, range, resizable, select, sidebar, and toast.
@@ -59,7 +59,7 @@ hosts that already initialize basecoat.chart().
 
 ## Server Templates (Nunjucks & Jinja)
 
-basecoat-cli is deprecated in Basecoat 1.4.5. Copy or include official server
+basecoat-cli is deprecated in Basecoat 1.5.2. Copy or include official server
 templates directly from the installed package:
 - Nunjucks: node_modules/basecoat-css/templates/nunjucks
 - Jinja: node_modules/basecoat-css/templates/jinja
@@ -142,7 +142,7 @@ shipped stylesheet. Do not combine the standalone stylesheet with the production
 
 ## Migration and References
 
-Basecoat 1.4.5 uses .btn with data-variant/data-size and semantic component roots
+Basecoat 1.5.2 uses .btn with data-variant/data-size and semantic component roots
 such as .card, .dialog, .sheet, and .tabs. The optional "basecoat-css/compat"
 stylesheet belongs after Basecoat only while migrating pre-1.0 aliases; new
 markup should use the current API. Icons are not bundled. Preserve upstream MIT attribution.

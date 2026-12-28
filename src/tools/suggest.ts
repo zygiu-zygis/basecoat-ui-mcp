@@ -43,8 +43,20 @@ export function unknownParamError(
   validParams: readonly string[],
 ): string {
   const suggestions = suggestIds(param, validParams, 1);
-  const alt =
-    suggestions[0] && suggestions[0] !== param ? ` Did you mean "${suggestions[0]}"?` : '';
+  const candidate = suggestions[0];
+  let alt = '';
+  if (candidate && candidate !== param) {
+    const a = param.toLowerCase();
+    const b = candidate.toLowerCase();
+    const dist = levenshtein(a, b);
+    const maxDist = Math.max(2, Math.floor(Math.min(a.length, b.length) / 2));
+    const isAffix =
+      Math.min(a.length, b.length) >= 2 &&
+      (a.startsWith(b) || b.startsWith(a) || a.includes(b) || b.includes(a));
+    if (dist <= maxDist || isAffix) {
+      alt = ` Did you mean "${candidate}"?`;
+    }
+  }
   const valid =
     validParams.length > 0 ? ` Valid parameters: ${validParams.join(', ')}.` : '';
   return `Unknown parameter "${param}" for ${toolName}.${alt}${valid}`;
