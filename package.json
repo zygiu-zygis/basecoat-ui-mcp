@@ -1,7 +1,7 @@
 {
   "name": "@intellmedia/basecoat-ui-mcp",
-  "version": "2.3.3",
-  "description": "Offline MCP server for Basecoat UI 1.4.5 (shadcn/ui look without React): 71 components (100% stack/blueprint coverage), 211 SaaS & editorial page blueprints, 84 macro blocks, 62 stacks, 56 SVG/ApexCharts, 22 FSM recipes, MCP prompts, and WCAG/APCA audit (stdio, no runtime network)",
+  "version": "2.4.0",
+  "description": "Offline MCP server for Basecoat UI 1.5.2 (shadcn/ui look without React): 71 components (100% stack/blueprint coverage), 211 SaaS & editorial page blueprints, 84 macro blocks, 62 stacks, 56 SVG/ApexCharts, 22 FSM recipes, MCP prompts, and WCAG/APCA audit (stdio, no runtime network)",
   "author": {
     "name": "Žygimantas Jasiulionis",
     "email": "zygimantas@intellmedia.lt",
@@ -86,7 +86,7 @@
   ],
   "scripts": {
     "prepack": "npm run build",
-    "build": "tsc -p tsconfig.json && node -e \"import('node:fs').then(f=>f.chmodSync('dist/server/stdio.js',0o755))\"",
+    "build": "node -e \"import('node:fs').then(f=>{f.rmSync('dist',{recursive:true,force:true});})\" && tsc -p tsconfig.json && node -e \"import('node:fs').then(f=>f.chmodSync('dist/server/stdio.js',0o755))\"",
     "check": "npm run typecheck && npm run compile:semantics:check && npm run compile:blocks:check && npm run test:integrity && npm test && git diff --check origin/main",
     "start": "node dist/server/stdio.js",
     "test": "npm run build && node --import tsx --test tests/*.test.ts",
@@ -105,12 +105,12 @@
     "release:audit": "npm audit --omit=dev --json"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^22.19.0",
-    "tsx": "^4.21.0",
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
     "typescript": "5.9.3"
   }
 }

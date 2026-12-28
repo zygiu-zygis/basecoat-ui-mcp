@@ -121,8 +121,9 @@ const ComponentDetailsSchema = z.strictObject({
 });
 
 const ValidateCompositionSchema = z.strictObject({
-  code: z.string().max(VALIDATE_COMPOSITION_MAX_BYTES).optional().describe('HTML, Astro, JS, or TS source code to validate statically against Basecoat 1.4.5 rules and tokens.'),
-  html: z.string().max(VALIDATE_COMPOSITION_MAX_BYTES).optional().describe('Alias for code parameter. Pass either code or html.'),
+  code: z.string().max(VALIDATE_COMPOSITION_MAX_BYTES).optional().describe('HTML, Astro, JS, or TS source code to validate statically against Basecoat 1.5.2 rules and tokens.'),
+  html: z.string().max(VALIDATE_COMPOSITION_MAX_BYTES).optional().describe('Alias for code parameter. Pass code, html, or markup.'),
+  markup: z.string().max(VALIDATE_COMPOSITION_MAX_BYTES).optional().describe('Alias for code parameter. Pass code, html, or markup.'),
   filePath: z.string().max(512).optional().describe('Relative or workspace project file path (HTML, Astro, JS, or TS) to validate directly from disk.'),
   projectRoot: z.string().max(512).optional().describe('Optional project/workspace root directory within the host boundary.'),
   semanticProfile: z.string().max(64).optional().describe('Rhythm profile ID, e.g. "default". Omit to skip the profile check.'),
@@ -394,10 +395,10 @@ function resolveSourceInput(
   const { effectiveRoot, ceilingAbs } = rootCheck;
 
   const inlineCandidates = [input.code, input.html, input.markup].filter((v): v is string => v !== undefined);
-  if (input.code !== undefined && input.html !== undefined && input.code !== input.html) {
+  if (inlineCandidates.length > 1 && new Set(inlineCandidates).size > 1) {
     return {
       ok: false,
-      result: { ...jsonResult({ error: 'code and html differ; pass one field or matching values.' }), isError: true },
+      result: { ...jsonResult({ error: 'code, html, and markup differ; pass one field or matching values.' }), isError: true },
     };
   }
   if (inlineCandidates.length > 0 && input.filePath !== undefined) {
@@ -430,7 +431,7 @@ function resolveSourceInput(
 
 function handleValidateCall(raw: unknown, projectRoot: string): CallToolResult {
   const input = raw as z.infer<typeof ValidateCompositionSchema>;
-  const resolved = resolveSourceInput(input, projectRoot, 'Provide code or html (or filePath) (required).');
+  const resolved = resolveSourceInput(input, projectRoot, 'Provide code or html (or markup/filePath) (required).');
   if (!resolved.ok) return resolved.result;
   return jsonResult(validateComposition(resolved.source, {
     semanticProfile: input.semanticProfile,
@@ -497,7 +498,7 @@ function buildTools(counts: {
     {
       name: 'search_components',
       title: toolTitle('search_components'),
-      description: `Find up to 8 compact Basecoat 1.4.5 component summaries across ${counts.components} components by intent, query, or component/id/componentId/name. Next step: Call get_component_details or basecoat_component_syntax with the selected id.`,
+      description: `Find up to 8 compact Basecoat 1.5.2 component summaries across ${counts.components} components by intent, query, or component/id/componentId/name. Next step: Call get_component_details or basecoat_component_syntax with the selected id.`,
       inputSchema: SearchComponentsSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => jsonResult(searchComponents(raw as z.infer<typeof SearchComponentsSchema>)),
@@ -521,7 +522,7 @@ function buildTools(counts: {
     {
       name: 'validate_composition',
       title: toolTitle('validate_composition'),
-      description: '[STAGE 4: QUALITY AUDIT] Statically check HTML/Astro/PHP/JS/TS source (inline code/html, workspace filePath, or sanctioned brain scratch/ path) with optional scope="main", cms=true, and allowedOrigins (auto-detects canonical same-origin assets) for Basecoat 1.4.5 traps, rhythm, FSM bindings, unlayered resets, legacy classes, and WCAG/APCA contrast.',
+      description: '[STAGE 4: QUALITY AUDIT] Statically check HTML/Astro/PHP/JS/TS source (inline code/html/markup, workspace filePath, or sanctioned brain scratch/ path) with optional scope="main", cms=true, and allowedOrigins (auto-detects canonical same-origin assets) for Basecoat 1.5.2 traps, rhythm, FSM bindings, unlayered resets, legacy classes, and WCAG/APCA contrast.',
       inputSchema: ValidateCompositionSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => handleValidateCall(raw, projectRoot),
@@ -529,7 +530,7 @@ function buildTools(counts: {
     {
       name: 'validate_markup',
       title: toolTitle('validate_markup'),
-      description: '[STAGE 4: QUALITY AUDIT] Alias of validate_composition. Statically check HTML/Astro/PHP/JS/TS markup (inline, filePath, or scratch/ path; supports scope="main", cms=true, allowedOrigins) for Basecoat 1.4.5 syntax, rhythm, FSM, and contrast issues.',
+      description: '[STAGE 4: QUALITY AUDIT] Alias of validate_composition. Statically check HTML/Astro/PHP/JS/TS markup (inline, filePath, or scratch/ path; supports scope="main", cms=true, allowedOrigins) for Basecoat 1.5.2 syntax, rhythm, FSM, and contrast issues.',
       inputSchema: ValidateCompositionSchema,
       annotations: READ_ANNOTATIONS,
       run: (raw, projectRoot) => handleValidateCall(raw, projectRoot),
@@ -600,7 +601,7 @@ function buildTools(counts: {
     {
       name: 'get_fsm_recipe',
       title: toolTitle('get_fsm_recipe'),
-      description: `Read ${counts.fsmRecipes} deterministic FSM recipes covering Basecoat 1.4.5 controllers (states, events, guards, actions, transitions, or section="controller" wiring). section="controller" without recipe lists all.`,
+      description: `Read ${counts.fsmRecipes} deterministic FSM recipes covering Basecoat 1.5.2 controllers (states, events, guards, actions, transitions, or section="controller" wiring). section="controller" without recipe lists all.`,
       inputSchema: GetFsmRecipeSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => handleGetFsmRecipe(raw as z.infer<typeof GetFsmRecipeSchema>),
@@ -608,7 +609,7 @@ function buildTools(counts: {
     {
       name: 'basecoat_setup_config',
       title: toolTitle('basecoat_setup_config'),
-      description: '[STAGE 1: ARCHITECT] Generate Tailwind CSS v4 @import directives, Basecoat 1.4.5 style pack, php/wordpress @tailwindcss/cli + @source setup, optional typeset.css, OKLCH tokens, and dark-mode bootstrap. Pass components: [...] for lean modular CSS (< 85 KB) targeting Mobile PageSpeed 100.',
+      description: '[STAGE 1: ARCHITECT] Generate Tailwind CSS v4 @import directives, Basecoat 1.5.2 style pack, php/wordpress @tailwindcss/cli + @source setup, optional typeset.css, OKLCH tokens, and dark-mode bootstrap. Pass components: [...] for lean modular CSS (< 85 KB) targeting Mobile PageSpeed 100.',
       inputSchema: SetupConfigSchema,
       annotations: READ_ANNOTATIONS,
       run: raw => stageJsonResult(runSetupConfig(raw as z.infer<typeof SetupConfigSchema>), DEFAULT_STAGE_MAX_BYTES),
@@ -911,7 +912,7 @@ export const RESOURCE_TEMPLATES = [
   {
     uriTemplate: 'basecoat://skills/components/{id}',
     name: 'Component skill',
-    description: 'Basecoat 1.4.5 component skill markdown by component id (e.g. button, sheet, trace).',
+    description: 'Basecoat 1.5.2 component skill markdown by component id (e.g. button, sheet, trace).',
     mimeType: 'text/markdown',
   },
   {
@@ -949,7 +950,7 @@ export interface PromptDef {
 export const PROMPTS: readonly PromptDef[] = [
   {
     name: 'build_page',
-    description: 'Plan and build a Basecoat UI 1.4.5 page using the 4-stage offline catalog workflow.',
+    description: 'Plan and build a Basecoat UI 1.5.2 page using the 4-stage offline catalog workflow.',
     arguments: [
       { name: 'pageType', description: 'Page template id or intent (e.g. dashboard, auth-split-flow, settings).', required: true },
       { name: 'stylePack', description: 'Optional Basecoat style pack (vega, nova, maia, lyra, mira, luma, sera, rhea).', required: false },
@@ -966,7 +967,7 @@ export const PROMPTS: readonly PromptDef[] = [
   },
   {
     name: 'build_agent_chat',
-    description: 'Build an AI agent chat and reasoning trace UI with Basecoat 1.4.5 chat primitives.',
+    description: 'Build an AI agent chat and reasoning trace UI with Basecoat 1.5.2 chat primitives.',
     arguments: [
       {
         name: 'features',
@@ -988,7 +989,7 @@ function expandPrompt(name: string, args: Record<string, string>): string {
         ? `basecoat_page_architect { pageId: "${pageType}" } for scaffold + antiSlopRequirements`
         : `basecoat_page_architect { intent: "${pageType}" } for a scaffold ({ list: true } browses page ids)`;
       return (
-        `Build a Basecoat UI 1.4.5 "${pageType}" page (stylePack: ${stylePack}, density: ${density}) using the 4-stage offline workflow:\n` +
+        `Build a Basecoat UI 1.5.2 "${pageType}" page (stylePack: ${stylePack}, density: ${density}) using the 4-stage offline workflow:\n` +
         `1. Stage 1: Call basecoat_setup_config { stylePack: "${stylePack}", components: [...] } (supports astro, vanilla, nextjs, sveltekit, vite, htmx, php, wordpress; keep CSS < 85 KB) and ${architect}.\n` +
         `2. Stage 2: Call basecoat_rules_enforcer { category: "all" } and basecoat_creative_director { topic: "all", stylePack: "${stylePack}" }, then { topic: "anti-slop" } and { topic: "composition" }.\n` +
         `3. Stage 3: Call basecoat_compose_stack ({ shellId | stacks, includeController: true }) or basecoat_component_syntax ({ components: [...], size }) (set data-icon="inline-start|inline-end" on .btn SVGs; Mira .btn heights 20/24/28/32px, form-bar h-9=36px vs Vega 32/36/40px; never put border or max-w-prose on .card).\n` +
@@ -1007,7 +1008,7 @@ function expandPrompt(name: string, args: Record<string, string>): string {
       const defaultFeatures = 'message-scroller, message, bubble, trace, code-block, attachment, questionnaire, marker';
       const requested = args.features?.trim() || defaultFeatures;
       return (
-        `Build a Basecoat 1.4.5 AI agent chat and reasoning workspace incorporating: ${requested}.\n` +
+        `Build a Basecoat 1.5.2 AI agent chat and reasoning workspace incorporating: ${requested}.\n` +
         `1. Load basecoat-css/typeset in CSS (@import "basecoat-css/typeset";) for streaming prose inside .message / .bubble / .trace without layout shifts.\n` +
         `2. Inspect component templates via get_component_details or basecoat_component_syntax for: message-scroller, message, bubble, trace, code-block, attachment, questionnaire, and marker.\n` +
         `3. Load basecoat-css/basecoat + basecoat-css/code-block when copy buttons are included, use field-sizing-content (with min-h-*/max-h-*) on auto-growing prompt textareas, guard Enter-to-submit handlers with !event.isComposing && !event.shiftKey for IME safety, and use window.basecoat.deferMutations() during streaming DOM updates.\n` +
@@ -1028,7 +1029,7 @@ interface ResourceEntry {
 }
 
 const CATALOG_SHARDS: ReadonlyArray<{ name: string; file: string; description: string }> = [
-  { name: 'components', file: 'components-catalog.json', description: 'Curated Basecoat 1.4.5 components catalog JSON.' },
+  { name: 'components', file: 'components-catalog.json', description: 'Curated Basecoat 1.5.2 components catalog JSON.' },
   { name: 'stacks', file: 'component-stacks.json', description: 'Composable shell, header, and content stack templates JSON.' },
   { name: 'charts', file: 'charts-catalog.json', description: 'Offline ApexCharts and SVG chart blueprints catalog JSON.' },
   { name: 'rules', file: 'implementation-rules.json', description: 'Indexed Tailwind v4, FSM, token, and accessibility rules JSON.' },
@@ -1056,14 +1057,14 @@ function buildResources(projectRoot: string, skillsDir: string, catalogDir: stri
     {
       uri: 'basecoat://design/theming',
       name: 'design-theming',
-      description: 'Basecoat 1.4.5 token contract, html.dark resolver, unlayered reset rule, and style packs.',
+      description: 'Basecoat 1.5.2 token contract, html.dark resolver, unlayered reset rule, and style packs.',
       mimeType: 'text/markdown',
       content: () => THEMING,
     },
     {
       uri: 'basecoat://integration/frameworks',
       name: 'framework-integration',
-      description: 'Basecoat 1.4.5 integration (Astro, Next.js, Vite, HTMX), deferMutations(), typeset.css, and templates.',
+      description: 'Basecoat 1.5.2 integration (Astro, Next.js, Vite, HTMX), deferMutations(), typeset.css, and templates.',
       mimeType: 'text/markdown',
       content: () => FRAMEWORK_INTEGRATION,
     },
@@ -1228,7 +1229,7 @@ export function createServer(projectRoot = process.cwd()): Server {
   };
 
   const MACRO_INSTRUCTIONS = [
-    `Offline Basecoat UI 1.4.5 MCP (${counts.components} components, ${counts.pages} page blueprints, ${counts.blocks} macro blocks, 24 shells / ${counts.stacks} stacks, ${counts.charts} charts, ${counts.fsmRecipes} FSM recipes).`,
+    `Offline Basecoat UI 1.5.2 MCP (${counts.components} components, ${counts.pages} page blueprints, ${counts.blocks} macro blocks, 24 shells / ${counts.stacks} stacks, ${counts.charts} charts, ${counts.fsmRecipes} FSM recipes).`,
     '4-Stage Workflow (cheap-first):',
     '1. Stage 1: basecoat_setup_config (supports astro..htmx, php, wordpress; pass components: [...] for < 85 KB modular CSS; single pack only) & basecoat_page_architect ({ list: true, shellKind, saasArchetype } -> pageId).',
     '2. Stage 2: basecoat_rules_enforcer & basecoat_creative_director (11 creative groups incl. anti-slop/composition, Kanso rhythm, style packs vega..rhea).',
